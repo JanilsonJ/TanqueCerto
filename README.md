@@ -1,6 +1,6 @@
 # TanqueCerto
 
-Aplicativo Android nativo que compara preços de combustíveis a partir do texto da tela aberta em apps escolhidos. O usuário cadastra o carro (pela tabela PBEV incluída no app ou à mão); ao tocar no botão flutuante, o TanqueCerto lê a tela sob demanda, permite corrigir os preços e mostra qual combustível custa menos por km nesse carro. No Início, também calcula quantos litros e km um valor em reais rende com os últimos preços.
+Aplicativo Android nativo que compara preços de combustíveis a partir do texto da tela aberta em apps escolhidos. O usuário cadastra o carro (pela tabela PBEV incluída no app ou à mão); ao tocar no botão flutuante, o TanqueCerto lê a tela sob demanda, permite corrigir os preços e mostra qual combustível custa menos por km nesse carro. No Início, também calcula quantos litros e km um valor em reais rende com os últimos preços e estima o custo de uma viagem, com pedágio, estacionamento e número de abastecimentos.
 
 ## Requisitos
 

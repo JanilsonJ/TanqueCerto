@@ -43,6 +43,20 @@ class NumberInputTest {
     }
 
     @Test
+    fun distanceAcceptsOneDecimalWithinRange() {
+        assertEquals(12.5, NumberInput.parseDistance("12,5")!!, 0.0)
+        assertEquals(20_000.0, NumberInput.parseDistance("20000")!!, 0.0)
+        for (text in listOf("", "0", "20001", "1,25", "abc")) assertNull(text, NumberInput.parseDistance(text))
+    }
+
+    @Test
+    fun emptyFeeIsZeroAndBadFeeIsRejected() {
+        assertEquals(0L, NumberInput.parseFeeCents("  "))
+        assertEquals(1_250L, NumberInput.parseFeeCents("12,50"))
+        for (text in listOf("-1", "10001", "1,234", "abc")) assertNull(text, NumberInput.parseFeeCents(text))
+    }
+
+    @Test
     fun tankDistinguishesEmptyFromInvalid() {
         assertEquals(TankInput.Empty, NumberInput.parseTank("  "))
         assertEquals(TankInput.Liters(5), NumberInput.parseTank("5"))

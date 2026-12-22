@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.tanquecerto.app.ui.common.TrailingValueLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/home_row_padding"
+    android:screenReaderFocusable="true"
+    app:droppedAtEnd="true"
+    tools:targetApi="28">
+
+    <TextView
+        android:id="@+id/lineLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Body"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="Combustível" />
+
+    <TextView
+        android:id="@+id/lineValue"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFeatureSettings="tnum"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+        android:textColor="?attr/colorOnSurface"
+        tools:text="R$ 120,00" />
+</com.tanquecerto.app.ui.common.TrailingValueLayout>

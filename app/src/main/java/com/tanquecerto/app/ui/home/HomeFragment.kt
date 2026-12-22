@@ -13,6 +13,7 @@ import androidx.fragment.app.Fragment
 import com.google.android.material.color.MaterialColors
 import com.tanquecerto.app.AccessibilityAccess
 import com.tanquecerto.app.R
+import com.tanquecerto.app.ui.trip.TripActivity
 import com.tanquecerto.app.ui.vehicle.FormStep
 import com.tanquecerto.app.ui.vehicle.VehicleFormActivity
 import com.tanquecerto.app.WidgetStatus
@@ -173,7 +174,8 @@ class HomeFragment : Fragment(), TabScreen {
         views.cutoffFix.setOnClickListener { openVehicleForm(rendered?.car?.id, FormStep.CONSUMPTION) }
         views.resultCompare.setOnClickListener { compare() }
         views.resultHow.setOnClickListener { HowSheet.show(childFragmentManager) }
-        views.resultBudget.setOnClickListener { BudgetSheet.show(childFragmentManager) }
+        views.budgetRow.setOnClickListener { BudgetSheet.show(childFragmentManager) }
+        views.tripRow.setOnClickListener { startActivity(TripActivity.intent(requireContext())) }
         views.resultPrimary.setOnClickListener {
             val body = rendered?.body as? HomeBody.Comparing ?: return@setOnClickListener
             when (body.comparison) {
@@ -252,7 +254,14 @@ class HomeFragment : Fragment(), TabScreen {
 
         views.origin.isVisible = state.origin != null
         views.origin.text = state.origin?.let { requireContext().originText(it) }
+        renderCalculations(views, state)
         renderWidgetCard(views, state.widget)
+    }
+
+    /** Os cálculos precisam do consumo de um carro; "Quanto rodo", também dos preços. */
+    private fun renderCalculations(views: FragmentHomeBinding, state: HomeState) {
+        views.calcCard.isVisible = state.car != null
+        views.budgetRow.isVisible = state.body is HomeBody.Comparing
     }
 
     private fun renderStalled(views: FragmentHomeBinding, stalled: Boolean) {
@@ -313,8 +322,6 @@ class HomeFragment : Fragment(), TabScreen {
         views.resultCompare.isVisible = comparison !is Comparison.MissingPrice
         views.resultHow.isVisible = comparison is Comparison.Winner || comparison is Comparison.Tie ||
             comparison is Comparison.Estimate
-        // Sem carro não há km para mostrar.
-        views.resultBudget.isVisible = rendered?.car != null
         views.fuelRows.removeAllViews()
 
         when (comparison) {

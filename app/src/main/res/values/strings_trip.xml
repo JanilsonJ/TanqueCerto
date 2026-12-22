@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trip_title">Custo de viagem</string>
+    <string name="trip_car_change">Trocar</string>
+    <string name="trip_distance">Distância de ida</string>
+    <string name="trip_distance_suffix" translatable="false">km</string>
+    <string name="trip_distance_error">Informe de 1 a 20.000 km, com até uma casa.</string>
+    <string name="trip_round_trip">Ida e volta</string>
+    <string name="trip_fuel">Combustível</string>
+    <string name="trip_price">Preço do litro</string>
+    <string name="trip_route">Consumo</string>
+    <string name="trip_consumption">Consumo para esta viagem</string>
+    <string name="trip_consumption_suffix" translatable="false">km/L</string>
+    <string name="trip_consumption_used">%1$s km/L</string>
+    <string name="trip_consumption_missing">O carro não tem este consumo. Informe o valor; ele vale só nesta conta.</string>
+    <string name="trip_toll">Pedágio, somando tudo (opcional)</string>
+    <string name="trip_parking">Estacionamento (opcional)</string>
+    <string name="trip_fee_error">Informe um valor de até R$ 10.000, ou deixe em branco.</string>
+    <string name="trip_incomplete">Informe a distância, o preço e o consumo para ver o total.</string>
+    <string name="trip_total">Total estimado</string>
+    <string name="trip_line_distance">Distância</string>
+    <string name="trip_line_fuel">Combustível, %1$s</string>
+    <string name="trip_line_toll">Pedágio</string>
+    <string name="trip_line_parking">Estacionamento</string>
+    <string name="trip_refuels_none">Cabe em um tanque de %1$d L.</string>
+    <plurals name="trip_refuels">
+        <item quantity="one">Cerca de %1$d abastecimento no caminho, com tanque de %2$d L.</item>
+        <item quantity="other">Cerca de %1$d abastecimentos no caminho, com tanque de %2$d L.</item>
+    </plurals>
+    <string name="trip_refuels_assumption">A conta supõe saída de tanque cheio.</string>
+    <string name="trip_tank_default">O tanque do carro não foi informado.</string>
+</resources>

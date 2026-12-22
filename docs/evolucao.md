@@ -30,11 +30,6 @@ A correção da gasolina pela mistura atual já foi feita; a regra está em [red
 
 ## Fase 1: viagem e gasto estimado
 
-- [ ] **1.3 Calculadora de viagem** (M)
-  - [ ] Distância digitada, ida e volta, carro, combustível e preço (vem da última leitura, com a data à vista e editável, porque pode ser antigo ou de outro posto).
-  - [ ] Consumo de estrada por padrão, com opção de usar o de cidade; pedir o valor quando faltar.
-  - [ ] Pedágio e estacionamento opcionais.
-  - [ ] Total, litros e número estimado de abastecimentos. Dizer na tela que a conta supõe saída de tanque cheio e, sem tanque informado, usa 50 litros.
 - [ ] **1.4 Dividir entre as pessoas** (P): escolher se o motorista paga; a soma das partes precisa bater com o total, sem perder centavos.
 - [ ] **1.5 Copiar e compartilhar o resumo** (P): texto pronto, pela tela de compartilhamento do Android.
 - [ ] **1.6 Comparar carros da garagem** (P): na mesma viagem, do mais barato ao mais caro.

@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/tripRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <com.tanquecerto.app.ui.main.ContentColumn
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <com.tanquecerto.app.ui.common.HeaderView
+            android:id="@+id/tripHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:headerTitle="@string/trip_title"
+            app:headerType="screen" />
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/tripScroll"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/screen_margin"
+                android:paddingBottom="@dimen/screen_margin">
+
+                <com.tanquecerto.app.ui.common.ListCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <com.tanquecerto.app.ui.common.ListRowView
+                        android:id="@+id/tripCar"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:rowTitle="@string/trip_title"
+                        app:rowTrailing="value"
+                        app:rowValue="@string/trip_car_change" />
+
+                    <com.tanquecerto.app.ui.common.ListRowView
+                        android:id="@+id/tripRoundTrip"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:rowTitle="@string/trip_round_trip"
+                        app:rowTrailing="toggle" />
+                </com.tanquecerto.app.ui.common.ListCardView>
+
+                <com.tanquecerto.app.ui.common.FieldView
+                    android:id="@+id/tripDistance"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/block_spacing"
+                    android:imeOptions="actionDone"
+                    android:inputType="numberDecimal"
+                    android:maxLength="7"
+                    app:fieldLabel="@string/trip_distance"
+                    app:fieldSuffix="@string/trip_distance_suffix" />
+
+                <TextView
+                    android:textAppearance="@style/TextAppearance.TanqueCerto.Caption.Label"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:paddingBottom="@dimen/ds_field_label_gap"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/card_padding"
+                    android:text="@string/trip_fuel" />
+
+                <com.tanquecerto.app.ui.common.SegmentedControl
+                    android:id="@+id/tripFuel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <com.tanquecerto.app.ui.common.FieldView
+                    android:id="@+id/tripPrice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/block_spacing"
+                    android:imeOptions="actionDone"
+                    android:inputType="numberDecimal"
+                    android:maxLength="6"
+                    app:fieldHint="@string/compare_price_hint"
+                    app:fieldLabel="@string/trip_price"
+                    app:fieldPrefix="@string/compare_price_prefix"
+                    app:fieldSuffix="@string/compare_price_suffix" />
+
+                <TextView
+                    android:id="@+id/tripPriceOrigin"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ds_field_error_gap"
+                    android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <TextView
+                    android:textAppearance="@style/TextAppearance.TanqueCerto.Caption.Label"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:paddingBottom="@dimen/ds_field_label_gap"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/card_padding"
+                    android:text="@string/trip_route" />
+
+                <com.tanquecerto.app.ui.common.SegmentedControl
+                    android:id="@+id/tripRoute"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    android:id="@+id/tripConsumptionUsed"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ds_field_error_gap"
+                    android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <com.tanquecerto.app.ui.common.FieldView
+                    android:id="@+id/tripConsumption"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/block_spacing"
+                    android:imeOptions="actionDone"
+                    android:inputType="numberDecimal"
+                    android:maxLength="5"
+                    app:fieldLabel="@string/trip_consumption"
+                    app:fieldSuffix="@string/trip_consumption_suffix" />
+
+                <com.tanquecerto.app.ui.common.FieldView
+                    android:id="@+id/tripToll"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/card_padding"
+                    android:imeOptions="actionDone"
+                    android:inputType="numberDecimal"
+                    android:maxLength="8"
+                    app:fieldLabel="@string/trip_toll"
+                    app:fieldPrefix="@string/compare_price_prefix" />
+
+                <com.tanquecerto.app.ui.common.FieldView
+                    android:id="@+id/tripParking"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/block_spacing"
+                    android:imeOptions="actionDone"
+                    android:inputType="numberDecimal"
+                    android:maxLength="8"
+                    app:fieldLabel="@string/trip_parking"
+                    app:fieldPrefix="@string/compare_price_prefix" />
+
+                <TextView
+                    android:id="@+id/tripIncomplete"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/card_padding"
+                    android:text="@string/trip_incomplete"
+                    android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <LinearLayout
+                    android:id="@+id/tripResult"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/card_padding"
+                    android:background="@drawable/bg_ds_card"
+                    android:orientation="vertical"
+                    android:padding="@dimen/card_padding">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:accessibilityLiveRegion="polite"
+                        android:orientation="vertical"
+                        android:screenReaderFocusable="true"
+                        tools:targetApi="28">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/trip_total"
+                            android:textAppearance="@style/TextAppearance.TanqueCerto.Caption.Label"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <TextView
+                            android:id="@+id/tripTotal"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.TanqueCerto.Display"
+                            android:textColor="?attr/colorOnSurface"
+                            tools:text="R$ 182,40" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/tripLines"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/block_spacing"
+                        android:orientation="vertical" />
+
+                    <TextView
+                        android:id="@+id/tripRefuels"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/block_spacing"
+                        android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </com.tanquecerto.app.ui.main.ContentColumn>
+</FrameLayout>

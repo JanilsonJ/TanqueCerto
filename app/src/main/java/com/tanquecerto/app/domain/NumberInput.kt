@@ -17,6 +17,8 @@ object NumberInput {
     val CONSUMPTION_RANGE: ClosedRange<Double> = 3.0..30.0
     val TANK_RANGE: IntRange = 5..250
     val AMOUNT_RANGE: ClosedRange<Double> = 1.0..10_000.0
+    val DISTANCE_RANGE: ClosedRange<Double> = 1.0..20_000.0
+    private val distanceFormat = Regex("\\d+([.,]\\d?)?")
     private val amountFormat = Regex("\\d+([.,]\\d{0,2})?")
 
     // Até três casas: o preço é guardado em milésimos, e uma quarta casa seria perdida em silêncio.
@@ -36,6 +38,17 @@ object NumberInput {
     /** Quanto a pessoa vai gastar, em reais. */
     fun parseAmount(text: String): Double? =
         parseDecimal(text, amountFormat)?.toDouble()?.takeIf { it in AMOUNT_RANGE }
+
+    fun parseDistance(text: String): Double? =
+        parseDecimal(text, distanceFormat)?.toDouble()?.takeIf { it in DISTANCE_RANGE }
+
+    /** Pedágio ou estacionamento, em centavos. Vazio vale zero; nulo é texto que não serve. */
+    fun parseFeeCents(text: String): Long? {
+        if (text.isBlank()) return 0
+        val reais = parseDecimal(text, amountFormat) ?: return null
+        if (reais.toDouble() > AMOUNT_RANGE.endInclusive) return null
+        return reais.movePointRight(2).longValueExact()
+    }
 
     fun parseTank(text: String): TankInput {
         val trimmed = text.trim()

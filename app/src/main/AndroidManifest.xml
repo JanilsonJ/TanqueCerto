@@ -47,6 +47,11 @@
             android:name=".ui.about.AboutActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ui.trip.TripActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize|stateAlwaysHidden" />
+
         <service
             android:name=".FuelCalculatorAccessibilityService"
             android:exported="true"

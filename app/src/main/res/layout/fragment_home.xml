@@ -476,13 +476,6 @@
                     android:layout_marginTop="@dimen/block_spacing" />
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/resultBudget"
-                    style="@style/Widget.TanqueCerto.Button.Text"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/budget_open" />
-
-                <com.google.android.material.button.MaterialButton
                     android:id="@+id/resultHow"
                     style="@style/Widget.TanqueCerto.Button.Text"
                     android:layout_width="match_parent"
@@ -508,6 +501,27 @@
                 android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 tools:text="Preços lidos hoje, às 8h42, no app Rede Avenida." />
+
+            <com.tanquecerto.app.ui.common.ListCardView
+                android:id="@+id/calcCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/block_spacing">
+
+                <com.tanquecerto.app.ui.common.ListRowView
+                    android:id="@+id/budgetRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowTitle="@string/budget_open"
+                    app:rowTrailing="arrow" />
+
+                <com.tanquecerto.app.ui.common.ListRowView
+                    android:id="@+id/tripRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowTitle="@string/trip_title"
+                    app:rowTrailing="arrow" />
+            </com.tanquecerto.app.ui.common.ListCardView>
 
             <LinearLayout
                 android:id="@+id/widgetCard"

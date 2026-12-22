@@ -52,6 +52,9 @@ object Formatters {
         return number(exact, exact.scale().coerceAtLeast(MIN_CONSUMPTION_DECIMALS))
     }
 
+    /** Valor guardado em centavos. */
+    fun cents(cents: Long): String = CURRENCY + number(BigDecimal.valueOf(cents, MONEY_DECIMALS), MONEY_DECIMALS)
+
     /** "24,4 L". */
     fun liters(liters: Double): String = number(BigDecimal.valueOf(liters), 1) + " L"
 
