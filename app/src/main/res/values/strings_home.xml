@@ -100,4 +100,19 @@
     <string name="switch_car_add">Cadastrar outro carro</string>
     <string name="switch_car_done">%1$s agora está em uso</string>
     <string name="action_undo">Desfazer</string>
+    <string name="how_title">Como calculei</string>
+    <string name="how_prices">Preços</string>
+    <string name="how_price_line">%1$s: %2$s por litro</string>
+    <string name="how_consumption">Consumo usado</string>
+    <string name="how_from_table">%1$s: %2$s km/L, da tabela do Inmetro.</string>
+    <string name="how_typed">%1$s: %2$s km/L, informado por você e usado sem correção.</string>
+    <string name="how_adjusted">%1$s: %2$s km/L, estimados. A tabela do Inmetro traz %3$s km/L com %4$s de etanol na mistura; a do posto tem %5$s.</string>
+    <string name="how_math">A conta</string>
+    <string name="how_formula">Custo por km = preço do litro ÷ km por litro.</string>
+    <string name="how_math_line">%1$s: %2$s ÷ %3$s = %4$s por km</string>
+    <string name="how_tie">Diferença menor que %1$s conta como empate.</string>
+    <string name="how_tank">Valor por tanque</string>
+    <string name="how_tank_informed">É a diferença de custo na distância que um tanque de %1$d litros do mais barato roda. É uma estimativa.</string>
+    <string name="how_tank_default">O tanque não foi informado: usei %1$d litros. É a diferença de custo na distância que um tanque do mais barato roda, e é uma estimativa.</string>
+    <string name="how_rule">Sem carro, comparo só os preços: o etanol está a %1$s do preço da gasolina. Abaixo de cerca de %2$s ele tende a compensar. É a regra dos 70%% ajustada para a gasolina com %3$s de etanol, e é uma estimativa.</string>
 </resources>

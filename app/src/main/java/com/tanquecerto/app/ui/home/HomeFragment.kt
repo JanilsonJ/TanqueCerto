@@ -172,6 +172,7 @@ class HomeFragment : Fragment(), TabScreen {
         views.noReadingState.setOnActionClickListener(compare)
         views.cutoffFix.setOnClickListener { openVehicleForm(rendered?.car?.id, FormStep.CONSUMPTION) }
         views.resultCompare.setOnClickListener { compare() }
+        views.resultHow.setOnClickListener { HowSheet.show(childFragmentManager) }
         views.resultPrimary.setOnClickListener {
             val body = rendered?.body as? HomeBody.Comparing ?: return@setOnClickListener
             when (body.comparison) {
@@ -249,7 +250,7 @@ class HomeFragment : Fragment(), TabScreen {
         }
 
         views.origin.isVisible = state.origin != null
-        views.origin.text = state.origin?.let(::originText)
+        views.origin.text = state.origin?.let { requireContext().originText(it) }
         renderWidgetCard(views, state.widget)
     }
 
@@ -309,6 +310,8 @@ class HomeFragment : Fragment(), TabScreen {
             comparison is Comparison.MissingPrice || comparison is Comparison.MissingConsumption
         views.resultPrimary.isVisible = false
         views.resultCompare.isVisible = comparison !is Comparison.MissingPrice
+        views.resultHow.isVisible = comparison is Comparison.Winner || comparison is Comparison.Tie ||
+            comparison is Comparison.Estimate
         views.fuelRows.removeAllViews()
 
         when (comparison) {
@@ -439,20 +442,6 @@ class HomeFragment : Fragment(), TabScreen {
         row.fuelPrice.text = getString(R.string.home_price_per_liter, Formatters.price(price))
         views.fuelRows.addView(row.root)
         return row
-    }
-
-    private fun originText(origin: ReadingOrigin): String {
-        val moment = when (val moment = origin.moment) {
-            is ReadingMoment.Today -> getString(R.string.home_moment_today, clockText(moment.time))
-            is ReadingMoment.Yesterday -> getString(R.string.home_moment_yesterday, clockText(moment.time))
-            is ReadingMoment.OnDate -> getString(R.string.home_moment_date, dateText(moment))
-        }
-        return when (origin.source) {
-            ReadingSource.TYPED -> getString(R.string.home_origin_typed, moment)
-            ReadingSource.SCREEN -> origin.appName
-                ?.let { getString(R.string.home_origin_read_app, moment, it) }
-                ?: getString(R.string.home_origin_read, moment)
-        }
     }
 
     private fun renderWidgetCard(views: FragmentHomeBinding, card: WidgetCard) {

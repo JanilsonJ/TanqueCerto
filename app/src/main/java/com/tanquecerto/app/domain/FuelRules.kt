@@ -6,14 +6,14 @@ object FuelRules {
     const val TIE_THRESHOLD = 0.01
 
     /** Etanol anidro na gasolina dos ensaios do Inmetro (E22). */
-    private const val TABLE_ETHANOL_SHARE = 0.22
+    const val TABLE_ETHANOL_SHARE = 0.22
 
     /**
      * Etanol anidro na comum e na aditivada vendidas nos postos. 32% é temporário: Resolução CNPE
      * nº 9/2026, 180 dias desde 01/08/2026, prorrogável uma vez. A premium tem 25%, mas o leitor
      * não a distingue da aditivada.
      */
-    private const val PUMP_ETHANOL_SHARE = 0.32
+    const val PUMP_ETHANOL_SHARE = 0.32
 
     // Poder calorífico inferior (kcal/kg) x densidade (kg/L): BEN 2026 da EPE, tabela VIII.9.
     private const val PURE_GASOLINE_KCAL_PER_LITER = 10_400 * 0.742

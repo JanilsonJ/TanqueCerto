@@ -476,6 +476,13 @@
                     android:layout_marginTop="@dimen/block_spacing" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/resultHow"
+                    style="@style/Widget.TanqueCerto.Button.Text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/how_title" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/resultCompare"
                     style="@style/Widget.TanqueCerto.Button.Secondary"
                     android:layout_width="match_parent"

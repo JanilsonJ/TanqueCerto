@@ -1,0 +1,62 @@
+package com.tanquecerto.app.ui.home
+
+import com.tanquecerto.app.domain.Fuel
+import com.tanquecerto.app.domain.FuelComparator
+import com.tanquecerto.app.domain.FuelPrices
+import com.tanquecerto.app.domain.FuelRules
+import com.tanquecerto.app.domain.FuelType
+import com.tanquecerto.app.domain.PricePerLiter
+import com.tanquecerto.app.domain.UsageProfile
+import com.tanquecerto.app.domain.Vehicle
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class HowStateTest {
+    private val prices = FuelPrices(mapOf(Fuel.ETHANOL to PricePerLiter(4090), Fuel.REGULAR to PricePerLiter(6290)))
+    private val typed = Vehicle("a", "Carro", gasolineKmPerLiter = 13.0, ethanolKmPerLiter = 9.0)
+
+    private fun explanation(car: Vehicle?) = explain(FuelComparator.compare(prices, car), car)
+
+    @Test
+    fun typedConsumptionIsUsedAsIsWithDefaultTank() {
+        val result = explanation(typed) as Explanation.ByCar
+
+        assertEquals(
+            listOf(ConsumptionSource.Typed(FuelType.ETHANOL, 9.0), ConsumptionSource.Typed(FuelType.GASOLINE, 13.0)),
+            result.consumption
+        )
+        assertEquals(FuelRules.DEFAULT_TANK_LITERS, result.tankLiters)
+        assertEquals(false, result.tankInformed)
+    }
+
+    @Test
+    fun tableGasolineIsReportedAsAdjusted() {
+        val result = explanation(typed.copy(usage = UsageProfile.CITY, tankLiters = 44)) as Explanation.ByCar
+
+        assertEquals(
+            listOf(
+                ConsumptionSource.Table(FuelType.ETHANOL, 9.0),
+                ConsumptionSource.Adjusted(FuelType.GASOLINE, 13.0, 13.0 * FuelRules.PUMP_GASOLINE_YIELD)
+            ),
+            result.consumption
+        )
+        assertEquals(44, result.tankLiters)
+        assertEquals(true, result.tankInformed)
+    }
+
+    @Test
+    fun withoutCarExplainsTheRule() {
+        val result = explanation(null) as Explanation.ByRule
+
+        assertEquals(4090.0 / 6290.0, result.ratio, 1e-9)
+        assertEquals(FuelRules.ETHANOL_RULE_OF_THUMB, result.limit, 0.0)
+    }
+
+    @Test
+    fun nothingToExplainWithoutBothPrices() {
+        val onlyEthanol = FuelPrices(mapOf(Fuel.ETHANOL to PricePerLiter(4090)))
+
+        assertNull(explain(FuelComparator.compare(onlyEthanol, typed), typed))
+    }
+}
