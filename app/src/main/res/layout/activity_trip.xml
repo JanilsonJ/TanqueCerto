@@ -264,6 +264,40 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/trip_copy" />
+
+                    <LinearLayout
+                        android:id="@+id/tripCars"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/card_padding"
+                        android:background="@drawable/bg_ds_card"
+                        android:orientation="vertical"
+                        android:padding="@dimen/card_padding">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:accessibilityHeading="true"
+                            android:text="@string/trip_cars"
+                            android:textAppearance="@style/TextAppearance.TanqueCerto.Caption.Label"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            tools:targetApi="28" />
+
+                        <LinearLayout
+                            android:id="@+id/tripCarLines"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/block_spacing"
+                            android:orientation="vertical" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/block_spacing"
+                            android:text="@string/trip_cars_caption"
+                            android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>

@@ -45,4 +45,9 @@
     <string name="trip_summary_total">Viagem de carro, total estimado: %1$s</string>
     <string name="trip_summary_line">%1$s: %2$s</string>
     <string name="trip_summary_price">%1$s a %2$s o litro.</string>
+    <string name="trip_cars">Na garagem</string>
+    <string name="trip_cars_caption">A mesma viagem e o mesmo combustível, com o consumo de cada carro.</string>
+    <string name="trip_car_in_use">%1$s (em uso)</string>
+    <string name="trip_car_no_road">sem consumo de estrada</string>
+    <string name="trip_car_no_city">sem consumo de cidade</string>
 </resources>

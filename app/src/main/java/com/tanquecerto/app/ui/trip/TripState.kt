@@ -79,3 +79,17 @@ fun tripState(input: TripInput): TripState {
     }
     return TripState(carKmPerLiter, invalid, cost, split)
 }
+
+/** Total da mesma viagem em um carro; nulo quando falta o consumo dele. */
+data class CarCost(val car: Vehicle, val totalCents: Long?)
+
+/**
+ * A viagem da tela refeita com cada carro da garagem, do mais barato ao mais caro. O consumo digitado
+ * vale só para o carro em uso; quem não tem consumo fica no fim.
+ */
+fun carCosts(input: TripInput, cars: List<Vehicle>): List<CarCost> = cars
+    .map { car ->
+        val typed = input.typedConsumption.takeIf { car.id == input.car.id }.orEmpty()
+        CarCost(car, tripState(input.copy(car = car, typedConsumption = typed)).cost?.totalCents)
+    }
+    .sortedWith(compareBy(nullsLast<Long>()) { it.totalCents })

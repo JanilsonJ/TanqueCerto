@@ -79,4 +79,27 @@ class TripStateTest {
         assertEquals(setOf(TripField.PEOPLE), alone.invalid)
         assertNull(alone.split)
     }
+
+    @Test
+    fun ranksGarageCarsFromCheapestAndKeepsTheOnesWithoutConsumptionLast() {
+        val thirsty = manual.copy(id = "2", gasolineKmPerLiter = 8.0)
+        val economic = manual.copy(id = "3", gasolineKmPerLiter = 15.0)
+        val unknown = manual.copy(id = "4", gasolineKmPerLiter = null)
+
+        val ranking = carCosts(input(), listOf(unknown, thirsty, manual, economic))
+
+        assertEquals(listOf("3", "1", "2", "4"), ranking.map { it.car.id })
+        assertEquals(5_000L, ranking[1].totalCents)
+        assertNull(ranking.last().totalCents)
+    }
+
+    @Test
+    fun typedConsumptionIsOnlyOfTheCarInUse() {
+        val other = manual.copy(id = "2")
+        val typed = input(road = true).copy(typedConsumption = "10")
+
+        val ranking = carCosts(typed, listOf(manual, other))
+
+        assertEquals(listOf(5_000L, null), ranking.map { it.totalCents })
+    }
 }

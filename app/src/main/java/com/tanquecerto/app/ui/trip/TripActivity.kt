@@ -190,21 +190,20 @@ class TripActivity : AppCompatActivity() {
     private fun render() {
         val car = car ?: return
         if (rendering) return
-        val state = tripState(
-            TripInput(
-                car = car,
-                distance = binding.tripDistance.text,
-                roundTrip = binding.tripRoundTrip.isChecked,
-                fuel = fuel,
-                price = binding.tripPrice.text,
-                road = road,
-                typedConsumption = binding.tripConsumption.text,
-                toll = binding.tripToll.text,
-                parking = binding.tripParking.text,
-                people = binding.tripPeople.text,
-                driverPays = binding.tripDriverPays.isChecked
-            )
+        val input = TripInput(
+            car = car,
+            distance = binding.tripDistance.text,
+            roundTrip = binding.tripRoundTrip.isChecked,
+            fuel = fuel,
+            price = binding.tripPrice.text,
+            road = road,
+            typedConsumption = binding.tripConsumption.text,
+            toll = binding.tripToll.text,
+            parking = binding.tripParking.text,
+            people = binding.tripPeople.text,
+            driverPays = binding.tripDriverPays.isChecked
         )
+        val state = tripState(input)
         shown = state
         binding.tripCar.title = car.name
         renderPriceOrigin()
@@ -212,6 +211,7 @@ class TripActivity : AppCompatActivity() {
         renderErrors(state.invalid)
         renderResult(state.cost)
         renderSplit(state.split)
+        renderCars(input, state.cost != null)
     }
 
     private fun renderConsumption(carKmPerLiter: Double?) {
@@ -302,6 +302,21 @@ class TripActivity : AppCompatActivity() {
             getString(R.string.trip_split_sentence, shares),
             getString(R.string.trip_driver_free).takeIf { !binding.tripDriverPays.isChecked }
         ).joinToString(" ")
+    }
+
+    /** Só com total na tela e mais de um carro na garagem. */
+    private fun renderCars(input: TripInput, hasCost: Boolean) {
+        val cars = if (hasCost) vehicles.getVehicles() else emptyList()
+        binding.tripCars.isVisible = cars.size > 1
+        if (cars.size <= 1) return
+        val missing = getString(if (input.road) R.string.trip_car_no_road else R.string.trip_car_no_city)
+        val lines = binding.tripCarLines
+        lines.removeAllViews()
+        carCosts(input, cars).forEach { (car, totalCents) ->
+            val name = if (car.id == input.car.id) getString(R.string.trip_car_in_use, car.name) else car.name
+            val total = totalCents?.let(Formatters::cents) ?: missing
+            addLine(lines, name, total)
+        }
     }
 
     /** O que se manda para quem vai dividir; nulo sem total na tela. */
