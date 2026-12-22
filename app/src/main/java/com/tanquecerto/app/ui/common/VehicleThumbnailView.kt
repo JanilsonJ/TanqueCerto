@@ -16,11 +16,11 @@ import java.util.concurrent.Executors
 import kotlin.math.min
 
 /**
- * Miniatura do carro: a foto, decodificada fora da thread principal no tamanho em que aparece, ou o
- * desenho. É decorativa (o nome do carro fica ao lado) e precisa de largura e altura fixas no layout.
+ * Miniatura do veículo: a foto, decodificada fora da thread principal no tamanho em que aparece, ou o
+ * desenho. É decorativa (o nome dele fica ao lado) e precisa de largura e altura fixas no layout.
  * Com [isCover] é a imagem do cartão grande.
  */
-class CarThumbnailView @JvmOverloads constructor(
+class VehicleThumbnailView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
 ) : AppCompatImageView(context, attrs) {
@@ -28,9 +28,9 @@ class CarThumbnailView @JvmOverloads constructor(
     /** Foto pedida por último; um resultado de outra é descartado. */
     private var photoPath: String? = null
 
-    /** A foto pedida não abriu: o desenho no lugar dela acompanha o carro. */
+    /** A foto pedida não abriu: o desenho no lugar dela acompanha o veículo. */
     private var unreadable = false
-    private var shownCar: Vehicle? = null
+    private var shownVehicle: Vehicle? = null
 
     /**
      * Imagem grande do cartão: o desenho vira a cena na rua, a largura pode ser `match_parent` e o
@@ -50,15 +50,15 @@ class CarThumbnailView @JvmOverloads constructor(
     }
 
     fun show(vehicle: Vehicle) {
-        shownCar = vehicle
+        shownVehicle = vehicle
         val path = vehicle.photoPath
         if (path == null) {
             photoPath = null
-            drawCar(vehicle)
+            drawVehicle(vehicle)
             return
         }
         if (path == photoPath) {
-            if (unreadable) drawCar(vehicle)
+            if (unreadable) drawVehicle(vehicle)
             return
         }
         photoPath = path
@@ -83,20 +83,20 @@ class CarThumbnailView @JvmOverloads constructor(
                 if (photoPath != path) return@post
                 // Foto que não abre: usa o desenho.
                 unreadable = bitmap == null
-                if (bitmap == null) drawCar(requireNotNull(shownCar)) else fadeIn(bitmap)
+                if (bitmap == null) drawVehicle(requireNotNull(shownVehicle)) else fadeIn(bitmap)
             }
         }
     }
 
-    private fun drawCar(vehicle: Vehicle) {
+    private fun drawVehicle(vehicle: Vehicle) {
         background = null
         if (isCover) {
             scaleType = ScaleType.FIT_XY
-            setImageDrawable(CarSceneDrawable(context, vehicle.body, vehicle.color))
-            contentDescription = carDescription(context, vehicle.body, vehicle.color)
+            setImageDrawable(VehicleSceneDrawable(context, vehicle.body, vehicle.color))
+            contentDescription = vehicleDescription(context, vehicle.body, vehicle.color)
         } else {
             scaleType = ScaleType.FIT_CENTER
-            setImageDrawable(CarDrawable(context, vehicle.body, vehicle.color))
+            setImageDrawable(VehicleDrawable(context, vehicle.body, vehicle.color))
         }
     }
 

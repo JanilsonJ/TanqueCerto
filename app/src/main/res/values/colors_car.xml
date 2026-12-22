@@ -20,6 +20,9 @@
     <color name="car_tail_light">#8E1B14</color>
     <color name="car_tire">#1B2426</color>
     <color name="car_hub">#C9D2D3</color>
+    <!-- Peças que só a moto tem. -->
+    <color name="motorcycle_frame">#2F3A3E</color>
+    <color name="motorcycle_metal">#B1BCBE</color>
 
     <color name="car_scene_sky">#CFDDD9</color>
     <color name="car_scene_road">#8D9C9D</color>

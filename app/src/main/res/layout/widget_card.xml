@@ -81,7 +81,7 @@
             android:paddingStart="@dimen/widget_text_inset"
             android:paddingEnd="@dimen/widget_text_inset">
 
-            <com.tanquecerto.app.ui.common.CarThumbnailView
+            <com.tanquecerto.app.ui.common.VehicleThumbnailView
                 android:id="@+id/widgetCarThumbnail"
                 android:layout_width="@dimen/widget_thumbnail_width"
                 android:layout_height="@dimen/widget_thumbnail_height"

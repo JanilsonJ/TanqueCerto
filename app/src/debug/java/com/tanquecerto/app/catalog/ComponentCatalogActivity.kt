@@ -19,11 +19,11 @@ import com.tanquecerto.app.domain.CarColor
 import com.tanquecerto.app.domain.VehicleBody
 import com.tanquecerto.app.ui.common.AppSnackbar
 import com.tanquecerto.app.ui.common.BusyButton
-import com.tanquecerto.app.ui.common.CarDrawable
-import com.tanquecerto.app.ui.common.CarSceneDrawable
 import com.tanquecerto.app.ui.common.SkeletonController
+import com.tanquecerto.app.ui.common.VehicleDrawable
+import com.tanquecerto.app.ui.common.VehicleSceneDrawable
 import com.tanquecerto.app.ui.common.applySystemInsets
-import com.tanquecerto.app.ui.common.carDescription
+import com.tanquecerto.app.ui.common.vehicleDescription
 
 /**
  * Todos os componentes e recursos do design em todos os estados, só na versão de desenvolvimento:
@@ -270,24 +270,29 @@ class ComponentCatalogActivity : AppCompatActivity() {
         val cars = VehicleBody.entries.flatMap { body ->
             CarColor.entries.map { color ->
                 val view = ImageView(this)
-                view.setImageDrawable(CarDrawable(this, body, color))
+                view.setImageDrawable(VehicleDrawable(this, body, color))
                 view.layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, dimen(R.dimen.touch_target) * 2)
-                cell(view, carDescription(this, body, color))
+                cell(view, vehicleDescription(this, body, color))
             }
         }
         addGrid(binding.catalogCars, cars, CAR_COLUMNS)
     }
 
     private fun addScenes() {
-        listOf(VehicleBody.HATCH to CarColor.RED, VehicleBody.PICKUP to CarColor.BLACK, VehicleBody.SEDAN to CarColor.WHITE)
-            .forEach { (body, color) ->
-                val view = View(this)
-                view.background = CarSceneDrawable(this, body, color)
-                view.contentDescription = carDescription(this, body, color)
-                val params = LinearLayout.LayoutParams(MATCH_PARENT, dimen(R.dimen.touch_target) * 3)
-                params.topMargin = dimen(R.dimen.block_spacing)
-                binding.catalogScene.addView(view, params)
-            }
+        listOf(
+            VehicleBody.HATCH to CarColor.RED,
+            VehicleBody.PICKUP to CarColor.BLACK,
+            VehicleBody.STREET to CarColor.WHITE,
+            VehicleBody.SCOOTER to CarColor.BLUE,
+            VehicleBody.TRAIL to CarColor.RED
+        ).forEach { (body, color) ->
+            val view = View(this)
+            view.background = VehicleSceneDrawable(this, body, color)
+            view.contentDescription = vehicleDescription(this, body, color)
+            val params = LinearLayout.LayoutParams(MATCH_PARENT, dimen(R.dimen.touch_target) * 3)
+            params.topMargin = dimen(R.dimen.block_spacing)
+            binding.catalogScene.addView(view, params)
+        }
     }
 
     private fun label(text: CharSequence) = TextView(this).apply {

@@ -21,7 +21,7 @@
         android:layout_marginEnd="@dimen/ds_row_gap"
         android:background="@drawable/garage_block">
 
-        <com.tanquecerto.app.ui.common.CarThumbnailView
+        <com.tanquecerto.app.ui.common.VehicleThumbnailView
             android:id="@+id/thumb"
             android:layout_width="@dimen/garage_thumb_width"
             android:layout_height="@dimen/garage_thumb_height" />

@@ -10,8 +10,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.w3c.dom.Element
 
-/** Os desenhos do app precisam continuar iguais aos do design. */
-class CarShapesTest {
+/** Os desenhos dos carros precisam continuar iguais aos do design. */
+class VehicleShapesTest {
 
     private val design =
         JSONObject(File("src/test/resources/design_tokens.json").readText())
@@ -47,7 +47,8 @@ class CarShapesTest {
 
     @Test
     fun usesTheDesignViewBox() {
-        assertEquals("0 0 ${CAR_VIEWPORT_WIDTH.toInt()} ${CAR_VIEWPORT_HEIGHT.toInt()}", design.getString("viewBox"))
+        val viewBox = "0 0 ${VEHICLE_VIEWPORT_WIDTH.toInt()} ${VEHICLE_VIEWPORT_HEIGHT.toInt()}"
+        assertEquals(viewBox, design.getString("viewBox"))
     }
 
     @Test
@@ -58,7 +59,7 @@ class CarShapesTest {
         assertEquals(carBodies.toSet(), bodyKeys.keys)
         carBodies.forEach { body ->
             val json = bodies.getJSONObject(bodyKeys.getValue(body))
-            val expected = CarShape(
+            val expected = carShape(
                 body = json.getString("carroceria"),
                 windows = json.getString("vidros"),
                 lowerBand = json.getString("faixaInferior"),
@@ -66,6 +67,25 @@ class CarShapesTest {
                 tailLightX = json.getDouble("lanternaX").toFloat()
             )
             assertEquals(body.name, expected, body.shape)
+        }
+    }
+
+    @Test
+    fun everyBodyHasItsOwnDrawing() {
+        assertEquals(VehicleBody.entries.size, VehicleBody.entries.map { it.shape }.distinct().size)
+    }
+
+    /** A sombra da cena é uma só: quem não pisa na mesma linha dos carros flutua ou afunda. */
+    @Test
+    fun everyVehicleStandsOnTheSameGround() {
+        val ground = CarParts.WHEEL_Y + CarParts.WHEEL_RADIUS
+        VehicleBody.entries.forEach { body ->
+            val tires = body.shape.layers.filter { it.part == VehiclePart.TIRE }
+            assertEquals(body.name, 2, tires.size)
+            tires.forEach { tire ->
+                val (_, centerY, radius) = numbers(tire.path)
+                assertEquals(body.name, ground, centerY + radius + (tire.stroke ?: 0f) / 2, GROUND_TOLERANCE)
+            }
         }
     }
 
@@ -106,7 +126,7 @@ class CarShapesTest {
 
         val (outline, darkOutline) = design.getString("contorno").split(";")
         assertEquals(translucent(outline), resources.getValue("car_outline"))
-        assertEquals(numberAfterColor(outline), CarParts.OUTLINE_STROKE)
+        assertEquals(numberAfterColor(outline), OUTLINE_STROKE)
         assertEquals(translucent(darkOutline), resources.getValue("car_outline_dark_theme"))
         assertEquals(numberAfterColor(darkOutline), CarParts.DARK_THEME_OUTLINE_STROKE)
 
@@ -156,6 +176,7 @@ class CarShapesTest {
         }
 
     private companion object {
+        const val GROUND_TOLERANCE = 0.15f
         val HEX = Regex("#[0-9A-Fa-f]{6}")
     }
 }

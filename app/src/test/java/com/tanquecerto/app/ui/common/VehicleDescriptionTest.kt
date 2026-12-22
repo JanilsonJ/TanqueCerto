@@ -6,7 +6,7 @@ import com.tanquecerto.app.domain.VehicleBody
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class CarDescriptionTest {
+class VehicleDescriptionTest {
 
     @Test
     fun colorAgreesWithTheBodyGender() {

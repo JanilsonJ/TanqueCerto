@@ -15,24 +15,24 @@ import kotlin.math.roundToInt
 private const val OPAQUE = 255
 
 /**
- * O carro na rua, para o cartão grande da Garagem e a prévia do cadastro. Ocupa todos os limites,
+ * O veículo na rua, para o cartão grande da Garagem e a prévia do cadastro. Ocupa todos os limites,
  * sem tamanho próprio: a altura e os cantos arredondados são da view que o usa.
  */
-class CarSceneDrawable private constructor(
+class VehicleSceneDrawable private constructor(
     private val backdrop: Drawable,
-    private val car: Drawable
+    private val vehicle: Drawable
 ) : Drawable() {
 
     constructor(context: Context, body: VehicleBody, color: CarColor) : this(
         requireNotNull(AppCompatResources.getDrawable(context, R.drawable.ds_car_scene)).mutate(),
-        CarDrawable(context, body, color)
+        VehicleDrawable(context, body, color)
     )
 
     private var layerAlpha = OPAQUE
     private var filter: ColorFilter? = null
 
     override fun onBoundsChange(bounds: Rect) {
-        val frame = carSceneFrame(bounds.width().toFloat(), bounds.height().toFloat())
+        val frame = vehicleSceneFrame(bounds.width().toFloat(), bounds.height().toFloat())
         val left = bounds.left + frame.left
         val top = bounds.top + frame.top
         fun Drawable.place(x: Float, y: Float, width: Float, height: Float) = setBounds(
@@ -42,9 +42,9 @@ class CarSceneDrawable private constructor(
             (top + (y + height) * frame.scale).roundToInt()
         )
         backdrop.place(-SCENE_BACKDROP_MARGIN, 0f, SCENE_BACKDROP_WIDTH, SCENE_BACKDROP_HEIGHT)
-        car.place(
-            SCENE_CAR_X, SCENE_CAR_Y,
-            CAR_VIEWPORT_WIDTH * SCENE_CAR_SCALE, CAR_VIEWPORT_HEIGHT * SCENE_CAR_SCALE
+        vehicle.place(
+            SCENE_VEHICLE_X, SCENE_VEHICLE_Y,
+            VEHICLE_VIEWPORT_WIDTH * SCENE_VEHICLE_SCALE, VEHICLE_VIEWPORT_HEIGHT * SCENE_VEHICLE_SCALE
         )
     }
 
@@ -61,7 +61,7 @@ class CarSceneDrawable private constructor(
         }
         canvas.clipRect(bounds)
         backdrop.draw(canvas)
-        car.draw(canvas)
+        vehicle.draw(canvas)
         canvas.restoreToCount(checkpoint)
     }
 
@@ -76,7 +76,7 @@ class CarSceneDrawable private constructor(
     override fun setColorFilter(colorFilter: ColorFilter?) {
         filter = colorFilter
         backdrop.colorFilter = colorFilter
-        car.colorFilter = colorFilter
+        vehicle.colorFilter = colorFilter
         invalidateSelf()
     }
 

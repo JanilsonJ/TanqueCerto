@@ -14,7 +14,7 @@
     android:orientation="horizontal"
     android:padding="@dimen/block_spacing">
 
-    <com.tanquecerto.app.ui.common.CarThumbnailView
+    <com.tanquecerto.app.ui.common.VehicleThumbnailView
         android:id="@+id/optionThumb"
         android:layout_width="@dimen/home_sheet_thumb_width"
         android:layout_height="@dimen/home_sheet_thumb_height"

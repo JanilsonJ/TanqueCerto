@@ -22,6 +22,7 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
+import com.google.android.material.R as MaterialR
 import com.google.android.material.color.MaterialColors
 import com.tanquecerto.app.R
 import com.tanquecerto.app.databinding.WidgetCardBinding
@@ -29,15 +30,14 @@ import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelCost
 import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.Vehicle
-import com.tanquecerto.app.ui.common.CarThumbnailView
 import com.tanquecerto.app.ui.common.Formatters
+import com.tanquecerto.app.ui.common.VehicleThumbnailView
 import com.tanquecerto.app.ui.common.fullName
 import com.tanquecerto.app.ui.common.missingConsumptionTitle
 import com.tanquecerto.app.ui.common.missingPriceTitle
 import com.tanquecerto.app.ui.common.shortName
 import com.tanquecerto.app.ui.common.singleFuelNote
 import com.tanquecerto.app.ui.common.singleFuelTitle
-import com.google.android.material.R as MaterialR
 
 /**
  * O cartão de resultado. Desenha um [WidgetState] e avisa os toques; não conhece serviço nem
@@ -337,7 +337,7 @@ class FuelWidgetView @JvmOverloads constructor(
         val rows = binding.widgetCars.resize(state.cars.size, R.layout.widget_car_row)
         rows.zip(state.cars).forEach { (row, car) ->
             val selected = car.id == state.selectedId
-            row.findViewById<CarThumbnailView>(R.id.widgetRowThumbnail).show(car)
+            row.findViewById<VehicleThumbnailView>(R.id.widgetRowThumbnail).show(car)
             row.findViewById<TextView>(R.id.widgetRowName).text = car.name
             row.findViewById<View>(R.id.widgetRowCheck).visibility = if (selected) View.VISIBLE else View.INVISIBLE
             row.isSelected = selected

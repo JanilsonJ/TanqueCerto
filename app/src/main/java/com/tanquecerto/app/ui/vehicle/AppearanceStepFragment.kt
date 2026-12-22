@@ -24,10 +24,10 @@ import com.tanquecerto.app.databinding.VehicleStepAppearanceBinding
 import com.tanquecerto.app.domain.CarColor
 import com.tanquecerto.app.domain.VehicleBody
 import com.tanquecerto.app.domain.VehicleKind
-import com.tanquecerto.app.ui.common.CarSceneDrawable
-import com.tanquecerto.app.ui.common.CarSilhouetteDrawable
+import com.tanquecerto.app.ui.common.VehicleSceneDrawable
+import com.tanquecerto.app.ui.common.VehicleSilhouetteDrawable
 import com.tanquecerto.app.ui.common.SkeletonController
-import com.tanquecerto.app.ui.common.carDescription
+import com.tanquecerto.app.ui.common.vehicleDescription
 import com.tanquecerto.app.ui.common.decodeSampled
 import com.tanquecerto.app.ui.common.nameRes
 import com.tanquecerto.app.ui.common.paintworkRes
@@ -86,7 +86,7 @@ class AppearanceStepFragment : StepFragment() {
         val brand = MaterialColors.getColor(views.bodies, androidx.appcompat.R.attr.colorPrimary)
         VehicleBody.entries.filter { it.kind == VehicleKind.CAR }.forEach { body ->
             val item = VehicleItemBodyBinding.inflate(layoutInflater, views.bodies, false)
-            item.bodyImage.setImageDrawable(CarSilhouetteDrawable(body, brand))
+            item.bodyImage.setImageDrawable(VehicleSilhouetteDrawable(body, brand))
             item.bodyName.setText(body.labelRes)
             makeRadio(item.root)
             item.root.setOnClickListener {
@@ -197,8 +197,8 @@ class AppearanceStepFragment : StepFragment() {
 
     private fun showDrawing(views: VehicleStepAppearanceBinding) {
         val draft = form.draft
-        views.carScene.setImageDrawable(CarSceneDrawable(views.carScene.context, draft.body, draft.color))
-        views.carScene.contentDescription = carDescription(views.carScene.context, draft.body, draft.color)
+        views.carScene.setImageDrawable(VehicleSceneDrawable(views.carScene.context, draft.body, draft.color))
+        views.carScene.contentDescription = vehicleDescription(views.carScene.context, draft.body, draft.color)
     }
 
     private fun showPhoto(views: VehicleStepAppearanceBinding, path: String?) {
@@ -231,7 +231,7 @@ class AppearanceStepFragment : StepFragment() {
     private fun showUnreadable(views: VehicleStepAppearanceBinding) {
         val draft = form.draft
         views.photo.alpha = 1f
-        views.photo.setImageDrawable(CarSceneDrawable(views.photo.context, draft.body, draft.color))
+        views.photo.setImageDrawable(VehicleSceneDrawable(views.photo.context, draft.body, draft.color))
     }
 
     private fun renderSelection(views: VehicleStepAppearanceBinding) {
