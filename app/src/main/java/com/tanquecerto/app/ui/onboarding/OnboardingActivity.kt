@@ -1,5 +1,6 @@
-package com.tanquecerto.app
+package com.tanquecerto.app.ui.onboarding
 
+import com.tanquecerto.app.AccessibilityAccess
 import android.app.Activity
 import android.os.Bundle
 import android.view.View

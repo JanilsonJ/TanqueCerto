@@ -1,5 +1,7 @@
-package com.tanquecerto.app
+package com.tanquecerto.app.ui.apps
 
+import com.tanquecerto.app.FuelCalculatorAccessibilityService
+import com.tanquecerto.app.R
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -18,7 +20,7 @@ import com.tanquecerto.app.databinding.ItemAppSelectionBinding
 import com.tanquecerto.app.ui.common.applySystemInsets
 import java.util.concurrent.Executors
 
-class AppSelectionActivity : Activity() {
+class AppsActivity : Activity() {
     private lateinit var binding: ActivityAppSelectionBinding
     private val executor = Executors.newSingleThreadExecutor()
     private var apps: List<AppItem> = emptyList()

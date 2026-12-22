@@ -8,7 +8,7 @@ import android.view.ViewGroup
 import android.widget.ScrollView
 import androidx.core.view.isVisible
 import com.tanquecerto.app.AccessibilityAccess
-import com.tanquecerto.app.AppSelectionActivity
+import com.tanquecerto.app.ui.apps.AppsActivity
 import com.tanquecerto.app.R
 import com.tanquecerto.app.WidgetStatus
 import com.tanquecerto.app.data.ButtonSide
@@ -38,7 +38,7 @@ class SettingsFragment : LegacyTabFragment() {
         views.widgetRow.trailing = ListRowView.Trailing.SWITCH
         bindWidgetSwitch(views.widgetRow)
         views.selectAppsButton.setOnClickListener {
-            startActivity(Intent(requireContext(), AppSelectionActivity::class.java))
+            startActivity(Intent(requireContext(), AppsActivity::class.java))
         }
         views.toleranceRow.setOnClickListener { PremiumToleranceDialog.show(childFragmentManager) }
         views.positionRow.setOnClickListener { ButtonSideDialog.show(childFragmentManager) }

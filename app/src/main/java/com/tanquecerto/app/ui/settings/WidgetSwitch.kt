@@ -3,7 +3,7 @@ package com.tanquecerto.app.ui.settings
 import android.content.Intent
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.fragment.app.Fragment
-import com.tanquecerto.app.OnboardingActivity
+import com.tanquecerto.app.ui.onboarding.OnboardingActivity
 import com.tanquecerto.app.R
 import com.tanquecerto.app.WidgetStatus
 import com.tanquecerto.app.ui.common.ListRowView
