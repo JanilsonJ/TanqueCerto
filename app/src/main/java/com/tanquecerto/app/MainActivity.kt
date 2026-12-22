@@ -121,7 +121,7 @@ class MainActivity : Activity() {
             } else {
                 itemBinding.itemCarThumb.setImageResource(R.drawable.ic_directions_car)
                 itemBinding.itemCarThumb.setPadding(5, 5, 5, 5)
-                itemBinding.itemCarThumb.imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.textSecondary))
+                itemBinding.itemCarThumb.imageTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.legacy_textSecondary))
             }
 
             itemBinding.root.setOnClickListener {
@@ -214,12 +214,12 @@ class MainActivity : Activity() {
 
         if (ready) {
             binding.serviceStatus.text = "● SERVIÇO ATIVO"
-            binding.serviceStatus.setTextColor(getColor(R.color.primary))
+            binding.serviceStatus.setTextColor(getColor(R.color.legacy_primary))
             binding.serviceStatus.setBackgroundResource(R.drawable.bg_status_pill_active)
             binding.widgetReadyStatus.text = "Widget pronto para uso"
         } else {
             binding.serviceStatus.text = "● INATIVO"
-            binding.serviceStatus.setTextColor(getColor(R.color.secondary))
+            binding.serviceStatus.setTextColor(getColor(R.color.legacy_secondary))
             binding.serviceStatus.setBackgroundResource(R.drawable.bg_status_pill_warning)
             binding.widgetReadyStatus.text = "Ative o widget para usar nos postos"
         }

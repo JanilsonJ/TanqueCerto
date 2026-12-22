@@ -123,7 +123,7 @@ class AppSelectionActivity : Activity() {
         if (filtered.isEmpty()) {
             val empty = TextView(this).apply {
                 text = "Nenhum aplicativo encontrado"
-                setTextColor(getColor(R.color.textSecondary))
+                setTextColor(getColor(R.color.legacy_textSecondary))
                 gravity = Gravity.CENTER
                 setPadding(dp(16), dp(32), dp(16), dp(32))
             }

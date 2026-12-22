@@ -33,7 +33,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="@color/textPrimary"
+                android:textColor="@color/legacy_textPrimary"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -44,7 +44,7 @@
                 android:layout_marginTop="2dp"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="@color/textSecondary"
+                android:textColor="@color/legacy_textSecondary"
                 android:textSize="11sp" />
         </LinearLayout>
 
@@ -57,5 +57,5 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@color/surfaceContainerHigh" />
+        android:background="@color/legacy_surfaceContainerHigh" />
 </LinearLayout>

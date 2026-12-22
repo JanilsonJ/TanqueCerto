@@ -343,10 +343,10 @@ class VehicleFormActivity : Activity() {
         val cutoff = FuelComparator.ethanolCutoff(Vehicle(draftId, "", gasoline, ethanol))
         if (cutoff != null) {
             binding.factorPreview.text = getString(R.string.factor_preview, Formatters.cutoff(cutoff))
-            binding.factorPreview.setTextColor(getColor(R.color.primary))
+            binding.factorPreview.setTextColor(getColor(R.color.legacy_primary))
         } else {
             binding.factorPreview.setText(R.string.factor_missing)
-            binding.factorPreview.setTextColor(getColor(R.color.textSecondary))
+            binding.factorPreview.setTextColor(getColor(R.color.legacy_textSecondary))
         }
     }
 

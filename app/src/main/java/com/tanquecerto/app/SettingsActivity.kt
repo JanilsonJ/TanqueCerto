@@ -64,7 +64,7 @@ class SettingsActivity : Activity() {
 
     private fun renderBadge(badge: TextView, active: Boolean) {
         badge.text = if (active) "Ativo" else "Inativo"
-        badge.setTextColor(getColor(if (active) R.color.primary else R.color.error))
+        badge.setTextColor(getColor(if (active) R.color.legacy_primary else R.color.legacy_error))
         badge.setBackgroundResource(if (active) R.drawable.bg_status_pill_active else R.drawable.bg_status_pill_warning)
     }
 

@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="@color/legacy_background"
     android:orientation="vertical"
     android:paddingHorizontal="18dp"
     android:paddingTop="14dp"
@@ -32,7 +32,7 @@
             android:layout_marginStart="6dp"
             android:layout_weight="1"
             android:text="Apps Monitorados"
-            android:textColor="@color/textPrimary"
+            android:textColor="@color/legacy_textPrimary"
             android:textSize="20sp"
             android:textStyle="bold" />
 
@@ -52,14 +52,14 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="Buscar aplicativo..."
-        app:boxBackgroundColor="@color/surfaceContainer"
+        app:boxBackgroundColor="@color/legacy_surfaceContainer"
         app:boxCornerRadiusBottomEnd="12dp"
         app:boxCornerRadiusBottomStart="12dp"
         app:boxCornerRadiusTopEnd="12dp"
         app:boxCornerRadiusTopStart="12dp"
         app:endIconMode="clear_text"
         app:startIconDrawable="@drawable/ic_search"
-        app:startIconTint="@color/textSecondary">
+        app:startIconTint="@color/legacy_textSecondary">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/searchInput"
@@ -89,9 +89,9 @@
             android:checked="true"
             android:text="Todos"
             android:textColor="@color/toggle_button_text"
-            app:checkedIconTint="@color/onPrimary"
+            app:checkedIconTint="@color/legacy_onPrimary"
             app:chipBackgroundColor="@color/toggle_button_bg"
-            app:chipStrokeColor="@color/outlineVariant" />
+            app:chipStrokeColor="@color/legacy_outlineVariant" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipSelected"
@@ -100,9 +100,9 @@
             android:layout_height="wrap_content"
             android:text="Ativos"
             android:textColor="@color/toggle_button_text"
-            app:checkedIconTint="@color/onPrimary"
+            app:checkedIconTint="@color/legacy_onPrimary"
             app:chipBackgroundColor="@color/toggle_button_bg"
-            app:chipStrokeColor="@color/outlineVariant" />
+            app:chipStrokeColor="@color/legacy_outlineVariant" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipSuggested"
@@ -111,9 +111,9 @@
             android:layout_height="wrap_content"
             android:text="Sugeridos (Postos)"
             android:textColor="@color/toggle_button_text"
-            app:checkedIconTint="@color/onPrimary"
+            app:checkedIconTint="@color/legacy_onPrimary"
             app:chipBackgroundColor="@color/toggle_button_bg"
-            app:chipStrokeColor="@color/outlineVariant" />
+            app:chipStrokeColor="@color/legacy_outlineVariant" />
     </com.google.android.material.chip.ChipGroup>
 
     <!-- Loading Indicator -->
@@ -123,7 +123,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="24dp"
-        android:indeterminateTint="@color/primary" />
+        android:indeterminateTint="@color/legacy_primary" />
 
     <!-- App List -->
     <ScrollView
@@ -146,9 +146,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
-        app:cardBackgroundColor="@color/surfaceContainer"
+        app:cardBackgroundColor="@color/legacy_surfaceContainer"
         app:cardCornerRadius="14dp"
-        app:strokeColor="@color/outlineVariant"
+        app:strokeColor="@color/legacy_outlineVariant"
         app:strokeWidth="1dp">
 
         <TextView
@@ -158,7 +158,7 @@
             android:gravity="center"
             android:paddingHorizontal="14dp"
             android:paddingVertical="12dp"
-            android:textColor="@color/textSecondary"
+            android:textColor="@color/legacy_textSecondary"
             android:textSize="12sp" />
     </com.google.android.material.card.MaterialCardView>
 </LinearLayout>

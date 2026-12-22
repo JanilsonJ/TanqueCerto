@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="@color/legacy_background"
     android:fillViewport="true">
 
     <LinearLayout
@@ -38,7 +38,7 @@
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 android:text="Novo Veículo"
-                android:textColor="@color/textPrimary"
+                android:textColor="@color/legacy_textPrimary"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -72,7 +72,7 @@
                 android:textSize="11sp"
                 app:backgroundTint="@color/toggle_button_bg"
                 app:cornerRadius="10dp"
-                app:strokeColor="@color/outlineVariant" />
+                app:strokeColor="@color/legacy_outlineVariant" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/manualMode"
@@ -85,7 +85,7 @@
                 android:textSize="11sp"
                 app:backgroundTint="@color/toggle_button_bg"
                 app:cornerRadius="10dp"
-                app:strokeColor="@color/outlineVariant" />
+                app:strokeColor="@color/legacy_outlineVariant" />
         </com.google.android.material.button.MaterialButtonToggleGroup>
 
         <!-- PBEV Catalog Panel (2x2 Grid + Perfil de Uso) -->
@@ -103,7 +103,7 @@
                 android:layout_marginBottom="8dp"
                 android:accessibilityLiveRegion="polite"
                 android:text="@string/catalog_loading"
-                android:textColor="@color/textSecondary"
+                android:textColor="@color/legacy_textSecondary"
                 android:textSize="12sp" />
 
             <com.google.android.material.button.MaterialButton
@@ -114,7 +114,7 @@
                 android:layout_marginBottom="8dp"
                 android:text="@string/catalog_retry"
                 android:visibility="gone"
-                app:strokeColor="@color/outlineVariant" />
+                app:strokeColor="@color/legacy_outlineVariant" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -205,7 +205,7 @@
                 android:layout_marginTop="14dp"
                 android:layout_marginBottom="6dp"
                 android:text="Perfil de Uso"
-                android:textColor="@color/textPrimary"
+                android:textColor="@color/legacy_textPrimary"
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
@@ -227,7 +227,7 @@
                     android:textColor="@color/toggle_button_text"
                     android:textSize="12sp"
                     app:backgroundTint="@color/toggle_button_bg"
-                    app:strokeColor="@color/outlineVariant" />
+                    app:strokeColor="@color/legacy_outlineVariant" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/mixedCycle"
@@ -239,7 +239,7 @@
                     android:textColor="@color/toggle_button_text"
                     android:textSize="12sp"
                     app:backgroundTint="@color/toggle_button_bg"
-                    app:strokeColor="@color/outlineVariant" />
+                    app:strokeColor="@color/legacy_outlineVariant" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/roadCycle"
@@ -251,7 +251,7 @@
                     android:textColor="@color/toggle_button_text"
                     android:textSize="12sp"
                     app:backgroundTint="@color/toggle_button_bg"
-                    app:strokeColor="@color/outlineVariant" />
+                    app:strokeColor="@color/legacy_outlineVariant" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
         </LinearLayout>
 
@@ -269,7 +269,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="6dp"
                 android:text="Identificação"
-                android:textColor="@color/textPrimary"
+                android:textColor="@color/legacy_textPrimary"
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
@@ -346,7 +346,7 @@
             android:layout_marginTop="16dp"
             android:layout_marginBottom="6dp"
             android:text="Calibragem de Consumo"
-            android:textColor="@color/textPrimary"
+            android:textColor="@color/legacy_textPrimary"
             android:textSize="13sp"
             android:textStyle="bold" />
 
@@ -412,7 +412,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:textColor="@color/primary"
+            android:textColor="@color/legacy_primary"
             android:textSize="12sp" />
 
         <!-- Photo Preview Card -->
@@ -420,9 +420,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
-            app:cardBackgroundColor="@color/surfaceContainer"
+            app:cardBackgroundColor="@color/legacy_surfaceContainer"
             app:cardCornerRadius="14dp"
-            app:strokeColor="@color/outlineVariant"
+            app:strokeColor="@color/legacy_outlineVariant"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -458,7 +458,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                     android:text="Imagem do veículo:"
-                        android:textColor="@color/textSecondary"
+                        android:textColor="@color/legacy_textSecondary"
                         android:textSize="11sp" />
 
                     <TextView
@@ -469,7 +469,7 @@
                         android:ellipsize="end"
                         android:maxLines="1"
                         android:text="@string/photo_default"
-                        android:textColor="@color/textPrimary"
+                        android:textColor="@color/legacy_textPrimary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -483,7 +483,7 @@
                     android:text="Escolher"
                     android:textSize="12sp"
                     app:cornerRadius="10dp"
-                    app:strokeColor="@color/outlineVariant" />
+                    app:strokeColor="@color/legacy_outlineVariant" />
 
                 <ImageButton
                     android:id="@+id/defaultImageButton"
@@ -521,12 +521,12 @@
             android:layout_height="52dp"
             android:layout_marginTop="16dp"
             android:text="SALVAR VEÍCULO"
-            android:textColor="@color/onPrimary"
+            android:textColor="@color/legacy_onPrimary"
             android:textStyle="bold"
-            app:backgroundTint="@color/primary"
+            app:backgroundTint="@color/legacy_primary"
             app:cornerRadius="14dp"
             app:icon="@drawable/ic_save"
             app:iconGravity="textStart"
-            app:iconTint="@color/onPrimary" />
+            app:iconTint="@color/legacy_onPrimary" />
     </LinearLayout>
 </ScrollView>

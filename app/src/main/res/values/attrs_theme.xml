@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Papéis de cor que o Material não tem. -->
+    <attr name="colorWinner" format="color" />
+    <attr name="colorOnWinner" format="color" />
+    <attr name="colorOnWinnerSoft" format="color" />
+    <attr name="colorAttention" format="color" />
+    <attr name="colorWarning" format="color" />
+    <attr name="colorOnWarning" format="color" />
+    <attr name="colorSuccess" format="color" />
+    <attr name="colorSuccessSoft" format="color" />
+</resources>

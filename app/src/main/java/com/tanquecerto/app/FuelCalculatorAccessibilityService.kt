@@ -297,7 +297,7 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
 
     private fun showResultCard() {
         hideResultCard()
-        val themedContext = ContextThemeWrapper(this, R.style.Theme_TanqueCerto)
+        val themedContext = ContextThemeWrapper(this, R.style.Theme_TanqueCerto_Legacy)
         val view = LayoutInflater.from(themedContext).inflate(R.layout.layout_fuel_result, null)
 
         val manualPanel = view.findViewById<View>(R.id.manualPricesPanel)
@@ -455,7 +455,7 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
             verdict = getString(R.string.verdict_tie),
             title = getString(R.string.card_tie_difference, Formatters.money(comparison.differencePerTank)),
             detail = costLines(comparison.ranking),
-            color = R.color.textPrimary
+            color = R.color.legacy_textPrimary
         )
         is Comparison.Estimate -> CardText(
             verdict = getString(
@@ -477,7 +477,7 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
             ),
             title = getString(R.string.card_missing_price_title),
             detail = getString(R.string.card_missing_price_detail),
-            color = R.color.secondary
+            color = R.color.legacy_secondary
         )
         is Comparison.MissingConsumption -> CardText(
             verdict = getString(
@@ -488,13 +488,13 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
             ),
             title = "",
             detail = getString(R.string.card_missing_consumption_detail),
-            color = R.color.secondary
+            color = R.color.legacy_secondary
         )
         Comparison.NoPrices -> CardText(
             verdict = getString(if (readFailed) R.string.verdict_read_failed else R.string.verdict_no_prices),
             title = "",
             detail = getString(R.string.card_no_prices_detail),
-            color = R.color.secondary
+            color = R.color.legacy_secondary
         )
     }
 
@@ -556,7 +556,7 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
             Comparison.NoPrices -> getString(R.string.badge_no_savings)
         }
         val highlighted = comparison is Comparison.Winner
-        badge.setTextColor(getColor(if (highlighted) R.color.primary else R.color.textSecondary))
+        badge.setTextColor(getColor(if (highlighted) R.color.legacy_primary else R.color.legacy_textSecondary))
         badge.setBackgroundResource(if (highlighted) R.drawable.bg_status_pill_active else R.drawable.bg_vehicle_item)
     }
 
@@ -586,7 +586,7 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
                     is Comparison.Tie,
                     is Comparison.MissingPrice,
                     is Comparison.MissingConsumption,
-                    Comparison.NoPrices -> R.color.textSecondary
+                    Comparison.NoPrices -> R.color.legacy_textSecondary
                 }
             )
         )
@@ -618,8 +618,8 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
     }
 
     private fun colorOf(type: FuelType): Int = when (type) {
-        FuelType.ETHANOL -> R.color.etanolAccent
-        FuelType.GASOLINE -> R.color.gasolinaAccent
+        FuelType.ETHANOL -> R.color.legacy_etanolAccent
+        FuelType.GASOLINE -> R.color.legacy_gasolinaAccent
     }
 
     private fun hideResultCard() {

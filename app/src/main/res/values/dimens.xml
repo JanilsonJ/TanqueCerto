@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="screen_margin">16dp</dimen>
+    <dimen name="block_spacing">12dp</dimen>
+    <dimen name="card_padding">18dp</dimen>
+    <dimen name="radius_card">24dp</dimen>
+    <dimen name="radius_sheet">28dp</dimen>
+    <dimen name="radius_widget">26dp</dimen>
+    <dimen name="radius_control">16dp</dimen>
+    <dimen name="touch_target">48dp</dimen>
+    <dimen name="content_max_width">600dp</dimen>
+</resources>

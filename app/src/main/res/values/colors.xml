@@ -1,14 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="background">#141619</color>
-    <color name="surfaceContainer">#1E2228</color>
-    <color name="surfaceContainerHigh">#282D35</color>
-    <color name="outlineVariant">#374151</color>
-    <color name="primary">#6EE7B7</color>
-    <color name="etanolAccent">#6EE7B7</color>
-    <color name="onPrimary">#064E3B</color>
-    <color name="secondary">#FBBF24</color>
-    <color name="gasolinaAccent">#FBBF24</color>
-    <color name="error">#F87171</color>
-    <color name="textPrimary">#F3F4F6</color>
-    <color name="textSecondary">#9CA3AF</color>
+    <color name="background">#F2F5F4</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_alt">#E6EDEC</color>
+    <color name="text_primary">#10201F</color>
+    <color name="text_secondary">#526367</color>
+    <color name="outline">#D5DEDD</color>
+    <color name="outline_strong">#75868A</color>
+    <color name="brand">#0B5563</color>
+    <color name="on_brand">#FFFFFF</color>
+    <color name="brand_soft">#D2E8EB</color>
+    <color name="on_brand_soft">#083F4A</color>
+    <color name="winner">#0B5563</color>
+    <color name="on_winner">#FFFFFF</color>
+    <color name="on_winner_soft">#CFE5E8</color>
+    <color name="attention">#FFC845</color>
+    <color name="warning">#FFEFD2</color>
+    <color name="on_warning">#6E3E00</color>
+    <color name="error">#B3261E</color>
+    <color name="error_soft">#FBE3E1</color>
+    <color name="success">#17693B</color>
+    <color name="success_soft">#D9F0E1</color>
+    <color name="on_error">#FFFFFF</color>
+    <color name="snackbar_action">#86D3E0</color>
+
+    <!-- Iguais nos dois temas. A cor de combustível sempre vem com a letra. -->
+    <color name="fuel_ethanol">#1B7F47</color>
+    <color name="fuel_regular">#B94F07</color>
+    <color name="fuel_premium">#2A4FB5</color>
+    <color name="on_fuel">#FFFFFF</color>
+    <color name="scrim">#85061012</color>
 </resources>

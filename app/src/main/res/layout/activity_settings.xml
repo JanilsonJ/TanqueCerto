@@ -4,7 +4,7 @@
     android:id="@+id/settingsRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="@color/legacy_background"
     android:fillViewport="true">
 
     <LinearLayout
@@ -29,7 +29,7 @@
                 android:contentDescription="Voltar"
                 android:padding="10dp"
                 android:src="@drawable/ic_arrow_back"
-                app:tint="@color/textPrimary" />
+                app:tint="@color/legacy_textPrimary" />
 
             <ImageView
                 android:layout_width="24dp"
@@ -43,7 +43,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
                 android:text="Ajustes"
-                android:textColor="@color/textPrimary"
+                android:textColor="@color/legacy_textPrimary"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -60,9 +60,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:layout_marginBottom="14dp"
-            app:cardBackgroundColor="@color/surfaceContainer"
+            app:cardBackgroundColor="@color/legacy_surfaceContainer"
             app:cardCornerRadius="16dp"
-            app:strokeColor="@color/outlineVariant"
+            app:strokeColor="@color/legacy_outlineVariant"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -74,13 +74,13 @@
 
                 <TextView style="@style/SettingsSectionTitle" android:text="Permissões do Sistema" />
                 <LinearLayout android:id="@+id/accessibilityRow" style="@style/SettingsRow">
-                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="16dp" android:contentDescription="" android:src="@drawable/ic_settings_accessibility" app:tint="@color/primary" />
+                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="16dp" android:contentDescription="" android:src="@drawable/ic_settings_accessibility" app:tint="@color/legacy_primary" />
                     <LinearLayout style="@style/SettingsRowText">
                         <TextView style="@style/SettingsItemTitle" android:text="Serviço de Acessibilidade" />
                         <TextView style="@style/SettingsItemSubtitle" android:text="Exibe o widget e lê os preços ao tocar" />
                     </LinearLayout>
                     <TextView android:id="@+id/accessibilityBadge" style="@style/SettingsBadge" android:text="Inativo" />
-                    <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_marginStart="10dp" android:contentDescription="" android:src="@drawable/ic_arrow_back" android:rotation="180" app:tint="@color/textSecondary" />
+                    <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_marginStart="10dp" android:contentDescription="" android:src="@drawable/ic_arrow_back" android:rotation="180" app:tint="@color/legacy_textSecondary" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -89,14 +89,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="14dp"
-            app:cardBackgroundColor="@color/surfaceContainer"
+            app:cardBackgroundColor="@color/legacy_surfaceContainer"
             app:cardCornerRadius="16dp"
-            app:strokeColor="@color/outlineVariant"
+            app:strokeColor="@color/legacy_outlineVariant"
             app:strokeWidth="1dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="14dp" android:paddingVertical="8dp">
                 <TextView style="@style/SettingsSectionTitle" android:text="Regras de Cálculo" />
                 <LinearLayout android:id="@+id/toleranceRow" style="@style/SettingsRow">
-                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="16dp" android:contentDescription="" android:src="@drawable/ic_local_fuel" app:tint="@color/primary" />
+                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="16dp" android:contentDescription="" android:src="@drawable/ic_local_fuel" app:tint="@color/legacy_primary" />
                     <LinearLayout style="@style/SettingsRowText">
                         <TextView style="@style/SettingsItemTitle" android:text="@string/settings_premium_title" />
                         <TextView style="@style/SettingsItemSubtitle" android:text="@string/settings_premium_subtitle" />
@@ -110,9 +110,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="14dp"
-            app:cardBackgroundColor="@color/surfaceContainer"
+            app:cardBackgroundColor="@color/legacy_surfaceContainer"
             app:cardCornerRadius="16dp"
-            app:strokeColor="@color/outlineVariant"
+            app:strokeColor="@color/legacy_outlineVariant"
             app:strokeWidth="1dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="14dp" android:paddingVertical="8dp">
                 <TextView style="@style/SettingsSectionTitle" android:text="Comportamento do Widget" />
@@ -123,11 +123,11 @@
                         <TextView style="@style/SettingsItemSubtitle" android:text="Onde o botão flutuante se apoia" />
                     </LinearLayout>
                     <TextView android:id="@+id/positionValue" style="@style/SettingsValue" android:text="Lateral Direita" />
-                    <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_marginStart="4dp" android:contentDescription="" android:src="@drawable/ic_arrow_back" android:rotation="180" app:tint="@color/textSecondary" />
+                    <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_marginStart="4dp" android:contentDescription="" android:src="@drawable/ic_arrow_back" android:rotation="180" app:tint="@color/legacy_textSecondary" />
                 </LinearLayout>
                 <View style="@style/SettingsDivider" />
                 <LinearLayout style="@style/SettingsSwitchRow">
-                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="16dp" android:contentDescription="" android:src="@drawable/ic_settings_timer" app:tint="@color/primary" />
+                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="16dp" android:contentDescription="" android:src="@drawable/ic_settings_timer" app:tint="@color/legacy_primary" />
                     <LinearLayout style="@style/SettingsRowText">
                         <TextView style="@style/SettingsItemTitle" android:text="Recolher automaticamente" />
                         <TextView style="@style/SettingsItemSubtitle" android:text="Minimizar após 15 segundos sem uso" />
@@ -141,7 +141,7 @@
                 </LinearLayout>
                 <View style="@style/SettingsDivider" />
                 <LinearLayout style="@style/SettingsSwitchRow">
-                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="16dp" android:contentDescription="" android:src="@drawable/ic_settings_bug" app:tint="@color/primary" />
+                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="16dp" android:contentDescription="" android:src="@drawable/ic_settings_bug" app:tint="@color/legacy_primary" />
                     <LinearLayout style="@style/SettingsRowText">
                         <TextView style="@style/SettingsItemTitle" android:text="Diagnóstico de Leitura" />
                         <TextView style="@style/SettingsItemSubtitle" android:text="Modo de debug (Logcat) para testes" />
@@ -159,14 +159,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            app:cardBackgroundColor="@color/surfaceContainer"
+            app:cardBackgroundColor="@color/legacy_surfaceContainer"
             app:cardCornerRadius="16dp"
-            app:strokeColor="@color/outlineVariant"
+            app:strokeColor="@color/legacy_outlineVariant"
             app:strokeWidth="1dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="14dp" android:paddingVertical="8dp">
                 <TextView style="@style/SettingsSectionTitle" android:text="Dados e Sobre" />
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="68dp" android:gravity="center_vertical" android:orientation="horizontal">
-                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="16dp" android:contentDescription="" android:src="@drawable/ic_settings_database" app:tint="@color/primary" />
+                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="16dp" android:contentDescription="" android:src="@drawable/ic_settings_database" app:tint="@color/legacy_primary" />
                     <LinearLayout style="@style/SettingsRowText">
                         <TextView style="@style/SettingsItemTitle" android:text="Base de Dados Inmetro (PBEV)" />
                         <TextView style="@style/SettingsItemSubtitle" android:text="Tabela de consumo oficial · 2024" />
@@ -175,12 +175,12 @@
                 </LinearLayout>
                 <View style="@style/SettingsDivider" />
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="68dp" android:gravity="center_vertical" android:orientation="horizontal">
-                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="16dp" android:contentDescription="" android:src="@drawable/ic_help_outline" app:tint="@color/primary" />
+                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="16dp" android:contentDescription="" android:src="@drawable/ic_help_outline" app:tint="@color/legacy_primary" />
                     <LinearLayout style="@style/SettingsRowText">
                         <TextView style="@style/SettingsItemTitle" android:text="Sobre o TanqueCerto" />
                         <TextView style="@style/SettingsItemSubtitle" android:text="Código aberto · Projeto pessoal" />
                     </LinearLayout>
-                    <ImageView android:layout_width="18dp" android:layout_height="18dp" android:contentDescription="" android:src="@drawable/ic_arrow_back" android:rotation="180" app:tint="@color/textSecondary" />
+                    <ImageView android:layout_width="18dp" android:layout_height="18dp" android:contentDescription="" android:src="@drawable/ic_arrow_back" android:rotation="180" app:tint="@color/legacy_textSecondary" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -191,7 +191,7 @@
             android:layout_marginTop="12dp"
             android:gravity="center"
             android:text="TanqueCerto v1.0 · Desenvolvido por Janilson Júnior\nConectado ao Serviço de Acessibilidade"
-            android:textColor="@color/textSecondary"
+            android:textColor="@color/legacy_textSecondary"
             android:textSize="11sp" />
     </LinearLayout>
 </ScrollView>
