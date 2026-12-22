@@ -36,6 +36,10 @@ The repo is named FuelFloat, but the app is TanqueCerto (`com.tanquecerto.app`).
 
 `FuelDomain.kt` must stay free of Android dependencies: the unit tests run on the plain JVM without Robolectric.
 
+### Activation
+
+Accessibility is the only special permission. `OnboardingActivity` holds the disclosure and consent that Google Play requires before opening system settings; keep it in sync with what the service actually does. `AccessibilityAccess.isStalled` covers the state where the toggle is on but the service is not bound.
+
 ### Persistence
 
 The activities and the service share state only through `SharedPreferences`, in two files:
