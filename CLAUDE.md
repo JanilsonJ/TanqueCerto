@@ -10,8 +10,8 @@ The import above covers build/install commands, code style, commit format and pr
 
 ```powershell
 # Single test class / single test method
-.\gradlew.bat testDebugUnitTest --tests "com.tanquecerto.app.FuelCalculatorTest"
-.\gradlew.bat testDebugUnitTest --tests "com.tanquecerto.app.ScreenParserTest.parsesBrazilianCurrencyAndFuelLabels"
+.\gradlew.bat testDebugUnitTest --tests "com.tanquecerto.app.domain.FuelComparatorTest"
+.\gradlew.bat testDebugUnitTest --tests "com.tanquecerto.app.domain.ScreenParserTest.firstRealStation"
 
 # Android lint (no ktlint/detekt configured)
 .\gradlew.bat lintDebug
@@ -28,13 +28,13 @@ The repo is named FuelFloat, but the app is TanqueCerto (`com.tanquecerto.app`).
 
 1. `FuelCalculatorAccessibilityService.onAccessibilityEvent` shows the floating button when the foreground package was selected by the user or starts with `POSTOAKI_PACKAGE_PREFIX` (always monitored, even with nothing selected). Events from the app itself and from enabled keyboards are ignored so that the overlay does not disappear while the user edits prices.
 2. Only a tap on the button walks the accessibility tree. This is a privacy guarantee stated in the README; do not read the screen from event callbacks.
-3. The flattened texts go to `ScreenParser.parse`, which is order-dependent: a fuel label sets the "current" fuel, and later prices without their own label are assigned to it. Prices need exactly two decimal places.
-4. `FuelCalculator.recommend` compares prices using the selected vehicle's consumption, not a fixed 70% rule. Diesel is parsed but never recommended.
-5. The result card renders the recommendation and allows manual price edits and cycling through vehicles.
+3. The flattened texts go to `domain/ScreenParser.parse`, which is order-dependent: each fuel label opens a quote that takes up to two prices (normal and promotional). Prices need two or three decimal places and must be alone in their text apart from price words. The rules are in `docs/redesign/dominio-e-dados.md`.
+4. `domain/FuelComparator.compare` compares cost per km with the selected vehicle's consumption, not a fixed 70% rule (that one is only the estimate shown without a car). Diesel and GNV are discarded by the parser.
+5. The result card renders the recommendation and allows manual price edits and cycling through vehicles. Prices read or typed are saved by `LastReadingStore`; the screen text never is.
 
-`FuelRecommendation.fuel` is a display string that the service also matches on (`"ETANOL COMPENSA"`, `"GASOLINA ADITIVADA"`, ...) to pick the winning price and color, and that the tests assert. Changing the wording requires updating `FuelDomain.kt`, the service's `render()` and the tests together.
+`Comparison` is a sealed type: decide with an exhaustive `when` over it, never by matching display text. The domain carries no screen text; each screen picks its words from `strings.xml` and formats numbers with `ui/common/Formatters`.
 
-`FuelDomain.kt` must stay free of Android dependencies: the unit tests run on the plain JVM without Robolectric.
+The `domain/` package and the pure classes in `data/` must stay free of Android dependencies: the unit tests run on the plain JVM without Robolectric.
 
 ### Activation
 
@@ -42,14 +42,15 @@ Accessibility is the only special permission. `OnboardingActivity` holds the dis
 
 ### Persistence
 
-The activities and the service share state only through `SharedPreferences`, in two files:
+The activities and the service share state only through `SharedPreferences`, in three files:
 
 - `fuel_float_preferences`: monitored packages and vehicles (`VehicleStore`).
 - `tanquecerto_settings`: widget and calculation settings (`SettingsStore`).
+- `tanquecerto_last_reading`: last compared prices, time, app package and source (`LastReadingStore`).
 
-`VehicleStore` stores one vehicle per line as positional `|`-separated fields with URL-encoded text. When adding a field, append it at the end, read it with `getOrNull`, and raise the upper bound of the accepted size range in `decode`; otherwise saved vehicles are silently dropped.
+`VehicleStore` stores one vehicle per line; `VehicleCodec` maps it to positional `|`-separated fields with URL-encoded text. When adding a field, append it at the end and read it with `getOrNull`; reserved positions stay in place. Unreadable lines are preserved on rewrite.
 
-Vehicle photos are copied to `filesDir/vehicle_images` and referenced by `localImagePath`. `imageUrl` is a legacy field kept only for the positional storage format. The app has no `INTERNET` permission and should not regain it without need: accessibility plus network matches the risk profile banking apps block.
+Vehicle photos are copied to `filesDir/vehicle_images` and referenced by `Vehicle.photoPath`. `VehicleStore` deletes a saved photo only after writing; `PhotoDraft` discards photos chosen in the form and never saved. The app has no `INTERNET` permission and should not regain it without need: accessibility plus network matches the risk profile banking apps block.
 
 ### Planned redesign
 
@@ -58,4 +59,4 @@ Vehicle photos are copied to `filesDir/vehicle_images` and referenced by `localI
 ### Further reading
 
 - Before changing the overlay: `docs/overlay-maintenance.md` (themed inflation, view cleanup, node recycling).
-- Before changing `inmetro_veiculos.json`: `docs/inmetro-pbev-data.md` (source and format). `InmetroRepository` silently discards invalid entries, so check that new ones actually load.
+- Before changing `inmetro_veiculos.json`: `docs/inmetro-pbev-data.md` (source and format). `CatalogParser` reports rejected records and `CatalogFileTest` fails on any.

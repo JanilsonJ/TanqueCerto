@@ -2,7 +2,7 @@
 
 Este diretório é o contrato para refazer o TanqueCerto inteiro: regras de cálculo, leitura de preços, dados, design system, telas, widget e documentação. Foi escrito para uma sessão nova, sem acesso à conversa que o originou.
 
-**Situação em 22/12/2026:** planejamento concluído, nenhuma linha do app alterada. O código parte do commit `b060f28`.
+**Situação em 22/12/2026:** execução em andamento; o progresso está marcado em [etapas.md](etapas.md). O planejamento partiu do commit `b060f28`.
 
 ## O que se espera
 

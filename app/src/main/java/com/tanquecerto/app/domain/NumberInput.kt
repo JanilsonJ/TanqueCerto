@@ -1,0 +1,45 @@
+package com.tanquecerto.app.domain
+
+import java.math.BigDecimal
+
+/** Tanque digitado. Vazio é válido (não informado) e precisa ser distinto de inválido. */
+sealed interface TankInput {
+    data object Empty : TankInput
+
+    data class Liters(val value: Int) : TankInput
+
+    data object Invalid : TankInput
+}
+
+/** Leitura do que a pessoa digita. Aceita vírgula ou ponto. */
+object NumberInput {
+    val PRICE_RANGE: ClosedRange<PricePerLiter> = PricePerLiter(1_000)..PricePerLiter(15_000)
+    val CONSUMPTION_RANGE: ClosedRange<Double> = 3.0..30.0
+    val TANK_RANGE: IntRange = 5..250
+
+    // Até três casas: o preço é guardado em milésimos, e uma quarta casa seria perdida em silêncio.
+    private val priceFormat = Regex("\\d+([.,]\\d{0,3})?")
+    private val consumptionFormat = Regex("\\d+([.,]\\d*)?")
+    private val wholeFormat = Regex("\\d+")
+
+    fun parsePrice(text: String): PricePerLiter? {
+        val reais = parseDecimal(text, priceFormat) ?: return null
+        val inRange = reais >= PRICE_RANGE.start.toReais() && reais <= PRICE_RANGE.endInclusive.toReais()
+        return if (inRange) PricePerLiter(reais.movePointRight(3).intValueExact()) else null
+    }
+
+    fun parseConsumption(text: String): Double? =
+        parseDecimal(text, consumptionFormat)?.toDouble()?.takeIf { it in CONSUMPTION_RANGE }
+
+    fun parseTank(text: String): TankInput {
+        val trimmed = text.trim()
+        if (trimmed.isEmpty()) return TankInput.Empty
+        val liters = trimmed.takeIf(wholeFormat::matches)?.toIntOrNull()?.takeIf { it in TANK_RANGE }
+        return liters?.let { TankInput.Liters(it) } ?: TankInput.Invalid
+    }
+
+    private fun parseDecimal(text: String, format: Regex): BigDecimal? =
+        text.trim().takeIf(format::matches)?.replace(',', '.')?.toBigDecimal()
+
+    private fun PricePerLiter.toReais(): BigDecimal = BigDecimal.valueOf(thousandths.toLong(), 3)
+}

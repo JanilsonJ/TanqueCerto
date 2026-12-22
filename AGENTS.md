@@ -15,7 +15,7 @@ Use JDK 17 and an installed Android SDK. Keep machine-specific SDK paths in igno
 
 ## Coding Style & Naming Conventions
 
-Use Kotlin and Android XML views; keep UI in XML layouts and service/platform integration in Kotlin. Follow the existing four-space Kotlin indentation and standard Kotlin naming: `UpperCamelCase` for classes, `lowerCamelCase` for functions and properties, and uppercase constants. Name layouts and resource IDs in `snake_case` and `lowerCamelCase`, respectively. Keep fuel calculation rules in `FuelCalculator` and screen extraction in `ScreenParser` rather than embedding them in view callbacks.
+Use Kotlin and Android XML views; keep UI in XML layouts and service/platform integration in Kotlin. Follow the existing four-space Kotlin indentation and standard Kotlin naming: `UpperCamelCase` for classes, `lowerCamelCase` for functions and properties, and uppercase constants. Name layouts and resource IDs in `snake_case` and `lowerCamelCase`, respectively. Keep fuel calculation rules in `domain/FuelComparator` and screen extraction in `domain/ScreenParser` rather than embedding them in view callbacks.
 
 ## Testing Guidelines
 

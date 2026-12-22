@@ -1,0 +1,133 @@
+package com.tanquecerto.app.data
+
+import android.content.Context
+import android.content.SharedPreferences
+import android.util.Log
+import com.tanquecerto.app.domain.Vehicle
+import java.io.File
+
+/**
+ * Carros cadastrados e o carro em uso. A ordem de gravação é a ordem da lista.
+ *
+ * Só a linha do carro alterado é recodificada. As demais, inclusive as ilegíveis, voltam para o
+ * arquivo como estavam, para que uma falha de leitura nunca vire perda de dados.
+ */
+class VehicleStore(
+    private val preferences: SharedPreferences,
+    private val legacyTankLiters: () -> Int?,
+    private val logFailure: (String) -> Unit = { Log.w(LOG_TAG, it) }
+) {
+    private class Row(val line: String, val vehicle: Vehicle?)
+
+    private val observers = PreferenceObservers(preferences, setOf(KEY_VEHICLES, KEY_SELECTED))
+
+    fun getVehicles(): List<Vehicle> = readRows().mapNotNull { it.vehicle }
+
+    /** Nunca grava: sem seleção válida, o carro em uso é o primeiro. */
+    fun getSelectedVehicle(): Vehicle? = selectedAmong(getVehicles())
+
+    /**
+     * Acrescenta no fim e passa a usar. Repetir o mesmo id não duplica o carro. Como [update] e
+     * [delete], devolve `false` quando a gravação em disco falha.
+     */
+    fun add(vehicle: Vehicle): Boolean {
+        val others = readRows().filterNot { it.vehicle?.id == vehicle.id }
+        return write(others + rowOf(vehicle)) { putString(KEY_SELECTED, vehicle.id) }
+    }
+
+    /** Mantém a posição na lista e o carro em uso. */
+    fun update(vehicle: Vehicle): Boolean {
+        val rows = readRows()
+        val previous = requireNotNull(rows.firstNotNullOfOrNull { row -> row.vehicle?.takeIf { it.id == vehicle.id } }) {
+            "Carro a atualizar não existe"
+        }
+        val updated = rows.map { if (it.vehicle?.id == vehicle.id) rowOf(vehicle) else it }
+        val saved = write(updated)
+        if (saved) deleteIfUnused(previous.photoPath, updated)
+        return saved
+    }
+
+    /** Excluir um carro que já não existe conta como feito. */
+    fun delete(id: String): Boolean {
+        val rows = readRows()
+        val vehicles = rows.mapNotNull { it.vehicle }
+        val removed = vehicles.firstOrNull { it.id == id } ?: return true
+        val wasSelected = selectedAmong(vehicles)?.id == id
+        val remaining = rows.filterNot { it.vehicle?.id == id }
+        val saved = write(remaining) {
+            if (wasSelected) {
+                val substitute = remaining.firstNotNullOfOrNull { it.vehicle }
+                if (substitute == null) remove(KEY_SELECTED) else putString(KEY_SELECTED, substitute.id)
+            }
+        }
+        if (saved) deleteIfUnused(removed.photoPath, remaining)
+        return saved
+    }
+
+    fun select(id: String) {
+        preferences.edit().putString(KEY_SELECTED, id).apply()
+    }
+
+    /** O ouvinte roda na thread principal e pode ser chamado mais de uma vez por alteração. */
+    fun observe(listener: () -> Unit): Subscription = observers.add(listener)
+
+    private fun selectedAmong(vehicles: List<Vehicle>): Vehicle? {
+        val selectedId = preferences.getString(KEY_SELECTED, null)
+        return vehicles.firstOrNull { it.id == selectedId } ?: vehicles.firstOrNull()
+    }
+
+    private fun readRows(): List<Row> {
+        val tank = legacyTankLiters()
+        return preferences.getString(KEY_VEHICLES, null).orEmpty()
+            .split('\n')
+            .filter(String::isNotBlank)
+            .mapIndexed { index, line ->
+                val vehicle = VehicleCodec.decode(line, tank)
+                // O conteúdo fica fora do registro: tem o nome que a pessoa deu ao carro.
+                if (vehicle == null) logFailure("Carro ilegível na linha ${index + 1}; a linha foi preservada")
+                Row(line, vehicle)
+            }
+    }
+
+    private fun rowOf(vehicle: Vehicle) = Row(VehicleCodec.encode(vehicle), vehicle)
+
+    /** Grava de forma síncrona: a foto antiga só pode sumir depois que o carro estiver em disco. */
+    private fun write(rows: List<Row>, changeSelection: SharedPreferences.Editor.() -> Unit = {}): Boolean {
+        val previousVehicles = preferences.getString(KEY_VEHICLES, null)
+        val previousSelection = preferences.getString(KEY_SELECTED, null)
+        val editor = preferences.edit().putString(KEY_VEHICLES, rows.joinToString("\n") { it.line })
+        editor.changeSelection()
+        val saved = editor.commit()
+        if (!saved) {
+            logFailure("Falha ao gravar os carros")
+            // O Android aplica a alteração na memória mesmo quando o disco falha: desfazer mantém
+            // a tela igual ao que está gravado e permite tentar de novo.
+            preferences.edit()
+                .putString(KEY_VEHICLES, previousVehicles)
+                .putString(KEY_SELECTED, previousSelection)
+                .apply()
+        }
+        return saved
+    }
+
+    private fun deleteIfUnused(photoPath: String?, rows: List<Row>) {
+        if (photoPath == null || rows.any { it.vehicle?.photoPath == photoPath }) return
+        val photo = File(photoPath)
+        if (!photo.delete() && photo.exists()) logFailure("Não foi possível apagar a foto de um carro")
+    }
+
+    companion object {
+        private const val PREFERENCES = "fuel_float_preferences"
+        private const val KEY_VEHICLES = "vehicles"
+        private const val KEY_SELECTED = "selected_vehicle"
+        private const val LOG_TAG = "TanqueCerto"
+
+        fun from(context: Context): VehicleStore {
+            val settings = SettingsStore.from(context)
+            return VehicleStore(
+                context.applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE),
+                { settings.legacyTankLiters }
+            )
+        }
+    }
+}

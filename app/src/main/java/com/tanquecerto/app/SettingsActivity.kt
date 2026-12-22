@@ -7,8 +7,11 @@ import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.WindowCompat
-import com.google.android.material.materialswitch.MaterialSwitch
+import com.tanquecerto.app.data.ButtonPosition
+import com.tanquecerto.app.data.ButtonSide
+import com.tanquecerto.app.data.SettingsStore
 import com.tanquecerto.app.databinding.ActivitySettingsBinding
+import com.tanquecerto.app.ui.common.Formatters
 import java.util.Locale
 
 class SettingsActivity : Activity() {
@@ -20,7 +23,7 @@ class SettingsActivity : Activity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        store = SettingsStore(this)
+        store = SettingsStore.from(this)
         applyInsets()
 
         binding.backButton.setOnClickListener { finish() }
@@ -29,7 +32,6 @@ class SettingsActivity : Activity() {
             else startActivity(Intent(this, OnboardingActivity::class.java))
         }
         binding.toleranceRow.setOnClickListener { editTolerance() }
-        binding.tankCapacityRow.setOnClickListener { editTankCapacity() }
         binding.positionRow.setOnClickListener { choosePosition() }
         binding.autoCollapseSwitch.isChecked = store.autoCollapse
         binding.autoCollapseSwitch.setOnCheckedChangeListener { _, checked -> store.autoCollapse = checked }
@@ -67,9 +69,14 @@ class SettingsActivity : Activity() {
     }
 
     private fun renderValues() {
-        binding.toleranceValue.text = String.format(Locale("pt", "BR"), "+ R$ %.2f/L", store.premiumGasolineTolerance)
-        binding.tankCapacityValue.text = "${store.defaultTankCapacity} Litros"
-        binding.positionValue.text = if (store.initialPosition == InitialWidgetPosition.RIGHT) "Lateral Direita" else "Lateral Esquerda"
+        binding.toleranceValue.text =
+            getString(R.string.settings_premium_value, Formatters.money(store.premiumGasolineTolerance))
+        binding.positionValue.setText(labelOf(store.buttonPosition.side))
+    }
+
+    private fun labelOf(side: ButtonSide): Int = when (side) {
+        ButtonSide.LEFT -> R.string.settings_side_left
+        ButtonSide.RIGHT -> R.string.settings_side_right
     }
 
     private fun editTolerance() {
@@ -80,7 +87,7 @@ class SettingsActivity : Activity() {
             hint = "0,15"
         }
         AlertDialog.Builder(this)
-            .setTitle("Tolerância da aditivada (R$/L)")
+            .setTitle(R.string.settings_premium_dialog_title)
             .setView(input)
             .setNegativeButton("Cancelar", null)
             .setPositiveButton("Salvar") { _, _ ->
@@ -94,35 +101,14 @@ class SettingsActivity : Activity() {
             }.show()
     }
 
-    private fun editTankCapacity() {
-        val input = EditText(this).apply {
-            inputType = android.text.InputType.TYPE_CLASS_NUMBER
-            setText(store.defaultTankCapacity.toString())
-            setSelection(text.length)
-            hint = "50"
-        }
-        AlertDialog.Builder(this)
-            .setTitle("Capacidade do tanque (litros)")
-            .setView(input)
-            .setNegativeButton("Cancelar", null)
-            .setPositiveButton("Salvar") { _, _ ->
-                val parsed = input.text.toString().toIntOrNull()
-                if (parsed != null && parsed in 5..250) {
-                    store.defaultTankCapacity = parsed
-                    renderValues()
-                } else {
-                    android.widget.Toast.makeText(this, "Informe uma capacidade entre 5 e 250 litros.", android.widget.Toast.LENGTH_SHORT).show()
-                }
-            }.show()
-    }
-
     private fun choosePosition() {
-        val options = arrayOf("Lateral Direita", "Lateral Esquerda")
-        val selected = if (store.initialPosition == InitialWidgetPosition.RIGHT) 0 else 1
+        val sides = listOf(ButtonSide.RIGHT, ButtonSide.LEFT)
+        val labels = sides.map { getString(labelOf(it)) }.toTypedArray()
         AlertDialog.Builder(this)
-            .setTitle("Posição inicial do widget")
-            .setSingleChoiceItems(options, selected) { dialog, which ->
-                store.initialPosition = if (which == 0) InitialWidgetPosition.RIGHT else InitialWidgetPosition.LEFT
+            .setTitle(R.string.settings_side_dialog_title)
+            .setSingleChoiceItems(labels, sides.indexOf(store.buttonPosition.side)) { dialog, which ->
+                // Escolher o lado descarta a altura: o botão volta ao ponto de partida daquele lado.
+                store.buttonPosition = ButtonPosition(sides[which])
                 renderValues()
                 dialog.dismiss()
             }

@@ -98,19 +98,10 @@
                 <LinearLayout android:id="@+id/toleranceRow" style="@style/SettingsRow">
                     <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="16dp" android:contentDescription="" android:src="@drawable/ic_local_fuel" app:tint="@color/primary" />
                     <LinearLayout style="@style/SettingsRowText">
-                        <TextView style="@style/SettingsItemTitle" android:text="Tolerância Gasolina Aditivada" />
-                        <TextView style="@style/SettingsItemSubtitle" android:text="Diferença limite para sugerir aditivada" />
+                        <TextView style="@style/SettingsItemTitle" android:text="@string/settings_premium_title" />
+                        <TextView style="@style/SettingsItemSubtitle" android:text="@string/settings_premium_subtitle" />
                     </LinearLayout>
-                    <TextView android:id="@+id/toleranceValue" style="@style/SettingsValue" android:text="+ R$ 0,15/L" />
-                </LinearLayout>
-                <View style="@style/SettingsDivider" />
-                <LinearLayout android:id="@+id/tankCapacityRow" style="@style/SettingsRow">
-                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="16dp" android:contentDescription="" android:src="@drawable/ic_settings_tank" app:tint="@color/primary" />
-                    <LinearLayout style="@style/SettingsRowText">
-                        <TextView style="@style/SettingsItemTitle" android:text="Capacidade Padrão do Tanque" />
-                        <TextView style="@style/SettingsItemSubtitle" android:text="Usada na estimativa de economia por tanque" />
-                    </LinearLayout>
-                    <TextView android:id="@+id/tankCapacityValue" style="@style/SettingsValue" android:text="50 Litros" />
+                    <TextView android:id="@+id/toleranceValue" style="@style/SettingsValue" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

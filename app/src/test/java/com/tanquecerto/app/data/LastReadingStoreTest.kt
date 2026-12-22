@@ -1,0 +1,90 @@
+package com.tanquecerto.app.data
+
+import com.tanquecerto.app.domain.Fuel
+import com.tanquecerto.app.domain.FuelPrices
+import com.tanquecerto.app.domain.PricePerLiter
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class LastReadingStoreTest {
+    private val preferences = InMemoryPreferences()
+    private val failures = mutableListOf<String>()
+    private val store = LastReadingStore(preferences, failures::add)
+
+    private val reading = LastReading(
+        prices = FuelPrices(mapOf(Fuel.ETHANOL to PricePerLiter(4090), Fuel.PREMIUM to PricePerLiter(6399))),
+        readAtMillis = 1_766_400_000_000L,
+        appPackage = "com.exemplo.posto",
+        source = ReadingSource.SCREEN
+    )
+
+    @Test
+    fun nothingSavedIsNotAFailure() {
+        assertNull(store.get())
+        assertEquals(emptyList<String>(), failures)
+    }
+
+    @Test
+    fun roundTripsScreenAndTypedReadings() {
+        store.save(reading)
+        assertEquals(reading, LastReadingStore(preferences, failures::add).get())
+
+        val typed = reading.copy(appPackage = null, source = ReadingSource.TYPED)
+        store.save(typed)
+        assertEquals(typed, store.get())
+    }
+
+    @Test
+    fun storesOnlyPricesTimePackageAndSource() {
+        store.save(reading)
+
+        assertEquals(
+            mapOf("last_reading" to "SCREEN|1766400000000|com.exemplo.posto|ETHANOL=4090,PREMIUM=6399"),
+            preferences.all
+        )
+    }
+
+    @Test
+    fun readingWithoutPricesKeepsThePreviousOne() {
+        store.save(reading)
+
+        store.save(reading.copy(prices = FuelPrices(), readAtMillis = 1L))
+
+        assertEquals(reading, store.get())
+    }
+
+    @Test
+    fun corruptedValuesReturnNullAndAreReported() {
+        val corrupted = listOf(
+            "",
+            "lixo",
+            "OUTRA|1||ETHANOL=4090",
+            "SCREEN|ontem||ETHANOL=4090",
+            "SCREEN|1||",
+            "SCREEN|1||DIESEL=6000",
+            "SCREEN|1||ETHANOL=4,09",
+            "SCREEN|1||ETHANOL=0",
+            "SCREEN|1||ETHANOL=4090,REGULAR"
+        )
+
+        corrupted.forEach { value ->
+            preferences.edit().putString("last_reading", value).apply()
+            assertNull(value, store.get())
+        }
+        assertEquals(corrupted.size, failures.size)
+    }
+
+    @Test
+    fun observerHearsNewReadingsUntilCancelled() {
+        var calls = 0
+        val subscription = store.observe { calls++ }
+
+        store.save(reading)
+        assertEquals(1, calls)
+
+        subscription.cancel()
+        store.save(reading.copy(readAtMillis = 2L))
+        assertEquals(1, calls)
+    }
+}

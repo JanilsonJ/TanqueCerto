@@ -1,0 +1,44 @@
+package com.tanquecerto.app.domain
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class NumberInputTest {
+    @Test
+    fun priceAcceptsCommaAndDotWithinRange() {
+        assertEquals(PricePerLiter(4090), NumberInput.parsePrice(" 4,09 "))
+        assertEquals(PricePerLiter(4199), NumberInput.parsePrice("4.199"))
+        assertEquals(PricePerLiter(4000), NumberInput.parsePrice("4,"))
+        assertEquals(PricePerLiter(1000), NumberInput.parsePrice("1"))
+        assertEquals(PricePerLiter(15000), NumberInput.parsePrice("15,00"))
+    }
+
+    @Test
+    fun priceRejectsOutOfRangeAndMalformedText() {
+        val invalid = listOf("", "0,999", "15,001", "4,0999", "-4", "+4", "1e1", "NaN", "4,0,9", "99999999999")
+
+        for (text in invalid) assertNull(text, NumberInput.parsePrice(text))
+    }
+
+    @Test
+    fun consumptionHasItsOwnRange() {
+        assertEquals(13.3, NumberInput.parseConsumption("13,3")!!, 0.0)
+        assertEquals(7.25, NumberInput.parseConsumption(" 7,25 ")!!, 0.0)
+        assertEquals(3.0, NumberInput.parseConsumption("3")!!, 0.0)
+        assertEquals(30.0, NumberInput.parseConsumption("30.0")!!, 0.0)
+        for (text in listOf("", "0", "2,99", "30,01", "NaN", "Infinity", "1e1", "10d")) {
+            assertNull(text, NumberInput.parseConsumption(text))
+        }
+    }
+
+    @Test
+    fun tankDistinguishesEmptyFromInvalid() {
+        assertEquals(TankInput.Empty, NumberInput.parseTank("  "))
+        assertEquals(TankInput.Liters(5), NumberInput.parseTank("5"))
+        assertEquals(TankInput.Liters(250), NumberInput.parseTank(" 250 "))
+        for (text in listOf("4", "251", "44,5", "-44", "+44", "abc", "99999999999")) {
+            assertEquals(text, TankInput.Invalid, NumberInput.parseTank(text))
+        }
+    }
+}

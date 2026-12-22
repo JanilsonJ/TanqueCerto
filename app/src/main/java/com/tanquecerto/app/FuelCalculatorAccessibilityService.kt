@@ -23,7 +23,25 @@ import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
-import java.util.Locale
+import com.tanquecerto.app.data.ButtonSide
+import com.tanquecerto.app.data.LastReading
+import com.tanquecerto.app.data.LastReadingStore
+import com.tanquecerto.app.data.ReadingSource
+import com.tanquecerto.app.data.SettingsStore
+import com.tanquecerto.app.data.VehicleStore
+import com.tanquecerto.app.domain.Comparison
+import com.tanquecerto.app.domain.Fuel
+import com.tanquecerto.app.domain.FuelComparator
+import com.tanquecerto.app.domain.FuelCost
+import com.tanquecerto.app.domain.FuelPrices
+import com.tanquecerto.app.domain.FuelRules
+import com.tanquecerto.app.domain.FuelType
+import com.tanquecerto.app.domain.NumberInput
+import com.tanquecerto.app.domain.PricePerLiter
+import com.tanquecerto.app.domain.ScreenParser
+import com.tanquecerto.app.domain.ScreenReading
+import com.tanquecerto.app.domain.Vehicle
+import com.tanquecerto.app.ui.common.Formatters
 import kotlin.math.abs
 
 class FuelCalculatorAccessibilityService : AccessibilityService() {
@@ -35,11 +53,14 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
     private var temporarilyHidden = false
     private var targetPackages: Set<String> = emptySet()
     private var activePrices = FuelPrices()
+    private var readFailed = false
     private var vehicles: List<Vehicle> = emptyList()
     private var selectedVehicle: Vehicle? = null
     private var resultParams: WindowManager.LayoutParams? = null
     private var activeTargetPackage: String? = null
-    private val settingsStore by lazy { SettingsStore(this) }
+    private val settingsStore by lazy { SettingsStore.from(this) }
+    private val vehicleStore by lazy { VehicleStore.from(this) }
+    private val lastReadingStore by lazy { LastReadingStore.from(this) }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -54,13 +75,13 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
         val elapsed = System.currentTimeMillis() - settingsStore.activationRequestedAt
         if (elapsed !in 0..ACTIVATION_RETURN_WINDOW_MS) return
         settingsStore.activationRequestedAt = 0L
-        Toast.makeText(this, "Widget ativado", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, R.string.widget_enabled, Toast.LENGTH_SHORT).show()
         runCatching {
             startActivity(
                 Intent(this, MainActivity::class.java)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             )
-        }.onFailure { Log.e(TAG, "Falha ao voltar para o app", it) }
+        }.onFailure { Log.e(LOG_TAG, "Falha ao voltar para o app", it) }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -109,7 +130,10 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         ).apply {
-            gravity = Gravity.BOTTOM or if (settingsStore.initialPosition == InitialWidgetPosition.RIGHT) Gravity.END else Gravity.START
+            gravity = Gravity.BOTTOM or when (settingsStore.buttonPosition.side) {
+                ButtonSide.LEFT -> Gravity.START
+                ButtonSide.RIGHT -> Gravity.END
+            }
             x = dp(16)
             y = dp(92)
         }
@@ -153,7 +177,7 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
                         val maxY = (resources.displayMetrics.heightPixels - dp(80)).coerceAtLeast(0)
                         params.x = (startX - dx).coerceIn(0, maxX)
                         params.y = (startY - dy).coerceIn(0, maxY)
-                        runCatching { windowManager.updateViewLayout(view, params) }
+                        updateWindow(view, params)
                     }
                     true
                 }
@@ -169,41 +193,80 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
                 else -> true
             }
         }
-        floatingButton = view
-        runCatching { windowManager.addView(view, params) }
-            .onFailure {
-                floatingButton = null
-                Log.e(TAG, "Falha ao exibir widget", it)
-            }
+        if (addWindow(view, params)) floatingButton = view
     }
 
     private fun hideFloatingButton() {
-        floatingButton?.let { runCatching { windowManager.removeView(it) } }
+        floatingButton?.let(::removeWindow)
         floatingButton = null
     }
 
-    private fun readScreenAndCalculate() {
+    private fun addWindow(view: View, params: WindowManager.LayoutParams): Boolean = try {
+        windowManager.addView(view, params)
+        true
+    } catch (error: RuntimeException) {
+        // O Android recusa a janela quando o serviço está sendo desligado.
+        Log.e(LOG_TAG, "Falha ao exibir janela do widget", error)
+        false
+    }
+
+    private fun updateWindow(view: View, params: WindowManager.LayoutParams) {
         try {
-            val root = targetAppRoot()
-            if (root == null) {
-                showResultCard("Não foi possível ler esta tela. Informe os preços manualmente.")
-                return
-            }
+            windowManager.updateViewLayout(view, params)
+        } catch (error: IllegalArgumentException) {
+            Log.w(LOG_TAG, "Janela do widget já removida", error)
+        }
+    }
+
+    private fun removeWindow(view: View) {
+        try {
+            windowManager.removeView(view)
+        } catch (error: IllegalArgumentException) {
+            Log.w(LOG_TAG, "Janela do widget já removida", error)
+        }
+    }
+
+    /** Único caminho que percorre a árvore de acessibilidade; só roda depois de um toque. */
+    private fun readScreenAndCalculate() {
+        val reading = readScreen()
+        readFailed = reading == null
+        activePrices = reading?.defaultPrices() ?: FuelPrices()
+        if (reading != null && settingsStore.detailedLogging) logPrices(reading)
+        rememberPrices(ReadingSource.SCREEN)
+        showResultCard()
+    }
+
+    /** `null` quando a tela não pôde ser lida. */
+    private fun readScreen(): ScreenReading? = try {
+        targetAppRoot()?.let { root ->
             val texts = mutableListOf<String>()
             try {
                 collectTexts(root, texts)
             } finally {
                 root.recycle()
             }
-            activePrices = ScreenParser.parse(texts)
-            if (settingsStore.detailedLogging) Log.i(TAG, "Preços identificados: ${activePrices.allOptions()}")
-            showResultCard(
-                if (activePrices.isEmpty()) "Não encontrei preços legíveis. Informe manualmente abaixo." else null
-            )
-        } catch (error: Exception) {
-            if (settingsStore.detailedLogging) Log.e(TAG, "Falha ao ler preços da tela", error)
-            showResultCard("A leitura falhou. Informe os preços manualmente abaixo.")
+            ScreenParser.parse(texts)
         }
+    } catch (error: RuntimeException) {
+        // A árvore é de outro app e pode mudar durante a leitura.
+        Log.w(LOG_TAG, "Falha ao ler a tela", error)
+        null
+    }
+
+    private fun logPrices(reading: ScreenReading) {
+        val prices = reading.quotes.entries.joinToString { (fuel, quotes) ->
+            val values = quotes.joinToString("/") { quote ->
+                listOfNotNull(quote.regularPrice, quote.promoPrice)
+                    .joinToString("+", transform = Formatters::priceValue)
+            }
+            "$fuel=$values"
+        }
+        Log.i(PARSER_TAG, "Preços identificados: $prices")
+    }
+
+    /** Guarda só preços, horário, app e origem. Sem nenhum preço, a leitura anterior fica. */
+    private fun rememberPrices(source: ReadingSource) {
+        lastReadingStore.save(LastReading(activePrices, System.currentTimeMillis(), activeTargetPackage, source))
     }
 
     /**
@@ -232,31 +295,30 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
         }
     }
 
-    private fun showResultCard(message: String?) {
+    private fun showResultCard() {
         hideResultCard()
         val themedContext = ContextThemeWrapper(this, R.style.Theme_TanqueCerto)
         val view = LayoutInflater.from(themedContext).inflate(R.layout.layout_fuel_result, null)
 
-        val pricesView = view.findViewById<TextView>(R.id.capturedPrices)
-        val recommendationView = view.findViewById<TextView>(R.id.recommendation)
-        val detailView = view.findViewById<TextView>(R.id.resultDetail)
         val manualPanel = view.findViewById<View>(R.id.manualPricesPanel)
-        val ethanolEdit = view.findViewById<EditText>(R.id.ethanolInput)
-        val regularEdit = view.findViewById<EditText>(R.id.regularInput)
-        val premiumEdit = view.findViewById<EditText>(R.id.premiumInput)
-        val applyButton = view.findViewById<Button>(R.id.applyPricesButton)
+        val inputs = mapOf(
+            Fuel.ETHANOL to view.findViewById<EditText>(R.id.ethanolInput),
+            Fuel.REGULAR to view.findViewById<EditText>(R.id.regularInput),
+            Fuel.PREMIUM to view.findViewById<EditText>(R.id.premiumInput)
+        )
 
-        val store = VehicleStore(this)
-        vehicles = store.getVehicles()
-        selectedVehicle = store.getSelectedVehicle()
+        vehicles = vehicleStore.getVehicles()
+        selectedVehicle = vehicleStore.getSelectedVehicle()
 
         fun populateManualInputs() {
-            ethanolEdit.setText(activePrices.ethanol?.let(::formatInputPrice).orEmpty())
-            regularEdit.setText(activePrices.regular?.let(::formatInputPrice).orEmpty())
-            premiumEdit.setText(activePrices.premium?.let(::formatInputPrice).orEmpty())
+            inputs.forEach { (fuel, input) ->
+                input.setText(activePrices[fuel]?.let(Formatters::priceValue).orEmpty())
+                input.error = null
+            }
         }
         populateManualInputs()
-        if (message != null || activePrices.isEmpty()) {
+        val comparison = FuelComparator.compare(activePrices, selectedVehicle)
+        if (comparison is Comparison.NoPrices || comparison is Comparison.MissingPrice) {
             manualPanel.visibility = View.VISIBLE
         }
 
@@ -268,26 +330,26 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
             moveResultCard(manualPanel.visibility == View.VISIBLE)
         }
 
-        applyButton.setOnClickListener {
-            activePrices = FuelPrices(
-                ethanol = parseConsumption(ethanolEdit.text.toString()),
-                regular = parseConsumption(regularEdit.text.toString()),
-                premium = parseConsumption(premiumEdit.text.toString())
-            )
+        view.findViewById<Button>(R.id.applyPricesButton).setOnClickListener {
+            val typed = readTypedPrices(inputs) ?: return@setOnClickListener
+            activePrices = typed
+            readFailed = false
+            rememberPrices(ReadingSource.TYPED)
             manualPanel.visibility = View.GONE
             moveResultCard(false)
-            render(pricesView, recommendationView, detailView, null)
+            render(view)
         }
 
         view.findViewById<TextView>(R.id.vehicleLabel).setOnClickListener {
             if (vehicles.size < 2) {
-                Toast.makeText(this, "Cadastre mais veículos no TanqueCerto para alternar aqui", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.card_register_more_vehicles, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             val currentIndex = vehicles.indexOfFirst { it.id == selectedVehicle?.id }.coerceAtLeast(0)
-            selectedVehicle = vehicles[(currentIndex + 1) % vehicles.size]
-            selectedVehicle?.let(store::select)
-            render(pricesView, recommendationView, detailView, message)
+            val next = vehicles[(currentIndex + 1) % vehicles.size]
+            selectedVehicle = next
+            vehicleStore.select(next.id)
+            render(view)
         }
 
         val screenWidth = resources.displayMetrics.widthPixels
@@ -305,13 +367,40 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
         }
         resultParams = params
         resultCard = view
-        runCatching { windowManager.addView(view, params) }
-            .onFailure {
-                resultCard = null
-                Log.e(TAG, "Falha ao exibir resultado", it)
-            }
-        render(pricesView, recommendationView, detailView, message)
+        render(view)
+        if (!addWindow(view, params)) {
+            resultCard = null
+            resultParams = null
+            return
+        }
         scheduleAutoCollapse(editing = manualPanel.visibility == View.VISIBLE)
+    }
+
+    /**
+     * Campo vazio significa que o posto não tem o combustível. Um valor inválido mostra o erro no
+     * próprio campo e devolve `null`, sem aplicar nada.
+     */
+    private fun readTypedPrices(inputs: Map<Fuel, EditText>): FuelPrices? {
+        val prices = mutableMapOf<Fuel, PricePerLiter>()
+        var firstInvalid: EditText? = null
+        inputs.forEach { (fuel, input) ->
+            val text = input.text.toString()
+            val price = NumberInput.parsePrice(text)
+            val invalid = price == null && text.isNotBlank()
+            input.error = if (invalid) {
+                getString(
+                    R.string.error_price_range,
+                    Formatters.price(NumberInput.PRICE_RANGE.start),
+                    Formatters.price(NumberInput.PRICE_RANGE.endInclusive)
+                )
+            } else {
+                null
+            }
+            if (invalid && firstInvalid == null) firstInvalid = input
+            if (price != null) prices[fuel] = price
+        }
+        firstInvalid?.requestFocus()
+        return if (firstInvalid == null) FuelPrices(prices) else null
     }
 
     /** O cartão não se recolhe enquanto o usuário está digitando os preços. */
@@ -336,157 +425,210 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
             (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(view.windowToken, 0)
         }
         params.anchorResultCard(editing)
-        runCatching { windowManager.updateViewLayout(view, params) }
+        updateWindow(view, params)
     }
 
-    private fun render(prices: TextView, recommendation: TextView, detail: TextView, message: String?) {
+    /** Palavras e cor do veredito; a decisão vem pronta em [Comparison]. */
+    private class CardText(val verdict: String, val title: String, val detail: String, val color: Int)
+
+    private fun render(card: View) {
         val vehicle = selectedVehicle
-        val result = vehicle?.let { FuelCalculator.recommend(activePrices, it, settingsStore.premiumGasolineTolerance) }
-        val winningPrice = when (result?.fuel) {
-            "ETANOL COMPENSA", "ETANOL" -> activePrices.ethanol
-            "GASOLINA ADITIVADA" -> activePrices.premium ?: activePrices.regular
-            "GASOLINA COMUM" -> activePrices.regular ?: activePrices.premium
-            else -> null
-        }
+        val comparison = FuelComparator.compare(activePrices, vehicle)
+        val text = describe(comparison, vehicle)
 
-        recommendation.text = if (message != null && activePrices.isEmpty()) {
-            "REVISAR PREÇOS"
-        } else {
-            result?.fuel?.takeIf(String::isNotBlank)?.let {
-                "$it${winningPrice?.let { price -> " • ${formatPrice(price)}" }.orEmpty()}"
-            } ?: "Compare os preços"
+        card.findViewById<TextView>(R.id.recommendation).apply {
+            this.text = text.verdict
+            setTextColor(getColor(text.color))
         }
-        recommendation.setTextColor(
-            getColor(
-                when {
-                    message != null && activePrices.isEmpty() -> R.color.secondary
-                    result?.fuel?.contains("ETANOL") == true -> R.color.etanolAccent
-                    else -> R.color.gasolinaAccent
-                }
-            )
-        )
-
-        viewResultTitle(detail, message, result)
-        resultCard?.findViewById<TextView>(R.id.vehicleLabel)?.text =
-            vehicle?.let { "${it.name} ▾" } ?: "Cadastre um veículo ▾"
-        updateComparisonBar(vehicle, prices)
+        card.findViewById<TextView>(R.id.resultTitle).text = text.title
+        card.findViewById<TextView>(R.id.resultDetail).text = text.detail
+        card.findViewById<TextView>(R.id.vehicleLabel).text =
+            vehicle?.let { getString(R.string.card_vehicle, it.name) } ?: getString(R.string.card_no_vehicle)
+        card.findViewById<TextView>(R.id.capturedPrices).text = priceSummary()
+        updateSavingsBadge(card.findViewById(R.id.savingsBadge), comparison)
+        updateComparisonBar(card, comparison, vehicle)
     }
 
-    private fun updateComparisonBar(vehicle: Vehicle?, pricesView: TextView) {
-        val card = resultCard ?: return
-        val cutoffLabel = card.findViewById<TextView>(R.id.cutoffLabel)
-        val ratioLabel = card.findViewById<TextView>(R.id.ratioLabel)
+    private fun describe(comparison: Comparison, vehicle: Vehicle?): CardText = when (comparison) {
+        is Comparison.Winner -> describeWinner(comparison, vehicle)
+        is Comparison.Tie -> CardText(
+            verdict = getString(R.string.verdict_tie),
+            title = getString(R.string.card_tie_difference, Formatters.money(comparison.differencePerTank)),
+            detail = costLines(comparison.ranking),
+            color = R.color.textPrimary
+        )
+        is Comparison.Estimate -> CardText(
+            verdict = getString(
+                when (comparison.likely) {
+                    FuelType.ETHANOL -> R.string.verdict_estimate_ethanol
+                    FuelType.GASOLINE -> R.string.verdict_estimate_gasoline
+                }
+            ),
+            title = getString(R.string.card_estimate_ratio, Formatters.estimateRatio(comparison.ratio)),
+            detail = getString(R.string.card_estimate_detail),
+            color = colorOf(comparison.likely)
+        )
+        is Comparison.MissingPrice -> CardText(
+            verdict = getString(
+                when (comparison.missing) {
+                    FuelType.ETHANOL -> R.string.verdict_missing_ethanol_price
+                    FuelType.GASOLINE -> R.string.verdict_missing_gasoline_price
+                }
+            ),
+            title = getString(R.string.card_missing_price_title),
+            detail = getString(R.string.card_missing_price_detail),
+            color = R.color.secondary
+        )
+        is Comparison.MissingConsumption -> CardText(
+            verdict = getString(
+                when (comparison.missing) {
+                    FuelType.ETHANOL -> R.string.verdict_missing_ethanol_consumption
+                    FuelType.GASOLINE -> R.string.verdict_missing_gasoline_consumption
+                }
+            ),
+            title = "",
+            detail = getString(R.string.card_missing_consumption_detail),
+            color = R.color.secondary
+        )
+        Comparison.NoPrices -> CardText(
+            verdict = getString(if (readFailed) R.string.verdict_read_failed else R.string.verdict_no_prices),
+            title = "",
+            detail = getString(R.string.card_no_prices_detail),
+            color = R.color.secondary
+        )
+    }
+
+    private fun describeWinner(comparison: Comparison.Winner, vehicle: Vehicle?): CardText {
+        val winner = comparison.ranking.first()
+        val verdict = getString(
+            when (winner.fuel) {
+                Fuel.ETHANOL -> R.string.verdict_ethanol
+                Fuel.REGULAR -> R.string.verdict_regular
+                Fuel.PREMIUM -> R.string.verdict_premium
+            },
+            Formatters.price(winner.price)
+        )
+        val tank = vehicle?.tankLiters ?: FuelRules.DEFAULT_TANK_LITERS
+        val surcharge = if (settingsStore.premiumWarningEnabled) {
+            FuelComparator.premiumSurcharge(activePrices, comparison, settingsStore.premiumGasolineTolerance)
+        } else {
+            null
+        }
+        val detail = listOfNotNull(
+            costLines(comparison.ranking),
+            surcharge?.let { getString(R.string.card_premium_surcharge, Formatters.money(it)) }
+        ).joinToString("\n")
+        return CardText(
+            verdict = verdict,
+            title = getString(R.string.card_savings_per_tank, Formatters.money(comparison.savingsPerTank), tank),
+            detail = detail,
+            color = colorOf(winner.fuel.type)
+        )
+    }
+
+    /** Uma linha por combustível, do menor para o maior custo por km. */
+    private fun costLines(ranking: List<FuelCost>): String =
+        ranking.zip(Formatters.costsPerKm(ranking.map { it.costPerKm })).joinToString("\n") { (cost, perKm) ->
+            getString(R.string.card_cost_per_km, getString(nameOf(cost.fuel)), perKm)
+        }
+
+    private fun priceSummary(): String = Fuel.entries
+        .mapNotNull { fuel ->
+            activePrices[fuel]?.let { price ->
+                val label = when (fuel) {
+                    Fuel.ETHANOL -> R.string.card_price_ethanol
+                    Fuel.REGULAR -> R.string.card_price_regular
+                    Fuel.PREMIUM -> R.string.card_price_premium
+                }
+                getString(label, Formatters.price(price))
+            }
+        }
+        .joinToString("  •  ")
+        .ifEmpty { getString(R.string.card_no_price_identified) }
+
+    private fun updateSavingsBadge(badge: TextView, comparison: Comparison) {
+        badge.text = when (comparison) {
+            is Comparison.Winner -> getString(R.string.badge_savings, Formatters.money(comparison.savingsPerTank))
+            is Comparison.Tie -> getString(R.string.badge_no_difference)
+            is Comparison.Estimate,
+            is Comparison.MissingPrice,
+            is Comparison.MissingConsumption,
+            Comparison.NoPrices -> getString(R.string.badge_no_savings)
+        }
+        val highlighted = comparison is Comparison.Winner
+        badge.setTextColor(getColor(if (highlighted) R.color.primary else R.color.textSecondary))
+        badge.setBackgroundResource(if (highlighted) R.drawable.bg_status_pill_active else R.drawable.bg_vehicle_item)
+    }
+
+    private fun updateComparisonBar(card: View, comparison: Comparison, vehicle: Vehicle?) {
+        val cutoff = vehicle?.let(FuelComparator::ethanolCutoff)
+        val ratio = FuelComparator.ethanolRatio(activePrices)
         val marker = card.findViewById<View>(R.id.cutoffMarker)
         val track = card.findViewById<View>(R.id.comparisonTrack)
         val fill = card.findViewById<View>(R.id.comparisonFill)
-        val comparison = card.findViewById<TextView>(R.id.comparisonText)
-        val savings = card.findViewById<TextView>(R.id.savingsBadge)
 
-        val gasoline = activePrices.regular ?: activePrices.premium
-        val ethanolPrice = activePrices.ethanol
-        val cutoff = if (vehicle?.gasolineKmPerLiter != null && vehicle.ethanolKmPerLiter != null && vehicle.gasolineKmPerLiter > 0) {
-            vehicle.ethanolKmPerLiter / vehicle.gasolineKmPerLiter
-        } else null
-        val ratio = if (gasoline != null && gasoline > 0 && ethanolPrice != null) ethanolPrice / gasoline else null
-
-        cutoffLabel.text = cutoff?.let { "Corte: ${formatPercent(it)}" } ?: "Corte: —"
-        ratioLabel.text = ratio?.let { "Atual: ${formatPercent(it)}" } ?: ""
-        comparison.text = if (ratio != null && cutoff != null) {
-            val status = if (ratio <= cutoff) "abaixo" else "acima"
-            "Etanol a ${formatPercent(ratio)} da Gasolina ($status do limite de ${formatPercent(cutoff)})"
-        } else {
-            "Aguardando preços de etanol e gasolina"
+        card.findViewById<TextView>(R.id.cutoffLabel).text =
+            cutoff?.let { getString(R.string.bar_cutoff, Formatters.cutoff(it)) }
+                ?: getString(R.string.bar_cutoff_unknown)
+        card.findViewById<TextView>(R.id.ratioLabel).text =
+            ratio?.let { getString(R.string.bar_ratio, Formatters.cutoff(it)) }.orEmpty()
+        card.findViewById<TextView>(R.id.comparisonText).text = when {
+            ratio == null -> getString(R.string.bar_waiting_prices)
+            cutoff == null -> getString(R.string.bar_ratio_only, Formatters.cutoff(ratio))
+            else -> getString(R.string.bar_ratio_and_cutoff, Formatters.cutoff(ratio), Formatters.cutoff(cutoff))
         }
 
-        if (ratio != null && cutoff != null && gasoline != null && cutoff > ratio) {
-            val savingPerLiter = (cutoff - ratio) * gasoline
-            savings.text = "Economia: ${formatPrice(savingPerLiter)}/L"
-            savings.setTextColor(getColor(R.color.primary))
-            savings.setBackgroundResource(R.drawable.bg_status_pill_active)
-        } else {
-            savings.text = if (ratio != null && cutoff != null) "Sem economia no etanol" else "Economia: —"
-            savings.setTextColor(getColor(R.color.textSecondary))
-            savings.setBackgroundResource(R.drawable.bg_vehicle_item)
-        }
-
-        val barColor = if (ratio != null && cutoff != null && ratio <= cutoff) {
-            getColor(R.color.etanolAccent)
-        } else {
-            getColor(R.color.gasolinaAccent)
-        }
-        fill.setBackgroundColor(barColor)
+        fill.setBackgroundColor(
+            getColor(
+                when (comparison) {
+                    is Comparison.Winner -> colorOf(comparison.ranking.first().fuel.type)
+                    is Comparison.Estimate -> colorOf(comparison.likely)
+                    is Comparison.Tie,
+                    is Comparison.MissingPrice,
+                    is Comparison.MissingConsumption,
+                    Comparison.NoPrices -> R.color.textSecondary
+                }
+            )
+        )
+        marker.visibility = if (cutoff == null) View.GONE else View.VISIBLE
 
         track.post {
             val width = track.width
             if (width > 0) {
-                val start = 0.5
-                val end = 1.0
-                val markerFraction = cutoff?.let { ((it - start) / (end - start)).coerceIn(0.0, 1.0) } ?: 1.0
-                val ratioFraction = ratio?.let { ((it - start) / (end - start)).coerceIn(0.0, 1.0) } ?: 0.0
                 (marker.layoutParams as FrameLayout.LayoutParams).also {
-                    it.leftMargin = (width * markerFraction).toInt().coerceAtMost(width - dp(2))
+                    it.leftMargin = (width * barFraction(cutoff)).toInt().coerceAtMost(width - dp(2))
                     marker.layoutParams = it
                 }
                 (fill.layoutParams as FrameLayout.LayoutParams).also {
-                    it.width = (width * ratioFraction).toInt()
+                    it.width = (width * barFraction(ratio)).toInt()
                     fill.layoutParams = it
                 }
             }
         }
-
-        val badgePrices = buildList {
-            activePrices.ethanol?.let { add("E ${formatPrice(it)}") }
-            activePrices.regular?.let { add("GC ${formatPrice(it)}") }
-            activePrices.premium?.let { add("GA ${formatPrice(it)}") }
-        }
-        pricesView.text = badgePrices.joinToString("  •  ").ifBlank { "Nenhum preço identificado" }
     }
 
-    private fun formatPercent(value: Double) = String.format(Locale("pt", "BR"), "%.1f%%", value * 100)
+    /** Posição na barra, que mostra razões de 50% a 100%. */
+    private fun barFraction(ratio: Double?): Double =
+        if (ratio == null) 0.0 else ((ratio - BAR_START_RATIO) / (BAR_END_RATIO - BAR_START_RATIO)).coerceIn(0.0, 1.0)
 
-    private fun formatInputPrice(value: Double) = String.format(Locale.US, "%.2f", value)
+    private fun nameOf(fuel: Fuel): Int = when (fuel) {
+        Fuel.ETHANOL -> R.string.fuel_ethanol
+        Fuel.REGULAR -> R.string.fuel_regular
+        Fuel.PREMIUM -> R.string.fuel_premium
+    }
 
-    private fun viewResultTitle(detail: TextView, message: String?, result: FuelRecommendation?) {
-        val vehicle = selectedVehicle
-        val titleView = resultCard?.findViewById<TextView>(R.id.resultTitle)
-        if (message != null && activePrices.isEmpty()) {
-            titleView?.text = "Leitura automática incompleta"
-            detail.text = message
-            return
-        }
-        val title = if (result?.fuel == "ETANOL COMPENSA" && vehicle?.gasolineKmPerLiter != null && vehicle.ethanolKmPerLiter != null && vehicle.gasolineKmPerLiter > 0) {
-            val pct = vehicle.ethanolKmPerLiter / vehicle.gasolineKmPerLiter * 100
-            String.format(Locale("pt", "BR"), "%.1f%% da autonomia (corte %s: %.1f%%)", pct, vehicle.name, pct)
-        } else {
-            result?.fuel?.lowercase(Locale("pt", "BR"))?.replaceFirstChar { it.titlecase(Locale("pt", "BR")) }.orEmpty()
-        }
-        titleView?.text = title.ifBlank { "Compare os preços capturados" }
-        val tankSavings = result?.fuel?.let { fuel ->
-            val savingPerLiter = when (fuel) {
-                "ETANOL COMPENSA" -> {
-                    val gasoline = activePrices.regular ?: activePrices.premium
-                    val ethanol = activePrices.ethanol
-                    if (gasoline != null && ethanol != null && vehicle?.gasolineKmPerLiter != null && vehicle.ethanolKmPerLiter != null && vehicle.gasolineKmPerLiter > 0) {
-                        (gasoline * vehicle.ethanolKmPerLiter / vehicle.gasolineKmPerLiter - ethanol).coerceAtLeast(0.0)
-                    } else 0.0
-                }
-                "GASOLINA ADITIVADA" -> ((activePrices.regular ?: 0.0) + settingsStore.premiumGasolineTolerance - (activePrices.premium ?: activePrices.regular ?: 0.0)).coerceAtLeast(0.0)
-                else -> 0.0
-            }
-            if (savingPerLiter > 0) " • Até ${formatPrice(savingPerLiter * settingsStore.defaultTankCapacity)} de economia por tanque de ${settingsStore.defaultTankCapacity} L." else null
-        }.orEmpty()
-        detail.text = (result?.message ?: "Selecione um veículo para estimar a economia.") + tankSavings
+    private fun colorOf(type: FuelType): Int = when (type) {
+        FuelType.ETHANOL -> R.color.etanolAccent
+        FuelType.GASOLINE -> R.color.gasolinaAccent
     }
 
     private fun hideResultCard() {
         resultTimeout?.let(handler::removeCallbacks)
         resultTimeout = null
-        resultCard?.let { runCatching { windowManager.removeView(it) } }
+        resultCard?.let(::removeWindow)
         resultCard = null
         resultParams = null
     }
-
-    private fun formatPrice(value: Double) = String.format(Locale("pt", "BR"), "R$ %.2f", value)
 
     private fun selectedTargetPackages() =
         getSharedPreferences(PREFERENCES, MODE_PRIVATE)
@@ -512,7 +654,12 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
         const val TARGET_PACKAGE_KEY = "target_package_name"
         const val TARGET_PACKAGES_KEY = "target_package_names"
         const val POSTOAKI_PACKAGE_PREFIX = "com.coffeeincode.postoaki."
-        private const val TAG = "FUEL_PARSER"
+
+        /** Só com o registro detalhado ligado, e só com preços. */
+        private const val PARSER_TAG = "FUEL_PARSER"
+        private const val LOG_TAG = "TanqueCerto"
+        private const val BAR_START_RATIO = 0.5
+        private const val BAR_END_RATIO = 1.0
         private const val RESULT_AUTO_COLLAPSE_MS = 15_000L
         private const val ACTIVATION_RETURN_WINDOW_MS = 10 * 60_000L
     }

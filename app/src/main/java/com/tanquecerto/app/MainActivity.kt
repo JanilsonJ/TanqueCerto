@@ -5,19 +5,23 @@ import android.content.Intent
 import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.view.View
+import android.widget.Toast
+import android.content.pm.PackageManager
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import com.tanquecerto.app.data.SettingsStore
+import com.tanquecerto.app.data.VehicleStore
 import com.tanquecerto.app.databinding.ActivityMainBinding
 import com.tanquecerto.app.databinding.ItemGarageVehicleBinding
-import java.util.Locale
-import java.util.concurrent.Executors
+import com.tanquecerto.app.domain.FuelComparator
+import com.tanquecerto.app.domain.Vehicle
+import com.tanquecerto.app.ui.common.Formatters
 
 class MainActivity : Activity() {
     private lateinit var binding: ActivityMainBinding
-    private val images = Executors.newSingleThreadExecutor()
-    private val store by lazy { VehicleStore(this) }
+    private val store by lazy { VehicleStore.from(this) }
 
     private companion object {
         const val SERVICE_RECHECK_MS = 2_000L
@@ -43,7 +47,7 @@ class MainActivity : Activity() {
             else openOnboarding()
         }
 
-        val firstRun = savedInstanceState == null && !SettingsStore(this).onboardingShown
+        val firstRun = savedInstanceState == null && !SettingsStore.from(this).onboardingShown
         if (firstRun && !AccessibilityAccess.isEnabled(this)) openOnboarding()
     }
 
@@ -67,11 +71,6 @@ class MainActivity : Activity() {
         updateSelectedApps()
     }
 
-    override fun onDestroy() {
-        images.shutdownNow()
-        super.onDestroy()
-    }
-
     private fun renderGarage() {
         val cars = store.getVehicles()
         val active = store.getSelectedVehicle()
@@ -84,7 +83,7 @@ class MainActivity : Activity() {
         if (active == null) {
             binding.vehicleTitle.text = "Sua garagem começa aqui"
             binding.vehicleSubtitle.text = "Cadastre um veículo para comparar combustíveis"
-            binding.cutoffBadge.text = "Corte: —"
+            binding.cutoffBadge.setText(R.string.bar_cutoff_unknown)
             binding.inmetroReference.text = ""
             binding.vehicleImage.setImageResource(R.drawable.ic_directions_car)
         } else {
@@ -93,12 +92,12 @@ class MainActivity : Activity() {
                 .filter(String::isNotBlank)
                 .distinct()
                 .joinToString(" • ")
-                .ifBlank { active.consumptionLabel() }
-            val cutoff = cutoffPercent(active)
-            binding.cutoffBadge.text = cutoff?.let {
-                "Corte: ${formatPtPercent(it)} (Etanol compensa)"
-            } ?: "Corte etanol não informado"
-            binding.inmetroReference.text = formatConsumptionSummary(active)
+                .ifBlank { consumptionSummary(active) }
+            binding.cutoffBadge.text = FuelComparator.ethanolCutoff(active)
+                ?.let { getString(R.string.main_cutoff, Formatters.cutoff(it)) }
+                ?: getString(R.string.main_cutoff_unknown)
+            binding.inmetroReference.text =
+                getString(R.string.main_consumption_average, consumptionSummary(active))
             loadVehicleImage(active)
         }
 
@@ -109,12 +108,12 @@ class MainActivity : Activity() {
                 if (isSelected) R.drawable.bg_vehicle_item_selected else R.drawable.bg_vehicle_item
             )
             itemBinding.itemCarName.text = car.name
-            val cutoffText = cutoffPercent(car)?.let { "(${formatPtPercent(it)})" }
-            val gasText = car.gasolineKmPerLiter?.let { "${formatConsumption(it)} km/l (G)" }
+            val cutoffText = FuelComparator.ethanolCutoff(car)?.let { "(${Formatters.cutoff(it)})" }
+            val gasText = car.gasolineKmPerLiter?.let(::gasolineConsumption)
             itemBinding.itemCarMeta.text = listOfNotNull(cutoffText, gasText).joinToString(" • ")
-                .ifBlank { car.consumptionLabel() }
+                .ifBlank { consumptionSummary(car) }
             itemBinding.itemActiveCheck.visibility = if (isSelected) View.VISIBLE else View.GONE
-            val thumbnail = car.localImagePath?.let(BitmapFactory::decodeFile)
+            val thumbnail = car.photoPath?.let(BitmapFactory::decodeFile)
             if (thumbnail != null) {
                 itemBinding.itemCarThumb.setImageBitmap(thumbnail)
                 itemBinding.itemCarThumb.setPadding(0, 0, 0, 0)
@@ -127,53 +126,53 @@ class MainActivity : Activity() {
 
             itemBinding.root.setOnClickListener {
                 if (!isSelected) {
-                    store.select(car)
+                    store.select(car.id)
                     renderGarage()
                 }
             }
-            itemBinding.itemMoreButton.setOnClickListener {
-                val options = if (isSelected) arrayOf("Editar", "Excluir") else arrayOf("Tornar ativo", "Editar", "Excluir")
-                AlertDialog.Builder(this@MainActivity)
-                    .setTitle(car.name)
-                    .setItems(options) { _, which ->
-                        val choice = options[which]
-                        when (choice) {
-                            "Tornar ativo" -> {
-                                store.select(car)
-                                renderGarage()
-                            }
-                            "Editar" -> openForm(car)
-                            "Excluir" -> {
-                                store.deleteVehicle(car.id)
-                                renderGarage()
-                            }
-                        }
-                    }
-                    .show()
-            }
+            itemBinding.itemMoreButton.setOnClickListener { showVehicleOptions(car, isSelected) }
             binding.garageList.addView(itemBinding.root)
         }
     }
 
-    private fun cutoffPercent(car: Vehicle): Double? =
-        if (car.gasolineKmPerLiter != null && car.ethanolKmPerLiter != null && car.gasolineKmPerLiter > 0) {
-            car.ethanolKmPerLiter / car.gasolineKmPerLiter * 100.0
-        } else {
-            null
-        }
-
-    private fun formatPtPercent(value: Double): String =
-        String.format(Locale("pt", "BR"), "%.1f%%", value)
-
-    private fun formatConsumptionSummary(car: Vehicle): String {
-        val g = car.gasolineKmPerLiter?.let { "${formatConsumption(it)} km/l (G)" }
-        val e = car.ethanolKmPerLiter?.let { "${formatConsumption(it)} km/l (E)" }
-        return listOfNotNull(g, e).joinToString(" • ").ifBlank { car.consumptionLabel() }
-            .let { "Média: $it" }
+    private enum class VehicleAction(val label: Int) {
+        SELECT(R.string.vehicle_action_select),
+        EDIT(R.string.vehicle_action_edit),
+        DELETE(R.string.vehicle_action_delete)
     }
 
+    private fun showVehicleOptions(car: Vehicle, isSelected: Boolean) {
+        val actions = VehicleAction.entries.filterNot { isSelected && it == VehicleAction.SELECT }
+        AlertDialog.Builder(this)
+            .setTitle(car.name)
+            .setItems(actions.map { getString(it.label) }.toTypedArray()) { _, which ->
+                when (actions[which]) {
+                    VehicleAction.SELECT -> {
+                        store.select(car.id)
+                        renderGarage()
+                    }
+                    VehicleAction.EDIT -> openForm(car)
+                    VehicleAction.DELETE -> {
+                        if (!store.delete(car.id)) {
+                            Toast.makeText(this, R.string.vehicle_delete_failed, Toast.LENGTH_LONG).show()
+                        }
+                        renderGarage()
+                    }
+                }
+            }
+            .show()
+    }
+
+    private fun gasolineConsumption(kmPerLiter: Double): String =
+        getString(R.string.consumption_gasoline_short, Formatters.consumption(kmPerLiter))
+
+    private fun consumptionSummary(car: Vehicle): String = listOfNotNull(
+        car.gasolineKmPerLiter?.let(::gasolineConsumption),
+        car.ethanolKmPerLiter?.let { getString(R.string.consumption_ethanol_short, Formatters.consumption(it)) }
+    ).joinToString(" • ").ifEmpty { getString(R.string.consumption_missing) }
+
     private fun loadVehicleImage(car: Vehicle) {
-        val bitmap = car.localImagePath?.let(BitmapFactory::decodeFile)
+        val bitmap = car.photoPath?.let(BitmapFactory::decodeFile)
         if (bitmap != null) binding.vehicleImage.setImageBitmap(bitmap)
         else binding.vehicleImage.setImageResource(R.drawable.ic_directions_car)
     }
@@ -191,14 +190,16 @@ class MainActivity : Activity() {
         if (selected.isEmpty()) {
             binding.selectedAppsStatus.text = "Apps Ativos: PostoAki (detecção automática)"
         } else {
-            val names = selected.map { pkg ->
-                runCatching {
-                    val appInfo = packageManager.getApplicationInfo(pkg, 0)
-                    packageManager.getApplicationLabel(appInfo).toString()
-                }.getOrElse { pkg }
-            }.sorted()
+            val names = selected.map(::appName).sorted()
             binding.selectedAppsStatus.text = "Apps Ativos: ${names.joinToString(", ")}"
         }
+    }
+
+    /** O app pode ter sido desinstalado depois de escolhido. */
+    private fun appName(pkg: String): String = try {
+        packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+    } catch (_: PackageManager.NameNotFoundException) {
+        pkg
     }
 
     private fun updateStatuses() {

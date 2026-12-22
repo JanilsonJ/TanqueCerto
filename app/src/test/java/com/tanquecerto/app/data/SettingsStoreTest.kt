@@ -1,0 +1,93 @@
+package com.tanquecerto.app.data
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class SettingsStoreTest {
+    private val preferences = InMemoryPreferences()
+    private val store = SettingsStore(preferences)
+
+    @Test
+    fun hasTheDocumentedDefaults() {
+        assertEquals(0.15, store.premiumGasolineTolerance, 0.0)
+        assertTrue(store.premiumWarningEnabled)
+        assertTrue(store.autoCollapse)
+        assertFalse(store.detailedLogging)
+        assertFalse(store.onboardingShown)
+        assertEquals(0L, store.activationRequestedAt)
+        assertEquals(AppTheme.SYSTEM, store.theme)
+        assertEquals(ButtonPosition(ButtonSide.RIGHT, null), store.buttonPosition)
+        assertNull(store.legacyTankLiters)
+    }
+
+    @Test
+    fun readsValuesSavedByTheCurrentVersion() {
+        preferences.edit()
+            .putFloat("premium_gasoline_tolerance", 0.35f)
+            .putInt("default_tank_capacity", 44)
+            .putString("widget_position", "LEFT")
+            .putBoolean("auto_collapse", false)
+            .putBoolean("detailed_logging", true)
+            .putBoolean("onboarding_shown", true)
+            .putLong("activation_requested_at", 123L)
+            .apply()
+
+        assertEquals(0.35, store.premiumGasolineTolerance, 0.0)
+        assertEquals(44, store.legacyTankLiters)
+        assertEquals(ButtonPosition(ButtonSide.LEFT, null), store.buttonPosition)
+        assertFalse(store.autoCollapse)
+        assertTrue(store.detailedLogging)
+        assertTrue(store.onboardingShown)
+        assertEquals(123L, store.activationRequestedAt)
+    }
+
+    @Test
+    fun savesUnderTheExistingKeys() {
+        store.premiumGasolineTolerance = 0.2
+        store.premiumWarningEnabled = false
+        store.autoCollapse = false
+        store.detailedLogging = true
+        store.onboardingShown = true
+        store.activationRequestedAt = 99L
+        store.theme = AppTheme.DARK
+
+        assertEquals(0.2f, preferences.getFloat("premium_gasoline_tolerance", 0f), 0f)
+        assertFalse(preferences.getBoolean("auto_collapse", true))
+        assertTrue(preferences.getBoolean("detailed_logging", false))
+        assertTrue(preferences.getBoolean("onboarding_shown", false))
+        assertEquals(99L, preferences.getLong("activation_requested_at", 0L))
+        val reopened = SettingsStore(preferences)
+        assertFalse(reopened.premiumWarningEnabled)
+        assertEquals(AppTheme.DARK, reopened.theme)
+    }
+
+    @Test
+    fun remembersTheButtonPosition() {
+        store.buttonPosition = ButtonPosition(ButtonSide.LEFT, 0.25f)
+
+        assertEquals(ButtonPosition(ButtonSide.LEFT, 0.25f), store.buttonPosition)
+        assertEquals("LEFT", preferences.getString("widget_position", null))
+
+        store.buttonPosition = ButtonPosition(ButtonSide.RIGHT, 3f)
+        assertEquals(ButtonPosition(ButtonSide.RIGHT, 1f), store.buttonPosition)
+
+        store.buttonPosition = ButtonPosition(ButtonSide.RIGHT)
+        assertNull(store.buttonPosition.heightFraction)
+    }
+
+    @Test
+    fun observerHearsChangesUntilCancelled() {
+        var calls = 0
+        val subscription = store.observe { calls++ }
+
+        store.theme = AppTheme.LIGHT
+        assertEquals(1, calls)
+
+        subscription.cancel()
+        store.theme = AppTheme.DARK
+        assertEquals(1, calls)
+    }
+}

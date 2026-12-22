@@ -1,0 +1,109 @@
+package com.tanquecerto.app.domain
+
+import java.math.BigDecimal
+import java.math.RoundingMode
+import kotlin.math.roundToInt
+
+/**
+ * Compara os combustíveis pelo custo por km. As decisões nos limites (empate, ordem, 70%) usam
+ * [BigDecimal]: em `Double`, 4,20/7 e 6,00/10 não são iguais.
+ */
+object FuelComparator {
+    private const val THOUSANDTHS_PER_REAL = 1000
+    private const val THOUSANDTHS_PER_CENT = 10
+
+    private val tieRatio = BigDecimal.ONE + BigDecimal.valueOf(FuelRules.TIE_THRESHOLD)
+    private val ruleOfThumb = BigDecimal.valueOf(FuelRules.ETHANOL_RULE_OF_THUMB)
+
+    private class Option(val fuel: Fuel, val price: PricePerLiter, val kmPerLiter: Double) {
+        val costPerKm: Double = price.reais / kmPerLiter
+        private val exactPrice = price.thousandths.toBigDecimal()
+        private val exactKmPerLiter = BigDecimal.valueOf(kmPerLiter)
+
+        /** `preço / consumo` comparado por multiplicação cruzada, sem divisão nem arredondamento. */
+        fun compareCost(other: Option): Int =
+            (exactPrice * other.exactKmPerLiter).compareTo(other.exactPrice * exactKmPerLiter)
+
+        fun isTiedWith(cheaper: Option): Boolean =
+            exactPrice * cheaper.exactKmPerLiter < cheaper.exactPrice * exactKmPerLiter * tieRatio
+    }
+
+    fun compare(prices: FuelPrices, vehicle: Vehicle?): Comparison {
+        if (prices.isEmpty) return Comparison.NoPrices
+        val knownTypes = prices.byFuel.keys.map { it.type }.toSet()
+        FuelType.entries.firstOrNull { it !in knownTypes }
+            ?.let { return Comparison.MissingPrice(it, prices) }
+        if (vehicle == null) return estimate(prices)
+
+        val options = prices.byFuel.map { (fuel, price) ->
+            val kmPerLiter = vehicle.kmPerLiter(fuel.type)
+                ?: return Comparison.MissingConsumption(fuel.type)
+            Option(fuel, price, kmPerLiter)
+        }.sortedWith(Comparator<Option> { a, b -> a.compareCost(b) }.thenBy { it.fuel })
+
+        val winner = options.first()
+        val adversary = options.first { it.fuel.type != winner.fuel.type }
+        val kmPerTank = (vehicle.tankLiters ?: FuelRules.DEFAULT_TANK_LITERS) * winner.kmPerLiter
+        // Custos exatamente iguais podem diferir no último bit do Double e dar "-0,00".
+        fun extraPerTank(option: Option) =
+            ((option.costPerKm - winner.costPerKm) * kmPerTank).coerceAtLeast(0.0)
+
+        val ranking = options.map { FuelCost(it.fuel, it.price, it.costPerKm, extraPerTank(it)) }
+        return if (adversary.isTiedWith(winner)) {
+            Comparison.Tie(ranking, extraPerTank(adversary))
+        } else {
+            Comparison.Winner(ranking, extraPerTank(adversary), adversary.fuel)
+        }
+    }
+
+    /** Consumo no etanol dividido pelo consumo na gasolina. */
+    fun ethanolCutoff(vehicle: Vehicle): Double? {
+        val ethanol = vehicle.kmPerLiter(FuelType.ETHANOL) ?: return null
+        val gasoline = vehicle.kmPerLiter(FuelType.GASOLINE) ?: return null
+        return ethanol / gasoline
+    }
+
+    /** "Vale até": arredonda para baixo ao centavo, porque é um limite. */
+    fun maxEthanolPrice(vehicle: Vehicle, gasoline: PricePerLiter): PricePerLiter? {
+        val ethanolKm = vehicle.kmPerLiter(FuelType.ETHANOL) ?: return null
+        val gasolineKm = vehicle.kmPerLiter(FuelType.GASOLINE) ?: return null
+        val cents = (gasoline.thousandths.toBigDecimal() * BigDecimal.valueOf(ethanolKm)).divide(
+            BigDecimal.valueOf(gasolineKm) * THOUSANDTHS_PER_CENT.toBigDecimal(), 0, RoundingMode.DOWN
+        )
+        return PricePerLiter(cents.intValueExact() * THOUSANDTHS_PER_CENT)
+    }
+
+    /**
+     * Quanto a aditivada custa a mais por litro, em reais, quando a comum venceu e a diferença
+     * cabe na [tolerance]. `null` quando não há o que avisar.
+     */
+    fun premiumSurcharge(prices: FuelPrices, comparison: Comparison, tolerance: Double): Double? {
+        if (comparison !is Comparison.Winner || comparison.ranking.first().fuel != Fuel.REGULAR) return null
+        val regular = prices[Fuel.REGULAR] ?: return null
+        val premium = prices[Fuel.PREMIUM] ?: return null
+        val difference = premium.thousandths - regular.thousandths
+        // A tolerância vem de um Float salvo (0,35 vira 0,3499999): compara em milésimos.
+        val limit = (tolerance * THOUSANDTHS_PER_REAL).roundToInt()
+        return if (difference in 1..limit) PricePerLiter(difference).reais else null
+    }
+
+    /** Preço do etanol dividido pelo da gasolina: a comum ou, sem ela, a aditivada. */
+    fun ethanolRatio(prices: FuelPrices): Double? {
+        val ethanol = prices[Fuel.ETHANOL] ?: return null
+        val gasoline = referenceGasoline(prices) ?: return null
+        return ethanol.reais / gasoline.reais
+    }
+
+    private fun referenceGasoline(prices: FuelPrices): PricePerLiter? =
+        prices[Fuel.REGULAR] ?: prices[Fuel.PREMIUM]
+
+    private fun estimate(prices: FuelPrices): Comparison {
+        val ethanol = prices.byFuel.getValue(Fuel.ETHANOL)
+        val gasoline = requireNotNull(referenceGasoline(prices)) { "Estimativa sem gasolina" }
+        val belowRule = ethanol.thousandths.toBigDecimal() < gasoline.thousandths.toBigDecimal() * ruleOfThumb
+        return Comparison.Estimate(
+            likely = if (belowRule) FuelType.ETHANOL else FuelType.GASOLINE,
+            ratio = ethanol.reais / gasoline.reais
+        )
+    }
+}

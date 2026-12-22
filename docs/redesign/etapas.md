@@ -18,14 +18,14 @@ Marcar os itens aqui conforme forem concluídos, no mesmo commit. É assim que u
 
 Regras e dados, sem mudar o visual. Detalhes em [dominio-e-dados.md](dominio-e-dados.md).
 
-- [ ] Modelos de combustível, preço, leitura e comparação tipada.
-- [ ] `ScreenParser` novo, com uma cotação por aparição e preço normal e promocional.
-- [ ] `FuelComparator`: custo por km, economia por tanque, empate, estimativa.
-- [ ] `VehicleCodec` e `VehicleStore`: campos novos, migração, linha ilegível preservada, salvar separado de selecionar.
-- [ ] `SettingsStore` e `LastReadingStore`. Gravar a última leitura só quando o texto da divulgação já disser isso: **ajustar `OnboardingActivity`, a descrição do serviço e o README no mesmo commit**.
-- [ ] Catálogo corrigido, leitor que aponta rejeitados, busca e detalhes da versão.
-- [ ] A galeria deixa de abrir sozinha.
-- [ ] Serviço e telas atuais adaptados aos tipos novos, sem comparar texto.
+- [x] Modelos de combustível, preço, leitura e comparação tipada.
+- [x] `ScreenParser` novo, com uma cotação por aparição e preço normal e promocional.
+- [x] `FuelComparator`: custo por km, economia por tanque, empate, estimativa.
+- [x] `VehicleCodec` e `VehicleStore`: campos novos, migração, linha ilegível preservada, salvar separado de selecionar.
+- [x] `SettingsStore` e `LastReadingStore`. Gravar a última leitura só quando o texto da divulgação já disser isso: **ajustar `OnboardingActivity`, a descrição do serviço e o README no mesmo commit**.
+- [x] Catálogo corrigido, leitor que aponta rejeitados, busca e detalhes da versão.
+- [x] A galeria deixa de abrir sozinha.
+- [x] Serviço e telas atuais adaptados aos tipos novos, sem comparar texto.
 
 **Pronto quando:** cada linha das tabelas de defeitos tem um teste que falha no código antigo e passa no novo; os textos reais dos dois postos dão o resultado esperado; o exemplo do Onix bate nos centavos; linhas de 6, 11 e 12 campos abrem com os valores certos; editar não troca o carro em uso.
 

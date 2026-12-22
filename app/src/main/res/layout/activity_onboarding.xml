@@ -65,7 +65,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:lineSpacingExtra="3dp"
-            android:text="O TanqueCerto usa o serviço de acessibilidade do Android (AccessibilityService) para:&#10;&#10;• saber qual app está aberto e mostrar o botão flutuante nos apps de posto;&#10;• ler o texto visível na tela do app monitorado, somente quando você toca no botão, para encontrar os preços dos combustíveis.&#10;&#10;O texto lido é processado no próprio aparelho e não é enviado a ninguém."
+            android:text="@string/onboarding_disclosure"
             android:textColor="@color/textPrimary"
             android:textSize="14sp" />
 

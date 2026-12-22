@@ -34,7 +34,7 @@ A acessibilidade é a única permissão especial: o widget é desenhado pelo pr�
 - **Apps de banco:** alguns bloqueiam o acesso quando há um serviço de acessibilidade ativo de app instalado fora da Play Store. Use **Desativar widget** na tela inicial antes de abrir o banco e reative depois.
 - **Proteção Avançada (Android 17):** bloqueia serviços de acessibilidade de apps que não são ferramentas de acessibilidade, caso deste.
 
-A leitura de tela acontece somente após o toque no widget. O app mantém os dados no aparelho e não declara a permissão de internet. Para diagnóstico local use `adb logcat -s FUEL_PARSER`.
+A leitura de tela acontece somente após o toque no widget. Os últimos preços lidos ou digitados ficam salvos só no celular, com o horário e o app em que foram obtidos; o restante do texto da tela não é guardado. O app mantém os dados no aparelho e não declara a permissão de internet. Para diagnóstico local use `adb logcat -s FUEL_PARSER`.
 
 ## Arquitetura
 
@@ -43,9 +43,10 @@ O projeto é um único módulo Android, organizado por responsabilidades dentro 
 - `MainActivity`: coordena a tela e a seleção de apps/veículos.
 - `OnboardingActivity` e `AccessibilityAccess`: divulgação, consentimento, ativação e estado do serviço.
 - `FuelCalculatorAccessibilityService`: integra eventos de acessibilidade e gerencia as sobreposições.
-- `FuelDomain`: modelos, validação de consumo, parser de texto e regra de recomendação sem dependências Android.
-- `VehicleStore`: persistência local de veículos usando `SharedPreferences`.
-- `InmetroRepository` e `VehicleData`: leitura e consulta do catálogo PBEV incluído em `assets`.
+- `domain/`: modelos, leitor de preços, comparação tipada e validação do que é digitado, sem dependências Android.
+- `data/`: carros (`VehicleStore`, `VehicleCodec`), ajustes, última leitura e fotos.
+- `data/catalog/`: leitura e busca no catálogo PBEV incluído em `assets`.
+- `ui/common/Formatters`: números no formato pt-BR.
 - `res/layout`, `res/drawable` e `res/values`: apresentação e recursos Android.
 - `app/src/test`: testes JVM das regras de cálculo e parsing.
 

@@ -4,6 +4,7 @@ import android.app.Activity
 import android.os.Bundle
 import android.view.View
 import androidx.core.view.WindowCompat
+import com.tanquecerto.app.data.SettingsStore
 import com.tanquecerto.app.databinding.ActivityOnboardingBinding
 
 /**
@@ -12,7 +13,7 @@ import com.tanquecerto.app.databinding.ActivityOnboardingBinding
  */
 class OnboardingActivity : Activity() {
     private lateinit var binding: ActivityOnboardingBinding
-    private val settingsStore by lazy { SettingsStore(this) }
+    private val settingsStore by lazy { SettingsStore.from(this) }
     private var wentToSettings = false
 
     override fun onCreate(savedInstanceState: Bundle?) {

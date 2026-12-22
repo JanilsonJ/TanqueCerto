@@ -1,10 +1,102 @@
 <resources>
     <string name="app_name">TanqueCerto</string>
-    <string name="accessibility_description">Mostra o botão flutuante nos apps de posto escolhidos e lê os preços visíveis somente quando você toca nele. O texto lido não sai do aparelho.</string>
+    <string name="accessibility_description">Mostra o botão flutuante nos apps de posto escolhidos e lê os preços visíveis somente quando você toca nele. O texto lido não sai do aparelho, e os últimos preços lidos ficam salvos só nele.</string>
     <string name="accessibility_summary">Botão flutuante que compara preços de combustível</string>
     <string name="accessibility_service_name">TanqueCerto — leitura de preços</string>
-    <string name="select_brand">Selecione a marca</string>
-    <string name="select_model">Selecione o modelo</string>
-    <string name="select_year">Selecione o ano</string>
-    <string name="select_version">Selecione versão / motorização</string>
+    <string name="widget_enabled">Widget ativado</string>
+
+    <!-- Divulgação do uso de acessibilidade -->
+    <string name="onboarding_disclosure">O TanqueCerto usa o serviço de acessibilidade do Android (AccessibilityService) para:\n\n• saber qual app está aberto e mostrar o botão flutuante nos apps de posto;\n• ler o texto visível na tela do app monitorado, somente quando você toca no botão, para encontrar os preços dos combustíveis.\n\nNada sai do celular: o texto lido é processado aqui e o app não tem permissão de internet. Os últimos preços lidos ou digitados ficam salvos só neste celular, com o horário e o app em que foram obtidos. O restante do texto da tela não é guardado.</string>
+
+    <!-- Combustíveis -->
+    <string name="fuel_ethanol">Etanol</string>
+    <string name="fuel_regular">Gasolina comum</string>
+    <string name="fuel_premium">Gasolina aditivada</string>
+
+    <!-- Cartão de resultado -->
+    <string name="verdict_ethanol">Etanol compensa • %1$s</string>
+    <string name="verdict_regular">Gasolina compensa • %1$s</string>
+    <string name="verdict_premium">Aditivada compensa • %1$s</string>
+    <string name="verdict_tie">Dá quase na mesma</string>
+    <string name="verdict_estimate_ethanol">Etanol tende a compensar</string>
+    <string name="verdict_estimate_gasoline">Gasolina tende a compensar</string>
+    <string name="verdict_missing_ethanol_price">Falta o preço do etanol</string>
+    <string name="verdict_missing_gasoline_price">Falta o preço da gasolina</string>
+    <string name="verdict_missing_ethanol_consumption">Falta o consumo do etanol neste carro</string>
+    <string name="verdict_missing_gasoline_consumption">Falta o consumo da gasolina neste carro</string>
+    <string name="verdict_no_prices">Não há preços aqui</string>
+    <string name="verdict_read_failed">Não consegui ler esta tela</string>
+    <string name="card_savings_per_tank">%1$s a menos por tanque de %2$d L</string>
+    <string name="card_cost_per_km">%1$s: %2$s por km</string>
+    <string name="card_premium_surcharge">A aditivada sai só %1$s a mais por litro.</string>
+    <string name="card_tie_difference">Muda só %1$s por tanque</string>
+    <string name="card_estimate_ratio">Estimativa: o etanol está a %1$s do preço da gasolina</string>
+    <string name="card_estimate_detail">Cadastre um veículo no TanqueCerto para ver o custo por km.</string>
+    <string name="card_missing_price_title">Digite o preço que falta</string>
+    <string name="card_missing_price_detail">A comparação precisa do etanol e de uma gasolina.</string>
+    <string name="card_missing_consumption_detail">Edite o carro no TanqueCerto para informar o consumo.</string>
+    <string name="card_no_prices_detail">Abra a página do posto que mostra etanol e gasolina, ou digite os preços abaixo.</string>
+    <string name="card_manual_title">Ajustar preços manualmente (R$/L)</string>
+    <string name="card_vehicle">%1$s ▾</string>
+    <string name="card_no_vehicle">Cadastre um veículo no app</string>
+    <string name="card_register_more_vehicles">Cadastre mais veículos no TanqueCerto para alternar aqui</string>
+    <string name="card_price_ethanol">E %1$s</string>
+    <string name="card_price_regular">GC %1$s</string>
+    <string name="card_price_premium">GA %1$s</string>
+    <string name="card_no_price_identified">Nenhum preço identificado</string>
+    <string name="badge_savings">Economia: %1$s/tanque</string>
+    <string name="badge_no_difference">Sem diferença relevante</string>
+    <string name="badge_no_savings">Economia: —</string>
+    <string name="bar_cutoff">Corte: %1$s</string>
+    <string name="bar_cutoff_unknown">Corte: —</string>
+    <string name="bar_ratio">Atual: %1$s</string>
+    <string name="bar_waiting_prices">Aguardando preços de etanol e gasolina</string>
+    <string name="bar_ratio_only">Etanol a %1$s do preço da gasolina.</string>
+    <string name="bar_ratio_and_cutoff">Etanol a %1$s do preço da gasolina. Neste carro, compensa até %2$s.</string>
+    <string name="error_price_range">Informe um preço entre %1$s e %2$s.</string>
+
+    <!-- Tela inicial -->
+    <string name="main_cutoff">Corte: %1$s (Etanol compensa)</string>
+    <string name="main_cutoff_unknown">Corte etanol não informado</string>
+    <string name="main_consumption_average">Média: %1$s</string>
+    <string name="consumption_gasoline_short">%1$s km/l (G)</string>
+    <string name="consumption_ethanol_short">%1$s km/l (E)</string>
+    <string name="consumption_missing">Consumo não informado</string>
+    <string name="vehicle_action_select">Tornar ativo</string>
+    <string name="vehicle_action_edit">Editar</string>
+    <string name="vehicle_action_delete">Excluir</string>
+    <string name="vehicle_delete_failed">Não foi possível gravar a exclusão. Libere espaço no celular e tente de novo.</string>
+
+    <!-- Cadastro do carro -->
+    <string name="catalog_loading">Carregando o catálogo do Inmetro…</string>
+    <string name="catalog_failed">Não foi possível abrir o catálogo do Inmetro. Tente de novo ou use a digitação manual.</string>
+    <string name="catalog_retry">Tentar de novo</string>
+    <string name="version_with_consumption">%1$s\nEtanol %2$s/%3$s, gasolina %4$s/%5$s km/L (cidade/estrada)</string>
+    <string name="tank_hint">Tanque em litros (opcional)</string>
+    <string name="body_hint">Carroceria</string>
+    <string name="body_hatch">Hatch</string>
+    <string name="body_sedan">Sedan</string>
+    <string name="body_suv">SUV</string>
+    <string name="body_pickup">Picape</string>
+    <string name="body_wagon">Perua</string>
+    <string name="body_minivan">Minivan</string>
+    <string name="factor_preview">Etanol compensa até %1$s do preço da gasolina</string>
+    <string name="factor_missing">Informe os dois consumos para calcular o fator de corte</string>
+    <string name="photo_default">Imagem padrão</string>
+    <string name="photo_device">Imagem do dispositivo</string>
+    <string name="photo_saving">Salvando imagem…</string>
+    <string name="photo_failed">Não foi possível salvar essa imagem</string>
+    <string name="error_name_required">Dê um nome para o carro.</string>
+    <string name="error_consumption_range">Informe um consumo entre %1$d e %2$d km/L.</string>
+    <string name="error_tank_range">Informe de %1$d a %2$d litros, ou deixe vazio.</string>
+    <string name="vehicle_save_failed">Não foi possível gravar o carro. Libere espaço no celular e tente de novo.</string>
+
+    <!-- Ajustes -->
+    <string name="settings_premium_title">Aviso da gasolina aditivada</string>
+    <string name="settings_premium_subtitle">Avisar quando ela custar pouco a mais que a comum</string>
+    <string name="settings_premium_value">Até %1$s/L</string>
+    <string name="settings_premium_dialog_title">Avisar se a aditivada custar até (R$/L a mais)</string>
+    <string name="settings_side_left">Lateral Esquerda</string>
+    <string name="settings_side_right">Lateral Direita</string>
+    <string name="settings_side_dialog_title">Posição inicial do widget</string>
 </resources>
