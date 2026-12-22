@@ -30,10 +30,11 @@ A ordem é a da verificação. **O primeiro que se aplica vence.**
 
 | # | Situação | Imagem | Título e apoio | Ações |
 | --- | --- | --- | --- | --- |
-| 1 | Leitura falhou ou não há preço de etanol nem de gasolina | `Widget-Sem-Precos` | "Não há preços aqui". "Abra a página do posto que mostra etanol e gasolina." Se a leitura falhou: "Não consegui ler esta tela" | Ler de novo, Digitar |
+| 1 | Leitura falhou ou não há preço de combustível | `Widget-Sem-Precos` | "Não há preços aqui". "Abra a página do posto que mostra os preços." Se a leitura falhou: "Não consegui ler esta tela" | Ler de novo, Digitar |
 | 2 | O mesmo combustível aparece mais de uma vez, com preços diferentes | `Widget-Varios-Postos` | "Qual preço você vai pagar?" | Escolher um preço por combustível, Comparar |
-| 3 | Falta etanol, ou não há comum nem aditivada | `Widget-Preco-Faltando` | "Falta o preço da gasolina". "Etanol lido: R$ 4,09 o litro" | Campo que falta e Comparar |
+| 3 | Falta o preço de um tipo que o motor usa. Sem nenhum preço útil, o apoio é "Os preços encontrados são de outros combustíveis." e dá para trocar de carro | `Widget-Preco-Faltando` | "Falta o preço da gasolina". "Etanol lido: R$ 4,09 o litro" | Campo que falta e Comparar |
 | 4 | Nenhum carro cadastrado | `Widget-Sem-Carro` | "Etanol tende a compensar" ou "Gasolina tende a compensar". "Estimativa: está a 66% do preço da gasolina" | Cadastrar carro e ver por km |
+| – | Motor de um tipo só, a gasolina ou a diesel | – | "Gasolina comum: R$ 0,45 por km" | Nenhum bloco preenchido; nunca aponta vencedor |
 | 5 | Diferença menor que 1% | `Widget-Empate` | "Dá quase na mesma". "Muda só R$ 1,25 por tanque" | Nenhum bloco preenchido |
 | 6 | Há um vencedor | `Widget-Etanol` | Ver acima | |
 
@@ -47,12 +48,12 @@ Outros complementos, um por vez, nesta prioridade: promocional, falta da comum, 
 Detalhes que evitam erro:
 
 - **Preços repetidos:** as opções aparecem na ordem da tela, com a primeira de cada já marcada. Mais de dois valores rolam na horizontal. O app não sabe de que posto é cada preço, por isso pergunta em vez de deduzir. Preços iguais contam como um só.
-- **Combustível sem o tipo do carro:** carro sem consumo de etanol ou de gasolina não chega ao estado 6. Mostra "Falta o consumo do etanol neste carro" e abre a edição.
+- **Combustível sem o tipo do carro:** veículo sem o consumo de um tipo que o motor usa não chega ao resultado. Mostra "Falta o consumo do etanol" e abre a edição.
 - **Sem carro:** o botão abre o cadastro no app. Os preços já foram salvos como última leitura; ao terminar, o Início mostra o resultado com eles.
 
 ## Corrigir preços
 
-Imagem: `Widget-Corrigir`. "Corrigir preços", "Valor do litro, em reais", três campos lado a lado e "Comparar", tudo acima do teclado.
+Imagem: `Widget-Corrigir`. "Corrigir preços", "Valor do litro, em reais", um campo por combustível do motor e "Comparar", tudo acima do teclado.
 
 - Abre com o foco no campo tocado e o texto selecionado.
 - Campo vazio significa que o posto não tem aquele combustível.

@@ -42,6 +42,8 @@ Contraste calculado: os pares de texto conferidos ficam entre 5,0:1 e 16,3:1 nos
 | Etanol | E | `#1B7F47` | Etanol | Etanol |
 | Gasolina comum | C | `#B94F07` | Gasolina comum | Comum |
 | Gasolina aditivada | A | `#2A4FB5` | Gasolina aditivada | Aditivada |
+| Diesel | D | `#5B6470` | Diesel | Diesel |
+| Diesel S10 | S10 | `#8A3FA8` | Diesel S10 | Diesel S10 |
 
 **Regra de uso.** A cor de marca aponta a melhor opção e a ação principal. Verde, laranja e azul só identificam combustível. Vermelho só para erro e exclusão. Amarelo e laranja-claro só para aviso.
 

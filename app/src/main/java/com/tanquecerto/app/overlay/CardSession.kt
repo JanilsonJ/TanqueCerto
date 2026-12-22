@@ -143,7 +143,7 @@ data class CardSession(
             if (isWrong(form.text(event.fuel))) form.copy(invalid = form.invalid + event.fuel) else form
         }
         is CardEvent.FieldChanged -> editForm { form -> changed(form, event.fuel, event.text) }
-        CardEvent.PricesSubmitted -> 
+        CardEvent.PricesSubmitted ->
             if (correction != null) applyCorrection(correction, engine) else addMissing(engine)
         CardEvent.CarPickerOpened -> copy(choosingCar = true)
         CardEvent.Back -> if (correction != null) copy(correction = null) else copy(choosingCar = false)
