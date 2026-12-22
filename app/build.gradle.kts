@@ -17,6 +17,24 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Os dados da chave ficam no gradle.properties do usuário, fora do Git. Sem eles (CI, outro
+    // computador), a versão final é montada sem assinatura.
+    val signingStore = providers.gradleProperty("tanquecerto.signing.storeFile").orNull
+    if (signingStore != null) {
+        signingConfigs.create("release") {
+            storeFile = file(signingStore)
+            storePassword = providers.gradleProperty("tanquecerto.signing.storePassword").get()
+            keyAlias = providers.gradleProperty("tanquecerto.signing.keyAlias").get()
+            keyPassword = storePassword
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.findByName("release")
+        }
+    }
+
     buildFeatures {
         viewBinding = true
     }
