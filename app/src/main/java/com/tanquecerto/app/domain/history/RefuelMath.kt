@@ -11,7 +11,7 @@ data class RefuelAmount(val milliliters: Long, val totalCents: Long)
 /** Contas entre volume, preço e valor, arredondadas meio para cima. O informado nunca muda. */
 object RefuelMath {
     /** Mililitros × milésimos de real por litro, para dar um centavo. */
-    private const val UNITS_PER_CENT = 10_000L
+    internal const val UNITS_PER_CENT = 10_000L
 
     fun fromLiters(milliliters: Long, price: PricePerLiter) =
         RefuelAmount(milliliters, totalCents(milliliters, price))
