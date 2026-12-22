@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/catalog_sheet_text"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
+        android:textColor="?attr/colorOnSurfaceVariant" />
+
+    <com.tanquecerto.app.ui.common.FieldView
+        android:id="@+id/catalogSheetEthanol"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/block_spacing"
+        android:imeOptions="actionNext"
+        android:inputType="numberDecimal"
+        app:fieldFuel="ethanol"
+        app:fieldLabel="@string/catalog_field_price"
+        app:fieldPrefix="@string/catalog_currency"
+        app:fieldSuffix="@string/catalog_per_liter" />
+
+    <com.tanquecerto.app.ui.common.FieldView
+        android:id="@+id/catalogSheetRegular"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/block_spacing"
+        android:imeOptions="actionDone"
+        android:inputType="numberDecimal"
+        app:fieldFuel="regular"
+        app:fieldLabel="@string/catalog_field_price"
+        app:fieldPrefix="@string/catalog_currency"
+        app:fieldSuffix="@string/catalog_per_liter" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/catalogSheetDone"
+        style="@style/Widget.TanqueCerto.Button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/block_spacing"
+        android:text="@string/catalog_button_primary" />
+</LinearLayout>

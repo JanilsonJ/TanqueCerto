@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:orientation="vertical"
+    tools:parentTag="android.widget.LinearLayout">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:layout_width="@dimen/ds_icon"
+            android:layout_height="@dimen/ds_icon"
+            android:layout_marginEnd="@dimen/ds_field_gap"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_warning"
+            app:tint="?attr/colorOnWarning" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:screenReaderFocusable="true"
+            tools:targetApi="28">
+
+            <TextView
+                android:id="@+id/noticeTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+                android:textColor="?attr/colorOnWarning" />
+
+            <TextView
+                android:id="@+id/noticeText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
+                android:textColor="?attr/colorOnWarning" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/noticeAction"
+        style="@style/Widget.TanqueCerto.Button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/ds_notice_action_gap"
+        android:minHeight="@dimen/ds_button_height_compact" />
+</merge>

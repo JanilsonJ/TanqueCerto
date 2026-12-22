@@ -6,6 +6,7 @@ import android.view.View
 import androidx.core.view.WindowCompat
 import com.tanquecerto.app.data.SettingsStore
 import com.tanquecerto.app.databinding.ActivityOnboardingBinding
+import com.tanquecerto.app.ui.common.applySystemInsets
 
 /**
  * Divulgação do uso de acessibilidade, consentimento e ativação em uma única tela.
@@ -21,7 +22,7 @@ class OnboardingActivity : Activity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         binding = ActivityOnboardingBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        applySystemBarInsets(binding.root)
+        binding.root.applySystemInsets()
         wentToSettings = savedInstanceState?.getBoolean(KEY_WENT_TO_SETTINGS) == true
         settingsStore.onboardingShown = true
 

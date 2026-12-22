@@ -31,6 +31,7 @@ import com.tanquecerto.app.domain.TankInput
 import com.tanquecerto.app.domain.UsageProfile
 import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.ui.common.Formatters
+import com.tanquecerto.app.ui.common.applySystemInsets
 import java.util.UUID
 import java.util.concurrent.Executors
 
@@ -65,7 +66,7 @@ class VehicleFormActivity : Activity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         binding = ActivityVehicleFormBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        applySystemBarInsets(binding.root)
+        binding.root.applySystemInsets()
         restoreDraft(savedInstanceState)
         setupDropdowns()
 

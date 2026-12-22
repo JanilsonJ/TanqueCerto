@@ -15,6 +15,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.view.WindowCompat
 import com.tanquecerto.app.databinding.ActivityAppSelectionBinding
 import com.tanquecerto.app.databinding.ItemAppSelectionBinding
+import com.tanquecerto.app.ui.common.applySystemInsets
 import java.util.concurrent.Executors
 
 class AppSelectionActivity : Activity() {
@@ -29,7 +30,7 @@ class AppSelectionActivity : Activity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         binding = ActivityAppSelectionBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        applySystemBarInsets(binding.root)
+        binding.root.applySystemInsets()
 
         binding.backButton.setOnClickListener { finish() }
         binding.helpButton.setOnClickListener { showHelpDialog() }

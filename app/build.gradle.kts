@@ -37,3 +37,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
+
+// Há teste que lê o XML de cores do carro: sem isto, mudar só a cor não o executa de novo.
+tasks.withType<Test>().configureEach {
+    inputs.file("src/main/res/values/colors_car.xml")
+}

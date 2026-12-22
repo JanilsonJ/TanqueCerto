@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Foco de teclado: anel de 3 dp e um filete da superfície, para aparecer também sobre a cor da marca. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <layer-list>
+            <item>
+                <shape>
+                    <corners android:radius="@dimen/radius_control" />
+                    <stroke android:width="@dimen/ds_focus_stroke" android:color="?attr/colorOnSurface" />
+                </shape>
+            </item>
+            <item
+                android:bottom="@dimen/ds_focus_stroke"
+                android:left="@dimen/ds_focus_stroke"
+                android:right="@dimen/ds_focus_stroke"
+                android:top="@dimen/ds_focus_stroke">
+                <shape>
+                    <corners android:radius="@dimen/ds_segment_radius" />
+                    <stroke android:width="@dimen/ds_focus_gap" android:color="?attr/colorSurface" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+    <item android:drawable="@android:color/transparent" />
+</selector>

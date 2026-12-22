@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Exportada para abrir por adb; sem ícone no lançador e fora do APK final. -->
+        <activity
+            android:name=".catalog.ComponentCatalogActivity"
+            android:exported="true"
+            android:label="@string/catalog_title"
+            android:theme="@style/Theme.TanqueCerto"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+    </application>
+</manifest>

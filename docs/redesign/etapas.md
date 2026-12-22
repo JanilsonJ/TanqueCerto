@@ -33,12 +33,12 @@ Regras e dados, sem mudar o visual. Detalhes em [dominio-e-dados.md](dominio-e-d
 
 [design-system.md](design-system.md) e [ux.md](ux.md).
 
-- [ ] Cores, temas claro e escuro, tipografia Figtree, medidas e estilos.
+- [x] Cores, temas claro e escuro, tipografia Figtree, medidas e estilos.
 - [ ] Ícones convertidos de `tokens.json`; ícone do app com camada monocromática; tela de abertura.
-- [ ] Componentes: botões, campo, seletor, chave, linha, gaveta, cabeçalho, etiqueta, aviso, aviso passageiro, estado vazio, skeleton, letra do combustível.
-- [ ] `CarDrawable` com as 48 combinações, miniatura e cena.
-- [ ] `Formatters` e tratamento único de insets.
-- [ ] Tela de catálogo de componentes **só na versão de desenvolvimento** (`src/debug`), para conferir todos os estados nos dois temas. Não vai no APK final.
+- [x] Componentes: botões, campo, seletor, chave, linha, gaveta, cabeçalho, etiqueta, aviso, aviso passageiro, estado vazio, skeleton, letra do combustível.
+- [x] `CarDrawable` com as 48 combinações, miniatura e cena.
+- [x] `Formatters` e tratamento único de insets.
+- [x] Tela de catálogo de componentes **só na versão de desenvolvimento** (`src/debug`), para conferir todos os estados nos dois temas. Não vai no APK final.
 
 **Pronto quando:** todo componente aparece nessa tela, em todos os estados, nos dois temas e com fonte em 200%; o contraste foi calculado; o skeleton respeita 200 e 400 ms e para com animações desligadas; as telas antigas continuam funcionando.
 

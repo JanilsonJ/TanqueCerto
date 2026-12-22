@@ -8,9 +8,7 @@ import android.view.View
 import android.widget.Toast
 import android.content.pm.PackageManager
 import androidx.appcompat.app.AlertDialog
-import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
 import com.tanquecerto.app.data.SettingsStore
 import com.tanquecerto.app.data.VehicleStore
 import com.tanquecerto.app.databinding.ActivityMainBinding
@@ -18,6 +16,7 @@ import com.tanquecerto.app.databinding.ItemGarageVehicleBinding
 import com.tanquecerto.app.domain.FuelComparator
 import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.ui.common.Formatters
+import com.tanquecerto.app.ui.common.applySystemInsets
 
 class MainActivity : Activity() {
     private lateinit var binding: ActivityMainBinding
@@ -33,7 +32,7 @@ class MainActivity : Activity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        applySystemBarInsets(binding.root)
+        binding.root.applySystemInsets()
 
         binding.activateButton.setOnClickListener { openOnboarding() }
         binding.disableButton.setOnClickListener { disableWidget() }
@@ -224,23 +223,4 @@ class MainActivity : Activity() {
             binding.widgetReadyStatus.text = "Ative o widget para usar nos postos"
         }
     }
-}
-
-internal fun applySystemBarInsets(target: View) {
-    val initialLeft = target.paddingLeft
-    val initialTop = target.paddingTop
-    val initialRight = target.paddingRight
-    val initialBottom = target.paddingBottom
-    if (target is android.view.ViewGroup) target.clipToPadding = false
-    ViewCompat.setOnApplyWindowInsetsListener(target) { view, insets ->
-        val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-        view.setPadding(
-            initialLeft + bars.left,
-            initialTop + bars.top,
-            initialRight + bars.right,
-            initialBottom + bars.bottom
-        )
-        insets
-    }
-    ViewCompat.requestApplyInsets(target)
 }

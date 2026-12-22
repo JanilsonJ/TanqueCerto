@@ -1,0 +1,990 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/catalogRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:ignore="TooManyViews">
+
+    <!-- O foco inicial fica aqui, para nenhum campo abrir o teclado nem rolar a tela. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:focusableInTouchMode="true"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_margin">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/catalog_theme"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Caption.Label"
+            android:textColor="?attr/colorOnSurface" />
+
+        <com.tanquecerto.app.ui.common.SegmentedControl
+            android:id="@+id/catalogTheme"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:segmentOptions="@array/catalog_themes" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_section_type"
+            android:accessibilityHeading="true"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+            android:textColor="?attr/colorOnSurface"
+            tools:targetApi="28" />
+
+        <LinearLayout
+            android:id="@+id/catalogType"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_section_colors"
+            android:accessibilityHeading="true"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+            android:textColor="?attr/colorOnSurface"
+            tools:targetApi="28" />
+
+        <LinearLayout
+            android:id="@+id/catalogColors"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_section_icons"
+            android:accessibilityHeading="true"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+            android:textColor="?attr/colorOnSurface"
+            tools:targetApi="28" />
+
+        <LinearLayout
+            android:id="@+id/catalogIcons"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_section_brand"
+            android:accessibilityHeading="true"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+            android:textColor="?attr/colorOnSurface"
+            tools:targetApi="28" />
+
+        <LinearLayout
+            android:id="@+id/catalogBrand"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_section_buttons"
+            android:accessibilityHeading="true"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+            android:textColor="?attr/colorOnSurface"
+            tools:targetApi="28" />
+
+        <com.tanquecerto.app.ui.common.EqualColumnsLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:columnGap="@dimen/block_spacing">
+
+            <com.google.android.material.button.MaterialButton
+                style="@style/Widget.TanqueCerto.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/catalog_button_primary" />
+
+            <com.google.android.material.button.MaterialButton
+                style="@style/Widget.TanqueCerto.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:enabled="false"
+                android:text="@string/catalog_button_disabled" />
+        </com.tanquecerto.app.ui.common.EqualColumnsLayout>
+
+        <com.tanquecerto.app.ui.common.EqualColumnsLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:columnGap="@dimen/block_spacing">
+
+            <com.tanquecerto.app.ui.common.BusyButton
+                android:id="@+id/catalogBusyPrimary"
+                style="@style/Widget.TanqueCerto.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/catalog_button_busy" />
+
+            <com.tanquecerto.app.ui.common.BusyButton
+                android:id="@+id/catalogBusyDisabledPrimary"
+                style="@style/Widget.TanqueCerto.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:enabled="false"
+                android:text="@string/catalog_button_busy" />
+        </com.tanquecerto.app.ui.common.EqualColumnsLayout>
+
+        <com.tanquecerto.app.ui.common.EqualColumnsLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:columnGap="@dimen/block_spacing">
+
+            <com.google.android.material.button.MaterialButton
+                style="@style/Widget.TanqueCerto.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/catalog_button_secondary" />
+
+            <com.google.android.material.button.MaterialButton
+                style="@style/Widget.TanqueCerto.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:enabled="false"
+                android:text="@string/catalog_button_disabled" />
+        </com.tanquecerto.app.ui.common.EqualColumnsLayout>
+
+        <com.tanquecerto.app.ui.common.EqualColumnsLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:columnGap="@dimen/block_spacing">
+
+            <com.tanquecerto.app.ui.common.BusyButton
+                android:id="@+id/catalogBusySecondary"
+                style="@style/Widget.TanqueCerto.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/catalog_button_busy" />
+
+            <com.tanquecerto.app.ui.common.BusyButton
+                android:id="@+id/catalogBusyDisabledSecondary"
+                style="@style/Widget.TanqueCerto.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:enabled="false"
+                android:text="@string/catalog_button_busy" />
+        </com.tanquecerto.app.ui.common.EqualColumnsLayout>
+
+        <com.tanquecerto.app.ui.common.EqualColumnsLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:columnGap="@dimen/block_spacing">
+
+            <com.google.android.material.button.MaterialButton
+                style="@style/Widget.TanqueCerto.Button.Outline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/catalog_button_outline" />
+
+            <com.google.android.material.button.MaterialButton
+                style="@style/Widget.TanqueCerto.Button.Outline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:enabled="false"
+                android:text="@string/catalog_button_disabled" />
+        </com.tanquecerto.app.ui.common.EqualColumnsLayout>
+
+        <com.tanquecerto.app.ui.common.EqualColumnsLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:columnGap="@dimen/block_spacing">
+
+            <com.tanquecerto.app.ui.common.BusyButton
+                android:id="@+id/catalogBusyOutline"
+                style="@style/Widget.TanqueCerto.Button.Outline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/catalog_button_busy" />
+
+            <com.tanquecerto.app.ui.common.BusyButton
+                android:id="@+id/catalogBusyDisabledOutline"
+                style="@style/Widget.TanqueCerto.Button.Outline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:enabled="false"
+                android:text="@string/catalog_button_busy" />
+        </com.tanquecerto.app.ui.common.EqualColumnsLayout>
+
+        <com.tanquecerto.app.ui.common.EqualColumnsLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:columnGap="@dimen/block_spacing">
+
+            <com.google.android.material.button.MaterialButton
+                style="@style/Widget.TanqueCerto.Button.Text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/catalog_button_text" />
+
+            <com.google.android.material.button.MaterialButton
+                style="@style/Widget.TanqueCerto.Button.Text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:enabled="false"
+                android:text="@string/catalog_button_disabled" />
+        </com.tanquecerto.app.ui.common.EqualColumnsLayout>
+
+        <com.tanquecerto.app.ui.common.EqualColumnsLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:columnGap="@dimen/block_spacing">
+
+            <com.tanquecerto.app.ui.common.BusyButton
+                android:id="@+id/catalogBusyText"
+                style="@style/Widget.TanqueCerto.Button.Text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/catalog_button_busy" />
+
+            <com.tanquecerto.app.ui.common.BusyButton
+                android:id="@+id/catalogBusyDisabledText"
+                style="@style/Widget.TanqueCerto.Button.Text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:enabled="false"
+                android:text="@string/catalog_button_busy" />
+        </com.tanquecerto.app.ui.common.EqualColumnsLayout>
+
+        <com.tanquecerto.app.ui.common.EqualColumnsLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:columnGap="@dimen/block_spacing">
+
+            <com.google.android.material.button.MaterialButton
+                style="@style/Widget.TanqueCerto.Button.Delete"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/catalog_button_delete" />
+
+            <com.google.android.material.button.MaterialButton
+                style="@style/Widget.TanqueCerto.Button.Delete"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:enabled="false"
+                android:text="@string/catalog_button_disabled" />
+        </com.tanquecerto.app.ui.common.EqualColumnsLayout>
+
+        <com.tanquecerto.app.ui.common.EqualColumnsLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:columnGap="@dimen/block_spacing">
+
+            <com.tanquecerto.app.ui.common.BusyButton
+                android:id="@+id/catalogBusyDelete"
+                style="@style/Widget.TanqueCerto.Button.Delete"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/catalog_button_busy" />
+
+            <com.tanquecerto.app.ui.common.BusyButton
+                android:id="@+id/catalogBusyDisabledDelete"
+                style="@style/Widget.TanqueCerto.Button.Delete"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:enabled="false"
+                android:text="@string/catalog_button_busy" />
+        </com.tanquecerto.app.ui.common.EqualColumnsLayout>
+
+        <com.tanquecerto.app.ui.common.BusyButton
+            android:id="@+id/catalogBusyToggle"
+            style="@style/Widget.TanqueCerto.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:busyText="@string/catalog_working"
+            android:text="@string/catalog_button_busy_toggle" />
+
+        <com.google.android.material.button.MaterialButton
+            style="@style/Widget.TanqueCerto.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:icon="@drawable/ic_plus"
+            android:text="@string/catalog_button_icon" />
+
+        <com.google.android.material.button.MaterialButton
+            style="@style/Widget.TanqueCerto.Button.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:minHeight="@dimen/ds_button_height_compact"
+            android:text="@string/catalog_button_compact" />
+
+        <com.google.android.material.button.MaterialButton
+            style="@style/Widget.TanqueCerto.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_button_long" />
+
+        <com.tanquecerto.app.ui.common.EqualColumnsLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:columnGap="@dimen/block_spacing">
+
+            <com.google.android.material.button.MaterialButton
+                style="@style/Widget.TanqueCerto.Button.Outline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/catalog_pair_keep" />
+
+            <com.google.android.material.button.MaterialButton
+                style="@style/Widget.TanqueCerto.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/catalog_pair_replace" />
+        </com.tanquecerto.app.ui.common.EqualColumnsLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:orientation="horizontal">
+
+            <androidx.appcompat.widget.AppCompatImageButton
+                style="@style/Widget.TanqueCerto.IconButton"
+                android:contentDescription="@string/catalog_icon_button"
+                android:src="@drawable/ic_edit" />
+
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/catalogIconButtonDisabled"
+                style="@style/Widget.TanqueCerto.IconButton"
+                android:contentDescription="@string/catalog_icon_button_disabled"
+                android:src="@drawable/ic_edit" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_section_fields"
+            android:accessibilityHeading="true"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+            android:textColor="?attr/colorOnSurface"
+            tools:targetApi="28" />
+
+        <com.tanquecerto.app.ui.common.FieldView
+            android:id="@+id/catalogFieldEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:imeOptions="actionNext"
+            android:inputType="textCapSentences"
+            android:maxLength="30"
+            app:fieldHint="@string/catalog_field_name_hint"
+            app:fieldLabel="@string/catalog_field_name" />
+
+        <com.tanquecerto.app.ui.common.FieldView
+            android:id="@+id/catalogFieldPrice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:inputType="numberDecimal"
+            app:fieldFuel="ethanol"
+            app:fieldLabel="@string/catalog_field_price"
+            app:fieldPrefix="@string/catalog_currency"
+            app:fieldSuffix="@string/catalog_per_liter" />
+
+        <com.tanquecerto.app.ui.common.EqualColumnsLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:columnGap="@dimen/block_spacing">
+
+            <com.tanquecerto.app.ui.common.FieldView
+                android:id="@+id/catalogFieldConsumption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="numberDecimal"
+                app:fieldFuel="regular"
+                app:fieldLabel="@string/catalog_field_consumption"
+                app:fieldSuffix="@string/catalog_km_per_liter" />
+
+            <com.tanquecerto.app.ui.common.FieldView
+                android:id="@+id/catalogFieldTank"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="number"
+                android:maxLength="3"
+                app:fieldLabel="@string/catalog_field_tank"
+                app:fieldSuffix="@string/catalog_liters" />
+        </com.tanquecerto.app.ui.common.EqualColumnsLayout>
+
+        <com.tanquecerto.app.ui.common.FieldView
+            android:id="@+id/catalogFieldSearch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:imeOptions="actionSearch"
+            app:fieldLabel="@string/catalog_field_search"
+            app:fieldSearch="true"
+            app:fieldShowLabel="false" />
+
+        <com.tanquecerto.app.ui.common.FieldView
+            android:id="@+id/catalogFieldError"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:inputType="numberDecimal"
+            app:fieldFuel="premium"
+            app:fieldLabel="@string/catalog_field_error"
+            app:fieldSuffix="@string/catalog_km_per_liter" />
+
+        <com.tanquecerto.app.ui.common.FieldView
+            android:id="@+id/catalogFieldDisabled"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:fieldLabel="@string/catalog_field_disabled"
+            app:fieldPrefix="@string/catalog_currency" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_section_segmented"
+            android:accessibilityHeading="true"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+            android:textColor="?attr/colorOnSurface"
+            tools:targetApi="28" />
+
+        <com.tanquecerto.app.ui.common.SegmentedControl
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:segmentOptions="@array/catalog_usage"
+            app:selectedSegment="1" />
+
+        <com.tanquecerto.app.ui.common.SegmentedControl
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:segmentOptions="@array/catalog_two_options" />
+
+        <com.tanquecerto.app.ui.common.SegmentedControl
+            android:id="@+id/catalogSegmentDisabled"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:segmentOptions="@array/catalog_usage" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_section_switches"
+            android:accessibilityHeading="true"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+            android:textColor="?attr/colorOnSurface"
+            tools:targetApi="28" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            style="@style/Widget.TanqueCerto.Switch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:checked="true"
+            android:text="@string/catalog_switch_on"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Body"
+            android:textColor="?attr/colorOnSurface" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            style="@style/Widget.TanqueCerto.Switch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_switch_off"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Body"
+            android:textColor="?attr/colorOnSurface" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            style="@style/Widget.TanqueCerto.Switch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:checked="true"
+            android:enabled="false"
+            android:text="@string/catalog_switch_on_disabled"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Body"
+            android:textColor="?attr/colorOnSurface" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            style="@style/Widget.TanqueCerto.Switch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:enabled="false"
+            android:text="@string/catalog_switch_off_disabled"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Body"
+            android:textColor="?attr/colorOnSurface" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_section_rows"
+            android:accessibilityHeading="true"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+            android:textColor="?attr/colorOnSurface"
+            tools:targetApi="28" />
+
+        <com.tanquecerto.app.ui.common.ListCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing">
+
+            <com.tanquecerto.app.ui.common.ListRowView
+                android:id="@+id/catalogRowArrow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:rowIcon="@drawable/ic_apps"
+                app:rowSubtitle="@string/catalog_row_subtitle"
+                app:rowTitle="@string/catalog_row_arrow"
+                app:rowTrailing="arrow" />
+
+            <com.tanquecerto.app.ui.common.ListRowView
+                android:id="@+id/catalogRowValue"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:rowIcon="@drawable/ic_local_fuel"
+                app:rowValue="@string/catalog_row_value_text"
+                app:rowTitle="@string/catalog_row_value"
+                app:rowTrailing="value" />
+
+            <com.tanquecerto.app.ui.common.ListRowView
+                android:id="@+id/catalogRowLongValue"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:rowSubtitle="@string/catalog_row_subtitle"
+                app:rowValue="@string/catalog_row_long_value_text"
+                app:rowTitle="@string/catalog_row_long_value"
+                app:rowTrailing="value" />
+
+            <com.tanquecerto.app.ui.common.ListRowView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                app:rowIcon="@drawable/ic_tap"
+                app:rowSubtitle="@string/catalog_row_subtitle"
+                app:rowTitle="@string/catalog_row_switch_on"
+                app:rowTrailing="toggle" />
+
+            <com.tanquecerto.app.ui.common.ListRowView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:rowTitle="@string/catalog_row_switch_off"
+                app:rowTrailing="toggle" />
+
+            <com.tanquecerto.app.ui.common.ListRowView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:rowIcon="@drawable/ic_directions_car"
+                app:rowSubtitle="@string/catalog_row_subtitle"
+                app:rowValue="@string/catalog_row_tag_text"
+                app:rowTitle="@string/catalog_row_tag"
+                app:rowTrailing="tag" />
+
+            <com.tanquecerto.app.ui.common.ListRowView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:rowSubtitle="@string/catalog_row_subtitle"
+                app:rowTitle="@string/catalog_row_none"
+                app:rowTrailing="none" />
+
+            <com.tanquecerto.app.ui.common.ListRowView
+                android:id="@+id/catalogRowApp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:rowTitle="@string/catalog_row_app"
+                app:rowTrailing="toggle" />
+
+            <com.tanquecerto.app.ui.common.ListRowView
+                android:id="@+id/catalogRowDisabled"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:rowIcon="@drawable/ic_lock"
+                app:rowSubtitle="@string/catalog_row_subtitle"
+                app:rowTitle="@string/catalog_row_disabled"
+                app:rowTrailing="arrow" />
+
+            <com.tanquecerto.app.ui.common.ListRowView
+                android:id="@+id/catalogRowDisabledSwitch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                app:rowTitle="@string/catalog_row_disabled_switch"
+                app:rowTrailing="toggle" />
+        </com.tanquecerto.app.ui.common.ListCardView>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_section_headers"
+            android:accessibilityHeading="true"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+            android:textColor="?attr/colorOnSurface"
+            tools:targetApi="28" />
+
+        <com.tanquecerto.app.ui.common.HeaderView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:headerTitle="@string/catalog_header_tab" />
+
+        <com.tanquecerto.app.ui.common.HeaderView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:headerActionIcon="@drawable/ic_plus"
+            app:headerActionLabel="@string/catalog_header_action"
+            app:headerTitle="@string/catalog_header_tab" />
+
+        <com.tanquecerto.app.ui.common.HeaderView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:headerStep="@string/catalog_header_step"
+            app:headerTitle="@string/catalog_header_screen"
+            app:headerType="screen" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_section_tags"
+            android:accessibilityHeading="true"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+            android:textColor="?attr/colorOnSurface"
+            tools:targetApi="28" />
+
+        <TextView
+            style="@style/Widget.TanqueCerto.Tag"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_tag_brand" />
+
+        <TextView
+            style="@style/Widget.TanqueCerto.Tag.Success"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_tag_success" />
+
+        <TextView
+            style="@style/Widget.TanqueCerto.Tag.Neutral"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_tag_neutral" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:orientation="horizontal">
+
+            <com.tanquecerto.app.ui.common.FuelLetterView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/block_spacing"
+                app:fuel="ethanol" />
+
+            <com.tanquecerto.app.ui.common.FuelLetterView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/block_spacing"
+                app:fuel="regular" />
+
+            <com.tanquecerto.app.ui.common.FuelLetterView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/block_spacing"
+                app:fuel="premium" />
+        </LinearLayout>
+
+        <com.tanquecerto.app.ui.common.StepProgressView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:currentStep="1" />
+
+        <com.tanquecerto.app.ui.common.StepProgressView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:currentStep="2" />
+
+        <com.tanquecerto.app.ui.common.StepProgressView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:currentStep="3" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_section_feedback"
+            android:accessibilityHeading="true"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+            android:textColor="?attr/colorOnSurface"
+            tools:targetApi="28" />
+
+        <com.tanquecerto.app.ui.common.NoticeView
+            android:id="@+id/catalogNotice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing" />
+
+        <com.tanquecerto.app.ui.common.NoticeView
+            android:id="@+id/catalogNoticeTextOnly"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/catalogOpenSheet"
+            style="@style/Widget.TanqueCerto.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_open_sheet" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/catalogSnackbar"
+            style="@style/Widget.TanqueCerto.Button.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_show_snackbar" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/catalogSnackbarAction"
+            style="@style/Widget.TanqueCerto.Button.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_show_snackbar_action" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_section_empty"
+            android:accessibilityHeading="true"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+            android:textColor="?attr/colorOnSurface"
+            tools:targetApi="28" />
+
+        <com.tanquecerto.app.ui.common.EmptyStateView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:emptyAction="@string/catalog_empty_action"
+            app:emptyActionIcon="@drawable/ic_search"
+            app:emptyIllustration="@drawable/ic_brand_mark"
+            app:emptySecondaryAction="@string/catalog_empty_secondary"
+            app:emptyText="@string/catalog_empty_text"
+            app:emptyTitle="@string/catalog_empty_title" />
+
+        <com.tanquecerto.app.ui.common.EmptyStateView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:emptyAction="@string/catalog_retry"
+            app:emptyText="@string/catalog_failure_text"
+            app:emptyTitle="@string/catalog_failure_title" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_section_skeleton"
+            android:accessibilityHeading="true"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+            android:textColor="?attr/colorOnSurface"
+            tools:targetApi="28" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/catalogSkeletonShort"
+            style="@style/Widget.TanqueCerto.Button.Outline"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_skeleton_short" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/catalogSkeletonLong"
+            style="@style/Widget.TanqueCerto.Button.Outline"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_skeleton_long" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/catalogSkeletonFailure"
+            style="@style/Widget.TanqueCerto.Button.Outline"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_skeleton_failure" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing">
+
+            <com.tanquecerto.app.ui.common.ListCardView
+                android:id="@+id/catalogSkeleton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="invisible">
+
+                <com.tanquecerto.app.ui.common.SkeletonRowView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:skeletonCaption="true"
+                    app:skeletonIcon="true"
+                    app:skeletonTrailing="toggle" />
+
+                <com.tanquecerto.app.ui.common.SkeletonRowView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:skeletonCaption="true"
+                    app:skeletonTitleWidth="@dimen/ds_bone_caption_width"
+                    app:skeletonTrailing="square" />
+
+                <com.tanquecerto.app.ui.common.SkeletonRowView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+            </com.tanquecerto.app.ui.common.ListCardView>
+
+            <com.tanquecerto.app.ui.common.ListCardView
+                android:id="@+id/catalogSkeletonContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.tanquecerto.app.ui.common.ListRowView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowSubtitle="@string/catalog_row_subtitle"
+                    app:rowTitle="@string/catalog_skeleton_row"
+                    app:rowTrailing="arrow" />
+
+                <com.tanquecerto.app.ui.common.ListRowView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowSubtitle="@string/catalog_row_subtitle"
+                    app:rowTitle="@string/catalog_skeleton_row"
+                    app:rowTrailing="arrow" />
+
+                <com.tanquecerto.app.ui.common.ListRowView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowSubtitle="@string/catalog_row_subtitle"
+                    app:rowTitle="@string/catalog_skeleton_row"
+                    app:rowTrailing="arrow" />
+            </com.tanquecerto.app.ui.common.ListCardView>
+
+            <com.tanquecerto.app.ui.common.EmptyStateView
+                android:id="@+id/catalogSkeletonError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                app:emptyAction="@string/catalog_retry"
+                app:emptyText="@string/catalog_failure_text"
+                app:emptyTitle="@string/catalog_failure_title" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_skeleton_bones"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <com.tanquecerto.app.ui.common.SkeletonView
+            style="@style/Widget.TanqueCerto.Skeleton"
+            android:layout_marginTop="@dimen/block_spacing" />
+
+        <com.tanquecerto.app.ui.common.SkeletonView
+            style="@style/Widget.TanqueCerto.Skeleton.Caption"
+            android:layout_marginTop="@dimen/block_spacing" />
+
+        <com.tanquecerto.app.ui.common.SkeletonView
+            style="@style/Widget.TanqueCerto.Skeleton.Icon"
+            android:layout_marginTop="@dimen/block_spacing" />
+
+        <com.tanquecerto.app.ui.common.SkeletonView
+            style="@style/Widget.TanqueCerto.Skeleton.Square"
+            android:layout_marginTop="@dimen/block_spacing" />
+
+        <com.tanquecerto.app.ui.common.SkeletonView
+            style="@style/Widget.TanqueCerto.Skeleton.Switch"
+            android:layout_marginTop="@dimen/block_spacing" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_section_cars"
+            android:accessibilityHeading="true"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+            android:textColor="?attr/colorOnSurface"
+            tools:targetApi="28" />
+
+        <LinearLayout
+            android:id="@+id/catalogCars"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_section_scene"
+            android:accessibilityHeading="true"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+            android:textColor="?attr/colorOnSurface"
+            tools:targetApi="28" />
+
+        <LinearLayout
+            android:id="@+id/catalogScene"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </LinearLayout>
+</ScrollView>

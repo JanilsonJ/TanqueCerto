@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_title">Catálogo de componentes</string>
+    <string name="catalog_theme">Tema desta tela</string>
+    <string-array name="catalog_themes">
+        <item>Claro</item>
+        <item>Escuro</item>
+        <item>Sistema</item>
+    </string-array>
+
+    <string name="catalog_section_type">Estilos de texto</string>
+    <string name="catalog_type_sample">Etanol compensa R$ 0,47 por km</string>
+    <string name="catalog_section_colors">Cores</string>
+    <string name="catalog_section_icons">Ícones</string>
+    <string name="catalog_section_brand">Marca e ícone do app</string>
+    <string name="catalog_brand_mark">Marca</string>
+    <string name="catalog_launcher">Ícone do app</string>
+    <string name="catalog_monochrome">Camada monocromática</string>
+
+    <string name="catalog_section_buttons">Botões</string>
+    <string name="catalog_button_primary">Principal</string>
+    <string name="catalog_button_secondary">Secundário</string>
+    <string name="catalog_button_outline">Contorno</string>
+    <string name="catalog_button_text">Discreto</string>
+    <string name="catalog_button_delete">Excluir carro</string>
+    <string name="catalog_button_icon">Com ícone</string>
+    <string name="catalog_button_compact">Compacto (48 dp)</string>
+    <string name="catalog_button_long">Botão com um texto comprido que precisa quebrar em duas linhas</string>
+    <string name="catalog_button_disabled">Desabilitado</string>
+    <string name="catalog_button_busy">Salvar carro</string>
+    <string name="catalog_button_busy_toggle">Tocar para trabalhar por 3 s</string>
+    <string name="catalog_working">Trabalhando</string>
+    <string name="catalog_pair_keep">Manter</string>
+    <string name="catalog_pair_replace">Usar este</string>
+    <string name="catalog_icon_button">Editar carro</string>
+    <string name="catalog_icon_button_disabled">Editar carro, desabilitado</string>
+
+    <string name="catalog_section_fields">Campos</string>
+    <string name="catalog_field_name">Apelido</string>
+    <string name="catalog_field_name_hint">Meu carro</string>
+    <string name="catalog_field_price">Preço</string>
+    <string name="catalog_field_consumption">Consumo</string>
+    <string name="catalog_field_tank">Tanque</string>
+    <string name="catalog_field_search">Buscar marca ou modelo</string>
+    <string name="catalog_field_error">Com erro</string>
+    <string name="catalog_field_error_message">Informe um consumo entre 3 e 30 km/L.</string>
+    <string name="catalog_field_disabled">Desabilitado</string>
+    <string name="catalog_currency" translatable="false">R$</string>
+    <string name="catalog_per_liter" translatable="false">/L</string>
+    <string name="catalog_km_per_liter" translatable="false">km/L</string>
+    <string name="catalog_liters">litros</string>
+    <string name="catalog_value_price" translatable="false">4,09</string>
+    <string name="catalog_value_consumption" translatable="false">13,3</string>
+    <string name="catalog_value_wrong" translatable="false">99</string>
+
+    <string name="catalog_section_segmented">Seletor</string>
+    <string-array name="catalog_usage">
+        <item>Cidade</item>
+        <item>Misto</item>
+        <item>Estrada</item>
+    </string-array>
+    <string-array name="catalog_two_options">
+        <item>Comum</item>
+        <item>Aditivada</item>
+    </string-array>
+
+    <string name="catalog_section_switches">Chaves</string>
+    <string name="catalog_switch_on">Ligada</string>
+    <string name="catalog_switch_off">Desligada</string>
+    <string name="catalog_switch_on_disabled">Ligada e desabilitada</string>
+    <string name="catalog_switch_off_disabled">Desligada e desabilitada</string>
+
+    <string name="catalog_section_rows">Linhas de lista</string>
+    <string name="catalog_row_arrow">Abre outra tela</string>
+    <string name="catalog_row_value">Abre uma gaveta</string>
+    <string name="catalog_row_value_text">R$ 50</string>
+    <string name="catalog_row_long_value">Valor que não cabe ao lado</string>
+    <string name="catalog_row_long_value_text">Uso misto, cidade e estrada</string>
+    <string name="catalog_row_switch_on">Chave ligada</string>
+    <string name="catalog_row_switch_off">Chave desligada</string>
+    <string name="catalog_row_tag">Onix 1.0</string>
+    <string name="catalog_row_tag_text">Em uso no widget</string>
+    <string name="catalog_row_none">Sem ação</string>
+    <string name="catalog_row_app">Ícone real de um app</string>
+    <string name="catalog_row_disabled">Desabilitada</string>
+    <string name="catalog_row_disabled_switch">Desabilitada com chave</string>
+    <string name="catalog_row_subtitle">Texto de apoio da linha</string>
+
+    <string name="catalog_section_headers">Cabeçalhos</string>
+    <string name="catalog_header_tab">Garagem</string>
+    <string name="catalog_header_screen">Novo carro</string>
+    <string name="catalog_header_step">1 de 3</string>
+    <string name="catalog_header_action">Adicionar carro</string>
+
+    <string name="catalog_section_tags">Etiquetas, letras e progresso</string>
+    <string name="catalog_tag_brand">Sempre ativo</string>
+    <string name="catalog_tag_success">Em uso no widget</string>
+    <string name="catalog_tag_neutral">Estimativa</string>
+
+    <string name="catalog_section_feedback">Aviso, gaveta e aviso passageiro</string>
+    <string name="catalog_notice_title">O widget parou</string>
+    <string name="catalog_notice_text">Desligue e ligue de novo na Acessibilidade do Android.</string>
+    <string name="catalog_notice_action">Abrir Acessibilidade</string>
+    <string name="catalog_notice_text_only">Aviso sem título.</string>
+    <string name="catalog_open_sheet">Abrir gaveta</string>
+    <string name="catalog_show_snackbar">Mostrar aviso</string>
+    <string name="catalog_show_snackbar_action">Mostrar aviso com Desfazer</string>
+    <string name="catalog_snackbar">Carro salvo</string>
+    <string name="catalog_snackbar_action_message">HB20X 1.6 agora está em uso</string>
+    <string name="catalog_undo">Desfazer</string>
+    <string name="catalog_undone">Desfeito</string>
+    <string name="catalog_sheet_title">Comparar à mão</string>
+    <string name="catalog_sheet_text">A gaveta rola quando o conteúdo não cabe, sobe com o teclado e continua aberta ao girar a tela.</string>
+
+    <string name="catalog_section_empty">Estados vazios</string>
+    <string name="catalog_empty_title">Sua garagem está vazia</string>
+    <string name="catalog_empty_text">O consumo do seu carro é o que diz se o etanol compensa.</string>
+    <string name="catalog_empty_action">Buscar meu carro</string>
+    <string name="catalog_empty_secondary">Informar consumo à mão</string>
+    <string name="catalog_failure_title">A lista não abriu</string>
+    <string name="catalog_failure_text">Não foi possível ler os carros.</string>
+    <string name="catalog_retry">Tentar de novo</string>
+
+    <string name="catalog_section_skeleton">Skeleton</string>
+    <string name="catalog_skeleton_short">Espera curta (100 ms)</string>
+    <string name="catalog_skeleton_long">Espera longa (3 s)</string>
+    <string name="catalog_skeleton_failure">Falha depois de 1,5 s</string>
+    <string name="catalog_skeleton_loading">Carregando lista de carros</string>
+    <string name="catalog_skeleton_row">Carro carregado</string>
+    <string name="catalog_skeleton_bones">Ossos soltos</string>
+
+    <string name="catalog_section_cars">Carros: 6 carrocerias e 8 cores</string>
+    <string name="catalog_section_scene">Cena</string>
+</resources>

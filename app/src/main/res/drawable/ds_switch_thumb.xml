@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true">
+        <layer-list>
+            <item>
+                <shape android:shape="oval">
+                    <size android:width="@dimen/ds_switch_thumb" android:height="@dimen/ds_switch_thumb" />
+                    <solid android:color="?attr/colorOnPrimary" />
+                </shape>
+            </item>
+            <item
+                android:width="@dimen/ds_switch_check"
+                android:height="@dimen/ds_switch_check"
+                android:drawable="@drawable/ds_ic_switch_check"
+                android:gravity="center" />
+        </layer-list>
+    </item>
+    <item>
+        <layer-list>
+            <item
+                android:bottom="@dimen/ds_switch_thumb_off_inset"
+                android:left="@dimen/ds_switch_thumb_off_inset"
+                android:right="@dimen/ds_switch_thumb_off_inset"
+                android:top="@dimen/ds_switch_thumb_off_inset">
+                <shape android:shape="oval">
+                    <size android:width="@dimen/ds_switch_thumb_off" android:height="@dimen/ds_switch_thumb_off" />
+                    <solid android:color="?attr/colorOutline" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</selector>

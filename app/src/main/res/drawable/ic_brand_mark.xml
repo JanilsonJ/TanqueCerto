@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A marca em círculo, para uso dentro do app. Acompanha o tema, ao contrário do ícone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="36dp"
+    android:height="36dp"
+    android:viewportWidth="84"
+    android:viewportHeight="84">
+    <path
+        android:fillColor="@color/brand"
+        android:pathData="M0,42a42,42 0,1 0,84 0a42,42 0,1 0,-84 0z" />
+    <group
+        android:translateX="-12"
+        android:translateY="-11">
+        <path
+            android:fillColor="@color/on_brand"
+            android:pathData="M54,25C54,25 35,47 35,62a19,19 0,0 0,38 0C73,47 54,25 54,25Z" />
+        <path
+            android:pathData="M45.5,61l6,6 11.5,-12.5"
+            android:strokeColor="@color/brand"
+            android:strokeWidth="5.5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

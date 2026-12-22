@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true">
+        <shape>
+            <size android:width="@dimen/ds_switch_width" android:height="@dimen/ds_switch_height" />
+            <corners android:radius="@dimen/ds_switch_radius" />
+            <padding
+                android:bottom="@dimen/ds_switch_inset_vertical"
+                android:left="@dimen/ds_switch_inset_horizontal"
+                android:right="@dimen/ds_switch_inset_horizontal"
+                android:top="@dimen/ds_switch_inset_vertical" />
+            <solid android:color="?attr/colorPrimary" />
+        </shape>
+    </item>
+    <item>
+        <shape>
+            <size android:width="@dimen/ds_switch_width" android:height="@dimen/ds_switch_height" />
+            <corners android:radius="@dimen/ds_switch_radius" />
+            <padding
+                android:bottom="@dimen/ds_switch_inset_vertical"
+                android:left="@dimen/ds_switch_inset_horizontal"
+                android:right="@dimen/ds_switch_inset_horizontal"
+                android:top="@dimen/ds_switch_inset_vertical" />
+            <solid android:color="?attr/colorSurfaceVariant" />
+            <stroke android:width="@dimen/ds_switch_border" android:color="?attr/colorOutline" />
+        </shape>
+    </item>
+</selector>

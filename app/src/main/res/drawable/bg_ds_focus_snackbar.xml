@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O aviso tem o fundo invertido: o anel usa a cor do texto dele. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape>
+            <corners android:radius="@dimen/radius_control" />
+            <stroke android:width="@dimen/ds_focus_stroke" android:color="?attr/colorOnSurfaceInverse" />
+        </shape>
+    </item>
+    <item android:drawable="@android:color/transparent" />
+</selector>

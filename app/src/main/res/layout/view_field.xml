@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:orientation="vertical"
+    tools:parentTag="android.widget.LinearLayout">
+
+    <TextView
+        android:id="@+id/fieldLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/ds_field_label_gap"
+        android:labelFor="@+id/fieldInput"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Caption.Label"
+        android:textColor="@color/ds_field_label"
+        tools:ignore="LabelFor" />
+
+    <LinearLayout
+        android:id="@+id/fieldBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_ds_field"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/ds_field_height"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/ds_field_padding">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/fieldSearchIcon"
+            android:layout_width="@dimen/ds_icon_small"
+            android:layout_height="@dimen/ds_icon_small"
+            android:layout_marginEnd="@dimen/ds_field_gap"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_search"
+            android:visibility="gone"
+            app:tint="?attr/colorOnSurfaceVariant" />
+
+        <com.tanquecerto.app.ui.common.FuelLetterView
+            android:id="@+id/fieldFuel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/ds_field_gap"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/fieldPrefix"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/ds_field_gap"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Body"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:visibility="gone" />
+
+        <androidx.appcompat.widget.AppCompatEditText
+            android:id="@+id/fieldInput"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@null"
+            android:minHeight="@dimen/touch_target"
+            android:padding="0dp"
+            android:saveEnabled="false"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Input"
+            android:textColor="?attr/colorOnSurface"
+            android:textColorHint="?attr/colorOnSurfaceVariant"
+            tools:ignore="Autofill,LabelFor,TextFields" />
+
+        <TextView
+            android:id="@+id/fieldSuffix"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/ds_field_gap"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Body"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:visibility="gone" />
+
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/fieldClear"
+            style="@style/Widget.TanqueCerto.IconButton"
+            android:contentDescription="@string/ds_clear"
+            android:src="@drawable/ic_close"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/fieldError"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/ds_field_error_gap"
+        android:accessibilityLiveRegion="polite"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Small"
+        android:textColor="?attr/colorError"
+        android:visibility="gone" />
+</merge>

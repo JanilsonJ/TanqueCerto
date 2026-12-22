@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fixas nos dois temas: o carro e a cena são ilustrações. -->
+<resources>
+    <color name="car_paint_white">#F4F6F6</color>
+    <color name="car_paint_silver">#BAC3C6</color>
+    <color name="car_paint_gray">#69747A</color>
+    <color name="car_paint_black">#272C30</color>
+    <color name="car_paint_red">#C5372C</color>
+    <color name="car_paint_blue">#245FA8</color>
+    <color name="car_paint_green">#2F6B4F</color>
+    <color name="car_paint_brown">#704C38</color>
+
+    <color name="car_glass">#22343A</color>
+    <color name="car_glass_on_black">#8FA9B1</color>
+    <color name="car_outline">#6610201F</color>
+    <color name="car_outline_dark_theme">#B3EAF1F1</color>
+    <color name="car_lower_band">#33000000</color>
+    <color name="car_door">#59000000</color>
+    <color name="car_headlight">#FFF3C4</color>
+    <color name="car_tail_light">#8E1B14</color>
+    <color name="car_tire">#1B2426</color>
+    <color name="car_hub">#C9D2D3</color>
+
+    <color name="car_scene_sky">#CFDDD9</color>
+    <color name="car_scene_road">#8D9C9D</color>
+    <color name="car_scene_building">#A9BDBB</color>
+    <color name="car_scene_window">#CFDCD9</color>
+    <color name="car_scene_tree">#7FA48E</color>
+    <color name="car_scene_trunk">#6B7F70</color>
+    <color name="car_scene_shadow">#69787A</color>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rua, prédio, árvore e sombra atrás do carro. O quadro de 160 de largura começa em x = 56. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="136dp"
+    android:height="45dp"
+    android:viewportWidth="272"
+    android:viewportHeight="90">
+    <path
+        android:fillColor="@color/car_scene_sky"
+        android:pathData="M0,0h272v53h-272z" />
+    <path
+        android:fillColor="@color/car_scene_road"
+        android:pathData="M0,53h272v37h-272z" />
+    <group android:translateX="56">
+        <path
+            android:fillColor="@color/car_scene_building"
+            android:pathData="M0,9h46v44h-46z" />
+        <path
+            android:fillColor="@color/car_scene_window"
+            android:pathData="M8,17h13v16h-13zM27,17h13v16h-13z" />
+        <path
+            android:fillColor="@color/car_scene_tree"
+            android:pathData="M116,25a20,20 0,1 0,40 0a20,20 0,1 0,-40 0z" />
+        <path
+            android:fillColor="@color/car_scene_trunk"
+            android:pathData="M133,31h5v22h-5z" />
+        <path
+            android:fillColor="@color/car_scene_shadow"
+            android:pathData="M22,78a60,5 0,1 0,120 0a60,5 0,1 0,-120 0z" />
+    </group>
+</vector>

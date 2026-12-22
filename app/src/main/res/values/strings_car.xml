@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="car_description">Desenho de %1$s %2$s</string>
+
+    <string name="car_body_hatch">hatch</string>
+    <string name="car_body_sedan">sedã</string>
+    <string name="car_body_suv">SUV</string>
+    <string name="car_body_pickup">picape</string>
+    <string name="car_body_wagon">perua</string>
+    <string name="car_body_minivan">minivan</string>
+
+    <string name="car_color_white">branco</string>
+    <string name="car_color_white_feminine">branca</string>
+    <string name="car_color_silver">prata</string>
+    <string name="car_color_gray">cinza</string>
+    <string name="car_color_black">preto</string>
+    <string name="car_color_black_feminine">preta</string>
+    <string name="car_color_red">vermelho</string>
+    <string name="car_color_red_feminine">vermelha</string>
+    <string name="car_color_blue">azul</string>
+    <string name="car_color_green">verde</string>
+    <string name="car_color_brown">marrom</string>
+</resources>

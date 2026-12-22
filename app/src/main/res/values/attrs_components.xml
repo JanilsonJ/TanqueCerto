@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="EqualColumnsLayout">
+        <attr name="columnGap" format="dimension" />
+    </declare-styleable>
+    <declare-styleable name="SegmentedControl">
+        <attr name="segmentOptions" format="reference" />
+        <attr name="selectedSegment" format="integer" />
+    </declare-styleable>
+    <declare-styleable name="BusyButton">
+        <attr name="busyText" format="string" />
+    </declare-styleable>
+
+    <!-- Mesma ordem do enum Fuel. -->
+    <attr name="fuel" format="enum">
+        <enum name="ethanol" value="0" />
+        <enum name="regular" value="1" />
+        <enum name="premium" value="2" />
+    </attr>
+    <declare-styleable name="FuelLetterView">
+        <attr name="fuel" />
+    </declare-styleable>
+    <declare-styleable name="FieldView">
+        <attr name="fieldLabel" format="string" />
+        <attr name="fieldShowLabel" format="boolean" />
+        <attr name="fieldHint" format="string" />
+        <attr name="fieldPrefix" format="string" />
+        <attr name="fieldSuffix" format="string" />
+        <attr name="fieldFuel" format="enum">
+            <enum name="ethanol" value="0" />
+            <enum name="regular" value="1" />
+            <enum name="premium" value="2" />
+        </attr>
+        <attr name="fieldSearch" format="boolean" />
+        <attr name="android:inputType" />
+        <attr name="android:imeOptions" />
+        <attr name="android:maxLength" />
+    </declare-styleable>
+    <declare-styleable name="ListRowView">
+        <attr name="rowIcon" format="reference" />
+        <attr name="rowTitle" format="string" />
+        <attr name="rowSubtitle" format="string" />
+        <attr name="rowValue" format="string" />
+        <attr name="rowTrailing" format="enum">
+            <enum name="none" value="0" />
+            <enum name="arrow" value="1" />
+            <enum name="value" value="2" />
+            <enum name="toggle" value="3" />
+            <enum name="tag" value="4" />
+        </attr>
+        <attr name="android:checked" />
+    </declare-styleable>
+    <declare-styleable name="HeaderView">
+        <attr name="headerType" format="enum">
+            <enum name="tab" value="0" />
+            <enum name="screen" value="1" />
+        </attr>
+        <attr name="headerTitle" format="string" />
+        <attr name="headerStep" format="string" />
+        <attr name="headerActionIcon" format="reference" />
+        <attr name="headerActionLabel" format="string" />
+    </declare-styleable>
+    <declare-styleable name="EmptyStateView">
+        <attr name="emptyIllustration" format="reference" />
+        <attr name="emptyTitle" format="string" />
+        <attr name="emptyText" format="string" />
+        <attr name="emptyAction" format="string" />
+        <attr name="emptyActionIcon" format="reference" />
+        <attr name="emptySecondaryAction" format="string" />
+    </declare-styleable>
+    <declare-styleable name="SkeletonView">
+        <attr name="boneRadius" format="dimension" />
+    </declare-styleable>
+    <declare-styleable name="SkeletonRowView">
+        <attr name="skeletonIcon" format="boolean" />
+        <attr name="skeletonCaption" format="boolean" />
+        <attr name="skeletonTrailing" format="enum">
+            <enum name="none" value="0" />
+            <enum name="square" value="1" />
+            <enum name="toggle" value="2" />
+        </attr>
+        <attr name="skeletonTitleWidth" format="dimension" />
+    </declare-styleable>
+    <declare-styleable name="StepProgressView">
+        <attr name="currentStep" format="integer" />
+    </declare-styleable>
+</resources>

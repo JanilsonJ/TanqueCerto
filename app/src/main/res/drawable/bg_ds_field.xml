@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- activated: com erro. selected: em edição. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_activated="true">
+        <shape>
+            <corners android:radius="@dimen/radius_control" />
+            <solid android:color="?attr/colorSurface" />
+            <stroke android:width="@dimen/ds_field_stroke_active" android:color="?attr/colorError" />
+        </shape>
+    </item>
+    <item android:state_selected="true">
+        <shape>
+            <corners android:radius="@dimen/radius_control" />
+            <solid android:color="?attr/colorSurface" />
+            <stroke android:width="@dimen/ds_field_stroke_active" android:color="?attr/colorPrimary" />
+        </shape>
+    </item>
+    <item>
+        <shape>
+            <corners android:radius="@dimen/radius_control" />
+            <solid android:color="?attr/colorSurface" />
+            <stroke android:width="@dimen/ds_field_stroke" android:color="?attr/colorOutline" />
+        </shape>
+    </item>
+</selector>

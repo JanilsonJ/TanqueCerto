@@ -42,8 +42,15 @@
         <item name="android:windowBackground">@color/background</item>
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
-        <item name="android:fontFamily">@font/figtree</item>
-        <item name="fontFamily">@font/figtree</item>
+        <!-- A fonte vai nas aparências padrão. Como atributo do tema ela valeria mais que o textAppearance
+             de cada texto e apagaria o peso. -->
+        <item name="android:textAppearanceSmall">@style/TextAppearance.TanqueCerto.Default.Small</item>
+        <item name="android:textAppearanceMedium">@style/TextAppearance.TanqueCerto.Default.Medium</item>
+        <item name="android:textAppearanceMediumInverse">@style/TextAppearance.TanqueCerto.Default.MediumInverse</item>
+        <item name="android:textAppearanceLarge">@style/TextAppearance.TanqueCerto.Default.Large</item>
+        <item name="android:textAppearanceButton">@style/TextAppearance.TanqueCerto.Default.Button</item>
+        <!-- A superfície é a cor do design, sem tonalizar conforme a elevação. -->
+        <item name="elevationOverlayEnabled">false</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
@@ -53,5 +60,84 @@
         <item name="textAppearanceBodyMedium">@style/TextAppearance.TanqueCerto.Support</item>
         <item name="textAppearanceBodySmall">@style/TextAppearance.TanqueCerto.Small</item>
         <item name="textAppearanceLabelLarge">@style/TextAppearance.TanqueCerto.Body.Item</item>
+        <!-- Demais estilos do Material (diálogos, por exemplo): só a fonte muda. -->
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.TanqueCerto.Material.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.TanqueCerto.Material.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.TanqueCerto.Material.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.TanqueCerto.Material.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.TanqueCerto.Material.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.TanqueCerto.Material.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.TanqueCerto.Material.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.TanqueCerto.Material.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.TanqueCerto.Material.TitleSmall</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.TanqueCerto.Material.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.TanqueCerto.Material.LabelSmall</item>
+    </style>
+
+    <!-- Textos sem textAppearance próprio: mantêm tamanho e cor do sistema, só trocam a fonte. -->
+    <style name="TextAppearance.TanqueCerto.Default.Small" parent="TextAppearance.AppCompat.Small">
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+    </style>
+    <style name="TextAppearance.TanqueCerto.Default.Medium" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+    </style>
+    <style name="TextAppearance.TanqueCerto.Default.MediumInverse" parent="TextAppearance.AppCompat.Medium.Inverse">
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+    </style>
+    <style name="TextAppearance.TanqueCerto.Default.Large" parent="TextAppearance.AppCompat.Large">
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+    </style>
+    <style name="TextAppearance.TanqueCerto.Default.Button" parent="TextAppearance.AppCompat.Button">
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+    </style>
+
+    <style name="TextAppearance.TanqueCerto.Material.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+    </style>
+    <style name="TextAppearance.TanqueCerto.Material.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+    </style>
+    <style name="TextAppearance.TanqueCerto.Material.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+    </style>
+    <style name="TextAppearance.TanqueCerto.Material.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+    </style>
+    <style name="TextAppearance.TanqueCerto.Material.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+    </style>
+    <style name="TextAppearance.TanqueCerto.Material.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+    </style>
+    <style name="TextAppearance.TanqueCerto.Material.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+    </style>
+    <style name="TextAppearance.TanqueCerto.Material.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+    </style>
+    <style name="TextAppearance.TanqueCerto.Material.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+    </style>
+    <style name="TextAppearance.TanqueCerto.Material.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+    </style>
+    <style name="TextAppearance.TanqueCerto.Material.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
     </style>
 </resources>

@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Botões. Em cartões e no widget, somar android:minHeight="@dimen/ds_button_height_compact". -->
+    <style name="Widget.TanqueCerto.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">@dimen/ds_button_height</item>
+        <item name="android:minWidth">@dimen/touch_target</item>
+        <item name="android:paddingLeft">@dimen/ds_button_padding_horizontal</item>
+        <item name="android:paddingRight">@dimen/ds_button_padding_horizontal</item>
+        <item name="android:paddingTop">@dimen/ds_button_padding_vertical</item>
+        <item name="android:paddingBottom">@dimen/ds_button_padding_vertical</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.TanqueCerto.Body.Item</item>
+        <item name="android:textColor">?attr/colorOnPrimary</item>
+        <item name="android:foreground">@drawable/bg_ds_focus_control</item>
+        <item name="android:defaultFocusHighlightEnabled">false</item>
+        <item name="android:stateListAnimator">@animator/ds_enabled_alpha</item>
+        <item name="elevation">0dp</item>
+        <item name="backgroundTint">?attr/colorPrimary</item>
+        <item name="rippleColor">@color/ds_ripple_on_primary</item>
+        <item name="iconTint">?attr/colorOnPrimary</item>
+        <item name="iconSize">@dimen/ds_icon_small</item>
+        <item name="iconPadding">@dimen/ds_field_label_gap</item>
+        <item name="iconGravity">textStart</item>
+        <item name="cornerRadius">@dimen/radius_control</item>
+    </style>
+
+    <style name="Widget.TanqueCerto.Button.Secondary">
+        <item name="android:textColor">?attr/colorOnPrimaryContainer</item>
+        <item name="backgroundTint">?attr/colorPrimaryContainer</item>
+        <item name="rippleColor">@color/ds_ripple_on_primary_container</item>
+        <item name="iconTint">?attr/colorOnPrimaryContainer</item>
+    </style>
+
+    <style name="Widget.TanqueCerto.Button.Text">
+        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="rippleColor">@color/ds_ripple_primary</item>
+        <item name="iconTint">?attr/colorPrimary</item>
+    </style>
+
+    <style name="Widget.TanqueCerto.Button.Outline" parent="Widget.TanqueCerto.Button.Text">
+        <item name="strokeColor">?attr/colorOutlineVariant</item>
+        <item name="strokeWidth">@dimen/ds_button_outline_width</item>
+    </style>
+
+    <!-- Só na confirmação de exclusão. -->
+    <style name="Widget.TanqueCerto.Button.Delete">
+        <item name="android:textColor">?attr/colorOnError</item>
+        <item name="backgroundTint">?attr/colorError</item>
+        <item name="rippleColor">@color/ds_ripple_on_error</item>
+        <item name="iconTint">?attr/colorOnError</item>
+    </style>
+
+    <style name="Widget.TanqueCerto.IconButton" parent="">
+        <item name="android:layout_width">@dimen/touch_target</item>
+        <item name="android:layout_height">@dimen/touch_target</item>
+        <item name="android:padding">@dimen/ds_icon_button_padding</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:foreground">@drawable/bg_ds_focus_control</item>
+        <item name="android:defaultFocusHighlightEnabled">false</item>
+        <item name="android:stateListAnimator">@animator/ds_enabled_alpha</item>
+        <item name="tint">?attr/colorOnSurface</item>
+    </style>
+
+    <!-- Chave de 54 x 32 dp, com sinal de certo quando ligada. -->
+    <style name="Widget.TanqueCerto.Switch" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/touch_target</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:thumb">@drawable/ds_switch_thumb</item>
+        <item name="track">@drawable/ds_switch_track</item>
+        <!-- O switchStyle do tema pintaria por cima dos desenhos. -->
+        <item name="thumbTint">@null</item>
+        <item name="trackTint">@null</item>
+        <item name="switchMinWidth">@dimen/ds_switch_width</item>
+        <item name="showText">false</item>
+        <item name="android:foreground">@drawable/bg_ds_focus_control</item>
+        <item name="android:defaultFocusHighlightEnabled">false</item>
+        <item name="android:stateListAnimator">@animator/ds_enabled_alpha</item>
+    </style>
+
+    <!-- Etiquetas (TextView). -->
+    <style name="Widget.TanqueCerto.Tag" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingLeft">@dimen/ds_tag_padding_horizontal</item>
+        <item name="android:paddingRight">@dimen/ds_tag_padding_horizontal</item>
+        <item name="android:paddingTop">@dimen/ds_tag_padding_vertical</item>
+        <item name="android:paddingBottom">@dimen/ds_tag_padding_vertical</item>
+        <item name="android:textAppearance">@style/TextAppearance.TanqueCerto.Small.Tag</item>
+        <item name="android:textColor">?attr/colorOnPrimary</item>
+        <item name="android:background">@drawable/bg_ds_tag_brand</item>
+    </style>
+
+    <style name="Widget.TanqueCerto.Tag.Success">
+        <item name="android:textColor">?attr/colorSuccess</item>
+        <item name="android:background">@drawable/bg_ds_tag_success</item>
+    </style>
+
+    <style name="Widget.TanqueCerto.Tag.Neutral">
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:background">@drawable/bg_ds_tag_neutral</item>
+    </style>
+
+    <!-- Ossos do skeleton (SkeletonView). -->
+    <style name="Widget.TanqueCerto.Skeleton" parent="">
+        <item name="android:layout_width">@dimen/ds_bone_title_width</item>
+        <item name="android:layout_height">@dimen/ds_bone_text_height</item>
+        <item name="boneRadius">@dimen/ds_bone_text_radius</item>
+    </style>
+
+    <style name="Widget.TanqueCerto.Skeleton.Caption">
+        <item name="android:layout_width">@dimen/ds_bone_caption_width</item>
+        <item name="android:layout_height">@dimen/ds_bone_caption_height</item>
+        <item name="boneRadius">@dimen/ds_bone_caption_radius</item>
+    </style>
+
+    <style name="Widget.TanqueCerto.Skeleton.Icon">
+        <item name="android:layout_width">@dimen/ds_app_icon</item>
+        <item name="android:layout_height">@dimen/ds_app_icon</item>
+        <item name="boneRadius">@dimen/ds_bone_icon_radius</item>
+    </style>
+
+    <style name="Widget.TanqueCerto.Skeleton.Square">
+        <item name="android:layout_width">@dimen/ds_bone_square</item>
+        <item name="android:layout_height">@dimen/ds_bone_square</item>
+        <item name="boneRadius">@dimen/ds_bone_caption_radius</item>
+    </style>
+
+    <style name="Widget.TanqueCerto.Skeleton.Switch">
+        <item name="android:layout_width">@dimen/ds_switch_width</item>
+        <item name="android:layout_height">@dimen/ds_switch_height</item>
+        <item name="boneRadius">@dimen/ds_switch_radius</item>
+    </style>
+
+    <!-- Aparências de texto dos componentes. -->
+    <style name="TextAppearance.TanqueCerto.HeaderTab" parent="TextAppearance.TanqueCerto.Title">
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+    <style name="TextAppearance.TanqueCerto.HeaderScreen" parent="TextAppearance.TanqueCerto.ScreenTitle">
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="TextAppearance.TanqueCerto.Segment" parent="TextAppearance.TanqueCerto.Support">
+        <item name="android:textFontWeight" tools:targetApi="28">600</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="TextAppearance.TanqueCerto.Segment.Selected">
+        <item name="android:textFontWeight" tools:targetApi="28">800</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="TextAppearance.TanqueCerto.FuelLetter" parent="TextAppearance.TanqueCerto.Support">
+        <item name="android:textFontWeight" tools:targetApi="28">800</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/on_fuel</item>
+        <item name="android:lineSpacingMultiplier">1</item>
+    </style>
+
+    <!-- A aparência traz a cor junto: aplicada em execução, a herdada seria a do fundo do aviso. -->
+    <style name="TextAppearance.TanqueCerto.Snackbar" parent="TextAppearance.TanqueCerto.Support">
+        <item name="android:textColor">?attr/colorOnSurfaceInverse</item>
+    </style>
+    <style name="TextAppearance.TanqueCerto.SnackbarAction" parent="TextAppearance.TanqueCerto.Body.Item">
+        <item name="android:textColor">?attr/colorPrimaryInverse</item>
+    </style>
+
+    <!-- Gaveta. -->
+    <style name="ThemeOverlay.TanqueCerto.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.TanqueCerto.BottomSheet</item>
+        <item name="enableEdgeToEdge">true</item>
+        <item name="android:backgroundDimAmount">0.52</item>
+        <item name="android:windowSoftInputMode">adjustResize</item>
+    </style>
+
+    <style name="Widget.TanqueCerto.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="shapeAppearance">@style/ShapeAppearance.TanqueCerto.BottomSheet</item>
+        <item name="shapeAppearanceOverlay">@null</item>
+        <item name="backgroundTint">?attr/colorSurface</item>
+        <item name="android:maxWidth">@dimen/content_max_width</item>
+        <!-- A área de baixo e o teclado são tratados por applySystemInsets. -->
+        <item name="paddingBottomSystemWindowInsets">false</item>
+    </style>
+
+    <style name="ShapeAppearance.TanqueCerto.BottomSheet" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">@dimen/radius_sheet</item>
+        <item name="cornerSizeTopRight">@dimen/radius_sheet</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+</resources>

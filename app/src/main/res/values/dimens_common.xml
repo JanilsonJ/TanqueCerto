@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="ds_button_height">52dp</dimen>
+    <dimen name="ds_button_height_compact">48dp</dimen>
+    <dimen name="ds_button_padding_horizontal">16dp</dimen>
+    <dimen name="ds_button_padding_vertical">12dp</dimen>
+    <dimen name="ds_button_outline_width">1.5dp</dimen>
+    <dimen name="ds_icon_small">20dp</dimen>
+    <dimen name="ds_icon">24dp</dimen>
+    <dimen name="ds_icon_button_padding">12dp</dimen>
+    <dimen name="ds_app_icon">40dp</dimen>
+    <dimen name="ds_focus_stroke">3dp</dimen>
+    <dimen name="ds_focus_gap">1.5dp</dimen>
+    <dimen name="ds_focus_row_inset">4dp</dimen>
+    <dimen name="ds_focus_row_radius">20dp</dimen>
+
+    <dimen name="ds_field_height">54dp</dimen>
+    <dimen name="ds_search_height">56dp</dimen>
+    <dimen name="ds_field_padding">12dp</dimen>
+    <dimen name="ds_field_gap">10dp</dimen>
+    <dimen name="ds_field_stroke">1.5dp</dimen>
+    <dimen name="ds_field_stroke_active">2dp</dimen>
+    <dimen name="ds_field_label_gap">6dp</dimen>
+    <dimen name="ds_field_error_gap">4dp</dimen>
+
+    <dimen name="ds_segmented_padding">4dp</dimen>
+    <dimen name="ds_segment_radius">12dp</dimen>
+    <dimen name="ds_segment_padding">8dp</dimen>
+
+    <dimen name="ds_switch_width">54dp</dimen>
+    <dimen name="ds_switch_height">32dp</dimen>
+    <dimen name="ds_switch_radius">16dp</dimen>
+    <!-- A trilha reserva 3 dp nas laterais e 4 dp em cima e embaixo para o botão de 24 dp. -->
+    <dimen name="ds_switch_inset_horizontal">3dp</dimen>
+    <dimen name="ds_switch_inset_vertical">4dp</dimen>
+    <dimen name="ds_switch_thumb">24dp</dimen>
+    <dimen name="ds_switch_thumb_off">18dp</dimen>
+    <dimen name="ds_switch_thumb_off_inset">3dp</dimen>
+    <dimen name="ds_switch_check">16dp</dimen>
+    <dimen name="ds_switch_border">2dp</dimen>
+
+    <dimen name="ds_row_min_height">64dp</dimen>
+    <dimen name="ds_row_padding_horizontal">16dp</dimen>
+    <dimen name="ds_row_padding_vertical">10dp</dimen>
+    <dimen name="ds_row_gap">14dp</dimen>
+    <dimen name="ds_divider">1dp</dimen>
+
+    <dimen name="ds_header_height">56dp</dimen>
+    <dimen name="ds_header_start_tab">20dp</dimen>
+    <dimen name="ds_header_start_screen">8dp</dimen>
+    <dimen name="ds_header_end">8dp</dimen>
+    <dimen name="ds_header_padding_vertical">8dp</dimen>
+
+    <dimen name="ds_tag_padding_horizontal">11dp</dimen>
+    <dimen name="ds_tag_padding_vertical">5dp</dimen>
+    <!-- Maior que metade de qualquer etiqueta: as pontas ficam sempre redondas. -->
+    <dimen name="ds_tag_radius">100dp</dimen>
+
+    <dimen name="ds_fuel_letter_size">28dp</dimen>
+    <dimen name="ds_fuel_letter_padding">4dp</dimen>
+
+    <dimen name="ds_sheet_padding">20dp</dimen>
+    <dimen name="ds_sheet_handle_width">36dp</dimen>
+    <dimen name="ds_sheet_handle_height">4dp</dimen>
+    <dimen name="ds_sheet_handle_margin">10dp</dimen>
+
+    <dimen name="ds_step_height">4dp</dimen>
+    <dimen name="ds_step_gap">6dp</dimen>
+
+    <dimen name="ds_bone_text_height">16dp</dimen>
+    <dimen name="ds_bone_text_radius">8dp</dimen>
+    <dimen name="ds_bone_caption_height">12dp</dimen>
+    <dimen name="ds_bone_caption_radius">6dp</dimen>
+    <dimen name="ds_bone_icon_radius">12dp</dimen>
+    <dimen name="ds_bone_square">20dp</dimen>
+    <dimen name="ds_bone_title_width">112dp</dimen>
+    <dimen name="ds_bone_caption_width">160dp</dimen>
+
+    <dimen name="ds_notice_action_gap">14dp</dimen>
+    <dimen name="ds_empty_illustration_gap">24dp</dimen>
+    <dimen name="ds_empty_text_gap">8dp</dimen>
+    <dimen name="ds_empty_action_gap">20dp</dimen>
+    <dimen name="ds_empty_secondary_gap">4dp</dimen>
+</resources>

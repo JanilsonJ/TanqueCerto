@@ -12,6 +12,7 @@ import com.tanquecerto.app.data.ButtonSide
 import com.tanquecerto.app.data.SettingsStore
 import com.tanquecerto.app.databinding.ActivitySettingsBinding
 import com.tanquecerto.app.ui.common.Formatters
+import com.tanquecerto.app.ui.common.applySystemInsets
 import java.util.Locale
 
 class SettingsActivity : Activity() {
@@ -24,7 +25,8 @@ class SettingsActivity : Activity() {
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
         store = SettingsStore.from(this)
-        applyInsets()
+        // O ScrollView das configurações recorta no padding: nada rola por trás das barras.
+        binding.root.applySystemInsets(drawUnderBars = false)
 
         binding.backButton.setOnClickListener { finish() }
         binding.accessibilityRow.setOnClickListener {
@@ -44,18 +46,6 @@ class SettingsActivity : Activity() {
     override fun onResume() {
         super.onResume()
         if (::binding.isInitialized) updatePermissionBadges()
-    }
-
-    private fun applyInsets() {
-        val root = binding.root
-        val initialLeft = root.paddingLeft
-        val initialRight = root.paddingRight
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
-            val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-            view.setPadding(initialLeft + bars.left, bars.top, initialRight + bars.right, bars.bottom)
-            insets
-        }
-        androidx.core.view.ViewCompat.requestApplyInsets(root)
     }
 
     private fun updatePermissionBadges() {

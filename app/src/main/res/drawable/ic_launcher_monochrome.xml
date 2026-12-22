@@ -1,23 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O Android pinta a camada de uma cor só, então o certo é um recorte na gota (traço de 5,5). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="4.5"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M34,44 C34,36 39,33 47,33 L52,33 L52,40 L41,40 C38,40 37,42 37,44 Z" />
-    <path
         android:fillColor="#FFFFFF"
-        android:pathData="M35.5,49 C35.5,49 30,56.5 30,60.5 C30,63.5 32.5,66 35.5,66 C38.5,66 41,63.5 41,60.5 C41,56.5 35.5,49 35.5,49 Z" />
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="4.5"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M56,33 L76,33 C76,41 71,45 63,45 L58,45 L58,72 C58,75 55,77 51,77 L51,42 C51,36 53,33 56,33 Z" />
+        android:fillType="evenOdd"
+        android:pathData="M54,25C54,25 35,47 35,62a19,19 0,0 0,38 0C73,47 54,25 54,25ZM43.556,62.944L49.556,68.944A2.75,2.75 0,0 0,53.524 68.862L65.024,56.362A2.75,2.75 0,0 0,60.976 52.638L51.417,63.028L47.444,59.056A2.75,2.75 0,0 0,43.556 62.944Z" />
 </vector>

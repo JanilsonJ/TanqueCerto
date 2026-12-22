@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Recuado para o anel não ser cortado pelos cantos do cartão. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <inset android:inset="@dimen/ds_focus_row_inset">
+            <shape>
+                <corners android:radius="@dimen/ds_focus_row_radius" />
+                <stroke android:width="@dimen/ds_focus_stroke" android:color="?attr/colorOnSurface" />
+            </shape>
+        </inset>
+    </item>
+    <item android:drawable="@android:color/transparent" />
+</selector>

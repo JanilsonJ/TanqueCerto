@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:orientation="horizontal"
+    tools:parentTag="android.widget.LinearLayout">
+
+    <com.tanquecerto.app.ui.common.SkeletonView
+        android:id="@+id/skeletonRowIcon"
+        style="@style/Widget.TanqueCerto.Skeleton.Icon"
+        android:layout_marginEnd="@dimen/ds_row_gap" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <!-- O texto invisível dá ao osso a altura da linha real, em qualquer tamanho de fonte. -->
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text=" "
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+                android:visibility="invisible" />
+
+            <com.tanquecerto.app.ui.common.SkeletonView
+                android:id="@+id/skeletonRowTitle"
+                style="@style/Widget.TanqueCerto.Skeleton"
+                android:layout_gravity="center_vertical" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/skeletonRowCaptionLine"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text=" "
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+                android:visibility="invisible" />
+
+            <com.tanquecerto.app.ui.common.SkeletonView
+                android:id="@+id/skeletonRowCaption"
+                style="@style/Widget.TanqueCerto.Skeleton.Caption"
+                android:layout_gravity="center_vertical" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <com.tanquecerto.app.ui.common.SkeletonView
+        android:id="@+id/skeletonRowSquare"
+        style="@style/Widget.TanqueCerto.Skeleton.Square"
+        android:layout_marginStart="@dimen/ds_row_gap" />
+
+    <com.tanquecerto.app.ui.common.SkeletonView
+        android:id="@+id/skeletonRowSwitch"
+        style="@style/Widget.TanqueCerto.Skeleton.Switch"
+        android:layout_marginStart="@dimen/ds_row_gap" />
+</merge>
