@@ -136,24 +136,9 @@ Galaxy S24+ (SM-S926B), Android 17, navegação por gestos, versão 2.0 instalad
 
 **Defeito corrigido (`5419380`):** o cartão às vezes abria invisível e bloqueava os toques, porque o aparelho parava as animações do serviço; sombras cortadas. Ver [overlay-maintenance.md](../overlay-maintenance.md#animações). A correção não passou por revisor separado.
 
-**Falta conferir:**
-
-- Foto escolhida do celular.
-
 **Depende do usuário:**
 
-- TalkBack no widget e no cadastro.
 - Conforto dos dois toques no posto.
-- Botão na posição inicial cobre a coluna do preço promocional do etanol.
-- Desenho "Hatch": a traseira parece longa demais (observação visual, não confirmada).
-
-**Decisões de produto em aberto:**
-
-- Preços de postos diferentes podem se misturar, sem opção de descartar os anteriores.
-- Carro antigo com consumo fora de 3 a 30 km/L só é editado depois de corrigir o valor.
-- Sem carro, o widget usa o preço promocional sem avisar e não deixa corrigir.
-- `allowBackup="false"` pode não bloquear a transferência entre aparelhos no Android 12 ou mais novo (hipótese).
-- Com fonte grande, o cartão cresce e pode cobrir os preços.
 
 **Limites conhecidos do leitor:** layout em colunas, preço antes do nome do combustível, formato "8.45" e texto de cupom dividido.
 
@@ -168,6 +153,20 @@ Mesmo aparelho, com o "Como calculei" e o consumo de cidade e estrada instalados
 **Visto, sem correção:** com o widget deitado e o teclado aberto, a base dos campos de preço fica cortada. Os valores continuam legíveis.
 
 **Visto:** logo após uma reinstalação pelo cabo, o serviço pode ficar preso e o app mostrar "Parou". Desligar e ligar a permissão resolve.
+
+### Encerramento das pendências, em 22/12/2026
+
+| Item | Resultado |
+| --- | --- |
+| Foto escolhida do celular | Conferida com imagem de teste |
+| Preços de postos diferentes | Não se reproduziu no app testado: a lista de postos não tem preço e um posto não deixa preço no seguinte. Continua possível em um app que mostre dois postos com preço na mesma tela |
+| Preço promocional sem carro | Corrigido: o cartão avisa e permite usar o normal |
+| TalkBack no widget e no cadastro | Dispensado pelo usuário. Os nomes dos controles das telas e do cartão foram conferidos; a ordem e a fala, não |
+| Cópia para celular novo | Bloqueada por `data_extraction_rules.xml`. Não testada com dois aparelhos |
+| Fonte em 200% | Cartão e Início legíveis, sem sobreposição. Mantido |
+| Botão cobre o preço promocional do etanol | Confirmado. Mantido: o botão é arrastável, a posição fica guardada e outra posição padrão cobriria outro conteúdo |
+| Desenho "Hatch" | Visto no aparelho, sem defeito claro. Mantido |
+| Carro antigo fora de 3 a 30 km/L | Mantido: o valor precisa ser corrigido ao editar |
 
 ## Riscos
 
