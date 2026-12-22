@@ -224,7 +224,7 @@ class TripActivity : AppCompatActivity() {
         val read = last?.prices?.get(fuel)?.let(Formatters::priceValue)
         val showing = last != null && read == binding.tripPrice.text
         binding.tripPriceOrigin.isVisible = showing
-        if (!showing || last == null) return
+        if (!showing) return
         binding.tripPriceOrigin.text = originText(last)
     }
 

@@ -90,7 +90,7 @@ class ConsumptionStepFragment : StepFragment() {
         val entry = draft.entry
         val fromTable = entry != null && draft.fill?.usage != null
         views.consumptionHint.isVisible = fromTable
-        if (fromTable && entry != null) {
+        if (fromTable) {
             views.consumptionHint.text = getString(R.string.vehicle_inmetro_hint, entry.model, entry.year)
         }
         views.tankHint.setText(if (typed) R.string.vehicle_tank_hint else R.string.vehicle_tank_hint_inmetro)

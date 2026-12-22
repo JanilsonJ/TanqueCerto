@@ -18,7 +18,7 @@ The import above covers build/install commands, code style, commit format and pr
 ```
 
 - The `FUEL_PARSER` logcat tag shows parsed prices only when detailed logging is enabled on the About screen, after seven taps on the version (`SettingsStore.detailedLogging`). Failures are logged under the `TanqueCerto` tag regardless of that setting.
-- Gradle prints deprecation warnings about `android.builtInKotlin=false` / `android.newDsl=false` on every build. They are expected: `gradle.properties` opts out of the AGP 9 defaults because the project still applies the `org.jetbrains.kotlin.android` plugin.
+- Kotlin comes from AGP itself (built-in Kotlin); do not reapply the `org.jetbrains.kotlin.android` plugin. Room generates code with KSP and its schemas go to `app/schemas/`, committed. Tests, lint and build run in parallel and cached: call them in a single Gradle command.
 
 ## Architecture
 
