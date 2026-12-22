@@ -29,22 +29,25 @@ object MonthlyEstimate {
         DistancePeriod.MONTH -> km
     }
 
-    /** Do mais barato ao mais caro; sem consumo vai para o fim. */
+    /** Os combustíveis do motor, do mais barato ao mais caro; sem consumo vai para o fim. */
     fun fuels(monthlyKm: Double, prices: FuelPrices, vehicle: Vehicle): List<MonthlyFuel> =
-        Fuel.entries.mapNotNull { fuel ->
+        vehicle.engine.fuels.mapNotNull { fuel ->
             val price = prices[fuel] ?: return@mapNotNull null
             val kmPerLiter = vehicle.pumpKmPerLiter(fuel.type)
                 ?: return@mapNotNull MonthlyFuel(fuel, price, null, null, null)
             // A conta de um mês é a de uma viagem com essa distância.
             val cost = TripCalculator.cost(
-                TripPlan(monthlyKm, roundTrip = false, price, kmPerLiter, vehicle.tankLiters)
+                TripPlan(monthlyKm, roundTrip = false, price, kmPerLiter, vehicle.tankOrDefaultLiters)
             )
             val litersPerDay = cost.liters * MONTHS_PER_YEAR / DAYS_PER_YEAR
             val days = (cost.tankLiters / litersPerDay).roundToInt().coerceAtLeast(1)
             MonthlyFuel(fuel, price, cost.liters, cost.fuelCents, days)
         }.sortedWith(compareBy(nullsLast<Long>()) { it.cents })
 
-    /** Etanol contra a gasolina mais barata. Nulo sem os dois lados. [fuels] vem ordenada. */
+    /**
+     * Etanol contra a gasolina mais barata, com [fuels] já em ordem. Nulo sem os dois lados, como em
+     * motor de um tipo só.
+     */
     fun saving(fuels: List<MonthlyFuel>): MonthlySaving? {
         val priced = fuels.filter { it.cents != null }
         val cheaper = priced.firstOrNull() ?: return null

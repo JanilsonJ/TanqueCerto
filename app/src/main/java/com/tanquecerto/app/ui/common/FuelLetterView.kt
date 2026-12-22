@@ -2,6 +2,9 @@ package com.tanquecerto.app.ui.common
 
 import android.content.Context
 import android.graphics.drawable.GradientDrawable
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.RelativeSizeSpan
 import android.util.AttributeSet
 import android.view.Gravity
 import androidx.appcompat.widget.AppCompatTextView
@@ -12,8 +15,9 @@ import com.tanquecerto.app.R
 import com.tanquecerto.app.domain.Fuel
 
 /**
- * Quadrado com a letra e a cor do combustível. Lido como o nome completo; ao lado do nome, marcar
- * como `importantForAccessibility="no"`. Atributo: `app:fuel`. Cresce com a fonte.
+ * Quadrado com a letra (ou a marca curta, "S10") e a cor do combustível. Lido como o nome completo;
+ * ao lado do nome, marcar como `importantForAccessibility="no"`. Atributo: `app:fuel`. Cresce com a
+ * fonte.
  */
 class FuelLetterView @JvmOverloads constructor(
     context: Context,
@@ -58,18 +62,25 @@ class FuelLetterView @JvmOverloads constructor(
     }
 
     private fun render() {
-        val (letter, name, color) = when (fuel) {
-            Fuel.ETHANOL -> Triple(R.string.ds_fuel_letter_ethanol, R.string.fuel_ethanol, R.color.fuel_ethanol)
-            Fuel.REGULAR -> Triple(R.string.ds_fuel_letter_regular, R.string.fuel_regular, R.color.fuel_regular)
-            Fuel.PREMIUM -> Triple(R.string.ds_fuel_letter_premium, R.string.fuel_premium, R.color.fuel_premium)
+        val (letter, color) = when (fuel) {
+            Fuel.ETHANOL -> R.string.ds_fuel_letter_ethanol to R.color.fuel_ethanol
+            Fuel.REGULAR -> R.string.ds_fuel_letter_regular to R.color.fuel_regular
+            Fuel.PREMIUM -> R.string.ds_fuel_letter_premium to R.color.fuel_premium
+            Fuel.DIESEL -> R.string.ds_fuel_letter_diesel to R.color.fuel_diesel
+            Fuel.DIESEL_S10 -> R.string.ds_fuel_letter_diesel_s10 to R.color.fuel_diesel_s10
         }
-        setText(letter)
-        contentDescription = context.getString(name)
+        val mark = context.getString(letter)
+        text = if (mark.length == 1) mark else SpannableString(mark).apply {
+            // Três caracteres no tamanho de um fariam o quadrado crescer e sair do alinhamento.
+            setSpan(RelativeSizeSpan(MARK_SCALE), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        contentDescription = context.getString(fuel.fullName)
         // Cor fixa nos dois temas, por isso vem do recurso e não de um atributo.
         shape.setColor(ContextCompat.getColor(context, color))
     }
 
     private companion object {
         const val CORNER_FRACTION = 0.28f
+        const val MARK_SCALE = 0.65f
     }
 }

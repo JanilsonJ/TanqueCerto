@@ -5,7 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class MonthlyEstimateTest {
-    private val car = Vehicle("1", "Carro", gasolineKmPerLiter = 10.0, ethanolKmPerLiter = 8.0, tankLiters = 50)
+    private val car = Vehicle("1", "Carro", EngineType.FLEX, Consumption.of(ethanol = 8.0, gasoline = 10.0), tankLiters = 50)
     private val prices = FuelPrices(
         mapOf(
             Fuel.ETHANOL to PricePerLiter(4_000),
@@ -33,7 +33,7 @@ class MonthlyEstimateTest {
 
     @Test
     fun fuelWithoutConsumptionGoesLastAndGivesNoSaving() {
-        val fuels = MonthlyEstimate.fuels(1_000.0, prices, car.copy(ethanolKmPerLiter = null))
+        val fuels = MonthlyEstimate.fuels(1_000.0, prices, car.withKmPerLiter(FuelType.ETHANOL, null))
 
         assertEquals(Fuel.ETHANOL, fuels.last().fuel)
         assertNull(fuels.last().cents)

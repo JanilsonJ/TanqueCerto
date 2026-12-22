@@ -2,10 +2,15 @@ package com.tanquecerto.app.ui.vehicle
 
 import com.tanquecerto.app.data.VehicleCodec
 import com.tanquecerto.app.data.catalog.entry
-import com.tanquecerto.app.domain.CarBody
 import com.tanquecerto.app.domain.CarColor
+import com.tanquecerto.app.domain.Consumption
+import com.tanquecerto.app.domain.EngineType
+import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.UsageProfile
 import com.tanquecerto.app.domain.Vehicle
+import com.tanquecerto.app.domain.VehicleBody
+import com.tanquecerto.app.domain.VehicleKind
+import com.tanquecerto.app.domain.withKmPerLiter
 import java.io.ByteArrayOutputStream
 import java.io.ObjectInputStream
 import java.io.ObjectOutputStream
@@ -24,14 +29,14 @@ class VehicleDraftTest {
     private val saved = Vehicle(
         id = "a",
         name = "  Um apelido antigo com bem mais de trinta letras ",
-        gasolineKmPerLiter = 13.333,
-        ethanolKmPerLiter = 9.305,
+        engine = EngineType.FLEX,
+        consumption = Consumption.of(ethanol = 9.305, gasoline = 13.333),
         brand = "Chevrolet",
         model = "Onix",
         version = "10MT HB 1.0 - 12 V M-6 • 2024",
         tankLiters = null,
         usage = null,
-        body = CarBody.SEDAN,
+        body = VehicleBody.SEDAN,
         color = CarColor.BLUE,
         photoPath = "/fotos/a.jpg"
     )
@@ -39,7 +44,7 @@ class VehicleDraftTest {
     private fun save(draft: VehicleDraft, original: Vehicle? = saved) = draft.toVehicle(original, draft.photoPath)
 
     private fun typed(ethanol: String, gasoline: String) =
-        newDraft("n").chooseManual(null).copy(ethanol = ethanol, gasoline = gasoline, name = "Meu")
+        newDraft("n").chooseManual(null).typing(ethanol, gasoline).copy(name = "Meu")
 
     @Test
     fun savingWithoutTouchingAnythingChangesNothing() {
@@ -54,7 +59,7 @@ class VehicleDraftTest {
     @Test
     fun aStepAloneOnlyChangesWhatItShows() {
         val appearance = editDraft(saved, FormStep.APPEARANCE)
-            .copy(name = "Branco", color = CarColor.WHITE, ethanol = "", gasoline = "99")
+            .typing(ethanol = "", gasoline = "99").copy(name = "Branco", color = CarColor.WHITE)
         assertEquals(saved.copy(name = "Branco", color = CarColor.WHITE), save(appearance))
 
         val consumption = editDraft(saved, FormStep.CONSUMPTION)
@@ -64,12 +69,12 @@ class VehicleDraftTest {
 
     @Test
     fun aCarWithImpossibleConsumptionKeepsItWhileOnlyItsLookChanges() {
-        val odd = saved.copy(gasolineKmPerLiter = 39.3, ethanolKmPerLiter = null)
-        val draft = editDraft(odd, FormStep.APPEARANCE).copy(body = CarBody.SUV)
+        val odd = saved.copy(consumption = Consumption.of(ethanol = null, gasoline = 39.3))
+        val draft = editDraft(odd, FormStep.APPEARANCE).copy(body = VehicleBody.SUV)
 
-        assertEquals(odd.copy(body = CarBody.SUV), save(draft, odd))
-        assertEquals(FieldIssue.OUT_OF_RANGE, consumptionIssue(editDraft(odd, FormStep.CONSUMPTION).gasoline))
-        assertEquals(FieldIssue.MISSING, consumptionIssue(editDraft(odd, FormStep.CONSUMPTION).ethanol))
+        assertEquals(odd.copy(body = VehicleBody.SUV), save(draft, odd))
+        assertEquals(FieldIssue.OUT_OF_RANGE, consumptionIssue(editDraft(odd, FormStep.CONSUMPTION).gasolineText, VehicleKind.CAR))
+        assertEquals(FieldIssue.MISSING, consumptionIssue(editDraft(odd, FormStep.CONSUMPTION).ethanolText, VehicleKind.CAR))
     }
 
     @Test
@@ -85,7 +90,7 @@ class VehicleDraftTest {
         val draft = newDraft("n").pickEntry(onix)
 
         assertEquals(FormStep.CONSUMPTION, draft.step)
-        assertEquals("9,3" to "13,3", draft.ethanol to draft.gasoline)
+        assertEquals("9,3" to "13,3", draft.ethanolText to draft.gasolineText)
         assertEquals("Onix 1.0", draft.name)
         val car = draft.toVehicle(null, null)
         assertEquals(UsageProfile.CITY, car.usage)
@@ -95,13 +100,13 @@ class VehicleDraftTest {
 
     @Test
     fun pickingTheSameVersionAgainKeepsTheCorrectionsAndANameTheUserTypedStays() {
-        val corrected = newDraft("n").pickEntry(onix).copy(ethanol = "8,5", name = "Meu", nameTouched = true)
+        val corrected = newDraft("n").pickEntry(onix).typing(ethanol = "8,5").copy(name = "Meu", nameTouched = true)
 
         val again = corrected.copy(step = FormStep.MODEL).pickEntry(onix)
         val other = corrected.pickEntry(entry(model = "Prisma"))
 
-        assertEquals("8,5", again.ethanol)
-        assertEquals("9,3", other.ethanol)
+        assertEquals("8,5", again.ethanolText)
+        assertEquals("9,3", other.ethanolText)
         assertEquals("Meu", other.name)
     }
 
@@ -109,9 +114,9 @@ class VehicleDraftTest {
     fun changingUsageOnlyAsksWhenTheUserCorrectedAValue() {
         val filled = newDraft("n").pickEntry(onix)
         assertFalse(filled.wouldOverwrite(UsageProfile.ROAD))
-        assertEquals("11,4" to "16,5", filled.applyUsage(UsageProfile.ROAD).run { ethanol to gasoline })
+        assertEquals("11,4" to "16,5", filled.applyUsage(UsageProfile.ROAD).run { ethanolText to gasolineText })
 
-        val corrected = filled.copy(ethanol = "8,5")
+        val corrected = filled.typing(ethanol = "8,5")
         assertTrue(corrected.wouldOverwrite(UsageProfile.ROAD))
         assertNull(corrected.toVehicle(null, null).usage)
     }
@@ -126,11 +131,11 @@ class VehicleDraftTest {
     @Test
     fun manualEntryDropsWhatCameFromTheVersionButKeepsWhatWasTyped() {
         val untouched = newDraft("n").pickEntry(onix).chooseManual(null)
-        assertEquals(listOf("", "", ""), listOf(untouched.ethanol, untouched.gasoline, untouched.name))
+        assertEquals(listOf("", "", ""), listOf(untouched.ethanolText, untouched.gasolineText, untouched.name))
         assertNull(untouched.entry)
 
-        val corrected = newDraft("n").pickEntry(onix).copy(ethanol = "8,5").chooseManual(null)
-        assertEquals("8,5", corrected.ethanol)
+        val corrected = newDraft("n").pickEntry(onix).typing(ethanol = "8,5").chooseManual(null)
+        assertEquals("8,5", corrected.ethanolText)
         assertEquals("", corrected.toVehicle(null, null).brand.also { assertFalse(corrected.picked) })
     }
 
@@ -158,7 +163,7 @@ class VehicleDraftTest {
         val car = typed("9.3", "13,3").toVehicle(null, null)
 
         assertNull(car.usage)
-        assertEquals(9.3 to 13.3, car.ethanolKmPerLiter to car.gasolineKmPerLiter)
+        assertEquals(9.3 to 13.3, car.kmPerLiter(FuelType.ETHANOL) to car.kmPerLiter(FuelType.GASOLINE))
         assertNull(car.tankLiters)
     }
 
@@ -202,12 +207,12 @@ class VehicleDraftTest {
 
     @Test
     fun findsTheVersionOfASavedCarOnlyWhenItCanTellWhichOne() {
-        val car = saved.copy(gasolineKmPerLiter = 13.3, ethanolKmPerLiter = 9.3, brand = "CHEVROLET")
+        val car = saved.copy(consumption = Consumption.of(ethanol = 9.3, gasoline = 13.3), brand = "CHEVROLET")
         val namesake = onix.copy(ethanolCity = 8.0)
 
         assertEquals(onix, findEntry(listOf(namesake, onix), car))
-        assertEquals(onix, findEntry(listOf(onix), car.copy(gasolineKmPerLiter = 12.0)))
-        assertNull(findEntry(listOf(namesake, onix), car.copy(gasolineKmPerLiter = 12.0)))
+        assertEquals(onix, findEntry(listOf(onix), car.withKmPerLiter(FuelType.GASOLINE, 12.0)))
+        assertNull(findEntry(listOf(namesake, onix), car.withKmPerLiter(FuelType.GASOLINE, 12.0)))
         assertNull(findEntry(listOf(onix), car.copy(version = "digitada")))
     }
 
@@ -225,7 +230,7 @@ class VehicleDraftTest {
 
     @Test
     fun recognizesTheWritingOfTheOldTable() {
-        val car = saved.copy(gasolineKmPerLiter = 13.3, ethanolKmPerLiter = 9.3, brand = "VW", model = "Doblo")
+        val car = saved.copy(consumption = Consumption.of(ethanol = 9.3, gasoline = 13.3), brand = "VW", model = "Doblo")
         val entry = onix.copy(brand = "Volkswagen", model = "Dobló", version = "1.4 - 16V A-6")
 
         assertEquals(entry, findEntry(listOf(entry), car.copy(version = "1.4-16V A -6 E-H • 2024")))
@@ -246,8 +251,8 @@ class VehicleDraftTest {
         val opened = editDraft(saved, null).copy(entry = onix)
 
         assertTrue(opened.overwritesUntouchedValues)
-        assertFalse(opened.copy(ethanol = "8").overwritesUntouchedValues)
-        assertFalse(newDraft("n").pickEntry(onix).copy(ethanol = "8").overwritesUntouchedValues)
+        assertFalse(opened.typing(ethanol = "8").overwritesUntouchedValues)
+        assertFalse(newDraft("n").pickEntry(onix).typing(ethanol = "8").overwritesUntouchedValues)
     }
 
     @Test
@@ -271,19 +276,19 @@ class VehicleDraftTest {
     fun recognizesAModelThatLostItsYearMark() {
         val entry = onix.copy(brand = "Ford", model = "Ka", version = "(5 Portas) 1.0-12V SE M-5")
         val car = saved.copy(
-            gasolineKmPerLiter = 13.3, ethanolKmPerLiter = 9.3, brand = "FORD",
+            consumption = Consumption.of(ethanol = 9.3, gasoline = 13.3), brand = "FORD",
             model = "KA (5 Portas) (MY19)", version = "1.0-12V SE M-5 • 2024"
         )
 
         assertEquals(entry, findEntry(listOf(entry), car))
-        assertNull(findEntry(listOf(entry), car.copy(gasolineKmPerLiter = 12.0)))
+        assertNull(findEntry(listOf(entry), car.withKmPerLiter(FuelType.GASOLINE, 12.0)))
     }
 
     @Test
     fun recognizesAVersionThatWasInTheModelField() {
         val entry = onix.copy(model = "Novo Onix", version = "1.0MT LT 1.0L - 8V M-6")
         val car = saved.copy(
-            gasolineKmPerLiter = 16.5, ethanolKmPerLiter = 11.4, model = "1.0MT LT",
+            consumption = Consumption.of(ethanol = 11.4, gasoline = 16.5), model = "1.0MT LT",
             version = "1.0L - 8V M-6 • 2024"
         )
 
@@ -292,7 +297,7 @@ class VehicleDraftTest {
 
     @Test
     fun refusesToChooseBetweenTablesThatOnlyDifferElsewhere() {
-        val car = saved.copy(gasolineKmPerLiter = 13.3, ethanolKmPerLiter = 9.3, version = "1.6 • 2024")
+        val car = saved.copy(consumption = Consumption.of(ethanol = 9.3, gasoline = 13.3), version = "1.6 • 2024")
         val first = onix.copy(version = "1.6")
         val second = first.copy(gasolineRoad = 12.2)
 
@@ -300,12 +305,77 @@ class VehicleDraftTest {
         assertEquals(first, findEntry(listOf(first, first.copy()), car))
     }
 
+    /** Quem passou a usar o consumo medido não tem tipo de uso, mas veio da tabela. */
+    @Test
+    fun savingAMeasuredCarWithoutTouchingItChangesNothing() {
+        val fromTable = newDraft("n").pickEntry(onix).toVehicle(null, null)
+        val measured = fromTable.withMeasuredConsumption(FuelType.ETHANOL, 8.4)
+
+        listOf(null, FormStep.MODEL, FormStep.CONSUMPTION, FormStep.APPEARANCE).forEach { step ->
+            val opened = editDraft(measured, step)
+            assertEquals("$step", measured, save(opened, measured))
+            // O catálogo chega depois e reconhece a versão.
+            assertEquals("$step", measured, save(opened.copy(entry = onix), measured))
+            assertFalse("$step", opened.asksRoad(measured))
+        }
+    }
+
+    @Test
+    fun correctingAMeasuredCarByHandDropsTheTableRoutes() {
+        val measured = newDraft("n").pickEntry(onix).toVehicle(null, null)
+            .withMeasuredConsumption(FuelType.ETHANOL, 8.4)
+        val corrected = editDraft(measured, null).typing(ethanol = "8")
+
+        assertTrue(corrected.asksRoad(measured))
+        assertNull(save(corrected, measured).city)
+    }
+
+    /** Ainda não há como cadastrá-los aqui, mas podem vir de um arquivo exportado. */
+    @Test
+    fun editingAVehicleWithAnotherEngineKeepsWhatItIs() {
+        val biz = saved.copy(
+            engine = EngineType.GASOLINE,
+            consumption = Consumption.of(gasoline = 52.345),
+            road = Consumption.of(gasoline = 58.0),
+            body = VehicleBody.SCOOTER,
+            tankLiters = 5
+        )
+        val hilux = saved.copy(engine = EngineType.DIESEL, consumption = Consumption.of(diesel = 10.55), tankLiters = 80)
+
+        listOf(biz, hilux).forEach { vehicle ->
+            listOf(null, FormStep.CONSUMPTION, FormStep.APPEARANCE).forEach { step ->
+                assertEquals("$step", vehicle, save(editDraft(vehicle, step), vehicle))
+            }
+        }
+        val measured = editDraft(hilux, FormStep.CONSUMPTION).typing(diesel = "9,8")
+        assertEquals(hilux.copy(consumption = Consumption.of(diesel = 9.8)), save(measured, hilux))
+        assertNull(findEntry(listOf(onix), biz))
+    }
+
+    @Test
+    fun pickingATableVersionMakesAnyVehicleAFlexCarUntilTheUserGivesUp() {
+        val biz = saved.copy(
+            engine = EngineType.GASOLINE, consumption = Consumption.of(gasoline = 52.0), body = VehicleBody.SCOOTER
+        )
+        val picked = editDraft(biz, null).pickEntry(onix)
+
+        val car = save(picked, biz)
+        assertEquals(EngineType.FLEX to VehicleBody.HATCH, car.engine to car.body)
+        assertEquals(biz, save(picked.chooseManual(biz), biz))
+    }
+
+    @Test
+    fun rangesFollowTheKindOfVehicle() {
+        assertNull(consumptionIssue("52", VehicleKind.MOTORCYCLE))
+        assertEquals(FieldIssue.OUT_OF_RANGE, tankIssue("50", VehicleKind.MOTORCYCLE))
+    }
+
     @Test
     fun fieldsAreValidatedByTheDocumentedRanges() {
-        assertNull(consumptionIssue("3"))
-        assertEquals(FieldIssue.OUT_OF_RANGE, consumptionIssue("30,1"))
-        assertNull(tankIssue(""))
-        assertEquals(FieldIssue.OUT_OF_RANGE, tankIssue("251"))
+        assertNull(consumptionIssue("3", VehicleKind.CAR))
+        assertEquals(FieldIssue.OUT_OF_RANGE, consumptionIssue("30,1", VehicleKind.CAR))
+        assertNull(tankIssue("", VehicleKind.CAR))
+        assertEquals(FieldIssue.OUT_OF_RANGE, tankIssue("251", VehicleKind.CAR))
         assertEquals(FieldIssue.MISSING, nameIssue("  "))
     }
 }

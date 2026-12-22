@@ -21,4 +21,7 @@ data class FuelPrices(val byFuel: Map<Fuel, PricePerLiter> = emptyMap()) {
     val isEmpty: Boolean get() = byFuel.isEmpty()
 
     operator fun get(fuel: Fuel): PricePerLiter? = byFuel[fuel]
+
+    /** Só os preços que o motor aceita. */
+    fun acceptedBy(engine: EngineType) = FuelPrices(byFuel.filterKeys { it in engine.fuels })
 }

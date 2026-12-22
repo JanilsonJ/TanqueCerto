@@ -9,6 +9,8 @@
     <string name="ds_fuel_letter_ethanol" translatable="false">E</string>
     <string name="ds_fuel_letter_regular" translatable="false">C</string>
     <string name="ds_fuel_letter_premium" translatable="false">A</string>
+    <string name="ds_fuel_letter_diesel" translatable="false">D</string>
+    <string name="ds_fuel_letter_diesel_s10" translatable="false">S10</string>
     <!-- Número mais largo que um campo de meia linha precisa mostrar. -->
     <string name="ds_field_sample" translatable="false">00,00</string>
     <!-- Só dá altura de texto ao bloco do skeleton. -->

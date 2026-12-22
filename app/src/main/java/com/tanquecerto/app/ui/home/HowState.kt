@@ -44,9 +44,9 @@ fun explain(comparison: Comparison, car: Vehicle?): Explanation? = when (compari
 }
 
 private fun byCar(car: Vehicle, costs: List<FuelCost>, tie: Boolean) = Explanation.ByCar(
-    consumption = FuelType.entries.map { source(car, it) },
+    consumption = car.engine.fuelTypes.map { source(car, it) },
     costs = costs,
-    tankLiters = car.tankLiters ?: FuelRules.DEFAULT_TANK_LITERS,
+    tankLiters = car.tankOrDefaultLiters,
     tankInformed = car.tankLiters != null,
     tie = tie
 )

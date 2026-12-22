@@ -28,13 +28,14 @@ import com.tanquecerto.app.domain.Comparison
 import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelCost
 import com.tanquecerto.app.domain.FuelPrices
-import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.PricePerLiter
 import com.tanquecerto.app.domain.UsageProfile
 import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.ui.common.CarSwitchUndo
 import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.fullName
+import com.tanquecerto.app.ui.common.missingConsumptionTitle
+import com.tanquecerto.app.ui.common.missingPriceTitle
 import com.tanquecerto.app.ui.common.ListRowView
 import com.tanquecerto.app.ui.common.applySystemInsets
 import com.tanquecerto.app.ui.main.ScrollMemory
@@ -311,7 +312,7 @@ class HomeFragment : Fragment(), TabScreen {
         views.cutoffCar.text = getString(R.string.home_cutoff_car, body.vehicle.name)
         views.cutoffText.text = body.cutoff
             ?.let { getString(R.string.home_cutoff_text, Formatters.cutoff(it)) }
-            ?: body.missing?.let { getString(missingConsumptionTitle(it)) }
+            ?: body.missing?.let { getString(it.missingConsumptionTitle) }
         views.cutoffFix.isVisible = body.missing != null
     }
 
@@ -343,18 +344,13 @@ class HomeFragment : Fragment(), TabScreen {
                 showPrimary(views, R.string.home_register_car, R.drawable.ic_plus)
             }
             is Comparison.MissingPrice -> {
-                views.resultNoticeTitle.setText(
-                    when (comparison.missing) {
-                        FuelType.ETHANOL -> R.string.verdict_missing_ethanol_price
-                        FuelType.GASOLINE -> R.string.verdict_missing_gasoline_price
-                    }
-                )
+                views.resultNoticeTitle.setText(comparison.missing.missingPriceTitle)
                 views.resultNoticeText.isVisible = false
                 addPriceRows(views, body.prices)
                 showPrimary(views, R.string.home_complete_prices, R.drawable.ic_edit)
             }
             is Comparison.MissingConsumption -> {
-                views.resultNoticeTitle.setText(missingConsumptionTitle(comparison.missing))
+                views.resultNoticeTitle.setText(comparison.missing.missingConsumptionTitle)
                 views.resultNoticeText.isVisible = true
                 addPriceRows(views, body.prices)
                 showPrimary(views, R.string.home_fill_consumption, R.drawable.ic_edit)
@@ -371,6 +367,7 @@ class HomeFragment : Fragment(), TabScreen {
                 Fuel.REGULAR -> R.string.home_against_regular
                 Fuel.PREMIUM -> R.string.home_against_premium
                 Fuel.ETHANOL -> R.string.home_against_ethanol
+                Fuel.DIESEL, Fuel.DIESEL_S10 -> error("Diesel não disputa com outro tipo")
             }
         )
         val text = getString(R.string.home_savings, Formatters.money(winner.savingsPerTank), against)
@@ -471,11 +468,6 @@ class HomeFragment : Fragment(), TabScreen {
             }
             WidgetCard.Hidden -> Unit
         }
-    }
-
-    private fun missingConsumptionTitle(type: FuelType): Int = when (type) {
-        FuelType.ETHANOL -> R.string.verdict_missing_ethanol_consumption
-        FuelType.GASOLINE -> R.string.verdict_missing_gasoline_consumption
     }
 
     private companion object {

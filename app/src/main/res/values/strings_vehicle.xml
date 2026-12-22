@@ -64,16 +64,14 @@
     <string name="vehicle_usage_unavailable">Esta versão não está na tabela atual do Inmetro, por isso não há troca por tipo de uso. Os consumos continuam como você salvou.</string>
     <string name="vehicle_usage_apply">Usar os valores do Inmetro</string>
     <string name="vehicle_usage_keep">Manter os meus</string>
-    <string name="vehicle_gasoline">Gasolina</string>
     <string name="vehicle_unit_consumption">km/L</string>
     <string name="vehicle_consumption_example">0,0</string>
     <string name="vehicle_inmetro_hint">Valores do Inmetro para o %1$s %2$s. Se você já mediu o seu, corrija aqui.</string>
     <string name="vehicle_unusual_ratio">Confira os valores: o etanol costuma render cerca de 70% da gasolina.</string>
     <string name="vehicle_tank_label">Tamanho do tanque</string>
-    <string name="vehicle_tank_example">50</string>
     <string name="vehicle_unit_liters">litros</string>
-    <string name="vehicle_tank_hint_inmetro">O Inmetro não informa. Veja no manual do carro. Se deixar vazio, usamos 50.</string>
-    <string name="vehicle_tank_hint">Veja no manual do carro. Se deixar vazio, usamos 50.</string>
+    <string name="vehicle_tank_hint_inmetro">O Inmetro não informa. Veja no manual. Se deixar vazio, usamos %1$d.</string>
+    <string name="vehicle_tank_hint">Veja no manual. Se deixar vazio, usamos %1$d.</string>
     <string name="vehicle_for_this_car">Para este carro</string>
     <string name="vehicle_cutoff">Etanol compensa até %1$s do preço da gasolina</string>
     <string name="vehicle_cutoff_price">Com a gasolina a %1$s, vale até %2$s.</string>
@@ -81,6 +79,7 @@
     <string name="vehicle_measure_steps">1. Encha o tanque e zere o hodômetro parcial.\n2. Rode normalmente e encha de novo.\n3. Divida os km rodados pelos litros que entraram.</string>
     <string name="vehicle_missing_ethanol">Informe o consumo do etanol.</string>
     <string name="vehicle_missing_gasoline">Informe o consumo da gasolina.</string>
+    <string name="vehicle_missing_diesel">Informe o consumo do diesel.</string>
     <string name="vehicle_error_consumption">Informe um consumo entre %1$d e %2$d km/L.</string>
     <plurals name="vehicle_error_tank">
         <item quantity="one">Informe de %1$d a %2$d litro, ou deixe vazio.</item>
@@ -99,6 +98,9 @@
     <string name="vehicle_body_pickup">Picape</string>
     <string name="vehicle_body_wagon">Perua</string>
     <string name="vehicle_body_minivan">Minivan</string>
+    <string name="vehicle_body_street">Street</string>
+    <string name="vehicle_body_scooter">Scooter</string>
+    <string name="vehicle_body_trail">Trail</string>
     <string name="vehicle_color">Cor %1$s</string>
     <string name="vehicle_color_label">Cor: %1$s</string>
     <string name="vehicle_choose_photo">Escolher foto</string>

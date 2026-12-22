@@ -4,25 +4,28 @@ import com.tanquecerto.app.WidgetStatus
 import com.tanquecerto.app.data.LastReading
 import com.tanquecerto.app.data.ReadingSource
 import com.tanquecerto.app.domain.Comparison
+import com.tanquecerto.app.domain.Consumption
+import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelPrices
 import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.PricePerLiter
 import com.tanquecerto.app.domain.Vehicle
+import com.tanquecerto.app.domain.withKmPerLiter
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
-import java.time.ZoneId
 
 class HomeStateTest {
     private val zone = ZoneId.of("America/Sao_Paulo")
     private val now = millis(2026, 12, 22, 9, 0)
-    private val onix = Vehicle("onix", "Onix 1.0", 13.3, 9.3, tankLiters = 44)
+    private val onix = Vehicle("onix", "Onix 1.0", EngineType.FLEX, Consumption.of(ethanol = 9.3, gasoline = 13.3), tankLiters = 44)
 
     private fun millis(year: Int, month: Int, day: Int, hour: Int, minute: Int): Long =
         LocalDateTime.of(year, month, day, hour, minute).atZone(zone).toInstant().toEpochMilli()
@@ -88,7 +91,7 @@ class HomeStateTest {
 
     @Test
     fun aCarWithoutOneConsumptionSaysWhichIsMissing() {
-        val body = state(car = onix.copy(ethanolKmPerLiter = null)).body as HomeBody.NoReading
+        val body = state(car = onix.withKmPerLiter(FuelType.ETHANOL, null)).body as HomeBody.NoReading
 
         assertNull(body.cutoff)
         assertEquals(FuelType.ETHANOL, body.missing)
@@ -111,7 +114,7 @@ class HomeStateTest {
         val missing = (state(reading = alone).body as HomeBody.Comparing).comparison as Comparison.MissingPrice
         assertEquals(FuelType.GASOLINE, missing.missing)
 
-        val noConsumption = state(car = onix.copy(gasolineKmPerLiter = null), reading = example())
+        val noConsumption = state(car = onix.withKmPerLiter(FuelType.GASOLINE, null), reading = example())
         assertEquals(
             Comparison.MissingConsumption(FuelType.GASOLINE),
             (noConsumption.body as HomeBody.Comparing).comparison

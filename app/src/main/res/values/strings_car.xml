@@ -9,6 +9,9 @@
     <string name="car_body_pickup">picape</string>
     <string name="car_body_wagon">perua</string>
     <string name="car_body_minivan">minivan</string>
+    <string name="car_body_street">moto street</string>
+    <string name="car_body_scooter">scooter</string>
+    <string name="car_body_trail">moto trail</string>
 
     <string name="car_color_white">branco</string>
     <string name="car_color_white_feminine">branca</string>

@@ -64,7 +64,19 @@
                     android:inputType="numberDecimal"
                     app:fieldFuel="regular"
                     app:fieldHint="@string/vehicle_consumption_example"
-                    app:fieldLabel="@string/vehicle_gasoline"
+                    app:fieldLabel="@string/fuel_gasoline"
+                    app:fieldSuffix="@string/vehicle_unit_consumption" />
+
+                <com.tanquecerto.app.ui.common.FieldView
+                    android:id="@+id/dieselField"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionNext"
+                    android:inputType="numberDecimal"
+                    android:visibility="gone"
+                    app:fieldFuel="diesel"
+                    app:fieldHint="@string/vehicle_consumption_example"
+                    app:fieldLabel="@string/fuel_diesel"
                     app:fieldSuffix="@string/vehicle_unit_consumption" />
             </com.tanquecerto.app.ui.common.EqualColumnsLayout>
 
@@ -129,7 +141,19 @@
                         android:inputType="numberDecimal"
                         app:fieldFuel="regular"
                         app:fieldHint="@string/vehicle_consumption_example"
-                        app:fieldLabel="@string/vehicle_gasoline"
+                        app:fieldLabel="@string/fuel_gasoline"
+                        app:fieldSuffix="@string/vehicle_unit_consumption" />
+
+                    <com.tanquecerto.app.ui.common.FieldView
+                        android:id="@+id/roadDieselField"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:imeOptions="actionNext"
+                        android:inputType="numberDecimal"
+                        android:visibility="gone"
+                        app:fieldFuel="diesel"
+                        app:fieldHint="@string/vehicle_consumption_example"
+                        app:fieldLabel="@string/fuel_diesel"
                         app:fieldSuffix="@string/vehicle_unit_consumption" />
                 </com.tanquecerto.app.ui.common.EqualColumnsLayout>
             </LinearLayout>
@@ -141,7 +165,6 @@
                 android:layout_marginTop="@dimen/block_spacing"
                 android:imeOptions="actionDone"
                 android:inputType="number"
-                app:fieldHint="@string/vehicle_tank_example"
                 app:fieldLabel="@string/vehicle_tank_label"
                 app:fieldSuffix="@string/vehicle_unit_liters" />
 

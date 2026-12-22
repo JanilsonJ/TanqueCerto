@@ -29,9 +29,12 @@ import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelCost
 import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.Vehicle
-import com.tanquecerto.app.ui.common.fullName
 import com.tanquecerto.app.ui.common.CarThumbnailView
 import com.tanquecerto.app.ui.common.Formatters
+import com.tanquecerto.app.ui.common.fullName
+import com.tanquecerto.app.ui.common.missingConsumptionTitle
+import com.tanquecerto.app.ui.common.missingPriceTitle
+import com.tanquecerto.app.ui.common.shortName
 import com.google.android.material.R as MaterialR
 
 /**
@@ -239,27 +242,21 @@ class FuelWidgetView @JvmOverloads constructor(
     }
 
     private fun renderMissingPrice(state: WidgetState.MissingPrice, previous: WidgetState.MissingPrice?) {
-        val missingEthanol = state.field.type == FuelType.ETHANOL
+        val known = if (state.knownWasTyped) R.string.widget_known_typed else R.string.widget_known_read
         header(
-            text(if (missingEthanol) R.string.verdict_missing_ethanol_price else R.string.verdict_missing_gasoline_price),
-            text(knownPriceText(state), Formatters.price(state.knownPrice))
+            text(state.field.type.missingPriceTitle),
+            text(known, text(state.knownFuel.shortName), Formatters.price(state.knownPrice))
         )
         binding.widgetMissingLabel.setText(state.field.fullName)
         binding.widgetMissingLabel.labelFor = binding.widgetMissingField.editText.id
         fields.showMissing(state.field, state.form, previous?.takeIf { it.field == state.field }?.form)
     }
 
-    @StringRes
-    private fun knownPriceText(state: WidgetState.MissingPrice): Int = when (state.knownFuel) {
-        Fuel.ETHANOL -> if (state.knownWasTyped) R.string.widget_typed_ethanol else R.string.widget_read_ethanol
-        Fuel.REGULAR -> if (state.knownWasTyped) R.string.widget_typed_regular else R.string.widget_read_regular
-        Fuel.PREMIUM -> if (state.knownWasTyped) R.string.widget_typed_premium else R.string.widget_read_premium
-    }
-
     private fun renderNoCar(state: WidgetState.NoCar) {
         val (title, support) = when (state.likely) {
             FuelType.ETHANOL -> R.string.verdict_estimate_ethanol to R.string.widget_estimate_ethanol
             FuelType.GASOLINE -> R.string.verdict_estimate_gasoline to R.string.widget_estimate_gasoline
+            FuelType.DIESEL -> error("A estimativa só compara etanol e gasolina")
         }
         header(text(title), text(support, Formatters.estimateRatio(state.ratio)))
         renderComplement(state.promo)
@@ -267,11 +264,7 @@ class FuelWidgetView @JvmOverloads constructor(
     }
 
     private fun renderMissingConsumption(state: WidgetState.MissingConsumption) {
-        val title = when (state.missing) {
-            FuelType.ETHANOL -> R.string.verdict_missing_ethanol_consumption
-            FuelType.GASOLINE -> R.string.verdict_missing_gasoline_consumption
-        }
-        header(text(title), text(R.string.home_missing_consumption_text))
+        header(text(state.missing.missingConsumptionTitle), text(R.string.home_missing_consumption_text))
         renderCar(state.car)
         primary(R.string.home_fill_consumption, R.drawable.ic_edit) { listener?.onEditCar(state.car.id) }
     }
@@ -354,6 +347,7 @@ class FuelWidgetView @JvmOverloads constructor(
         Fuel.ETHANOL -> R.string.widget_verdict_ethanol
         Fuel.REGULAR -> R.string.widget_verdict_regular
         Fuel.PREMIUM -> R.string.widget_verdict_premium
+        Fuel.DIESEL, Fuel.DIESEL_S10 -> error("Diesel não disputa com outro tipo")
     }
 
     private fun text(@StringRes id: Int, vararg args: Any): String = context.getString(id, *args)

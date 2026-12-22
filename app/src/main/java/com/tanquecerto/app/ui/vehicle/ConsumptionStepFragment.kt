@@ -14,18 +14,29 @@ import androidx.core.widget.doAfterTextChanged
 import com.tanquecerto.app.R
 import com.tanquecerto.app.data.LastReadingStore
 import com.tanquecerto.app.databinding.VehicleStepConsumptionBinding
+import com.tanquecerto.app.domain.Consumption
 import com.tanquecerto.app.domain.ConsumptionCheck
 import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelComparator
-import com.tanquecerto.app.domain.NumberInput
+import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.UsageProfile
 import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.ui.common.FieldView
 import com.tanquecerto.app.ui.common.Formatters
+import com.tanquecerto.app.ui.common.consumptionRangeError
 
-/** Passo 2: tipo de uso, consumos e tanque. */
+/** Passo 2: tipo de uso, consumos e tanque. Só aparecem os campos dos combustíveis do motor. */
 class ConsumptionStepFragment : StepFragment() {
     private var binding: VehicleStepConsumptionBinding? = null
+
+    /** Os dois campos de um tipo de combustível: o consumo de sempre e o da estrada. */
+    private class TypeFields(val type: FuelType, val consumption: FieldView, val road: FieldView)
+
+    private fun VehicleStepConsumptionBinding.typeFields(): List<TypeFields> = listOf(
+        TypeFields(FuelType.ETHANOL, ethanolField, roadEthanolField),
+        TypeFields(FuelType.GASOLINE, gasolineField, roadGasolineField),
+        TypeFields(FuelType.DIESEL, dieselField, roadDieselField)
+    )
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
         VehicleStepConsumptionBinding.inflate(inflater, container, false).also { binding = it }.root
@@ -40,21 +51,19 @@ class ConsumptionStepFragment : StepFragment() {
         val draft = form.draft
         ViewCompat.setAccessibilityHeading(views.usageLabel, true)
         ViewCompat.setAccessibilityHeading(views.cardTitle, true)
-        limit(views.ethanolField, draft.ethanol, CONSUMPTION_LENGTH)
-        limit(views.gasolineField, draft.gasoline, CONSUMPTION_LENGTH)
-        limit(views.tankField, draft.tank, TANK_LENGTH)
-        limit(views.roadEthanolField, draft.roadEthanol, CONSUMPTION_LENGTH)
-        limit(views.roadGasolineField, draft.roadGasoline, CONSUMPTION_LENGTH)
-        views.roadEthanolField.text = draft.roadEthanol
-        views.roadGasolineField.text = draft.roadGasoline
-        views.ethanolField.text = draft.ethanol
-        views.gasolineField.text = draft.gasoline
-        views.tankField.text = draft.tank
-
-        watch(views.ethanolField, ::consumptionMessageEthanol) { text -> form.update { it.copy(ethanol = text) } }
-        watch(views.gasolineField, ::consumptionMessageGasoline) { text -> form.update { it.copy(gasoline = text) } }
-        watch(views.roadEthanolField, ::roadMessageEthanol) { text -> form.update { it.copy(roadEthanol = text) } }
-        watch(views.roadGasolineField, ::roadMessageGasoline) { text -> form.update { it.copy(roadGasoline = text) } }
+        views.typeFields().forEach { fields ->
+            val type = fields.type
+            fill(fields.consumption, draft.consumption[type].orEmpty(), CONSUMPTION_LENGTH)
+            fill(fields.road, draft.roadConsumption[type].orEmpty(), CONSUMPTION_LENGTH)
+            watch(fields.consumption, { consumptionMessage(type, it) }) { text ->
+                form.update { it.withConsumption(type, text) }
+            }
+            watch(fields.road, { roadMessage(type, it) }) { text ->
+                form.update { it.withRoadConsumption(type, text) }
+            }
+        }
+        fill(views.tankField, draft.tank, TANK_LENGTH)
+        views.tankField.editText.hint = draft.body.kind.defaultTankLiters.toString()
         watch(views.tankField, ::tankMessage) { text -> form.update { it.copy(tank = text) } }
         views.tankField.editText.setOnEditorActionListener { _, action, _ ->
             if (action == EditorInfo.IME_ACTION_DONE) proceed()
@@ -65,7 +74,8 @@ class ConsumptionStepFragment : StepFragment() {
             if (draft.only == null) R.string.vehicle_continue else R.string.vehicle_save
         )
         views.footer.primaryButton.setOnClickListener { proceed() }
-        if (draft.manual && draft.ethanol.isEmpty()) openKeyboard(views.ethanolField)
+        val first = views.typeFields().first { it.type == draft.engine.fuelTypes.first() }
+        if (draft.manual && first.consumption.text.isEmpty()) openKeyboard(first.consumption)
     }
 
     override fun render() {
@@ -78,14 +88,16 @@ class ConsumptionStepFragment : StepFragment() {
         val typed = draft.isTyped(form.original)
         // Carro da tabela cuja versão não foi reconhecida: sem isto o seletor some sem explicação.
         views.usageUnavailable.isVisible = !showUsage && !typed && form.catalog is CatalogState.Ready
-        // Escritos pelo código ao trocar o uso.
-        if (views.ethanolField.text != draft.ethanol) {
-            views.ethanolField.text = draft.ethanol
-            views.ethanolField.error = null
-        }
-        if (views.gasolineField.text != draft.gasoline) {
-            views.gasolineField.text = draft.gasoline
-            views.gasolineField.error = null
+        views.typeFields().forEach { fields ->
+            val used = fields.type in draft.engine.fuelTypes
+            fields.consumption.isVisible = used
+            fields.road.isVisible = used
+            // Escrito pelo código ao trocar o uso.
+            val text = draft.consumption[fields.type].orEmpty()
+            if (fields.consumption.text != text) {
+                fields.consumption.text = text
+                fields.consumption.error = null
+            }
         }
         val entry = draft.entry
         val fromTable = entry != null && draft.fill?.usage != null
@@ -93,7 +105,10 @@ class ConsumptionStepFragment : StepFragment() {
         if (fromTable) {
             views.consumptionHint.text = getString(R.string.vehicle_inmetro_hint, entry.model, entry.year)
         }
-        views.tankHint.setText(if (typed) R.string.vehicle_tank_hint else R.string.vehicle_tank_hint_inmetro)
+        views.tankHint.text = getString(
+            if (typed) R.string.vehicle_tank_hint else R.string.vehicle_tank_hint_inmetro,
+            draft.body.kind.defaultTankLiters
+        )
         views.footer.saveError.isVisible = form.saveFailed
         renderRatio(views)
         renderRoad(views)
@@ -106,14 +121,15 @@ class ConsumptionStepFragment : StepFragment() {
     /** Aviso de consumos estranhos e a prévia, ou como medir, para quem digita à mão. */
     private fun renderRatio(views: VehicleStepConsumptionBinding) {
         val draft = form.draft
-        val ethanol = NumberInput.parseConsumption(draft.ethanol)
-        val gasoline = NumberInput.parseConsumption(draft.gasoline)
+        val consumption = draft.typedConsumption
+        val ethanol = consumption?.get(FuelType.ETHANOL)
+        val gasoline = consumption?.get(FuelType.GASOLINE)
         views.ratioWarning.isVisible =
             ethanol != null && gasoline != null && ConsumptionCheck.isUnusual(ethanol, gasoline)
 
         // O mesmo tipo de uso que o salvamento vai gravar: é ele que diz se o consumo é da tabela.
-        val usage = if (gasoline != null && ethanol != null) draft.fill?.usageFor(gasoline, ethanol) else null
-        val car = Vehicle(draft.id, "", gasoline, ethanol, usage = usage)
+        val usage = consumption?.let { draft.fill?.usageFor(it) }
+        val car = Vehicle(draft.id, "", draft.engine, consumption ?: Consumption(), usage = usage)
         val cutoff = FuelComparator.ethanolCutoff(car)
         val typed = draft.isTyped(form.original)
         views.card.isVisible = typed || cutoff != null
@@ -155,16 +171,16 @@ class ConsumptionStepFragment : StepFragment() {
     private fun proceed() {
         val views = binding ?: return
         val draft = form.draft
-        views.ethanolField.error = consumptionMessageEthanol(draft.ethanol)
-        views.gasolineField.error = consumptionMessageGasoline(draft.gasoline)
-        views.tankField.error = tankMessage(draft.tank)
         // Escondidos, os campos de estrada não são gravados nem podem barrar.
         val road = draft.asksRoad(form.original)
-        views.roadEthanolField.error = if (road) roadMessageEthanol(draft.roadEthanol) else null
-        views.roadGasolineField.error = if (road) roadMessageGasoline(draft.roadGasoline) else null
-        val invalid = listOf(
-            views.ethanolField, views.gasolineField, views.roadEthanolField, views.roadGasolineField, views.tankField
-        ).firstOrNull { it.error != null }
+        val used = views.typeFields().filter { it.type in draft.engine.fuelTypes }
+        used.forEach {
+            it.consumption.error = consumptionMessage(it.type, it.consumption.text)
+            it.road.error = if (road) roadMessage(it.type, it.road.text) else null
+        }
+        views.tankField.error = tankMessage(draft.tank)
+        val invalid = (used.map { it.consumption } + used.map { it.road } + views.tankField)
+            .firstOrNull { it.error != null }
         when {
             invalid != null -> pointTo(invalid, views.root)
             draft.only == FormStep.CONSUMPTION -> form.requestSave()
@@ -185,40 +201,32 @@ class ConsumptionStepFragment : StepFragment() {
         field.onFocusLost = { if (field.text.isNotBlank()) field.error = message(field.text) }
     }
 
-    private fun consumptionMessageEthanol(text: String) =
-        consumptionMessage(text, R.string.vehicle_missing_ethanol)
+    private fun consumptionMessage(type: FuelType, text: String): String? =
+        issueMessage(type, consumptionIssue(text, form.draft.body.kind))
 
-    private fun consumptionMessageGasoline(text: String) =
-        consumptionMessage(text, R.string.vehicle_missing_gasoline)
+    private fun roadMessage(type: FuelType, text: String): String? = issueMessage(type, form.draft.roadIssue(text))
 
-    private fun roadMessageEthanol(text: String) =
-        consumptionMessage(text, R.string.vehicle_missing_ethanol, form.draft.roadIssue(text))
-
-    private fun roadMessageGasoline(text: String) =
-        consumptionMessage(text, R.string.vehicle_missing_gasoline, form.draft.roadIssue(text))
-
-    private fun consumptionMessage(
-        text: String,
-        missing: Int,
-        issue: FieldIssue? = consumptionIssue(text)
-    ): String? = when (issue) {
-        FieldIssue.MISSING -> getString(missing)
-        FieldIssue.OUT_OF_RANGE -> getString(
-            R.string.vehicle_error_consumption,
-            NumberInput.CONSUMPTION_RANGE.start.toInt(),
-            NumberInput.CONSUMPTION_RANGE.endInclusive.toInt()
+    private fun issueMessage(type: FuelType, issue: FieldIssue?): String? = when (issue) {
+        FieldIssue.MISSING -> getString(
+            when (type) {
+                FuelType.ETHANOL -> R.string.vehicle_missing_ethanol
+                FuelType.GASOLINE -> R.string.vehicle_missing_gasoline
+                FuelType.DIESEL -> R.string.vehicle_missing_diesel
+            }
         )
+        FieldIssue.OUT_OF_RANGE -> requireContext().consumptionRangeError(form.draft.body.kind)
         null -> null
     }
 
-    private fun tankMessage(text: String): String? = tankIssue(text)?.let {
-        val range = NumberInput.TANK_RANGE
+    private fun tankMessage(text: String): String? = tankIssue(text, form.draft.body.kind)?.let {
+        val range = form.draft.body.kind.tankRange
         resources.getQuantityString(R.plurals.vehicle_error_tank, range.last, range.first, range.last)
     }
 
     /** O limite nunca corta um valor já salvo que seja mais comprido. */
-    private fun limit(field: FieldView, saved: String, length: Int) {
+    private fun fill(field: FieldView, saved: String, length: Int) {
         field.editText.filters = arrayOf(InputFilter.LengthFilter(maxOf(length, saved.length)))
+        field.text = saved
     }
 
     private fun openKeyboard(field: FieldView) {

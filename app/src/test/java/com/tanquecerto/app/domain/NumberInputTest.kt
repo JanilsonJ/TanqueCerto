@@ -23,12 +23,25 @@ class NumberInputTest {
 
     @Test
     fun consumptionHasItsOwnRange() {
-        assertEquals(13.3, NumberInput.parseConsumption("13,3")!!, 0.0)
-        assertEquals(7.25, NumberInput.parseConsumption(" 7,25 ")!!, 0.0)
-        assertEquals(3.0, NumberInput.parseConsumption("3")!!, 0.0)
-        assertEquals(30.0, NumberInput.parseConsumption("30.0")!!, 0.0)
+        assertEquals(13.3, NumberInput.parseConsumption("13,3", VehicleKind.CAR)!!, 0.0)
+        assertEquals(7.25, NumberInput.parseConsumption(" 7,25 ", VehicleKind.CAR)!!, 0.0)
+        assertEquals(3.0, NumberInput.parseConsumption("3", VehicleKind.CAR)!!, 0.0)
+        assertEquals(30.0, NumberInput.parseConsumption("30.0", VehicleKind.CAR)!!, 0.0)
         for (text in listOf("", "0", "2,99", "30,01", "NaN", "Infinity", "1e1", "10d")) {
-            assertNull(text, NumberInput.parseConsumption(text))
+            assertNull(text, NumberInput.parseConsumption(text, VehicleKind.CAR))
+        }
+    }
+
+    @Test
+    fun motorcyclesHaveTheirOwnRanges() {
+        assertEquals(65.0, NumberInput.parseConsumption("65", VehicleKind.MOTORCYCLE)!!, 0.0)
+        assertEquals(9.4, NumberInput.parseConsumption("9,4", VehicleKind.MOTORCYCLE)!!, 0.0)
+        for (text in listOf("7,9", "80,1")) assertNull(text, NumberInput.parseConsumption(text, VehicleKind.MOTORCYCLE))
+
+        assertEquals(TankInput.Liters(4), NumberInput.parseTank("4", VehicleKind.MOTORCYCLE))
+        assertEquals(TankInput.Liters(30), NumberInput.parseTank("30", VehicleKind.MOTORCYCLE))
+        for (text in listOf("2", "41")) {
+            assertEquals(text, TankInput.Invalid, NumberInput.parseTank(text, VehicleKind.MOTORCYCLE))
         }
     }
 
@@ -58,11 +71,11 @@ class NumberInputTest {
 
     @Test
     fun tankDistinguishesEmptyFromInvalid() {
-        assertEquals(TankInput.Empty, NumberInput.parseTank("  "))
-        assertEquals(TankInput.Liters(5), NumberInput.parseTank("5"))
-        assertEquals(TankInput.Liters(250), NumberInput.parseTank(" 250 "))
+        assertEquals(TankInput.Empty, NumberInput.parseTank("  ", VehicleKind.CAR))
+        assertEquals(TankInput.Liters(5), NumberInput.parseTank("5", VehicleKind.CAR))
+        assertEquals(TankInput.Liters(250), NumberInput.parseTank(" 250 ", VehicleKind.CAR))
         for (text in listOf("4", "251", "44,5", "-44", "+44", "abc", "99999999999")) {
-            assertEquals(text, TankInput.Invalid, NumberInput.parseTank(text))
+            assertEquals(text, TankInput.Invalid, NumberInput.parseTank(text, VehicleKind.CAR))
         }
     }
 }

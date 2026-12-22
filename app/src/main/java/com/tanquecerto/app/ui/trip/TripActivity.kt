@@ -18,18 +18,19 @@ import com.tanquecerto.app.data.Subscription
 import com.tanquecerto.app.data.VehicleStore
 import com.tanquecerto.app.databinding.ActivityTripBinding
 import com.tanquecerto.app.databinding.TripLineBinding
-import com.tanquecerto.app.domain.Comparison
 import com.tanquecerto.app.domain.CostSplit
+import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.Fuel
-import com.tanquecerto.app.domain.FuelComparator
 import com.tanquecerto.app.domain.NumberInput
 import com.tanquecerto.app.domain.TripCost
 import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.ui.common.AppSnackbar
 import com.tanquecerto.app.ui.common.FieldView
 import com.tanquecerto.app.ui.common.Formatters
-import com.tanquecerto.app.ui.common.fullName
 import com.tanquecerto.app.ui.common.applySystemInsets
+import com.tanquecerto.app.ui.common.consumptionRangeError
+import com.tanquecerto.app.ui.common.fullName
+import com.tanquecerto.app.ui.common.shortName
 import com.tanquecerto.app.ui.home.SwitchCarSheet
 import com.tanquecerto.app.ui.home.originText
 
@@ -45,6 +46,9 @@ class TripActivity : AppCompatActivity() {
     /** O que a pessoa escreveu de preço em cada combustível, para trocar e voltar sem perder. */
     private val prices = mutableMapOf<Fuel, String>()
     private var fuel = Fuel.REGULAR
+
+    /** O motor a que os combustíveis do seletor pertencem. */
+    private var engine = EngineType.FLEX
     private var road = true
 
     // Evita que preencher o campo pelo código conte como digitação no meio de uma pintura.
@@ -63,13 +67,14 @@ class TripActivity : AppCompatActivity() {
         binding.tripScroll.applySystemInsets(top = false, horizontal = false)
         binding.tripHeader.setOnBackClickListener { finish() }
 
-        car = vehicles.getSelectedVehicle()
-        if (car == null) {
+        val selected = vehicles.getSelectedVehicle()
+        car = selected
+        if (selected == null) {
             finish()
             return
         }
-        restore(savedInstanceState)
-        setUpSelectors()
+        restore(savedInstanceState, selected)
+        setUpSelectors(selected)
         binding.tripCar.setOnClickListener { SwitchCarSheet.show(supportFragmentManager) }
         binding.tripShareButton.setOnClickListener { share() }
         binding.tripCopyButton.setOnClickListener { copy() }
@@ -79,7 +84,8 @@ class TripActivity : AppCompatActivity() {
     override fun onPostCreate(savedInstanceState: Bundle?) {
         super.onPostCreate(savedInstanceState)
         if (car == null) return
-        if (savedInstanceState == null) binding.tripPrice.text = prices[fuel].orEmpty()
+        // Ao recriar a tela, o preço salvo volta com o combustível a que pertence, mesmo que ele tenha mudado.
+        binding.tripPrice.text = prices[fuel].orEmpty()
         fields().forEach { field -> field.editText.doAfterTextChanged { render() } }
         binding.tripRoundTrip.onCheckedChange = { render() }
         binding.tripDriverPays.onCheckedChange = { render() }
@@ -108,46 +114,25 @@ class TripActivity : AppCompatActivity() {
         super.onSaveInstanceState(outState)
     }
 
-    private fun restore(state: Bundle?) {
+    private fun restore(state: Bundle?, car: Vehicle) {
         binding.tripDriverPays.isChecked = state?.getBoolean(KEY_DRIVER_PAYS) ?: true
         if (state == null) {
             reading?.prices?.byFuel?.forEach { (fuel, price) -> prices[fuel] = Formatters.priceValue(price) }
-            fuel = bestFuel()
+            fuel = suggestedFuel(reading?.prices, car)
             return
         }
-        fuel = Fuel.valueOf(state.getString(KEY_FUEL, Fuel.REGULAR.name))
+        val saved = Fuel.valueOf(state.getString(KEY_FUEL, Fuel.REGULAR.name))
+        // O carro em uso pode ter mudado de motor com esta tela fora da memória.
+        fuel = if (saved in car.engine.fuels) saved else suggestedFuel(reading?.prices, car)
         road = state.getBoolean(KEY_ROAD, true)
         binding.tripRoundTrip.isChecked = state.getBoolean(KEY_ROUND_TRIP)
         Fuel.entries.forEach { fuel -> state.getString(KEY_PRICE + fuel.name)?.let { prices[fuel] = it } }
     }
 
-    /** O que o Início recomenda; sem recomendação, a primeira gasolina lida. */
-    private fun bestFuel(): Fuel {
-        val read = reading?.prices ?: return Fuel.REGULAR
-        return when (val comparison = FuelComparator.compare(read, car)) {
-            is Comparison.Winner -> comparison.ranking.first().fuel
-            is Comparison.Tie -> comparison.ranking.first().fuel
-            else -> listOf(Fuel.REGULAR, Fuel.PREMIUM, Fuel.ETHANOL).firstOrNull { read[it] != null }
-                ?: Fuel.REGULAR
-        }
-    }
-
-    private fun setUpSelectors() {
-        binding.tripFuel.setOptions(
-            listOf(
-                getString(Fuel.ETHANOL.fullName),
-                getString(R.string.widget_fuel_regular),
-                getString(R.string.widget_fuel_premium)
-            )
-        )
-        binding.tripFuel.selectedIndex = fuel.ordinal
+    private fun setUpSelectors(car: Vehicle) {
+        showFuels(car)
         binding.tripFuel.onSelectionChange = { index ->
-            prices[fuel] = binding.tripPrice.text
-            fuel = Fuel.entries[index]
-            rendering = true
-            binding.tripPrice.text = prices[fuel].orEmpty()
-            binding.tripConsumption.text = ""
-            rendering = false
+            useFuel(engine.fuels[index])
             render()
         }
         binding.tripRoute.setOptions(
@@ -163,6 +148,22 @@ class TripActivity : AppCompatActivity() {
         }
     }
 
+    private fun showFuels(car: Vehicle) {
+        engine = car.engine
+        binding.tripFuel.setOptions(engine.fuels.map { getString(it.shortName) })
+        binding.tripFuel.selectedIndex = engine.fuels.indexOf(fuel)
+    }
+
+    /** Troca o combustível guardando o preço que estava escrito para o anterior. */
+    private fun useFuel(chosen: Fuel) {
+        prices[fuel] = binding.tripPrice.text
+        fuel = chosen
+        rendering = true
+        binding.tripPrice.text = prices[fuel].orEmpty()
+        binding.tripConsumption.text = ""
+        rendering = false
+    }
+
     private fun onCarChanged() {
         val selected = vehicles.getSelectedVehicle()
         if (selected == null) {
@@ -172,6 +173,11 @@ class TripActivity : AppCompatActivity() {
         // O consumo digitado era do carro anterior.
         if (selected.id != car?.id) binding.tripConsumption.text = ""
         car = selected
+        if (selected.engine != engine) {
+            // O combustível escolhido pode não servir ao motor deste carro.
+            if (fuel !in selected.engine.fuels) useFuel(suggestedFuel(reading?.prices, selected))
+            showFuels(selected)
+        }
         render()
     }
 
@@ -234,7 +240,7 @@ class TripActivity : AppCompatActivity() {
         }
         show(binding.tripDistance, TripField.DISTANCE) { getString(R.string.trip_distance_error) }
         show(binding.tripPrice, TripField.PRICE) { priceRangeError() }
-        show(binding.tripConsumption, TripField.CONSUMPTION) { consumptionRangeError() }
+        show(binding.tripConsumption, TripField.CONSUMPTION) { consumptionRangeError(requireNotNull(car).kind) }
         show(binding.tripToll, TripField.TOLL) { getString(R.string.trip_fee_error) }
         show(binding.tripParking, TripField.PARKING) { getString(R.string.trip_fee_error) }
         show(binding.tripPeople, TripField.PEOPLE) { peopleRangeError() }
@@ -269,7 +275,7 @@ class TripActivity : AppCompatActivity() {
             resources.getQuantityString(R.plurals.trip_refuels, cost.refuels, cost.refuels, cost.tankLiters)
         },
         getString(R.string.trip_refuels_assumption),
-        getString(R.string.trip_tank_default).takeIf { !cost.tankInformed }
+        getString(R.string.trip_tank_default).takeIf { car?.tankLiters == null }
     ).joinToString(" ")
 
     private fun renderSplit(split: CostSplit?) {
@@ -297,13 +303,13 @@ class TripActivity : AppCompatActivity() {
 
     /** Só com total na tela e mais de um carro na garagem. */
     private fun renderCars(input: TripInput, hasCost: Boolean) {
-        val cars = if (hasCost) vehicles.getVehicles() else emptyList()
-        binding.tripCars.isVisible = cars.size > 1
-        if (cars.size <= 1) return
+        val costs = if (hasCost) carCosts(input, vehicles.getVehicles()) else emptyList()
+        binding.tripCars.isVisible = costs.size > 1
+        if (costs.size <= 1) return
         val missing = getString(if (input.road) R.string.trip_car_no_road else R.string.trip_car_no_city)
         val lines = binding.tripCarLines
         lines.removeAllViews()
-        carCosts(input, cars).forEach { (car, totalCents) ->
+        costs.forEach { (car, totalCents) ->
             val name = if (car.id == input.car.id) getString(R.string.trip_car_in_use, car.name) else car.name
             val total = totalCents?.let(Formatters::cents) ?: missing
             addLine(lines, name, total)
@@ -357,12 +363,6 @@ class TripActivity : AppCompatActivity() {
         R.string.trip_people_error,
         NumberInput.PEOPLE_RANGE.first,
         NumberInput.PEOPLE_RANGE.last
-    )
-
-    private fun consumptionRangeError(): String = getString(
-        R.string.vehicle_error_consumption,
-        NumberInput.CONSUMPTION_RANGE.start.toInt(),
-        NumberInput.CONSUMPTION_RANGE.endInclusive.toInt()
     )
 
     companion object {

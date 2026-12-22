@@ -1,16 +1,18 @@
 package com.tanquecerto.app.data
 
-import com.tanquecerto.app.domain.CarBody
 import com.tanquecerto.app.domain.CarColor
-import com.tanquecerto.app.domain.ConsumptionPair
+import com.tanquecerto.app.domain.Consumption
+import com.tanquecerto.app.domain.EngineType
+import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.UsageProfile
 import com.tanquecerto.app.domain.Vehicle
+import com.tanquecerto.app.domain.VehicleBody
 import java.net.URLDecoder
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 
 /**
- * Um carro por linha, em campos separados por `|`. A posição de cada campo é contrato:
+ * Um veículo por linha, em campos separados por `|`. A posição de cada campo é contrato:
  * campo novo entra sempre no fim, e os reservados continuam no lugar.
  */
 object VehicleCodec {
@@ -23,6 +25,7 @@ object VehicleCodec {
     private const val NAME = 1
     private const val GASOLINE = 2
     private const val ETHANOL = 3
+    private const val DIESEL = 4
     private const val ACCEPTS_ETHANOL = 5
     private const val BRAND = 6
     private const val MODEL = 7
@@ -36,16 +39,20 @@ object VehicleCodec {
     private const val CITY_ETHANOL = 16
     private const val ROAD_GASOLINE = 17
     private const val ROAD_ETHANOL = 18
+    private const val ENGINE = 19
+    private const val GASOLINE_REMINDER = 20
+    private const val CITY_DIESEL = 21
+    private const val ROAD_DIESEL = 22
 
     fun encode(vehicle: Vehicle): String {
         // O id vai sem codificação: um separador nele embaralharia a linha inteira.
-        require(SEPARATOR !in vehicle.id && '\n' !in vehicle.id) { "Id de carro com separador" }
+        require(SEPARATOR !in vehicle.id && '\n' !in vehicle.id) { "Id de veículo com separador" }
         return listOf(
             vehicle.id,
             escape(vehicle.name),
-            vehicle.gasolineKmPerLiter?.toString().orEmpty(),
-            vehicle.ethanolKmPerLiter?.toString().orEmpty(),
-            "", // diesel, reservado
+            number(vehicle.consumption, FuelType.GASOLINE),
+            number(vehicle.consumption, FuelType.ETHANOL),
+            number(vehicle.consumption, FuelType.DIESEL),
             "true", // aceita etanol, reservado: a versão anterior exige um booleano aqui
             escape(vehicle.brand),
             escape(vehicle.model),
@@ -56,10 +63,14 @@ object VehicleCodec {
             vehicle.tankLiters?.toString().orEmpty(),
             vehicle.usage?.let(::usageValue).orEmpty(),
             colorValue(vehicle.color),
-            vehicle.city?.gasolineKmPerLiter?.toString().orEmpty(),
-            vehicle.city?.ethanolKmPerLiter?.toString().orEmpty(),
-            vehicle.road?.gasolineKmPerLiter?.toString().orEmpty(),
-            vehicle.road?.ethanolKmPerLiter?.toString().orEmpty()
+            number(vehicle.city, FuelType.GASOLINE),
+            number(vehicle.city, FuelType.ETHANOL),
+            number(vehicle.road, FuelType.GASOLINE),
+            number(vehicle.road, FuelType.ETHANOL),
+            engineValue(vehicle.engine),
+            vehicle.gasolineReminderKm?.toString().orEmpty(),
+            number(vehicle.city, FuelType.DIESEL),
+            number(vehicle.road, FuelType.DIESEL)
         ).joinToString(SEPARATOR.toString())
     }
 
@@ -71,6 +82,7 @@ object VehicleCodec {
         val fields = line.split(SEPARATOR)
         if (fields.size < MINIMUM_FIELDS) return null
         val acceptsEthanol = fields[ACCEPTS_ETHANOL].toBooleanStrictOrNull() ?: return null
+        val engine = engineOf(fields.getOrNull(ENGINE)) ?: return null
         val name = unescape(fields[NAME]) ?: return null
         val brand = unescape(fields.getOrNull(BRAND).orEmpty()) ?: return null
         val model = unescape(fields.getOrNull(MODEL).orEmpty()) ?: return null
@@ -81,44 +93,82 @@ object VehicleCodec {
         return Vehicle(
             id = fields[ID],
             name = name,
-            gasolineKmPerLiter = fields[GASOLINE].toDoubleOrNull(),
-            ethanolKmPerLiter = fields[ETHANOL].toDoubleOrNull().takeIf { acceptsEthanol },
+            engine = engine,
+            consumption = consumptionOf(
+                fields, engine, GASOLINE, ETHANOL.takeIf { acceptsEthanol }, DIESEL
+            ),
             brand = brand,
             model = model,
             version = version,
             // Campo ausente herda o ajuste antigo; presente e vazio é "não informado".
-            tankLiters = if (tankField == null) legacyTankLiters else tankField.toIntOrNull()?.takeIf { it > 0 },
+            tankLiters = if (tankField == null) legacyTankLiters else positiveInt(tankField),
             usage = fields.getOrNull(USAGE)?.let { value -> UsageProfile.entries.firstOrNull { usageValue(it) == value } },
             body = bodyOf(category),
             color = fields.getOrNull(COLOR)?.let { value -> CarColor.entries.firstOrNull { colorValue(it) == value } }
                 ?: CarColor.RED,
             photoPath = photoPath.ifBlank { null },
-            city = pairOf(fields, CITY_GASOLINE, CITY_ETHANOL),
-            road = pairOf(fields, ROAD_GASOLINE, ROAD_ETHANOL)
+            // Meio par não serve para comparar.
+            city = consumptionOf(fields, engine, CITY_GASOLINE, CITY_ETHANOL, CITY_DIESEL)
+                .takeIf { it.covers(engine) },
+            road = consumptionOf(fields, engine, ROAD_GASOLINE, ROAD_ETHANOL, ROAD_DIESEL)
+                .takeIf { it.covers(engine) },
+            gasolineReminderKm = fields.getOrNull(GASOLINE_REMINDER)?.let(::positiveInt)
         )
     }
 
-    /** `null` se faltar um dos dois: meio par não serve para comparar. */
-    private fun pairOf(fields: List<String>, gasoline: Int, ethanol: Int): ConsumptionPair? {
-        val gasolineValue = fields.getOrNull(gasoline)?.toDoubleOrNull()?.takeIf { it > 0 } ?: return null
-        val ethanolValue = fields.getOrNull(ethanol)?.toDoubleOrNull()?.takeIf { it > 0 } ?: return null
-        return ConsumptionPair(ethanolValue, gasolineValue)
+    /**
+     * Lê só o que o motor aceita: linhas antigas podem ter consumo de diesel em carro flex, que o app
+     * sempre ignorou.
+     */
+    private fun consumptionOf(
+        fields: List<String>,
+        engine: EngineType,
+        gasoline: Int,
+        ethanol: Int?,
+        diesel: Int
+    ): Consumption = Consumption(
+        engine.fuelTypes.mapNotNull { type ->
+            val position = when (type) {
+                FuelType.GASOLINE -> gasoline
+                FuelType.ETHANOL -> ethanol
+                FuelType.DIESEL -> diesel
+            }
+            position?.let(fields::getOrNull)?.toDoubleOrNull()?.takeIf { it > 0 && it.isFinite() }?.let { type to it }
+        }.toMap()
+    )
+
+    private fun number(consumption: Consumption?, type: FuelType): String =
+        consumption?.get(type)?.toString().orEmpty()
+
+    private fun positiveInt(text: String): Int? = text.toIntOrNull()?.takeIf { it > 0 }
+
+    /** Motor ausente é flex, o único que existia. Um valor desconhecido torna a linha ilegível. */
+    private fun engineOf(value: String?): EngineType? =
+        if (value.isNullOrEmpty()) EngineType.FLEX else EngineType.entries.firstOrNull { engineValue(it) == value }
+
+    private fun engineValue(engine: EngineType): String = when (engine) {
+        EngineType.FLEX -> "flex"
+        EngineType.GASOLINE -> "gasoline"
+        EngineType.DIESEL -> "diesel"
     }
 
     /** Aceita também a categoria em texto livre das versões anteriores. */
-    private fun bodyOf(category: String): CarBody {
+    private fun bodyOf(category: String): VehicleBody {
         val normalized = category.trim().lowercase()
-        if (normalized == "utilitário") return CarBody.MINIVAN
-        return CarBody.entries.firstOrNull { bodyValue(it) == normalized } ?: CarBody.HATCH
+        if (normalized == "utilitário") return VehicleBody.MINIVAN
+        return VehicleBody.entries.firstOrNull { bodyValue(it) == normalized } ?: VehicleBody.HATCH
     }
 
-    private fun bodyValue(body: CarBody): String = when (body) {
-        CarBody.HATCH -> "hatch"
-        CarBody.SEDAN -> "sedan"
-        CarBody.SUV -> "suv"
-        CarBody.PICKUP -> "picape"
-        CarBody.WAGON -> "perua"
-        CarBody.MINIVAN -> "minivan"
+    private fun bodyValue(body: VehicleBody): String = when (body) {
+        VehicleBody.HATCH -> "hatch"
+        VehicleBody.SEDAN -> "sedan"
+        VehicleBody.SUV -> "suv"
+        VehicleBody.PICKUP -> "picape"
+        VehicleBody.WAGON -> "perua"
+        VehicleBody.MINIVAN -> "minivan"
+        VehicleBody.STREET -> "street"
+        VehicleBody.SCOOTER -> "scooter"
+        VehicleBody.TRAIL -> "trail"
     }
 
     private fun usageValue(usage: UsageProfile): String = when (usage) {

@@ -5,18 +5,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.LayoutRes
-import androidx.annotation.StringRes
 import com.tanquecerto.app.R
-import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.ui.common.FuelLetterView
-
-@get:StringRes
-internal val Fuel.shortName: Int
-    get() = when (this) {
-        Fuel.ETHANOL -> R.string.widget_fuel_ethanol
-        Fuel.REGULAR -> R.string.widget_fuel_regular
-        Fuel.PREMIUM -> R.string.widget_fuel_premium
-    }
 
 /** A letra menor do cartão, que ainda cresce com a fonte. */
 internal fun FuelLetterView.compact() {

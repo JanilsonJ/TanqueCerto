@@ -12,7 +12,7 @@
     <string name="trip_consumption">Consumo para esta viagem</string>
     <string name="trip_consumption_suffix" translatable="false">km/L</string>
     <string name="trip_consumption_used">%1$s km/L</string>
-    <string name="trip_consumption_missing">O carro não tem este consumo. Informe o valor; ele vale só nesta conta.</string>
+    <string name="trip_consumption_missing">Este consumo não está no cadastro. Informe o valor; ele vale só nesta conta.</string>
     <string name="trip_toll">Pedágio, somando tudo (opcional)</string>
     <string name="trip_parking">Estacionamento (opcional)</string>
     <string name="trip_fee_error">Informe um valor de até R$ 10.000, ou deixe em branco.</string>
@@ -29,7 +29,7 @@
     </plurals>
     <string name="trip_refuels_assumption">A conta supõe saída de tanque cheio.</string>
     <string name="trip_tank_default">O tanque do carro não foi informado.</string>
-    <string name="trip_people">Pessoas no carro, para dividir (opcional)</string>
+    <string name="trip_people">Pessoas na viagem, para dividir (opcional)</string>
     <string name="trip_people_error">Informe de %1$d a %2$d pessoas, ou deixe em branco.</string>
     <string name="trip_driver_pays">O motorista também paga</string>
     <plurals name="trip_payers">
@@ -42,7 +42,7 @@
     <string name="trip_share">Compartilhar resumo</string>
     <string name="trip_copy">Copiar resumo</string>
     <string name="trip_copied">Resumo copiado.</string>
-    <string name="trip_summary_total">Viagem de carro, total estimado: %1$s</string>
+    <string name="trip_summary_total">Viagem, total estimado: %1$s</string>
     <string name="trip_summary_line">%1$s: %2$s</string>
     <string name="trip_summary_price">%1$s a %2$s o litro.</string>
     <string name="trip_cars">Na garagem</string>

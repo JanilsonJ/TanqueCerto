@@ -1,15 +1,21 @@
 package com.tanquecerto.app.ui.trip
 
-import com.tanquecerto.app.domain.ConsumptionPair
+import com.tanquecerto.app.domain.Consumption
+import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.Fuel
+import com.tanquecerto.app.domain.FuelPrices
+import com.tanquecerto.app.domain.FuelType
+import com.tanquecerto.app.domain.PricePerLiter
 import com.tanquecerto.app.domain.UsageProfile
 import com.tanquecerto.app.domain.Vehicle
+import com.tanquecerto.app.domain.VehicleBody
+import com.tanquecerto.app.domain.withKmPerLiter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 class TripStateTest {
-    private val manual = Vehicle("1", "Manual", gasolineKmPerLiter = 10.0, ethanolKmPerLiter = 7.0)
+    private val manual = Vehicle("1", "Manual", EngineType.FLEX, Consumption.of(ethanol = 7.0, gasoline = 10.0))
 
     private fun input(car: Vehicle = manual, road: Boolean = false) = TripInput(
         car = car,
@@ -45,8 +51,8 @@ class TripStateTest {
     fun tableCarUsesTheRoadPair() {
         val table = manual.copy(
             usage = UsageProfile.MIXED,
-            city = ConsumptionPair(7.0, 10.0),
-            road = ConsumptionPair(9.0, 14.0)
+            city = Consumption.of(ethanol = 7.0, gasoline = 10.0),
+            road = Consumption.of(ethanol = 9.0, gasoline = 14.0)
         )
 
         val city = tripState(input(table)).carKmPerLiter!!
@@ -82,15 +88,47 @@ class TripStateTest {
 
     @Test
     fun ranksGarageCarsFromCheapestAndKeepsTheOnesWithoutConsumptionLast() {
-        val thirsty = manual.copy(id = "2", gasolineKmPerLiter = 8.0)
-        val economic = manual.copy(id = "3", gasolineKmPerLiter = 15.0)
-        val unknown = manual.copy(id = "4", gasolineKmPerLiter = null)
+        val thirsty = manual.copy(id = "2").withKmPerLiter(FuelType.GASOLINE, 8.0)
+        val economic = manual.copy(id = "3").withKmPerLiter(FuelType.GASOLINE, 15.0)
+        val unknown = manual.copy(id = "4").withKmPerLiter(FuelType.GASOLINE, null)
 
         val ranking = carCosts(input(), listOf(unknown, thirsty, manual, economic))
 
         assertEquals(listOf("3", "1", "2", "4"), ranking.map { it.car.id })
         assertEquals(5_000L, ranking[1].totalCents)
         assertNull(ranking.last().totalCents)
+    }
+
+    @Test
+    fun onlyVehiclesThatAcceptTheFuelAreCompared() {
+        val hilux = Vehicle("2", "Hilux", EngineType.DIESEL, Consumption.of(diesel = 10.0))
+        val biz = Vehicle("3", "Biz", EngineType.GASOLINE, Consumption.of(gasoline = 50.0), body = VehicleBody.SCOOTER)
+        val garage = listOf(manual, hilux, biz)
+
+        assertEquals(listOf("3", "1"), carCosts(input(), garage).map { it.car.id })
+        assertEquals(listOf("1"), carCosts(input().copy(fuel = Fuel.ETHANOL), garage).map { it.car.id })
+        assertEquals(
+            listOf("2"),
+            carCosts(input(hilux).copy(fuel = Fuel.DIESEL_S10), garage).map { it.car.id }
+        )
+    }
+
+    @Test
+    fun typedConsumptionFollowsTheRangeOfTheVehicle() {
+        val biz = Vehicle("3", "Biz", EngineType.GASOLINE, Consumption(), body = VehicleBody.SCOOTER)
+
+        assertEquals(1_000L, tripState(input(biz).copy(typedConsumption = "50")).cost!!.totalCents)
+        assertEquals(setOf(TripField.CONSUMPTION), tripState(input(biz).copy(typedConsumption = "5")).invalid)
+    }
+
+    @Test
+    fun opensWithTheRecommendedFuelOrTheFirstOneRead() {
+        fun prices(vararg pairs: Pair<Fuel, Int>) = FuelPrices(pairs.toMap().mapValues { PricePerLiter(it.value) })
+
+        assertEquals(Fuel.ETHANOL, suggestedFuel(prices(Fuel.ETHANOL to 3_000, Fuel.REGULAR to 6_000), manual))
+        assertEquals(Fuel.PREMIUM, suggestedFuel(prices(Fuel.PREMIUM to 6_000), manual))
+        assertEquals(Fuel.ETHANOL, suggestedFuel(prices(Fuel.ETHANOL to 3_000), manual))
+        assertEquals(Fuel.REGULAR, suggestedFuel(null, manual))
     }
 
     @Test

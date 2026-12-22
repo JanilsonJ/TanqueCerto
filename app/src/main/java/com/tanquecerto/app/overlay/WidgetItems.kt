@@ -15,9 +15,10 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import com.google.android.material.color.MaterialColors
 import com.tanquecerto.app.R
 import com.tanquecerto.app.domain.FuelCost
-import com.tanquecerto.app.ui.common.fullName
 import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.FuelLetterView
+import com.tanquecerto.app.ui.common.fullName
+import com.tanquecerto.app.ui.common.shortName
 import com.google.android.material.R as MaterialR
 
 /** Uma linha de `widget_price_choice`: o combustível e os preços entre os quais escolher. */

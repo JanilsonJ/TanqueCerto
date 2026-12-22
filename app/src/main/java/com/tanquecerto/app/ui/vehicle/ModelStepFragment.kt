@@ -17,7 +17,6 @@ import com.tanquecerto.app.data.catalog.LoadedCatalog
 import com.tanquecerto.app.data.catalog.Transmission
 import com.tanquecerto.app.data.catalog.VersionDetails
 import com.tanquecerto.app.databinding.VehicleStepModelBinding
-import com.tanquecerto.app.domain.UsageProfile
 import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.SkeletonController
 import java.util.concurrent.Executors
@@ -243,13 +242,12 @@ class ModelStepFragment : StepFragment() {
         val repeated = texts.groupingBy { it }.eachCount()
         return listOf(SearchRow.Heading(heading)) + group.entries.mapIndexed { index, entry ->
             val (name, details) = texts[index]
-            val city = entry.consumption(UsageProfile.CITY)
             SearchRow.Version(
                 entry = entry,
                 title = if (repeated.getValue(texts[index]) > 1) entry.version else name,
                 details = details,
-                ethanol = Formatters.consumption(city.ethanolKmPerLiter),
-                gasoline = Formatters.consumption(city.gasolineKmPerLiter),
+                ethanol = Formatters.consumption(entry.ethanolCity),
+                gasoline = Formatters.consumption(entry.gasolineCity),
                 first = index == 0,
                 last = index == count - 1
             )

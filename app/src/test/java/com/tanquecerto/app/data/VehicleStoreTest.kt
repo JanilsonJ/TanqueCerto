@@ -1,6 +1,9 @@
 package com.tanquecerto.app.data
 
+import com.tanquecerto.app.domain.Consumption
+import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.Vehicle
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -9,7 +12,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.File
 
 class VehicleStoreTest {
     @get:Rule
@@ -25,8 +27,8 @@ class VehicleStoreTest {
     private fun car(id: String, photo: File? = null) = Vehicle(
         id = id,
         name = "Carro $id",
-        gasolineKmPerLiter = 13.0,
-        ethanolKmPerLiter = 9.0,
+        engine = EngineType.FLEX,
+        consumption = Consumption.of(ethanol = 9.0, gasoline = 13.0),
         photoPath = photo?.absolutePath
     )
 

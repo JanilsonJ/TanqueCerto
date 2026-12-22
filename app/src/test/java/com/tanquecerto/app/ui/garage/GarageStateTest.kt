@@ -1,17 +1,21 @@
 package com.tanquecerto.app.ui.garage
 
+import com.tanquecerto.app.domain.Consumption
+import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.Vehicle
+import com.tanquecerto.app.domain.withKmPerLiter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 class GarageStateTest {
     private val onix = Vehicle(
-        "onix", "Onix 1.0", 13.3, 9.3, brand = "Chevrolet", model = "Onix", version = "10MT HB"
+        "onix", "Onix 1.0", EngineType.FLEX, Consumption.of(ethanol = 9.3, gasoline = 13.3),
+        brand = "Chevrolet", model = "Onix", version = "10MT HB"
     )
-    private val hb20 = Vehicle("hb20", "HB20X 1.6", 10.9, 7.7)
-    private val argo = Vehicle("argo", "Argo 1.0", 13.2, 9.3)
+    private val hb20 = Vehicle("hb20", "HB20X 1.6", EngineType.FLEX, Consumption.of(ethanol = 7.7, gasoline = 10.9))
+    private val argo = Vehicle("argo", "Argo 1.0", EngineType.FLEX, Consumption.of(ethanol = 9.3, gasoline = 13.2))
 
     private fun cars(vararg list: Vehicle, selected: String? = null) =
         garageState(list.toList(), selected) as GarageState.Cars
@@ -64,9 +68,12 @@ class GarageStateTest {
     fun missingConsumptionSaysWhichOnes() {
         fun missing(car: Vehicle) = (cars(car).featured.cutoff as CarCutoff.Missing).types
 
-        assertEquals(setOf(FuelType.ETHANOL), missing(onix.copy(ethanolKmPerLiter = null)))
-        assertEquals(setOf(FuelType.GASOLINE), missing(onix.copy(gasolineKmPerLiter = 0.0)))
-        assertEquals(FuelType.entries.toSet(), missing(Vehicle("x", "Sem consumo", null, null)))
+        assertEquals(setOf(FuelType.ETHANOL), missing(onix.withKmPerLiter(FuelType.ETHANOL, null)))
+        assertEquals(setOf(FuelType.GASOLINE), missing(onix.withKmPerLiter(FuelType.GASOLINE, 0.0)))
+        assertEquals(
+            setOf(FuelType.ETHANOL, FuelType.GASOLINE),
+            missing(Vehicle("x", "Sem consumo", EngineType.FLEX, Consumption()))
+        )
     }
 
     @Test

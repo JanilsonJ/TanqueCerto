@@ -46,6 +46,27 @@ class LastReadingStoreTest {
     }
 
     @Test
+    fun keepsPricesOfOtherEngines() {
+        val diesel = reading.copy(
+            prices = FuelPrices(
+                mapOf(
+                    Fuel.ETHANOL to PricePerLiter(4090),
+                    Fuel.DIESEL to PricePerLiter(5990),
+                    Fuel.DIESEL_S10 to PricePerLiter(6190)
+                )
+            )
+        )
+
+        store.save(diesel)
+
+        assertEquals(diesel, store.get())
+        assertEquals(
+            "SCREEN|1766400000000|com.exemplo.posto|ETHANOL=4090,DIESEL=5990,DIESEL_S10=6190",
+            preferences.all["last_reading"]
+        )
+    }
+
+    @Test
     fun readingWithoutPricesKeepsThePreviousOne() {
         store.save(reading)
 
@@ -62,7 +83,7 @@ class LastReadingStoreTest {
             "OUTRA|1||ETHANOL=4090",
             "SCREEN|ontem||ETHANOL=4090",
             "SCREEN|1||",
-            "SCREEN|1||DIESEL=6000",
+            "SCREEN|1||GNV=4090",
             "SCREEN|1||ETHANOL=4,09",
             "SCREEN|1||ETHANOL=0",
             "SCREEN|1||ETHANOL=4090,REGULAR"

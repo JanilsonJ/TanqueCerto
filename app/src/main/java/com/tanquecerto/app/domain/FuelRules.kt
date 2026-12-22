@@ -31,7 +31,6 @@ object FuelRules {
     /** Sem carro: abaixo desta razão o etanol tende a compensar. */
     val ETHANOL_RULE_OF_THUMB = TABLE_RULE_OF_THUMB / PUMP_GASOLINE_YIELD
 
-    const val DEFAULT_TANK_LITERS = 50
     const val DEFAULT_PREMIUM_TOLERANCE = 0.15
 
     private fun blendEnergy(ethanolShare: Double) =

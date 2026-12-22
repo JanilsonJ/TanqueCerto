@@ -8,8 +8,8 @@ import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import androidx.appcompat.content.res.AppCompatResources
 import com.tanquecerto.app.R
-import com.tanquecerto.app.domain.CarBody
 import com.tanquecerto.app.domain.CarColor
+import com.tanquecerto.app.domain.VehicleBody
 import kotlin.math.roundToInt
 
 private const val OPAQUE = 255
@@ -23,7 +23,7 @@ class CarSceneDrawable private constructor(
     private val car: Drawable
 ) : Drawable() {
 
-    constructor(context: Context, body: CarBody, color: CarColor) : this(
+    constructor(context: Context, body: VehicleBody, color: CarColor) : this(
         requireNotNull(AppCompatResources.getDrawable(context, R.drawable.ds_car_scene)).mutate(),
         CarDrawable(context, body, color)
     )

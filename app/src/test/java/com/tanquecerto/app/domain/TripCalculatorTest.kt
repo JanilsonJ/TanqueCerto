@@ -1,11 +1,10 @@
 package com.tanquecerto.app.domain
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class TripCalculatorTest {
-    private fun plan(distance: Double = 100.0, roundTrip: Boolean = false, tank: Int? = 50) =
+    private fun plan(distance: Double = 100.0, roundTrip: Boolean = false, tank: Int = 50) =
         TripPlan(distance, roundTrip, PricePerLiter(5_000), 10.0, tank)
 
     @Test
@@ -29,7 +28,7 @@ class TripCalculatorTest {
     @Test
     fun fuelRoundsHalfUpToTheCent() {
         // 1 km a 4,05 e 10 km/L = 0,405.
-        val cost = TripCalculator.cost(TripPlan(1.0, false, PricePerLiter(4_050), 10.0, null))
+        val cost = TripCalculator.cost(TripPlan(1.0, false, PricePerLiter(4_050), 10.0, 50))
 
         assertEquals(41L, cost.fuelCents)
     }
@@ -42,11 +41,8 @@ class TripCalculatorTest {
     }
 
     @Test
-    fun unknownTankUsesTheDefaultAndSaysSo() {
-        val cost = TripCalculator.cost(plan(tank = null))
-
-        assertEquals(FuelRules.DEFAULT_TANK_LITERS, cost.tankLiters)
-        assertFalse(cost.tankInformed)
+    fun theTankSizeChangesTheStops() {
+        assertEquals(8, TripCalculator.cost(plan(distance = 1_000.0, tank = 12)).refuels)
     }
 
     private companion object {

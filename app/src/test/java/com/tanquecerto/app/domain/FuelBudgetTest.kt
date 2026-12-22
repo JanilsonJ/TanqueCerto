@@ -8,7 +8,7 @@ class FuelBudgetTest {
     private val prices = FuelPrices(mapOf(Fuel.ETHANOL to PricePerLiter(4_000), Fuel.REGULAR to PricePerLiter(6_250)))
 
     private fun car(gasoline: Double?, ethanol: Double?, usage: UsageProfile? = null) =
-        Vehicle("1", "Carro", gasoline, ethanol, usage = usage)
+        Vehicle("1", "Carro", EngineType.FLEX, Consumption.of(ethanol = ethanol, gasoline = gasoline), usage = usage)
 
     @Test
     fun litersAndKmForEachFuelLongestRangeFirst() {

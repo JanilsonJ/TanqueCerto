@@ -1,14 +1,16 @@
 package com.tanquecerto.app.overlay
 
+import com.tanquecerto.app.domain.Consumption
+import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.PricePerLiter
 import com.tanquecerto.app.domain.PriceQuote
 import com.tanquecerto.app.domain.ScreenReading
 import com.tanquecerto.app.domain.Vehicle
 
-internal val ONIX = Vehicle("onix", "Onix 1.0", gasolineKmPerLiter = 13.3, ethanolKmPerLiter = 9.3, tankLiters = 44)
-internal val HB20 = Vehicle("hb20", "HB20X 1.6", gasolineKmPerLiter = 11.0, ethanolKmPerLiter = 7.7)
-internal val NO_ETHANOL = Vehicle("flex", "Sem etanol", gasolineKmPerLiter = 12.0, ethanolKmPerLiter = null)
+internal val ONIX = Vehicle("onix", "Onix 1.0", EngineType.FLEX, Consumption.of(ethanol = 9.3, gasoline = 13.3), tankLiters = 44)
+internal val HB20 = Vehicle("hb20", "HB20X 1.6", EngineType.FLEX, Consumption.of(ethanol = 7.7, gasoline = 11.0))
+internal val NO_ETHANOL = Vehicle("flex", "Sem etanol", EngineType.FLEX, Consumption.of(ethanol = null, gasoline = 12.0))
 
 internal fun price(thousandths: Int) = PricePerLiter(thousandths)
 

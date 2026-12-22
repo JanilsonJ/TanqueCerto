@@ -16,7 +16,6 @@ import com.tanquecerto.app.databinding.SheetHomeHowSectionBinding
 import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelComparator
 import com.tanquecerto.app.domain.FuelRules
-import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.ui.common.AppSheetFragment
 import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.fullName
@@ -77,7 +76,7 @@ class HowSheet : AppSheetFragment() {
     }
 
     private fun consumptionText(explanation: Explanation.ByCar): String = explanation.consumption.joinToString("\n") {
-        val fuel = getString(if (it.type == FuelType.ETHANOL) R.string.fuel_ethanol else R.string.vehicle_gasoline)
+        val fuel = getString(it.type.fullName)
         when (it) {
             is ConsumptionSource.Table ->
                 getString(R.string.how_from_table, fuel, Formatters.consumption(it.kmPerLiter))

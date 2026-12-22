@@ -4,6 +4,9 @@ import com.tanquecerto.app.data.InMemoryPreferences
 import com.tanquecerto.app.data.VehicleImages
 import com.tanquecerto.app.data.VehicleStore
 import com.tanquecerto.app.domain.CarColor
+import com.tanquecerto.app.domain.Consumption
+import com.tanquecerto.app.domain.EngineType
+import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.Vehicle
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -35,10 +38,10 @@ class VehicleSaverTest {
 
     private fun saved(name: String) = File(folder.root, "vehicle_images/$name")
 
-    private fun car(photo: String? = null) = Vehicle("a", "Meu", 13.3, 9.3, photoPath = photo)
+    private fun car(photo: String? = null) = Vehicle("a", "Meu", EngineType.FLEX, Consumption.of(ethanol = 9.3, gasoline = 13.3), photoPath = photo)
 
-    private fun newCar(photo: File) = newDraft("n", FormStep.CONSUMPTION).copy(
-        ethanol = "9", gasoline = "13", name = "Novo", photoSelected = true, photoPath = photo.absolutePath
+    private fun newCar(photo: File) = newDraft("n", FormStep.CONSUMPTION).typing("9", "13").copy(
+        name = "Novo", photoSelected = true, photoPath = photo.absolutePath
     )
 
     private fun save(draft: VehicleDraft, opened: Vehicle? = null) = saveVehicle(draft, opened, store, images)
@@ -123,15 +126,27 @@ class VehicleSaverTest {
     }
 
     @Test
+    fun whatTheFormDoesNotShowIsKept() {
+        val opened = car().copy(gasolineReminderKm = 5_000)
+        store.add(opened)
+        // Outra tela mudou o lembrete com o cadastro aberto.
+        store.update(opened.copy(gasolineReminderKm = 10_000))
+
+        val result = save(editDraft(opened, null).typing(gasoline = "12"), opened) as SaveResult.Saved
+
+        assertEquals(10_000, result.car.gasolineReminderKm)
+    }
+
+    @Test
     fun theSameWhenTheOlderScreenHadEverythingOpen() {
         val opened = car(photo("antiga.jpg").absolutePath)
         store.add(opened)
         store.update(opened.copy(name = "Outro", photoPath = photo("nova.jpg").absolutePath))
 
-        val result = save(editDraft(opened, null).copy(gasoline = "12"), opened) as SaveResult.Saved
+        val result = save(editDraft(opened, null).typing(gasoline = "12"), opened) as SaveResult.Saved
 
         assertEquals("Outro", result.car.name)
-        assertEquals(12.0, result.car.gasolineKmPerLiter)
+        assertEquals(12.0, result.car.kmPerLiter(FuelType.GASOLINE))
         assertEquals(saved("nova.jpg").absolutePath, result.car.photoPath)
         assertTrue(saved("nova.jpg").exists())
     }

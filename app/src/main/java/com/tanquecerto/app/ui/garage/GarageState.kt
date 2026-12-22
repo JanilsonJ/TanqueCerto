@@ -48,4 +48,4 @@ private fun description(car: Vehicle): String? {
 
 private fun cutoff(car: Vehicle): CarCutoff = FuelComparator.ethanolCutoff(car)
     ?.let(CarCutoff::Known)
-    ?: CarCutoff.Missing(FuelType.entries.filter { car.kmPerLiter(it) == null }.toSet())
+    ?: CarCutoff.Missing(car.engine.fuelTypes.filter { car.kmPerLiter(it) == null }.toSet())

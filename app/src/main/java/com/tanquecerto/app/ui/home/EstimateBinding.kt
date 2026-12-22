@@ -12,6 +12,7 @@ internal fun HomeEstimateBinding.show(estimate: Comparison.Estimate) {
     val (title, text) = when (estimate.likely) {
         FuelType.ETHANOL -> R.string.verdict_estimate_ethanol to R.string.home_estimate_ethanol_text
         FuelType.GASOLINE -> R.string.verdict_estimate_gasoline to R.string.home_estimate_gasoline_text
+        FuelType.DIESEL -> error("A estimativa só compara etanol e gasolina")
     }
     estimateLabel.text = root.context.getString(
         R.string.home_estimate_label,

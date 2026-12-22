@@ -1,5 +1,7 @@
 package com.tanquecerto.app.data.catalog
 
+import com.tanquecerto.app.domain.Consumption
+import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.UsageProfile
 import org.json.JSONException
 import org.junit.Assert.assertEquals
@@ -47,11 +49,11 @@ class CatalogParserTest {
     fun givesConsumptionForEachUsage() {
         val entry = entry()
 
-        assertEquals(Consumption(9.3, 13.3), entry.consumption(UsageProfile.CITY))
-        assertEquals(Consumption(11.4, 16.5), entry.consumption(UsageProfile.ROAD))
+        assertEquals(Consumption.of(9.3, 13.3), entry.consumption(UsageProfile.CITY))
+        assertEquals(Consumption.of(11.4, 16.5), entry.consumption(UsageProfile.ROAD))
         val mixed = entry.consumption(UsageProfile.MIXED)
-        assertEquals(10.35, mixed.ethanolKmPerLiter, 1e-9)
-        assertEquals(14.9, mixed.gasolineKmPerLiter, 1e-9)
+        assertEquals(10.35, mixed[FuelType.ETHANOL]!!, 1e-9)
+        assertEquals(14.9, mixed[FuelType.GASOLINE]!!, 1e-9)
     }
 
     private fun record(

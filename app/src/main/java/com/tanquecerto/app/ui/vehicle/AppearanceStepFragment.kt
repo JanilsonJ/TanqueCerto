@@ -21,8 +21,9 @@ import com.tanquecerto.app.R
 import com.tanquecerto.app.databinding.VehicleItemBodyBinding
 import com.tanquecerto.app.databinding.VehicleItemColorBinding
 import com.tanquecerto.app.databinding.VehicleStepAppearanceBinding
-import com.tanquecerto.app.domain.CarBody
 import com.tanquecerto.app.domain.CarColor
+import com.tanquecerto.app.domain.VehicleBody
+import com.tanquecerto.app.domain.VehicleKind
 import com.tanquecerto.app.ui.common.CarSceneDrawable
 import com.tanquecerto.app.ui.common.CarSilhouetteDrawable
 import com.tanquecerto.app.ui.common.SkeletonController
@@ -42,7 +43,7 @@ class AppearanceStepFragment : StepFragment() {
     /** Foto pedida por último para a prévia; o resultado de outra é descartado. */
     private var previewPath: String? = null
 
-    private val bodyViews = mutableMapOf<CarBody, VehicleItemBodyBinding>()
+    private val bodyViews = mutableMapOf<VehicleBody, VehicleItemBodyBinding>()
     private val colorViews = mutableMapOf<CarColor, VehicleItemColorBinding>()
 
     private val pickPhoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -83,7 +84,7 @@ class AppearanceStepFragment : StepFragment() {
     private fun createBodies(views: VehicleStepAppearanceBinding) {
         views.bodies.columnOptions = BODY_COLUMNS
         val brand = MaterialColors.getColor(views.bodies, androidx.appcompat.R.attr.colorPrimary)
-        CarBody.entries.forEach { body ->
+        VehicleBody.entries.filter { it.kind == VehicleKind.CAR }.forEach { body ->
             val item = VehicleItemBodyBinding.inflate(layoutInflater, views.bodies, false)
             item.bodyImage.setImageDrawable(CarSilhouetteDrawable(body, brand))
             item.bodyName.setText(body.labelRes)
@@ -101,7 +102,7 @@ class AppearanceStepFragment : StepFragment() {
         views.colors.columnOptions = COLOR_COLUMNS
         CarColor.entries.forEach { color ->
             val item = VehicleItemColorBinding.inflate(layoutInflater, views.colors, false)
-            val name = getString(color.nameRes(CarBody.HATCH))
+            val name = getString(color.nameRes(VehicleBody.HATCH))
             item.root.contentDescription = getString(R.string.vehicle_color, name)
             makeRadio(item.root)
             item.root.setOnClickListener {
@@ -172,6 +173,10 @@ class AppearanceStepFragment : StepFragment() {
         views.photoButtons.isVisible = path != null && draft.importing == null
         views.photoPrivacy.isVisible = photo
         views.drawingOptions.isVisible = !photo
+        // A lista só tem carros: a carroceria de uma moto fica como está.
+        val choosesBody = draft.body.kind == VehicleKind.CAR
+        views.bodyLabel.isVisible = choosesBody
+        views.bodies.isVisible = choosesBody
         if (photo) showPhoto(views, path) else showDrawing(views)
         renderSelection(views)
         renderImport(photo && draft.importing != null)
@@ -256,7 +261,7 @@ class AppearanceStepFragment : StepFragment() {
                 setStroke(ring, accent)
             }
         }
-        views.colorLabel.text = getString(R.string.vehicle_color_label, getString(draft.color.nameRes(CarBody.HATCH)))
+        views.colorLabel.text = getString(R.string.vehicle_color_label, getString(draft.color.nameRes(VehicleBody.HATCH)))
     }
 
     private fun nameMessage(text: String): String? =
@@ -269,14 +274,17 @@ class AppearanceStepFragment : StepFragment() {
         if (views.nameField.error != null) pointTo(views.nameField, views.root) else form.requestSave()
     }
 
-    private val CarBody.labelRes: Int
+    private val VehicleBody.labelRes: Int
         get() = when (this) {
-            CarBody.HATCH -> R.string.vehicle_body_hatch
-            CarBody.SEDAN -> R.string.vehicle_body_sedan
-            CarBody.SUV -> R.string.vehicle_body_suv
-            CarBody.PICKUP -> R.string.vehicle_body_pickup
-            CarBody.WAGON -> R.string.vehicle_body_wagon
-            CarBody.MINIVAN -> R.string.vehicle_body_minivan
+            VehicleBody.HATCH -> R.string.vehicle_body_hatch
+            VehicleBody.SEDAN -> R.string.vehicle_body_sedan
+            VehicleBody.SUV -> R.string.vehicle_body_suv
+            VehicleBody.PICKUP -> R.string.vehicle_body_pickup
+            VehicleBody.WAGON -> R.string.vehicle_body_wagon
+            VehicleBody.MINIVAN -> R.string.vehicle_body_minivan
+            VehicleBody.STREET -> R.string.vehicle_body_street
+            VehicleBody.SCOOTER -> R.string.vehicle_body_scooter
+            VehicleBody.TRAIL -> R.string.vehicle_body_trail
         }
 
     private companion object {

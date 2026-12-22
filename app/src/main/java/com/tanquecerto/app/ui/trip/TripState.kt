@@ -1,7 +1,10 @@
 package com.tanquecerto.app.ui.trip
 
+import com.tanquecerto.app.domain.Comparison
 import com.tanquecerto.app.domain.CostSplit
 import com.tanquecerto.app.domain.Fuel
+import com.tanquecerto.app.domain.FuelComparator
+import com.tanquecerto.app.domain.FuelPrices
 import com.tanquecerto.app.domain.NumberInput
 import com.tanquecerto.app.domain.TripCalculator
 import com.tanquecerto.app.domain.TripCost
@@ -48,7 +51,7 @@ fun tripState(input: TripInput): TripState {
 
     val distance = NumberInput.parseDistance(input.distance)
     val price = NumberInput.parsePrice(input.price)
-    val typed = NumberInput.parseConsumption(input.typedConsumption)
+    val typed = NumberInput.parseConsumption(input.typedConsumption, input.car.kind)
     val toll = NumberInput.parseFeeCents(input.toll)
     val parking = NumberInput.parseFeeCents(input.parking)
     val people = NumberInput.parsePeople(input.people)
@@ -69,7 +72,7 @@ fun tripState(input: TripInput): TripState {
         null
     } else {
         TripCalculator.cost(
-            TripPlan(distance, input.roundTrip, price, kmPerLiter, input.car.tankLiters, toll, parking)
+            TripPlan(distance, input.roundTrip, price, kmPerLiter, input.car.tankOrDefaultLiters, toll, parking)
         )
     }
     val split = if (cost != null && people != null) {
@@ -80,14 +83,32 @@ fun tripState(input: TripInput): TripState {
     return TripState(carKmPerLiter, invalid, cost, split)
 }
 
+/**
+ * O combustível com que a tela abre: o que o Início recomenda; sem recomendação, o primeiro lido que
+ * o motor aceita, com o etanol por último.
+ */
+fun suggestedFuel(prices: FuelPrices?, car: Vehicle): Fuel {
+    val comparison = prices?.let { FuelComparator.compare(it, car) }
+    val recommended = when (comparison) {
+        is Comparison.Winner -> comparison.ranking.first().fuel
+        is Comparison.Tie -> comparison.ranking.first().fuel
+        is Comparison.Estimate, is Comparison.MissingPrice, is Comparison.MissingConsumption,
+        Comparison.NoPrices, null -> null
+    }
+    if (recommended != null) return recommended
+    val byPreference = car.engine.fuels.sortedBy { it == Fuel.ETHANOL }
+    return byPreference.firstOrNull { prices?.get(it) != null } ?: byPreference.first()
+}
+
 /** Total da mesma viagem em um carro; nulo quando falta o consumo dele. */
 data class CarCost(val car: Vehicle, val totalCents: Long?)
 
 /**
- * A viagem da tela refeita com cada carro da garagem, do mais barato ao mais caro. O consumo digitado
- * vale só para o carro em uso; quem não tem consumo fica no fim.
+ * A viagem da tela refeita com cada veículo da garagem que aceita o combustível, do mais barato ao
+ * mais caro. O consumo digitado vale só para o que está em uso; quem não tem consumo fica no fim.
  */
 fun carCosts(input: TripInput, cars: List<Vehicle>): List<CarCost> = cars
+    .filter { input.fuel in it.engine.fuels }
     .map { car ->
         val typed = input.typedConsumption.takeIf { car.id == input.car.id }.orEmpty()
         CarCost(car, tripState(input.copy(car = car, typedConsumption = typed)).cost?.totalCents)

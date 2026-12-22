@@ -14,8 +14,6 @@ sealed interface TankInput {
 /** Leitura do que a pessoa digita. Aceita vírgula ou ponto. */
 object NumberInput {
     val PRICE_RANGE: ClosedRange<PricePerLiter> = PricePerLiter(1_000)..PricePerLiter(15_000)
-    val CONSUMPTION_RANGE: ClosedRange<Double> = 3.0..30.0
-    val TANK_RANGE: IntRange = 5..250
     val AMOUNT_RANGE: ClosedRange<Double> = 1.0..10_000.0
     val DISTANCE_RANGE: ClosedRange<Double> = 1.0..20_000.0
     val PEOPLE_RANGE: IntRange = 2..20
@@ -33,8 +31,9 @@ object NumberInput {
         return if (inRange) PricePerLiter(reais.movePointRight(3).intValueExact()) else null
     }
 
-    fun parseConsumption(text: String): Double? =
-        parseDecimal(text, consumptionFormat)?.toDouble()?.takeIf { it in CONSUMPTION_RANGE }
+    /** A faixa é a do tipo de veículo. */
+    fun parseConsumption(text: String, kind: VehicleKind): Double? =
+        parseDecimal(text, consumptionFormat)?.toDouble()?.takeIf { it in kind.consumptionRange }
 
     /** Quanto a pessoa vai gastar, em reais. */
     fun parseAmount(text: String): Double? =
@@ -55,10 +54,10 @@ object NumberInput {
     fun parsePeople(text: String): Int? =
         text.trim().takeIf(wholeFormat::matches)?.toIntOrNull()?.takeIf { it in PEOPLE_RANGE }
 
-    fun parseTank(text: String): TankInput {
+    fun parseTank(text: String, kind: VehicleKind): TankInput {
         val trimmed = text.trim()
         if (trimmed.isEmpty()) return TankInput.Empty
-        val liters = trimmed.takeIf(wholeFormat::matches)?.toIntOrNull()?.takeIf { it in TANK_RANGE }
+        val liters = trimmed.takeIf(wholeFormat::matches)?.toIntOrNull()?.takeIf { it in kind.tankRange }
         return liters?.let { TankInput.Liters(it) } ?: TankInput.Invalid
     }
 

@@ -47,13 +47,13 @@ fun saveVehicle(draft: VehicleDraft, opened: Vehicle?, store: VehicleStore, imag
 internal fun applyChanges(opened: Vehicle, edited: Vehicle, current: Vehicle): Vehicle {
     fun <T> pick(field: (Vehicle) -> T): T = field(if (field(edited) != field(opened)) edited else current)
 
-    val consumption = pick { Triple(it.gasolineKmPerLiter, it.ethanolKmPerLiter, it.usage) }
+    val consumption = pick { Triple(it.engine, it.consumption, it.usage) }
     val routes = pick { it.city to it.road }
     val identity = pick { Triple(it.brand, it.model, it.version) }
     return current.copy(
         name = pick { it.name },
-        gasolineKmPerLiter = consumption.first,
-        ethanolKmPerLiter = consumption.second,
+        engine = consumption.first,
+        consumption = consumption.second,
         usage = consumption.third,
         city = routes.first,
         road = routes.second,

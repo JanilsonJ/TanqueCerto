@@ -6,13 +6,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class FuelComparatorTest {
-    private val onix = Vehicle("onix", "Onix", gasolineKmPerLiter = 13.3, ethanolKmPerLiter = 9.3, tankLiters = 44)
+    private val onix = Vehicle("onix", "Onix", EngineType.FLEX, Consumption.of(ethanol = 9.3, gasoline = 13.3), tankLiters = 44)
 
     /** Consumos redondos: o corte é exatamente 70%. */
-    private val round = Vehicle("round", "Redondo", gasolineKmPerLiter = 10.0, ethanolKmPerLiter = 7.0)
+    private val round = Vehicle("round", "Redondo", EngineType.FLEX, Consumption.of(ethanol = 7.0, gasoline = 10.0))
 
     /** Consumos iguais: o custo por km é proporcional ao preço. */
-    private val even = Vehicle("even", "Igual", gasolineKmPerLiter = 10.0, ethanolKmPerLiter = 10.0)
+    private val even = Vehicle("even", "Igual", EngineType.FLEX, Consumption.of(ethanol = 10.0, gasoline = 10.0))
 
     private fun prices(ethanol: Int? = null, regular: Int? = null, premium: Int? = null) = FuelPrices(
         listOfNotNull(
@@ -142,7 +142,7 @@ class FuelComparatorTest {
     fun missingDataIsReportedInOrder() {
         val onlyEthanol = prices(ethanol = 4090)
         val onlyGasoline = prices(premium = 6390)
-        val noConsumption = onix.copy(ethanolKmPerLiter = null, gasolineKmPerLiter = null)
+        val noConsumption = onix.copy(consumption = Consumption.of(ethanol = null, gasoline = null))
 
         assertEquals(Comparison.NoPrices, FuelComparator.compare(prices(), null))
         assertEquals(Comparison.NoPrices, FuelComparator.compare(prices(), noConsumption))
@@ -162,17 +162,17 @@ class FuelComparatorTest {
 
         assertEquals(
             Comparison.MissingConsumption(FuelType.ETHANOL),
-            FuelComparator.compare(both, onix.copy(ethanolKmPerLiter = null))
+            FuelComparator.compare(both, onix.withKmPerLiter(FuelType.ETHANOL, null))
         )
         assertEquals(
             Comparison.MissingConsumption(FuelType.GASOLINE),
-            FuelComparator.compare(both, onix.copy(gasolineKmPerLiter = 0.0))
+            FuelComparator.compare(both, onix.withKmPerLiter(FuelType.GASOLINE, 0.0))
         )
     }
 
     @Test
     fun cutoffAndMaxPriceNeedBothConsumptions() {
-        for (car in listOf(onix.copy(ethanolKmPerLiter = null), onix.copy(gasolineKmPerLiter = null))) {
+        for (car in listOf(onix.withKmPerLiter(FuelType.ETHANOL, null), onix.withKmPerLiter(FuelType.GASOLINE, null))) {
             assertNull(FuelComparator.ethanolCutoff(car))
             assertNull(FuelComparator.maxEthanolPrice(car, PricePerLiter(6190)))
         }
@@ -199,7 +199,7 @@ class FuelComparatorTest {
 
     @Test
     fun consumptionsThatAreNotPositiveAreTreatedAsAbsent() {
-        val vehicle = round.copy(gasolineKmPerLiter = 0.0, ethanolKmPerLiter = -1.0)
+        val vehicle = round.copy(consumption = Consumption.of(ethanol = -1.0, gasoline = 0.0))
 
         assertEquals(
             Comparison.MissingConsumption(FuelType.ETHANOL),

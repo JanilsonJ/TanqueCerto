@@ -31,7 +31,7 @@ object FuelComparator {
     fun compare(prices: FuelPrices, vehicle: Vehicle?): Comparison {
         if (prices.isEmpty) return Comparison.NoPrices
         val knownTypes = prices.byFuel.keys.map { it.type }.toSet()
-        FuelType.entries.firstOrNull { it !in knownTypes }
+        vehicle.engineOrFlex.fuelTypes.firstOrNull { it !in knownTypes }
             ?.let { return Comparison.MissingPrice(it, prices) }
         if (vehicle == null) return estimate(prices)
 
@@ -43,7 +43,7 @@ object FuelComparator {
 
         val winner = options.first()
         val adversary = options.first { it.fuel.type != winner.fuel.type }
-        val kmPerTank = (vehicle.tankLiters ?: FuelRules.DEFAULT_TANK_LITERS) * winner.kmPerLiter
+        val kmPerTank = vehicle.tankOrDefaultLiters * winner.kmPerLiter
         // Custos exatamente iguais podem diferir no último bit do Double e dar "-0,00".
         fun extraPerTank(option: Option) =
             ((option.costPerKm - winner.costPerKm) * kmPerTank).coerceAtLeast(0.0)

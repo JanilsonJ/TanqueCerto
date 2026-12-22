@@ -1,5 +1,7 @@
 package com.tanquecerto.app.ui.home
 
+import com.tanquecerto.app.domain.Consumption
+import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelComparator
 import com.tanquecerto.app.domain.FuelPrices
@@ -8,13 +10,14 @@ import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.PricePerLiter
 import com.tanquecerto.app.domain.UsageProfile
 import com.tanquecerto.app.domain.Vehicle
+import com.tanquecerto.app.domain.VehicleKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 class HowStateTest {
     private val prices = FuelPrices(mapOf(Fuel.ETHANOL to PricePerLiter(4090), Fuel.REGULAR to PricePerLiter(6290)))
-    private val typed = Vehicle("a", "Carro", gasolineKmPerLiter = 13.0, ethanolKmPerLiter = 9.0)
+    private val typed = Vehicle("a", "Carro", EngineType.FLEX, Consumption.of(ethanol = 9.0, gasoline = 13.0))
 
     private fun explanation(car: Vehicle?) = explain(FuelComparator.compare(prices, car), car)
 
@@ -26,7 +29,7 @@ class HowStateTest {
             listOf(ConsumptionSource.Typed(FuelType.ETHANOL, 9.0), ConsumptionSource.Typed(FuelType.GASOLINE, 13.0)),
             result.consumption
         )
-        assertEquals(FuelRules.DEFAULT_TANK_LITERS, result.tankLiters)
+        assertEquals(VehicleKind.CAR.defaultTankLiters, result.tankLiters)
         assertEquals(false, result.tankInformed)
     }
 

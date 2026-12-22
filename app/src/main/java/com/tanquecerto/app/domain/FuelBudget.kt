@@ -4,9 +4,9 @@ package com.tanquecerto.app.domain
 data class FuelRange(val fuel: Fuel, val price: PricePerLiter, val liters: Double, val km: Double?)
 
 object FuelBudget {
-    /** Do que roda mais para o que roda menos; sem consumo vai para o fim. */
+    /** Os combustíveis do motor, do que roda mais para o que roda menos; sem consumo vai para o fim. */
     fun ranges(amount: Double, prices: FuelPrices, vehicle: Vehicle): List<FuelRange> =
-        Fuel.entries.mapNotNull { fuel ->
+        vehicle.engine.fuels.mapNotNull { fuel ->
             val price = prices[fuel] ?: return@mapNotNull null
             val liters = amount / price.reais
             FuelRange(fuel, price, liters, vehicle.pumpKmPerLiter(fuel.type)?.let { it * liters })

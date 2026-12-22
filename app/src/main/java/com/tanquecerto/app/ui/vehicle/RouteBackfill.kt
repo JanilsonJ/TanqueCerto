@@ -6,7 +6,6 @@ import androidx.core.content.ContextCompat
 import com.tanquecerto.app.data.VehicleStore
 import com.tanquecerto.app.data.catalog.CatalogEntry
 import com.tanquecerto.app.data.catalog.CatalogRepository
-import com.tanquecerto.app.domain.ConsumptionPair
 import com.tanquecerto.app.domain.SavedVersion
 import com.tanquecerto.app.domain.UsageProfile
 import com.tanquecerto.app.domain.Vehicle
@@ -20,10 +19,7 @@ private fun needsRoutes(car: Vehicle): Boolean =
 fun withTableRoutes(car: Vehicle, entries: List<CatalogEntry>): Vehicle? {
     if (!needsRoutes(car)) return null
     val entry = findEntry(entries, car) ?: return null
-    fun pair(usage: UsageProfile) = entry.consumption(usage).let {
-        ConsumptionPair(it.ethanolKmPerLiter, it.gasolineKmPerLiter)
-    }
-    return car.copy(city = pair(UsageProfile.CITY), road = pair(UsageProfile.ROAD))
+    return car.copy(city = entry.consumption(UsageProfile.CITY), road = entry.consumption(UsageProfile.ROAD))
 }
 
 /**

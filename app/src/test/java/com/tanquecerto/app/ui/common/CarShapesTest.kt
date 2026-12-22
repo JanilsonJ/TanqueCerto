@@ -1,7 +1,8 @@
 package com.tanquecerto.app.ui.common
 
-import com.tanquecerto.app.domain.CarBody
 import com.tanquecerto.app.domain.CarColor
+import com.tanquecerto.app.domain.VehicleBody
+import com.tanquecerto.app.domain.VehicleKind
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 import org.json.JSONObject
@@ -17,12 +18,12 @@ class CarShapesTest {
             .getJSONObject("desenhosDoCarro")
 
     private val bodyKeys = mapOf(
-        CarBody.HATCH to "hatch",
-        CarBody.SEDAN to "sedan",
-        CarBody.SUV to "suv",
-        CarBody.PICKUP to "picape",
-        CarBody.WAGON to "perua",
-        CarBody.MINIVAN to "minivan"
+        VehicleBody.HATCH to "hatch",
+        VehicleBody.SEDAN to "sedan",
+        VehicleBody.SUV to "suv",
+        VehicleBody.PICKUP to "picape",
+        VehicleBody.WAGON to "perua",
+        VehicleBody.MINIVAN to "minivan"
     )
 
     private val colorKeys = mapOf(
@@ -53,7 +54,9 @@ class CarShapesTest {
     fun copiesEveryBody() {
         val bodies = design.getJSONObject("carrocerias")
         assertEquals(bodies.keys().asSequence().toSet(), bodyKeys.values.toSet())
-        CarBody.entries.forEach { body ->
+        val carBodies = VehicleBody.entries.filter { it.kind == VehicleKind.CAR }
+        assertEquals(carBodies.toSet(), bodyKeys.keys)
+        carBodies.forEach { body ->
             val json = bodies.getJSONObject(bodyKeys.getValue(body))
             val expected = CarShape(
                 body = json.getString("carroceria"),

@@ -731,6 +731,17 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/block_spacing"
                 app:fuel="premium" />
+
+            <com.tanquecerto.app.ui.common.FuelLetterView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/block_spacing"
+                app:fuel="diesel" />
+
+            <com.tanquecerto.app.ui.common.FuelLetterView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:fuel="diesel_s10" />
         </LinearLayout>
 
         <com.tanquecerto.app.ui.common.StepProgressView

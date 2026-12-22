@@ -10,7 +10,7 @@ data class TripPlan(
     val roundTrip: Boolean,
     val price: PricePerLiter,
     val kmPerLiter: Double,
-    val tankLiters: Int?,
+    val tankLiters: Int,
     val tollCents: Long = 0,
     val parkingCents: Long = 0
 )
@@ -24,8 +24,7 @@ data class TripCost(
     val parkingCents: Long,
     /** Paradas para abastecer, supondo saída de tanque cheio. */
     val refuels: Int,
-    val tankLiters: Int,
-    val tankInformed: Boolean
+    val tankLiters: Int
 ) {
     val totalCents: Long get() = fuelCents + tollCents + parkingCents
 }
@@ -39,7 +38,6 @@ object TripCalculator {
     fun cost(plan: TripPlan): TripCost {
         val totalKm = if (plan.roundTrip) plan.distanceKm * ROUND_TRIP_LEGS else plan.distanceKm
         val liters = totalKm / plan.kmPerLiter
-        val tank = plan.tankLiters ?: FuelRules.DEFAULT_TANK_LITERS
         // Multiplica antes de dividir, para o arredondamento ao centavo ser o da conta exata.
         val fuelCents = BigDecimal.valueOf(totalKm)
             .multiply(BigDecimal.valueOf(plan.price.thousandths.toLong(), 1))
@@ -51,9 +49,8 @@ object TripCalculator {
             fuelCents = fuelCents,
             tollCents = plan.tollCents,
             parkingCents = plan.parkingCents,
-            refuels = (ceil(liters / tank - TANK_SLACK).toInt() - 1).coerceAtLeast(0),
-            tankLiters = tank,
-            tankInformed = plan.tankLiters != null
+            refuels = (ceil(liters / plan.tankLiters - TANK_SLACK).toInt() - 1).coerceAtLeast(0),
+            tankLiters = plan.tankLiters
         )
     }
 }

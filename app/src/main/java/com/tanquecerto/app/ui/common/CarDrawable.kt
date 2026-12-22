@@ -13,22 +13,22 @@ import androidx.annotation.ColorRes
 import androidx.annotation.StringRes
 import androidx.core.graphics.PathParser
 import com.tanquecerto.app.R
-import com.tanquecerto.app.domain.CarBody
 import com.tanquecerto.app.domain.CarColor
+import com.tanquecerto.app.domain.VehicleBody
 import kotlin.math.min
 import kotlin.math.roundToInt
 
 private const val OPAQUE = 255
 
 /**
- * Desenho lateral do carro, em 2:1, centralizado nos limites sem distorcer.
+ * Desenho lateral do veículo, em 2:1, centralizado nos limites sem distorcer.
  *
  * As cores e o contorno do tema escuro são lidos do [context] na criação: depois de uma troca de
  * tema, criar outro.
  */
 class CarDrawable private constructor(private val state: State) : Drawable() {
 
-    constructor(context: Context, body: CarBody, color: CarColor) :
+    constructor(context: Context, body: VehicleBody, color: CarColor) :
         this(State.from(context, body, color))
 
     private val lightOutline = state.lightOutlineColor?.let {
@@ -83,15 +83,16 @@ class CarDrawable private constructor(private val state: State) : Drawable() {
         canvas.drawPath(state.windows, glass)
         canvas.drawPath(state.door, door)
         drawLight(
-            canvas, state.shape.headlightX, CarParts.HEADLIGHT_Y,
+            canvas, state.shape.headlightX, state.shape.headlightY,
             CarParts.HEADLIGHT_WIDTH, CarParts.HEADLIGHT_HEIGHT, headlight
         )
         drawLight(
-            canvas, state.shape.tailLightX, CarParts.TAIL_LIGHT_Y,
+            canvas, state.shape.tailLightX, state.shape.tailLightY,
             CarParts.TAIL_LIGHT_WIDTH, CarParts.TAIL_LIGHT_HEIGHT, tailLight
         )
-        drawWheel(canvas, CarParts.FRONT_WHEEL_X)
-        drawWheel(canvas, CarParts.REAR_WHEEL_X)
+        val wheels = state.shape.wheels
+        drawWheel(canvas, wheels.frontX, wheels)
+        drawWheel(canvas, wheels.rearX, wheels)
 
         canvas.restoreToCount(checkpoint)
     }
@@ -102,9 +103,9 @@ class CarDrawable private constructor(private val state: State) : Drawable() {
         )
     }
 
-    private fun drawWheel(canvas: Canvas, x: Float) {
-        canvas.drawCircle(x, CarParts.WHEEL_Y, CarParts.WHEEL_RADIUS, tire)
-        canvas.drawCircle(x, CarParts.WHEEL_Y, CarParts.HUB_RADIUS, hub)
+    private fun drawWheel(canvas: Canvas, x: Float, wheels: Wheels) {
+        canvas.drawCircle(x, wheels.y, wheels.radius, tire)
+        canvas.drawCircle(x, wheels.y, CarParts.HUB_RADIUS, hub)
     }
 
     override fun getIntrinsicWidth(): Int = (CAR_VIEWPORT_WIDTH * state.density).roundToInt()
@@ -165,7 +166,7 @@ class CarDrawable private constructor(private val state: State) : Drawable() {
         val body = parse(shape.body)
         val windows = parse(shape.windows)
         val lowerBand = parse(shape.lowerBand)
-        val door = parse(CarParts.DOOR)
+        val door = parse(shape.door)
 
         override fun newDrawable(): Drawable = CarDrawable(this)
 
@@ -174,7 +175,7 @@ class CarDrawable private constructor(private val state: State) : Drawable() {
         private fun parse(data: String): Path = PathParser.createPathFromPathData(data)
 
         companion object {
-            fun from(context: Context, body: CarBody, color: CarColor): State {
+            fun from(context: Context, body: VehicleBody, color: CarColor): State {
                 fun load(@ColorRes id: Int) = context.getColor(id)
 
                 val night = context.resources.configuration.uiMode and
@@ -221,7 +222,7 @@ internal val CarColor.paintworkRes: Int
  * Descrição para o leitor de tela, como "Desenho de hatch vermelho". Em miniatura ao lado do nome do
  * carro o desenho é decorativo: não usar, e marcar a view com `importantForAccessibility="no"`.
  */
-fun carDescription(context: Context, body: CarBody, color: CarColor): String =
+fun carDescription(context: Context, body: VehicleBody, color: CarColor): String =
     context.getString(
         R.string.car_description,
         context.getString(body.nameRes),
@@ -229,22 +230,26 @@ fun carDescription(context: Context, body: CarBody, color: CarColor): String =
     )
 
 @get:StringRes
-internal val CarBody.nameRes: Int
+internal val VehicleBody.nameRes: Int
     get() = when (this) {
-        CarBody.HATCH -> R.string.car_body_hatch
-        CarBody.SEDAN -> R.string.car_body_sedan
-        CarBody.SUV -> R.string.car_body_suv
-        CarBody.PICKUP -> R.string.car_body_pickup
-        CarBody.WAGON -> R.string.car_body_wagon
-        CarBody.MINIVAN -> R.string.car_body_minivan
+        VehicleBody.HATCH -> R.string.car_body_hatch
+        VehicleBody.SEDAN -> R.string.car_body_sedan
+        VehicleBody.SUV -> R.string.car_body_suv
+        VehicleBody.PICKUP -> R.string.car_body_pickup
+        VehicleBody.WAGON -> R.string.car_body_wagon
+        VehicleBody.MINIVAN -> R.string.car_body_minivan
+        VehicleBody.STREET -> R.string.car_body_street
+        VehicleBody.SCOOTER -> R.string.car_body_scooter
+        VehicleBody.TRAIL -> R.string.car_body_trail
     }
 
 /** A cor concorda com o gênero da carroceria: "picape vermelha", "hatch vermelho". */
 @StringRes
-internal fun CarColor.nameRes(body: CarBody): Int {
+internal fun CarColor.nameRes(body: VehicleBody): Int {
     val feminine = when (body) {
-        CarBody.PICKUP, CarBody.WAGON, CarBody.MINIVAN -> true
-        CarBody.HATCH, CarBody.SEDAN, CarBody.SUV -> false
+        VehicleBody.PICKUP, VehicleBody.WAGON, VehicleBody.MINIVAN,
+        VehicleBody.STREET, VehicleBody.SCOOTER, VehicleBody.TRAIL -> true
+        VehicleBody.HATCH, VehicleBody.SEDAN, VehicleBody.SUV -> false
     }
     return when (this) {
         CarColor.WHITE -> if (feminine) R.string.car_color_white_feminine else R.string.car_color_white

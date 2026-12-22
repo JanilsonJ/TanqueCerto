@@ -97,7 +97,7 @@ fun homeState(input: HomeInput): HomeState {
 private fun noReading(car: Vehicle): HomeBody.NoReading = HomeBody.NoReading(
     vehicle = car,
     cutoff = FuelComparator.ethanolCutoff(car),
-    missing = FuelType.entries.firstOrNull { car.kmPerLiter(it) == null }
+    missing = car.engine.fuelTypes.firstOrNull { car.kmPerLiter(it) == null }
 )
 
 fun readingMoment(readAtMillis: Long, nowMillis: Long, zone: ZoneId): ReadingMoment {

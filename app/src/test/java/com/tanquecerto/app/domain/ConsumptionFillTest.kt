@@ -5,21 +5,22 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class ConsumptionFillTest {
-    private val fill = ConsumptionFill(gasolineKmPerLiter = 13.3, ethanolKmPerLiter = 9.3, usage = UsageProfile.ROAD)
+    private val filled = Consumption.of(ethanol = 9.3, gasoline = 13.3)
+    private val fill = ConsumptionFill(filled, UsageProfile.ROAD)
 
     @Test
     fun untouchedValuesKeepTheUsage() {
-        assertEquals(UsageProfile.ROAD, fill.usageFor(13.3, 9.3))
+        assertEquals(UsageProfile.ROAD, fill.usageFor(filled))
     }
 
     @Test
     fun correctingEitherValueByHandDropsTheUsage() {
-        assertNull(fill.usageFor(13.4, 9.3))
-        assertNull(fill.usageFor(13.3, 9.4))
+        assertNull(fill.usageFor(Consumption.of(ethanol = 9.3, gasoline = 13.4)))
+        assertNull(fill.usageFor(Consumption.of(ethanol = 9.4, gasoline = 13.3)))
     }
 
     @Test
     fun handTypedCarStaysWithoutUsage() {
-        assertNull(fill.copy(usage = null).usageFor(13.3, 9.3))
+        assertNull(fill.copy(usage = null).usageFor(filled))
     }
 }

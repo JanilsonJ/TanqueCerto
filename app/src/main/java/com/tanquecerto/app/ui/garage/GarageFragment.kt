@@ -27,6 +27,7 @@ import com.tanquecerto.app.ui.common.AppSnackbar
 import com.tanquecerto.app.ui.common.CarSwitchUndo
 import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.applySystemInsets
+import com.tanquecerto.app.ui.common.missingConsumptionTitle
 import com.tanquecerto.app.ui.main.ScrollMemory
 import com.tanquecerto.app.ui.main.TabScreen
 import com.tanquecerto.app.ui.main.applyTabInsets
@@ -172,7 +173,7 @@ class GarageFragment : Fragment(), TabScreen {
         views.more.contentDescription = getString(R.string.garage_options_spoken, car.name)
         views.more.setOnClickListener { GarageOptionsSheet.show(childFragmentManager, car.id) }
         renderConsumption(views.ethanol, Fuel.ETHANOL, R.string.fuel_ethanol, car.kmPerLiter(FuelType.ETHANOL))
-        renderConsumption(views.gasoline, Fuel.REGULAR, R.string.garage_gasoline, car.kmPerLiter(FuelType.GASOLINE))
+        renderConsumption(views.gasoline, Fuel.REGULAR, R.string.fuel_gasoline, car.kmPerLiter(FuelType.GASOLINE))
 
         val cutoff = featured.cutoff
         views.cutoff.text = when (cutoff) {
@@ -208,11 +209,8 @@ class GarageFragment : Fragment(), TabScreen {
         }
     }
 
-    private fun missingTitle(types: Set<FuelType>): Int = when (types.singleOrNull()) {
-        FuelType.ETHANOL -> R.string.verdict_missing_ethanol_consumption
-        FuelType.GASOLINE -> R.string.verdict_missing_gasoline_consumption
-        null -> R.string.garage_missing_consumption
-    }
+    private fun missingTitle(types: Set<FuelType>): Int =
+        types.singleOrNull()?.missingConsumptionTitle ?: R.string.garage_missing_consumption
 
     private fun renderOthers(views: FragmentGarageBinding, cars: List<Vehicle>) {
         views.othersTitle.isVisible = cars.isNotEmpty()

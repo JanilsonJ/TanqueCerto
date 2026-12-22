@@ -24,6 +24,8 @@
         <enum name="ethanol" value="0" />
         <enum name="regular" value="1" />
         <enum name="premium" value="2" />
+        <enum name="diesel" value="3" />
+        <enum name="diesel_s10" value="4" />
     </attr>
     <declare-styleable name="FuelLetterView">
         <attr name="fuel" />
@@ -38,6 +40,8 @@
             <enum name="ethanol" value="0" />
             <enum name="regular" value="1" />
             <enum name="premium" value="2" />
+            <enum name="diesel" value="3" />
+            <enum name="diesel_s10" value="4" />
         </attr>
         <attr name="fieldSearch" format="boolean" />
         <attr name="android:inputType" />

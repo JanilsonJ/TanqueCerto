@@ -1,10 +1,8 @@
 package com.tanquecerto.app.data.catalog
 
+import com.tanquecerto.app.domain.Consumption
 import com.tanquecerto.app.domain.UsageProfile
 import java.io.Serializable
-
-/** Consumos em km/L de um carro em um tipo de uso. */
-data class Consumption(val ethanolKmPerLiter: Double, val gasolineKmPerLiter: Double)
 
 /** Uma versão flex de uma edição da tabela PBEV, com os consumos em km/L. */
 data class CatalogEntry(
@@ -19,8 +17,8 @@ data class CatalogEntry(
     val gasolineRoad: Double
 ) : Serializable {
     fun consumption(usage: UsageProfile): Consumption = when (usage) {
-        UsageProfile.CITY -> Consumption(ethanolCity, gasolineCity)
-        UsageProfile.ROAD -> Consumption(ethanolRoad, gasolineRoad)
-        UsageProfile.MIXED -> Consumption((ethanolCity + ethanolRoad) / 2, (gasolineCity + gasolineRoad) / 2)
+        UsageProfile.CITY -> Consumption.of(ethanolCity, gasolineCity)
+        UsageProfile.ROAD -> Consumption.of(ethanolRoad, gasolineRoad)
+        UsageProfile.MIXED -> Consumption.of((ethanolCity + ethanolRoad) / 2, (gasolineCity + gasolineRoad) / 2)
     }
 }

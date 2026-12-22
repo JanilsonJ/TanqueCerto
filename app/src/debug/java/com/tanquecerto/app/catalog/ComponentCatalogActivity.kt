@@ -15,8 +15,8 @@ import androidx.core.widget.TextViewCompat
 import com.google.android.material.color.MaterialColors
 import com.tanquecerto.app.R
 import com.tanquecerto.app.databinding.ActivityComponentCatalogBinding
-import com.tanquecerto.app.domain.CarBody
 import com.tanquecerto.app.domain.CarColor
+import com.tanquecerto.app.domain.VehicleBody
 import com.tanquecerto.app.ui.common.AppSnackbar
 import com.tanquecerto.app.ui.common.BusyButton
 import com.tanquecerto.app.ui.common.CarDrawable
@@ -127,7 +127,8 @@ class ComponentCatalogActivity : AppCompatActivity() {
             R.color.on_winner, R.color.on_winner_soft, R.color.attention, R.color.warning,
             R.color.on_warning, R.color.error, R.color.error_soft, R.color.on_error,
             R.color.success, R.color.success_soft, R.color.snackbar_action, R.color.fuel_ethanol,
-            R.color.fuel_regular, R.color.fuel_premium, R.color.on_fuel, R.color.scrim,
+            R.color.fuel_regular, R.color.fuel_premium, R.color.fuel_diesel, R.color.fuel_diesel_s10,
+            R.color.on_fuel, R.color.scrim,
             R.color.car_paint_white, R.color.car_paint_silver, R.color.car_paint_gray,
             R.color.car_paint_black, R.color.car_paint_red, R.color.car_paint_blue,
             R.color.car_paint_green, R.color.car_paint_brown, R.color.car_glass,
@@ -266,7 +267,7 @@ class ComponentCatalogActivity : AppCompatActivity() {
     }
 
     private fun addCars() {
-        val cars = CarBody.entries.flatMap { body ->
+        val cars = VehicleBody.entries.flatMap { body ->
             CarColor.entries.map { color ->
                 val view = ImageView(this)
                 view.setImageDrawable(CarDrawable(this, body, color))
@@ -278,7 +279,7 @@ class ComponentCatalogActivity : AppCompatActivity() {
     }
 
     private fun addScenes() {
-        listOf(CarBody.HATCH to CarColor.RED, CarBody.PICKUP to CarColor.BLACK, CarBody.SEDAN to CarColor.WHITE)
+        listOf(VehicleBody.HATCH to CarColor.RED, VehicleBody.PICKUP to CarColor.BLACK, VehicleBody.SEDAN to CarColor.WHITE)
             .forEach { (body, color) ->
                 val view = View(this)
                 view.background = CarSceneDrawable(this, body, color)

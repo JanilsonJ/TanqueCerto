@@ -6,8 +6,13 @@
 
     <!-- Combustíveis -->
     <string name="fuel_ethanol">Etanol</string>
+    <string name="fuel_gasoline">Gasolina</string>
     <string name="fuel_regular">Gasolina comum</string>
     <string name="fuel_premium">Gasolina aditivada</string>
+    <string name="fuel_regular_short">Comum</string>
+    <string name="fuel_premium_short">Aditivada</string>
+    <string name="fuel_diesel">Diesel</string>
+    <string name="fuel_diesel_s10">Diesel S10</string>
 
     <!-- Widget: veredito e erros -->
     <string name="verdict_tie">Dá quase na mesma</string>
@@ -15,8 +20,10 @@
     <string name="verdict_estimate_gasoline">Gasolina tende a compensar</string>
     <string name="verdict_missing_ethanol_price">Falta o preço do etanol</string>
     <string name="verdict_missing_gasoline_price">Falta o preço da gasolina</string>
-    <string name="verdict_missing_ethanol_consumption">Falta o consumo do etanol neste carro</string>
-    <string name="verdict_missing_gasoline_consumption">Falta o consumo da gasolina neste carro</string>
+    <string name="verdict_missing_diesel_price">Falta o preço do diesel</string>
+    <string name="verdict_missing_ethanol_consumption">Falta o consumo do etanol</string>
+    <string name="verdict_missing_gasoline_consumption">Falta o consumo da gasolina</string>
+    <string name="verdict_missing_diesel_consumption">Falta o consumo do diesel</string>
     <string name="verdict_no_prices">Não há preços aqui</string>
     <string name="verdict_read_failed">Não consegui ler esta tela</string>
     <string name="error_price_range">Informe um preço entre %1$s e %2$s.</string>
