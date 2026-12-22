@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        A animação é da janela, feita pelo sistema. Não animar a view do cartão: o processo do serviço
+        não tem tela em primeiro plano, e há aparelho (One UI) que para as animações dele; uma view
+        que dependa disso para aparecer fica invisível, com a janela aberta sobre o app do posto.
+    -->
+    <style name="Animation.TanqueCerto.WidgetCard" parent="">
+        <item name="android:windowEnterAnimation">@anim/widget_card_enter</item>
+        <item name="android:windowExitAnimation">@anim/widget_card_exit</item>
+    </style>
+</resources>

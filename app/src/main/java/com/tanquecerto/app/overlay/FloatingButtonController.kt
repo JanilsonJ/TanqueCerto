@@ -29,6 +29,12 @@ internal class FloatingButtonController(
         val targetWindow: OverlayWindow
     ) {
         var docking: ValueAnimator? = null
+        var docked: Runnable? = null
+
+        fun cancelDock() {
+            docking?.cancel()
+            docked?.let(button::removeCallbacks)
+        }
     }
 
     private var shown: Shown? = null
@@ -87,7 +93,7 @@ internal class FloatingButtonController(
     fun hide() {
         val views = shown ?: return
         shown = null
-        views.docking?.cancel()
+        views.cancelDock()
         views.window.remove()
         views.targetWindow.remove()
     }
@@ -132,6 +138,12 @@ internal class FloatingButtonController(
             addUpdateListener { moveTo(it.animatedValue as Float) }
             start()
         }
+        // A animação é do processo do serviço, que o aparelho pode congelar: a posição final não
+        // depende dela.
+        views.docked = Runnable {
+            views.docking?.cancel()
+            moveTo(1f)
+        }.also { views.button.postDelayed(it, DOCK_MILLIS) }
     }
 
     private fun dimension(id: Int): Int = context.resources.getDimensionPixelSize(id)
@@ -148,7 +160,7 @@ internal class FloatingButtonController(
             val params = views.window.params
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
-                    views.docking?.cancel()
+                    views.cancelDock()
                     downX = event.rawX
                     downY = event.rawY
                     start = WindowOrigin(params.x, params.y)

@@ -1,6 +1,5 @@
 package com.tanquecerto.app.overlay
 
-import android.animation.ValueAnimator
 import android.content.Context
 import android.os.Build
 import android.os.Handler
@@ -8,8 +7,6 @@ import android.os.Looper
 import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityManager
-import android.view.animation.AccelerateInterpolator
-import android.view.animation.DecelerateInterpolator
 import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import com.tanquecerto.app.R
@@ -54,7 +51,6 @@ internal class ResultCardController(
         AccessibilityManager.TouchExplorationStateChangeListener { restartAutoClose() }
 
     private var shown: Shown? = null
-    private var leaving: Shown? = null
     private var session: CardSession? = null
     private var appPackage: String? = null
     private var remembered: RememberedPrices? = null
@@ -73,32 +69,20 @@ internal class ResultCardController(
             render()
             return
         }
-        removeLeaving()
         val created = create() ?: return forget()
         accessibility.addTouchExplorationStateChangeListener(screenReaderListener)
         shown = created
         render()
-        enter(created.card)
+        created.card.takeAccessibilityFocusOnTitle()
     }
 
-    fun close(animated: Boolean = true, byUser: Boolean = false) {
-        if (!animated) removeLeaving()
+    fun close(byUser: Boolean = false) {
         val closing = shown ?: return
         setFocusable(closing, false)
         forget()
         accessibility.removeTouchExplorationStateChangeListener(screenReaderListener)
         closing.card.listener = null
-        leaving = closing
-        if (animated && ValueAnimator.areAnimatorsEnabled()) {
-            closing.card.animate()
-                .alpha(0f)
-                .translationY(-slide())
-                .setDuration(EXIT_MILLIS)
-                .setInterpolator(AccelerateInterpolator())
-                .withEndAction(::removeLeaving)
-        } else {
-            removeLeaving()
-        }
+        closing.window.remove()
         host.onCardClosed(byUser)
     }
 
@@ -165,6 +149,7 @@ internal class ResultCardController(
         params.y = area.top
         @Suppress("DEPRECATION") // A troca indicada é por insets de Activity; a janela do serviço não é uma.
         params.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+        params.windowAnimations = R.style.Animation_TanqueCerto_WidgetCard
         val window = OverlayWindow(windowManager, container, params)
         return if (window.add()) Shown(container, card, window) else null
     }
@@ -229,31 +214,6 @@ internal class ResultCardController(
         )?.let { handler.postDelayed(autoClose, it) }
     }
 
-    /** O foco do leitor de tela só depois de o cartão estar visível por inteiro. */
-    private fun enter(card: FuelWidgetView) {
-        if (!ValueAnimator.areAnimatorsEnabled()) {
-            card.takeAccessibilityFocusOnTitle()
-            return
-        }
-        card.alpha = 0f
-        card.translationY = -slide()
-        card.animate()
-            .alpha(1f)
-            .translationY(0f)
-            .setDuration(ENTER_MILLIS)
-            .setInterpolator(DecelerateInterpolator())
-            .withEndAction { card.takeAccessibilityFocusOnTitle() }
-    }
-
-    private fun slide(): Float = context.resources.getDimension(R.dimen.widget_card_slide)
-
-    private fun removeLeaving() {
-        val views = leaving ?: return
-        leaving = null
-        views.card.animate().cancel()
-        views.window.remove()
-    }
-
     private inner class CardListener : FuelWidgetView.Listener {
         override fun onEvent(event: CardEvent) = apply(event)
 
@@ -274,8 +234,6 @@ internal class ResultCardController(
     }
 
     private companion object {
-        const val ENTER_MILLIS = 180L
-        const val EXIT_MILLIS = 120L
         const val IDLE_FLAGS = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
     }

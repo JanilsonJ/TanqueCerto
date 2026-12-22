@@ -9,11 +9,9 @@
     <!-- Tela baixa demais para o cartão e o teclado; vira false em values-h480dp. -->
     <bool name="widget_compact">true</bool>
 
-    <!-- Quanto o cartão desce ao aparecer. -->
-    <dimen name="widget_card_slide">12dp</dimen>
-
     <dimen name="widget_padding">10dp</dimen>
-    <dimen name="widget_elevation">8dp</dimen>
+    <!-- A sombra precisa caber na folga da janela (margem do cartão e do botão), senão sai cortada. -->
+    <dimen name="widget_elevation">4dp</dimen>
     <dimen name="widget_gap">6dp</dimen>
     <dimen name="widget_text_inset">8dp</dimen>
     <dimen name="widget_block_padding">7dp</dimen>
@@ -34,7 +32,7 @@
     <dimen name="widget_button_size">56dp</dimen>
     <dimen name="widget_button_dot">18dp</dimen>
     <dimen name="widget_button_dot_stroke">2dp</dimen>
-    <dimen name="widget_button_shadow">6dp</dimen>
+    <dimen name="widget_button_shadow">8dp</dimen>
     <!-- Distância do fim da tela enquanto o botão nunca foi arrastado. -->
     <dimen name="widget_button_default_bottom">92dp</dimen>
     <dimen name="widget_hide_size">76dp</dimen>

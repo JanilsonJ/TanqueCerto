@@ -159,7 +159,7 @@ class FuelCalculatorAccessibilityService : AccessibilityService(), ResultCardCon
     }
 
     private fun removeWindows() {
-        widget?.card?.close(animated = false)
+        widget?.card?.close()
         widget?.button?.hide()
     }
 
@@ -189,7 +189,7 @@ class FuelCalculatorAccessibilityService : AccessibilityService(), ResultCardCon
             return
         }
         val locked = (getSystemService(KEYGUARD_SERVICE) as KeyguardManager).isKeyguardLocked
-        if (locked) current.card.close(animated = false)
+        if (locked) current.card.close()
         if (presence.wantsButton && !current.card.isOpen && !locked) {
             current.button.show()
         } else {

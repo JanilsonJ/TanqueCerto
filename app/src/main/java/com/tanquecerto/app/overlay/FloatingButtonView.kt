@@ -43,7 +43,7 @@ class FloatingButtonView @JvmOverloads constructor(
         val circle = FrameLayout(context).apply {
             setBackgroundResource(R.drawable.widget_button_bg)
             outlineProvider = ViewOutlineProvider.BACKGROUND
-            elevation = shadowInset.toFloat()
+            elevation = resources.getDimension(R.dimen.widget_elevation)
             isDuplicateParentStateEnabled = true
         }
         val mark = AppCompatImageView(context).apply { setImageResource(R.drawable.ic_brand_mark) }
