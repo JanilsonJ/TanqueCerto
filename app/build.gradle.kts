@@ -23,6 +23,8 @@ android {
         implementation("com.google.android.material:material:1.12.0")
 
         testImplementation("junit:junit:4.13.2")
+        // O org.json do android.jar não funciona em teste JVM.
+        testImplementation("org.json:json:20250517")
     }
 
     compileOptions {

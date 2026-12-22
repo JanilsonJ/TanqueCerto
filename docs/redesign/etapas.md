@@ -6,9 +6,9 @@ Marcar os itens aqui conforme forem concluídos, no mesmo commit. É assim que u
 
 ## Antes de começar
 
-- [ ] Ler todos os documentos deste diretório e ver as imagens das telas da etapa.
-- [ ] Ler o código atual envolvido. Os documentos descrevem o commit `b060f28`; se mudou, vale o código.
-- [ ] Rodar a base e anotar o resultado, para não confundir falha antiga com nova:
+- [x] Ler todos os documentos deste diretório e ver as imagens das telas da etapa.
+- [x] Ler o código atual envolvido. Os documentos descrevem o commit `b060f28`; se mudou, vale o código.
+- [x] Rodar a base e anotar o resultado, para não confundir falha antiga com nova:
 
 ```powershell
 .\gradlew.bat testDebugUnitTest lintDebug assembleDebug
