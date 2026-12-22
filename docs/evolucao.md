@@ -14,14 +14,6 @@ O app é um projeto de estudo, sem plano de publicação na Play Store. Publicar
 - Campo novo do carro entra no fim da linha do `VehicleCodec`, com teste de leitura das linhas antigas.
 - Regra pura em `domain/`, com teste JVM. Estimativa é chamada de estimativa na tela.
 
-## Decisões em aberto
-
-- [ ] **D1.** Manter o app sem internet. *Recomendação: sim.*
-- [ ] **D2.** Criar uma quarta aba, "Gastos". *Recomendação: só na fase 3; até lá, a viagem abre pelo Início.*
-- [ ] **D3.** Usar Room no histórico. *Recomendação: sim, pelo volume de dados e pelo aprendizado. Hoje o projeto não usa banco, e os testes rodam sem Robolectric: a regra precisa ficar fora do banco para continuar testável.*
-
-- [ ] **D4.** Vírgula no teclado da Samsung. Nos campos decimais, o teclado Samsung em português (testado no Galaxy Note 10+, Android 12) deixa a vírgula apagada; o ponto funciona e é aceito. Marcar o número como tendo sinal ou informar o idioma do campo não muda. Resta pedir o teclado de telefone, que libera a vírgula mas mostra símbolos sem uso. *Recomendação: manter como está; reavaliar se incomodar no uso.*
-
 ## Fase 0: respostas corretas
 
 A correção da gasolina pela mistura atual já foi feita; a regra está em [redesign/dominio-e-dados.md](redesign/dominio-e-dados.md#mistura-da-gasolina).
@@ -30,13 +22,8 @@ A correção da gasolina pela mistura atual já foi feita; a regra está em [red
 
 ## Fase 2: mais veículos e dados protegidos
 
-Vem antes do histórico para que ele já nasça com todos os tipos de veículo e com backup.
+Motos, carros só a gasolina e carros a diesel já foram feitos.
 
-- [ ] **2.1 Tipo de veículo** (M)
-  - [ ] Motos, com cadastro à mão: a tabela do Inmetro só traz veículos leves.
-  - [ ] Rever os limites: 30 km/L recusa uma moto econômica (uma CG 160 faz cerca de 41), e o tanque mínimo de 5 litros pode barrar motos pequenas.
-  - [ ] Desenho próprio para moto.
-- [ ] **2.2 Carros só a gasolina** (M): cadastro com um consumo só. Sem comparação etanol × gasolina; valem viagem, gasto e histórico.
 - [ ] **2.3 Exportar e importar** (M)
   - [ ] Um formato JSON com número de versão, para backup completo e para compartilhar um carro.
   - [ ] Avisar que a foto não vai no carro compartilhado.
@@ -44,7 +31,6 @@ Vem antes do histórico para que ele já nasça com todos os tipos de veículo e
   - [ ] Testar o envio e a abertura pelo WhatsApp.
 - [ ] **2.4 Chave de assinatura própria** (P): o projeto só usa a de desenvolvimento. Trocar de chave exige desinstalar, o que apaga os dados: fazer **depois** de 2.3, exportando antes. Guardar a chave fora do repositório e com cópia.
   - [ ] Já, sem esperar as outras tarefas: copiar o `debug.keystore` atual para fora do computador. Sem ele não dá para atualizar o app instalado sem apagar os dados.
-- [ ] **2.5 Carros a diesel** (G): o app só conhece etanol e gasolina, e o leitor descarta o diesel. Decidir se o preço é só digitado ou se o leitor e o que é guardado mudam.
 
 **Pronto quando:** exportar, desinstalar, instalar e importar devolve os mesmos carros e ajustes.
 
@@ -69,8 +55,6 @@ Vem antes do histórico para que ele já nasça com todos os tipos de veículo e
 
 ## Fase 5: leitor mais forte
 
-- [ ] **5.1 Coleção de telas reais** (M): salvar exemplos só na versão de desenvolvimento e retirar dados pessoais antes de virar teste. A leitura só foi conferida em um app, em três postos.
-- [ ] **5.2 Leitura pela posição na tela** (G): atacar preços em colunas e preço antes do nome do combustível, que hoje falham.
 - [ ] **5.3 Teste de leitura por print** (M): medir o acerto com prints reais antes de decidir. O ML Kit funciona offline, mas soma cerca de 4 MB por arquitetura e traz a permissão de internet, que teria de ser removida do manifesto final.
 - [ ] **5.4 Enviar print para comparar** (M): só se 5.3 der resultado confiável, sempre com conferência dos preços.
 

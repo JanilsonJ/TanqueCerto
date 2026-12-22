@@ -13,13 +13,16 @@ com.tanquecerto.app
 │   ├── ScreenParser.kt
 │   ├── FuelComparator.kt
 │   └── NumberInput.kt            leitura e faixas de preço, consumo e tanque
+├── domain/reading/              puro: leitor de preços pela ordem e pela posição
+├── domain/history/              puro: abastecimento, consumo real, economia, preço bom
+├── data/history/                Room; `HistoryRepository` é a única porta
 ├── data/
 │   ├── VehicleCodec.kt           puro: linha ↔ carro, com migração
 │   ├── VehicleStore.kt, SettingsStore.kt, LastReadingStore.kt
 │   ├── VehicleImages.kt          copiar, girar, reduzir, apagar
 │   └── catalog/                  CatalogParser, CatalogSearch, VersionDetails (puros) e CatalogRepository
 ├── ui/
-│   ├── common/                   componentes, Formatters, CarDrawable, SkeletonView, insets
+│   ├── common/                   componentes, Formatters, VehicleDrawable, SkeletonView, insets
 │   ├── main/                     MainActivity e FloatingTabBar
 │   ├── home/, garage/, settings/ um fragment por aba e suas gavetas
 │   ├── vehicle/                  cadastro em três passos

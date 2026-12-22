@@ -18,5 +18,6 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
+      # compileReleaseKotlin: `src/release` tem código que a versão de desenvolvimento não compila.
       # "bash": o gradlew está no Git sem permissão de execução.
-      - run: bash gradlew testDebugUnitTest lintDebug assembleDebug --stacktrace
+      - run: bash gradlew testDebugUnitTest lintDebug assembleDebug compileReleaseKotlin --stacktrace

@@ -77,10 +77,10 @@ Sempre a mesma estrutura: ilustração simples, título que diz a situação, um
 | Ação | Retorno |
 | --- | --- |
 | Usar outro carro | Troca na hora. Aviso "HB20X 1.6 agora está em uso", com **Desfazer** |
-| Salvar carro | Volta para a Garagem. "Carro salvo" ou, se for novo, "Onix 1.0 salvo e em uso" |
+| Salvar carro | Volta para a Garagem. "Cadastro salvo" ou, se for novo, "Cadastro salvo. Em uso: Onix 1.0" |
 | Mudar chave ou seletor | O próprio controle muda. Sem aviso |
 | Salvar ajuste em gaveta | A gaveta fecha e o valor novo aparece na linha |
-| Excluir carro | **Confirma antes**, porque apaga a foto. Depois, "Carro excluído" |
+| Excluir carro | **Confirma antes**, porque apaga a foto. Depois, "Cadastro excluído" |
 | Desligar o widget | Vale na hora. O texto diz como religar |
 
 - **Desfazer ou confirmar, nunca os dois.** O que dá para reverter usa Desfazer. O que apaga de vez pede confirmação.
@@ -93,7 +93,7 @@ Sempre a mesma estrutura: ilustração simples, título que diz a situação, um
 
 - **Teclado certo:** decimal para preço e consumo, inteiro para tanque, texto com inicial maiúscula para apelido. Aceita vírgula e ponto.
 - **Teclado que avança:** "Próximo" leva ao campo seguinte. No último, "Concluído" faz a ação principal.
-- **Foco:** abre no primeiro campo a preencher. Exceção: a tela de busca do carro mostra a lista de marcas primeiro, com o teclado fechado.
+- **Foco:** abre no primeiro campo a preencher. Exceção: a tela de busca do carro mostra a lista de marcas primeiro, com o teclado fechado. O consumo informado à mão também abre com o teclado fechado, porque começa por tipo e motor.
 - **Vir preenchido** sempre que houver dado: consumo do Inmetro, últimos preços, apelido sugerido.
 - **Quando validar:** ao sair do campo ou ao enviar, nunca a cada tecla. Depois do primeiro erro, revalida enquanto a pessoa corrige, e a mensagem some assim que fica certo.
 - **Ao enviar com erro:** o botão continua ativo, a tela rola até o primeiro erro, o foco vai para ele e o leitor de tela lê a mensagem. Botão apagado sem explicação é proibido.

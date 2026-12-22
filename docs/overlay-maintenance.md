@@ -8,7 +8,7 @@
 |---|---|
 | `AppWindows`, `WindowPackages` | De que app é cada janela, aprendido com os eventos, e a raiz da janela a ler |
 | `FrontApp`, `Presence` | Qual app monitorado está na tela e se o botão deve aparecer |
-| `AccessibilityTextReader` | Textos da árvore, na ordem, para o `ScreenParser` |
+| `AccessibilityTextReader` | Textos da árvore, na ordem e com a posição, para o `ScreenParser` |
 | `FloatingButtonController`, `FloatingButtonView`, `HideTargetView`, `ButtonPlacement` | Botão flutuante: arrastar, encostar na borda e esconder |
 | `ResultCardController`, `CardContainer`, `AutoClose` | Janela do cartão: abrir, fechar, teclado, voltar e recolhimento automático |
 | `FuelWidgetView` e as views dos blocos, preços e campos | Desenho de cada estado |

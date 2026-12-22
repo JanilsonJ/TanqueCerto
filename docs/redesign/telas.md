@@ -99,16 +99,16 @@ Manter o que já funciona: `activationRequestedAt`, a volta automática ao app, 
 Imagem: `Garagem`. Título e "+" no cabeçalho.
 
 - **Carro em uso**, em destaque: cena com o desenho, ou a foto, etiqueta "Em uso no widget", nome, "Chevrolet Onix 2024, 10MT HB", consumos com a letra, "Etanol compensa até 69,9% do preço da gasolina." e ⋮.
-- **Outros carros:** miniatura, nome, "7,7 etanol, 10,9 gasolina", "Usar" e ⋮. A seção some quando só há um carro.
+- **Outros veículos:** miniatura, nome, "7,7 etanol, 10,9 gasolina", "Usar" e ⋮. A seção some quando só há um carro.
 - "Usar" troca na hora e mostra o aviso com Desfazer (`Garagem-Aviso`).
 
 ### Garagem vazia
 
-Imagem: `Garagem-Vazia`. "Sua garagem está vazia", "O consumo do seu carro é o que diz se o etanol compensa. Cadastre em menos de um minuto.", "Buscar meu carro" e "Informar o consumo à mão".
+Imagem: `Garagem-Vazia`. "Sua garagem está vazia", "O consumo do seu veículo é o que diz se o etanol compensa. Cadastre em menos de um minuto.", "Cadastrar carro ou moto" e "Informar o consumo à mão".
 
 ### Opções e exclusão
 
-Gaveta `Carro-Opcoes`: "Usar no widget" (some se já estiver em uso), "Editar consumo e tanque", "Mudar nome e aparência", "Excluir carro". Cada edição abre **só o passo correspondente**, com "Salvar" no lugar de "Continuar" e sem "2 de 3". Editar não troca o carro em uso.
+Gaveta `Carro-Opcoes`: "Usar no widget" (some se já estiver em uso), "Editar consumo e tanque", "Mudar nome e aparência", "Excluir carro" ou "Excluir moto". Cada edição abre **só o passo correspondente**, com "Salvar" no lugar de "Continuar" e sem "2 de 3". Editar não troca o carro em uso.
 
 Gaveta `Carro-Excluir`: "Excluir HB20X 1.6?", "O cadastro e a foto, se houver, serão apagados do celular. Isso não pode ser desfeito.", "Manter" e "Excluir". Se for o carro em uso e houver outros, acrescenta "O Onix 1.0 passa a ser o carro em uso."
 
@@ -120,15 +120,18 @@ Uma tela com três passos, progresso no alto e botão principal no rodapé. Rasc
 
 Imagens: `Carro-Buscar-Carregando`, `Carro-Buscar-Inicio`, `Carro-Buscar`, `Carro-Buscar-Vazio`.
 
-- "Qual é o seu carro?", com um só campo: "Modelo e ano, como onix 2024".
+- "Qual é o seu veículo?", com o seletor Carro/Moto. Moto não tem busca: a tabela do Inmetro só traz leves, e a tela leva direto a informar o consumo.
+- Em carro, um só campo: "Modelo e ano, como onix 2024".
 - **Antes de digitar:** "Ou escolha a marca", com as marcas em ordem alfabética. Marca → modelos → anos → versões, na mesma tela. Voltar sobe um nível.
 - **Digitando:** sem ano e com vários modelos, lista modelos e anos. Com modelo e ano, lista as versões, com título por modelo ("10 versões do Onix 2024, consumo na cidade em km/L"), porque "onix 2024" também encontra o Onix Plus.
 - **Filtros** Todos, Manual e Automático, só na lista de versões e só se houver os dois. Versão sem câmbio identificado aparece em Todos.
 - **Linha:** "10MT HB", "1.0, manual de 6 marchas", "9,3 etanol", "13,3 gasolina". O que não der para identificar é omitido, nunca inventado.
 - Sempre no rodapé: "Não achei, informar à mão".
-- **Sem resultado:** 'Nenhum carro com "opala 1988"', "A tabela do Inmetro tem carros flex das edições de 2009 a 2026. Confira o nome e o ano, ou informe o consumo à mão." Os anos vêm do catálogo, não de texto fixo.
+- **Sem resultado:** 'Nenhum carro com "opala 1988"', "A tabela do Inmetro neste app só tem carros flex, das edições de 2009 a 2026. Confira o nome e o ano, ou informe o consumo à mão." Os anos vêm do catálogo, não de texto fixo.
 
 ### Passo 2: consumo e tanque
+
+Veículo informado à mão escolhe também o tipo e o motor (flex, gasolina ou, em carro, diesel), e a tela só pede o consumo dos combustíveis desse motor. Em flex há "Lembrar do tanque de gasolina", desligado por padrão, com o intervalo do manual em km.
 
 Pela busca (`Carro-Consumo`):
 

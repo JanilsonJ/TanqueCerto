@@ -176,10 +176,11 @@ O `BottomNavigationView` do Material não entrega largura conforme o nome nem bl
 Imagem: `Carros`. Traços em `tokens.json`, chave `desenhosDoCarro`.
 
 - Seis carrocerias: Hatch, Sedã, SUV, Picape, Perua e Minivan. Oito cores: Branco, Prata, Cinza, Preto, Vermelho, Azul, Verde e Marrom. Padrão: **hatch vermelho**.
-- São **seis formas, não 48 arquivos**. Só a lataria muda de cor.
+- É **uma forma por carroceria, não um arquivo por cor**. Só a lataria muda de cor.
 - Camadas, de trás para frente: contorno claro (só no escuro), lataria, faixa inferior preta a 20%, vidros, porta e maçanetas, farol, lanterna, rodas.
 - No carro preto, os vidros usam `#8FA9B1`, senão somem.
-- Implementação: um `Drawable` próprio, `CarDrawable(body, color)`, que lê os traços com `PathParser` do androidx e pinta por camada. Evita manipular `VectorDrawable` com reflexão. Os traços ficam em um arquivo só, `CarShapes.kt`.
+- Implementação: um `Drawable` próprio, `VehicleDrawable(body, color)`, que lê os traços com `PathParser` do androidx e pinta por camada. Evita manipular `VectorDrawable` com reflexão. Os traços dos carros ficam em `VehicleShapes.kt`; os das motos, em `MotorcycleShapes.kt`.
+- Três motos: Street, Scooter e Trail, no mesmo sistema de camadas. O contorno claro da moto envolve o conjunto todo, porque ela não tem uma lataria única.
 - Dois usos: **miniatura** (proporção 2:1) e **cena**, com rua, prédio e árvore, no cartão grande da Garagem e na prévia do cadastro. O fundo da cena é um `VectorDrawable` comum.
 - Leitor de tela: "Desenho de hatch vermelho". Em miniatura ao lado do nome do carro, é decorativo e deve ser ignorado.
 
