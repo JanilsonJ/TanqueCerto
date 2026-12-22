@@ -20,6 +20,8 @@ O app é um projeto de estudo, sem plano de publicação na Play Store. Publicar
 - [ ] **D2.** Criar uma quarta aba, "Gastos". *Recomendação: só na fase 3; até lá, a viagem abre pelo Início.*
 - [ ] **D3.** Usar Room no histórico. *Recomendação: sim, pelo volume de dados e pelo aprendizado. Hoje o projeto não usa banco, e os testes rodam sem Robolectric: a regra precisa ficar fora do banco para continuar testável.*
 
+- [ ] **D4.** Vírgula no teclado da Samsung. Nos campos decimais, o teclado Samsung em português (testado no Galaxy Note 10+, Android 12) deixa a vírgula apagada; o ponto funciona e é aceito. Marcar o número como tendo sinal ou informar o idioma do campo não muda. Resta pedir o teclado de telefone, que libera a vírgula mas mostra símbolos sem uso. *Recomendação: manter como está; reavaliar se incomodar no uso.*
+
 ## Fase 0: respostas corretas
 
 A correção da gasolina pela mistura atual já foi feita; a regra está em [redesign/dominio-e-dados.md](redesign/dominio-e-dados.md#mistura-da-gasolina).
