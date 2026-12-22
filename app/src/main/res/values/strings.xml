@@ -55,42 +55,6 @@
     <string name="bar_ratio_and_cutoff">Etanol a %1$s do preço da gasolina. Neste carro, compensa até %2$s.</string>
     <string name="error_price_range">Informe um preço entre %1$s e %2$s.</string>
 
-    <!-- Tela inicial -->
-    <string name="main_cutoff">Corte: %1$s (Etanol compensa)</string>
-    <string name="main_cutoff_unknown">Corte etanol não informado</string>
-    <string name="main_consumption_average">Média: %1$s</string>
-    <string name="consumption_gasoline_short">%1$s km/l (G)</string>
-    <string name="consumption_ethanol_short">%1$s km/l (E)</string>
-    <string name="consumption_missing">Consumo não informado</string>
-    <string name="vehicle_action_select">Tornar ativo</string>
-    <string name="vehicle_action_edit">Editar</string>
-    <string name="vehicle_action_delete">Excluir</string>
-    <string name="vehicle_delete_failed">Não foi possível gravar a exclusão. Libere espaço no celular e tente de novo.</string>
-
-    <!-- Cadastro do carro -->
-    <string name="catalog_loading">Carregando o catálogo do Inmetro…</string>
-    <string name="catalog_failed">Não foi possível abrir o catálogo do Inmetro. Tente de novo ou use a digitação manual.</string>
-    <string name="catalog_retry">Tentar de novo</string>
-    <string name="version_with_consumption">%1$s\nEtanol %2$s/%3$s, gasolina %4$s/%5$s km/L (cidade/estrada)</string>
-    <string name="tank_hint">Tanque em litros (opcional)</string>
-    <string name="body_hint">Carroceria</string>
-    <string name="body_hatch">Hatch</string>
-    <string name="body_sedan">Sedan</string>
-    <string name="body_suv">SUV</string>
-    <string name="body_pickup">Picape</string>
-    <string name="body_wagon">Perua</string>
-    <string name="body_minivan">Minivan</string>
-    <string name="factor_preview">Etanol compensa até %1$s do preço da gasolina</string>
-    <string name="factor_missing">Informe os dois consumos para calcular o fator de corte</string>
-    <string name="photo_default">Imagem padrão</string>
-    <string name="photo_device">Imagem do dispositivo</string>
-    <string name="photo_saving">Salvando imagem…</string>
-    <string name="photo_failed">Não foi possível salvar essa imagem</string>
-    <string name="error_name_required">Dê um nome para o carro.</string>
-    <string name="error_consumption_range">Informe um consumo entre %1$d e %2$d km/L.</string>
-    <string name="error_tank_range">Informe de %1$d a %2$d litros, ou deixe vazio.</string>
-    <string name="vehicle_save_failed">Não foi possível gravar o carro. Libere espaço no celular e tente de novo.</string>
-
     <!-- Ajustes -->
     <string name="settings_premium_title">Aviso da gasolina aditivada</string>
     <string name="settings_premium_subtitle">Avisar quando ela custar pouco a mais que a comum</string>

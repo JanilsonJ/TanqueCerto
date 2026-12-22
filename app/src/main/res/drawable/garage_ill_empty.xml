@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Garagem com o contorno de um carro e o sinal de acrescentar. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="116dp"
+    android:viewportWidth="224"
+    android:viewportHeight="130">
+    <path
+        android:fillColor="?attr/colorSurfaceVariant"
+        android:pathData="M12,48L112,0L212,48V124H12z" />
+    <path
+        android:fillColor="?attr/colorPrimaryContainer"
+        android:pathData="M36,65h152v59h-152z" />
+    <path
+        android:fillColor="?attr/colorSurfaceVariant"
+        android:pathData="M36,71h152v3h-152z" />
+    <path
+        android:fillColor="?attr/colorOutlineVariant"
+        android:pathData="M3,124h218a3,3 0,0 1,0 6h-218a3,3 0,0 1,0 -6z" />
+    <path
+        android:pathData="M72,112L66,112M61,112L58,112M58,112L58,109M58,104L58,98M60.3,94.1L63,92M63,92L65.5,91.5M70.4,90.5L76.3,89.3M81.2,88.4L83,88M83,88L86.3,85.4M90.2,82.2L94.8,78.4M98.7,75.3L103.4,71.5M108.2,71L114.2,71M119.2,71L125.2,71M130.2,71L136.2,71M141.2,71L142,71M142,71L145.2,75.1M148.3,79L151.9,83.8M155,87.7L156,89M156,89L159.9,91M164.1,93.4L166,99M166,99L166,99.1M166,104.1L166,110.1M162.9,112L156.9,112M92,112L98,112M103,112L109,112M114,112L120,112M125,112L131,112M92,112L91.7,114.6M91.7,114.6L90.7,116.8M88.5,119.5L87,120.7M87,120.7L84.6,121.7M84.6,121.7L84.1,121.7M80.7,121.8L79.4,121.7M79.4,121.7L77,120.7M77,120.7L76.1,120M73.7,117.5L73.3,117M73.3,117L72.3,114.6M72.3,114.6L72.1,112.8M72.4,109.4L73.3,107M73.3,107L74.8,105.1M77.7,103.1L79.4,102.3M79.4,102.3L82,102M82,102L82.5,102.1M85.9,102.9L87,103.3M87,103.3L89.1,104.9M89.1,104.9L89.8,105.9M91.5,108.9L91.7,109.4M91.7,109.4L92,112M152,112L151.7,114.6M151.7,114.6L150.7,116.8M148.5,119.5L147,120.7M147,120.7L144.6,121.7M144.6,121.7L144.1,121.7M140.7,121.8L139.4,121.7M139.4,121.7L137,120.7M137,120.7L136.1,120M133.7,117.5L133.3,117M133.3,117L132.3,114.6M132.3,114.6L132.1,112.8M132.4,109.4L133.3,107M133.3,107L134.8,105.1M137.7,103.1L139.4,102.3M139.4,102.3L142,102M142,102L142.5,102.1M145.9,102.9L147,103.3M147,103.3L149.1,104.9M149.1,104.9L149.8,105.9M151.5,108.9L151.7,109.4M151.7,109.4L152,112"
+        android:strokeColor="?attr/colorPrimary"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3" />
+    <path
+        android:fillColor="@color/attention"
+        android:pathData="M168,28a20,20 0,1 0,40 0a20,20 0,1 0,-40 0z" />
+    <path
+        android:pathData="M188,20v16M180,28h16"
+        android:strokeColor="@color/car_tire"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.5" />
+</vector>

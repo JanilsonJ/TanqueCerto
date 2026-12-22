@@ -2,6 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.TanqueCerto" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/brand</item>
+        <item name="android:textColorHighlight">@color/text_highlight</item>
         <item name="colorOnPrimary">@color/on_brand</item>
         <item name="colorPrimaryContainer">@color/brand_soft</item>
         <item name="colorOnPrimaryContainer">@color/on_brand_soft</item>

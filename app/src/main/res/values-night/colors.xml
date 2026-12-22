@@ -22,4 +22,5 @@
     <color name="success">#93DBAF</color>
     <color name="success_soft">#163D27</color>
     <color name="on_error">#5B0F0A</color>
-    <color name="snackbar_action">#0B5563</color></resources>
+    <color name="snackbar_action">#0B5563</color>    <color name="text_highlight">#4D86D3E0</color>
+</resources>

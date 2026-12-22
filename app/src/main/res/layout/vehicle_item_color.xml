@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/touch_target"
+    android:background="?attr/selectableItemBackgroundBorderless"
+    android:defaultFocusHighlightEnabled="false"
+    android:focusable="true"
+    android:foreground="@drawable/bg_ds_focus_control"
+    android:minWidth="@dimen/touch_target">
+
+    <View
+        android:id="@+id/colorRing"
+        android:layout_width="@dimen/vehicle_color_ring_size"
+        android:layout_height="@dimen/vehicle_color_ring_size"
+        android:layout_gravity="center" />
+
+    <View
+        android:id="@+id/colorDot"
+        android:layout_width="@dimen/vehicle_color_dot_size"
+        android:layout_height="@dimen/vehicle_color_dot_size"
+        android:layout_gravity="center" />
+
+    <ImageView
+        android:id="@+id/colorCheck"
+        android:layout_width="@dimen/ds_icon_small"
+        android:layout_height="@dimen/ds_icon_small"
+        android:layout_gravity="center"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_check" />
+</FrameLayout>

@@ -1,6 +1,7 @@
 package com.tanquecerto.app.data.catalog
 
 import com.tanquecerto.app.domain.UsageProfile
+import java.io.Serializable
 
 /** Consumos em km/L de um carro em um tipo de uso. */
 data class Consumption(val ethanolKmPerLiter: Double, val gasolineKmPerLiter: Double)
@@ -16,7 +17,7 @@ data class CatalogEntry(
     val ethanolRoad: Double,
     val gasolineCity: Double,
     val gasolineRoad: Double
-) {
+) : Serializable {
     fun consumption(usage: UsageProfile): Consumption = when (usage) {
         UsageProfile.CITY -> Consumption(ethanolCity, gasolineCity)
         UsageProfile.ROAD -> Consumption(ethanolRoad, gasolineRoad)

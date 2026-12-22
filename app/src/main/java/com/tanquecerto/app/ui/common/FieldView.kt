@@ -59,6 +59,9 @@ class FieldView @JvmOverloads constructor(
             binding.fieldLabel.isActivated = value != null
         }
 
+    /** A pessoa saiu do campo: é quando ele se valida. */
+    var onFocusLost: (() -> Unit)? = null
+
     var label: CharSequence
         get() = binding.fieldLabel.text
         set(value) {
@@ -90,7 +93,10 @@ class FieldView @JvmOverloads constructor(
                 info.error = error
             }
         }
-        binding.fieldInput.setOnFocusChangeListener { _, focused -> binding.fieldBox.isSelected = focused }
+        binding.fieldInput.setOnFocusChangeListener { _, focused ->
+            binding.fieldBox.isSelected = focused
+            if (!focused) onFocusLost?.invoke()
+        }
         binding.fieldInput.doAfterTextChanged { renderClear() }
         binding.fieldClear.setOnClickListener {
             binding.fieldInput.text?.clear()

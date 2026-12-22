@@ -6,12 +6,25 @@ import android.util.Log
 import java.io.IOException
 import org.json.JSONException
 
+class LoadedCatalog(val catalog: Catalog, val search: CatalogSearch)
+
 /** Catálogo que vai no APK, lido uma vez por processo. */
 object CatalogRepository {
     private const val ASSET_NAME = "inmetro_veiculos.json"
     private const val LOG_TAG = "CATALOG"
 
     private var cached: Catalog? = null
+
+    @Volatile
+    private var indexed: LoadedCatalog? = null
+
+    /** O catálogo com o índice de busca, se já foi montado neste processo. Não bloqueia. */
+    fun peek(): LoadedCatalog? = indexed
+
+    /** Como [load], já com o índice de busca. */
+    @Synchronized
+    fun loadIndexed(context: Context): LoadedCatalog =
+        indexed ?: load(context).let { LoadedCatalog(it, CatalogSearch(it)) }.also { indexed = it }
 
     /**
      * A primeira chamada lê e interpreta mais de 1 MB: cabe a quem chama fazer isso fora da thread

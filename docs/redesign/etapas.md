@@ -58,12 +58,12 @@ Regras e dados, sem mudar o visual. Detalhes em [dominio-e-dados.md](dominio-e-d
 
 [telas.md](telas.md#garagem).
 
-- [ ] Garagem, vazia, opções, exclusão com confirmação, "Usar" com desfazer.
-- [ ] Passo 1: marcas, busca, filtros, sem resultado, skeleton, catálogo que não abriu.
-- [ ] Passo 2: uso, consumos, tanque, prévia, versão à mão, validação.
-- [ ] Passo 3: carroceria, cor, foto, apelido.
-- [ ] `VehicleImages`: copiar, girar, reduzir e apagar o que sobrou.
-- [ ] Edição por passo e rascunho que sobrevive.
+- [x] Garagem, vazia, opções, exclusão com confirmação, "Usar" com desfazer.
+- [x] Passo 1: marcas, busca, filtros, sem resultado, skeleton, catálogo que não abriu.
+- [x] Passo 2: uso, consumos, tanque, prévia, versão à mão, validação.
+- [x] Passo 3: carroceria, cor, foto, apelido.
+- [x] `VehicleImages`: copiar, girar, reduzir e apagar o que sobrou.
+- [x] Edição por passo e rascunho que sobrevive.
 
 **Pronto quando:** carros e fotos salvos pela versão atual aparecem certos **depois de atualizar por cima**; foto tirada em pé fica em pé; nenhuma foto órfã sobra após trocar, remover ou excluir; cadastrar leva menos de um minuto.
 

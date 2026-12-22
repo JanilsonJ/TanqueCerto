@@ -31,7 +31,11 @@
             </intent-filter>
         </activity-alias>
         <activity android:name=".OnboardingActivity" android:exported="false" />
-        <activity android:name=".ui.vehicle.VehicleFormActivity" android:exported="false" />
+        <activity
+            android:name=".ui.vehicle.VehicleFormActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.TanqueCerto" />
         <activity android:name=".AppSelectionActivity" android:exported="false" />
 
         <service

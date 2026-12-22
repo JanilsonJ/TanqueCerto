@@ -30,4 +30,6 @@
     <color name="fuel_premium">#2A4FB5</color>
     <color name="on_fuel">#FFFFFF</color>
     <color name="scrim">#85061012</color>
+    <!-- Texto selecionado: a cor da marca com 30% de opacidade. -->
+    <color name="text_highlight">#4D0B5563</color>
 </resources>

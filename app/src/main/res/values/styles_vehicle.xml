@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Widget.TanqueCerto.VehicleHeading" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingTop">@dimen/block_spacing</item>
+        <item name="android:paddingBottom">@dimen/vehicle_label_gap</item>
+        <item name="android:paddingStart">@dimen/vehicle_label_gap</item>
+        <item name="android:textAppearance">@style/TextAppearance.TanqueCerto.Caption.Label</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="Widget.TanqueCerto.VehicleHint" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">@dimen/vehicle_label_gap</item>
+        <item name="android:textAppearance">@style/TextAppearance.TanqueCerto.Caption</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="Widget.TanqueCerto.VehicleChip" parent="Widget.Material3.Chip.Filter">
+        <item name="android:textAppearance">@style/TextAppearance.TanqueCerto.Body.Item</item>
+        <item name="android:textColor">@color/vehicle_chip_text</item>
+        <item name="chipBackgroundColor">@color/vehicle_chip_background</item>
+        <item name="chipMinHeight">@dimen/vehicle_chip_height</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.TanqueCerto.VehicleChip</item>
+    </style>
+
+    <style name="ShapeAppearance.TanqueCerto.VehicleChip" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/vehicle_chip_corner</item>
+    </style>
+</resources>

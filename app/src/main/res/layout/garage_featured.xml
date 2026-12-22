@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_ds_card"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.tanquecerto.app.ui.common.CarThumbnailView
+            android:id="@+id/cover"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/garage_cover_height" />
+
+        <TextView
+            style="@style/Widget.TanqueCerto.Tag"
+            android:layout_margin="@dimen/block_spacing"
+            android:text="@string/garage_in_use" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingTop="@dimen/block_spacing"
+        android:paddingEnd="@dimen/ds_field_error_gap">
+
+        <LinearLayout
+            android:id="@+id/identity"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="Onix 1.0" />
+
+            <TextView
+                android:id="@+id/description"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="Chevrolet Onix, 10MT HB" />
+        </LinearLayout>
+
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/more"
+            style="@style/Widget.TanqueCerto.IconButton"
+            android:src="@drawable/ic_more_vert" />
+    </LinearLayout>
+
+    <com.tanquecerto.app.ui.common.EqualColumnsLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/block_spacing"
+        android:paddingHorizontal="@dimen/screen_margin"
+        app:columnGap="@dimen/ds_field_gap">
+
+        <include
+            android:id="@+id/ethanol"
+            layout="@layout/garage_consumption" />
+
+        <include
+            android:id="@+id/gasoline"
+            layout="@layout/garage_consumption" />
+    </com.tanquecerto.app.ui.common.EqualColumnsLayout>
+
+    <TextView
+        android:id="@+id/cutoff"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:padding="@dimen/screen_margin"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="Etanol compensa até 69,9% do preço da gasolina." />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/fillConsumption"
+        style="@style/Widget.TanqueCerto.Button.Secondary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/screen_margin"
+        android:layout_marginBottom="@dimen/screen_margin"
+        android:minHeight="@dimen/ds_button_height_compact"
+        android:text="@string/home_fill_consumption" />
+</LinearLayout>

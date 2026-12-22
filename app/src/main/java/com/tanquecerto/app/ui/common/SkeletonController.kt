@@ -17,12 +17,14 @@ class SkeletonController(
     private val skeleton: View,
     private val content: View,
     private val error: View,
-    private val loadingAnnouncement: CharSequence
+    private val loadingAnnouncement: CharSequence,
+    private val loadedAnnouncement: CharSequence = content.context.getString(R.string.ds_list_loaded)
 ) {
     private val gate = LoadingGate()
     private val refresh = Runnable { render() }
     private var result: View? = null
     private var announced = false
+    private var announceLoaded = true
 
     /** Começa uma carga, inclusive a nova tentativa depois de uma falha. */
     fun showLoading() {
@@ -36,7 +38,11 @@ class SkeletonController(
         render()
     }
 
-    fun showContent() = finish(content)
+    /** Sem [announceLoaded], o conteúdo volta em silêncio: a carga não deu certo. */
+    fun showContent(announceLoaded: Boolean = true) {
+        this.announceLoaded = announceLoaded
+        finish(content)
+    }
 
     fun showError() = finish(error)
 
@@ -86,8 +92,8 @@ class SkeletonController(
             target.alpha = 1f
             skeleton.visibility = View.INVISIBLE
         }
-        // A falha tem texto próprio, lido pela tela; "Lista carregada" seria mentira.
-        if (announced && target === content) announce(content.context.getString(R.string.ds_list_loaded))
+        // A falha tem texto próprio, lido pela tela; anunciar que carregou seria mentira.
+        if (announced && announceLoaded && target === content) announce(loadedAnnouncement)
         announced = false
     }
 

@@ -23,6 +23,14 @@ class VehicleStore(
 
     fun getVehicles(): List<Vehicle> = readRows().mapNotNull { it.vehicle }
 
+    /** O texto gravado, com as linhas ilegíveis; `null` se não há nada ou não deu para ler. */
+    fun storedText(): String? = try {
+        preferences.getString(KEY_VEHICLES, null)
+    } catch (_: ClassCastException) {
+        logFailure("Lista de carros gravada em formato inesperado")
+        null
+    }
+
     /** Nunca grava: sem seleção válida, o carro em uso é o primeiro. */
     fun getSelectedVehicle(): Vehicle? = selectedAmong(getVehicles())
 

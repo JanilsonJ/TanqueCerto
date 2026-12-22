@@ -3,6 +3,17 @@ package com.tanquecerto.app.data.catalog
 import java.text.Normalizer
 import java.util.Locale
 
+private val DIACRITICS = Regex("""\p{Mn}+""")
+private val SEPARATORS = Regex("""[\s/(),"]+""")
+
+/** As palavras como a busca as compara: sem acento e em minúsculas. O hífen fica. */
+internal fun words(text: String): List<String> =
+    Normalizer.normalize(text, Normalizer.Form.NFD)
+        .replace(DIACRITICS, "")
+        .lowercase(Locale.ROOT)
+        .split(SEPARATORS)
+        .filter(String::isNotEmpty)
+
 /**
  * Busca por marca, modelo, versão e ano, sem distinguir acento, maiúsculas ou hífen. Toda palavra
  * digitada precisa ser o começo de alguma palavra do registro. O índice é montado na construção.
@@ -41,13 +52,6 @@ class CatalogSearch(catalog: Catalog) {
         return IndexedEntry(entry, indexed.toTypedArray(), words(entry.model).joinToString("").replace("-", ""))
     }
 
-    private fun words(text: String): List<String> =
-        Normalizer.normalize(text, Normalizer.Form.NFD)
-            .replace(DIACRITICS, "")
-            .lowercase(Locale.ROOT)
-            .split(SEPARATORS)
-            .filter(String::isNotEmpty)
-
     private fun contiguousRuns(words: List<String>): Set<String> = buildSet {
         for (start in words.indices) {
             var run = ""
@@ -61,8 +65,25 @@ class CatalogSearch(catalog: Catalog) {
     private class IndexedEntry(val entry: CatalogEntry, val words: Array<String>, val model: String)
 
     private companion object {
-        val DIACRITICS = Regex("""\p{Mn}+""")
-        val SEPARATORS = Regex("""[\s/(),"]+""")
         val BRAND_ALIASES = mapOf("Volkswagen" to listOf("vw"))
     }
 }
+
+private val SPACED_HYPHEN = Regex("""\s*-\s*""")
+private val SPACES = Regex("""\s+""")
+
+/** Grafia comum de um modelo: sem acento, caixa e espaços em volta do hífen. */
+internal fun nameKey(text: String): String = Normalizer.normalize(text.lowercase(Locale.ROOT), Normalizer.Form.NFD)
+    .replace(DIACRITICS, "")
+    .replace(SPACED_HYPHEN, "-")
+    .replace(SPACES, " ")
+    .trim()
+
+/** A tabela antiga também escrevia "VW". */
+internal fun brandKey(brand: String): String = nameKey(brand).let { if (it == "vw") "volkswagen" else it }
+
+/**
+ * Grafia comum de uma versão. O " E-H" do fim saiu da tabela nova; na antiga, nenhuma versão se
+ * diferenciava de outra só por ele.
+ */
+internal fun versionKey(version: String): String = nameKey(version).removeSuffix(" e-h")

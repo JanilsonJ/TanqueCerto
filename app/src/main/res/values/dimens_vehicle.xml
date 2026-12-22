@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="vehicle_label_gap">6dp</dimen>
+    <dimen name="vehicle_grid_gap">8dp</dimen>
+    <dimen name="vehicle_preview_height">186dp</dimen>
+    <dimen name="vehicle_illustration">48dp</dimen>
+    <dimen name="vehicle_empty_icon">40dp</dimen>
+    <dimen name="vehicle_dash_stroke">1.5dp</dimen>
+    <dimen name="vehicle_dash_width">6dp</dimen>
+    <dimen name="vehicle_dash_gap">5dp</dimen>
+    <dimen name="vehicle_body_padding">8dp</dimen>
+    <dimen name="vehicle_body_image_width">52dp</dimen>
+    <dimen name="vehicle_body_image_height">26dp</dimen>
+    <dimen name="vehicle_color_ring_size">44dp</dimen>
+    <dimen name="vehicle_color_ring">2dp</dimen>
+    <dimen name="vehicle_color_dot_size">34dp</dimen>
+    <dimen name="vehicle_color_stroke">1dp</dimen>
+    <dimen name="vehicle_bone_short">76dp</dimen>
+    <dimen name="vehicle_bone_medium">100dp</dimen>
+    <dimen name="vehicle_bone_long">136dp</dimen>
+    <dimen name="vehicle_chip_corner">12dp</dimen>
+    <dimen name="vehicle_chip_height">44dp</dimen>
+</resources>

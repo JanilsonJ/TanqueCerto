@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vehicle_title_model">Qual é o seu carro?</string>
+    <string name="vehicle_title_consumption">Consumo e tanque</string>
+    <string name="vehicle_title_appearance">Aparência e nome</string>
+    <string name="vehicle_step">%1$d de %2$d</string>
+    <string name="vehicle_continue">Continuar</string>
+    <string name="vehicle_save">Salvar</string>
+    <string name="vehicle_save_car">Salvar carro</string>
+    <string name="vehicle_save_failed">Não foi possível gravar o carro. Libere espaço no celular e tente de novo.</string>
+    <string name="vehicle_saved">Carro salvo</string>
+    <string name="vehicle_saved_and_selected">%1$s salvo e em uso</string>
+
+    <!-- Passo 1 -->
+    <string name="vehicle_search_label">Buscar carro</string>
+    <string name="vehicle_search_hint">Modelo e ano, como onix 2024</string>
+    <string name="vehicle_loading_cars">Carregando lista de carros</string>
+    <string name="vehicle_choose_brand">Ou escolha a marca</string>
+    <string name="vehicle_choose_model">Modelos da %1$s</string>
+    <string name="vehicle_choose_year">Anos do %1$s</string>
+    <string name="vehicle_choose_model_year">Escolha o modelo e o ano</string>
+    <string name="vehicle_model_year">%1$s %2$s</string>
+    <string name="vehicle_refine">Mostrando os primeiros %1$d. Digite o ano ou mais do nome.</string>
+    <plurals name="vehicle_versions_heading">
+        <item quantity="one">%1$d versão do %2$s %3$s, consumo na cidade em km/L</item>
+        <item quantity="other">%1$d versões do %2$s %3$s, consumo na cidade em km/L</item>
+    </plurals>
+    <string-array name="vehicle_transmissions">
+        <item>Todos</item>
+        <item>Manual</item>
+        <item>Automático</item>
+    </string-array>
+    <string name="vehicle_engine_turbo">%1$s turbo</string>
+    <string name="vehicle_manual">manual</string>
+    <plurals name="vehicle_manual_gears">
+        <item quantity="one">manual de %1$d marcha</item>
+        <item quantity="other">manual de %1$d marchas</item>
+    </plurals>
+    <string name="vehicle_automatic">automático</string>
+    <string name="vehicle_automatic_gears">automático de %1$d</string>
+    <string name="vehicle_version_ethanol">%1$s etanol</string>
+    <string name="vehicle_version_gasoline">%1$s gasolina</string>
+    <string name="vehicle_manual_entry">Não achei, informar à mão</string>
+    <string name="vehicle_manual_entry_primary">Informar o consumo à mão</string>
+    <string name="vehicle_no_result_title">Nenhum carro com “%1$s”</string>
+    <string name="vehicle_no_result_text">A tabela do Inmetro tem carros flex das edições de %1$d a %2$d. Confira o nome e o ano, ou informe o consumo à mão.</string>
+    <string name="vehicle_catalog_failed_title">Não foi possível abrir a tabela do Inmetro</string>
+    <string name="vehicle_catalog_failed_text">Tente de novo ou informe o consumo à mão.</string>
+    <string name="vehicle_retry">Tentar de novo</string>
+
+    <!-- Passo 2 -->
+    <string name="vehicle_usage_label">Onde você mais roda?</string>
+    <string-array name="vehicle_usages">
+        <item>Cidade</item>
+        <item>Misto</item>
+        <item>Estrada</item>
+    </string-array>
+    <string name="vehicle_usage_city_spoken">cidade</string>
+    <string name="vehicle_usage_mixed_spoken">uso misto</string>
+    <string name="vehicle_usage_road_spoken">estrada</string>
+    <string name="vehicle_usage_question">Usar os valores do Inmetro para %1$s?</string>
+    <string name="vehicle_usage_question_text">Os consumos que você corrigiu serão substituídos.</string>
+    <string name="vehicle_usage_question_saved">Os consumos salvos neste carro serão substituídos.</string>
+    <string name="vehicle_usage_unavailable">Esta versão não está na tabela atual do Inmetro, por isso não há troca por tipo de uso. Os consumos continuam como você salvou.</string>
+    <string name="vehicle_usage_apply">Usar os valores do Inmetro</string>
+    <string name="vehicle_usage_keep">Manter os meus</string>
+    <string name="vehicle_gasoline">Gasolina</string>
+    <string name="vehicle_unit_consumption">km/L</string>
+    <string name="vehicle_consumption_example">0,0</string>
+    <string name="vehicle_inmetro_hint">Valores do Inmetro para o %1$s %2$s. Se você já mediu o seu, corrija aqui.</string>
+    <string name="vehicle_unusual_ratio">Confira os valores: o etanol costuma render cerca de 70% da gasolina.</string>
+    <string name="vehicle_tank_label">Tamanho do tanque</string>
+    <string name="vehicle_tank_example">50</string>
+    <string name="vehicle_unit_liters">litros</string>
+    <string name="vehicle_tank_hint_inmetro">O Inmetro não informa. Veja no manual do carro. Se deixar vazio, usamos 50.</string>
+    <string name="vehicle_tank_hint">Veja no manual do carro. Se deixar vazio, usamos 50.</string>
+    <string name="vehicle_for_this_car">Para este carro</string>
+    <string name="vehicle_cutoff">Etanol compensa até %1$s do preço da gasolina</string>
+    <string name="vehicle_cutoff_price">Com a gasolina a %1$s, vale até %2$s.</string>
+    <string name="vehicle_measure_title">Como medir o consumo</string>
+    <string name="vehicle_measure_steps">1. Encha o tanque e zere o hodômetro parcial.\n2. Rode normalmente e encha de novo.\n3. Divida os km rodados pelos litros que entraram.</string>
+    <string name="vehicle_missing_ethanol">Informe o consumo do etanol.</string>
+    <string name="vehicle_missing_gasoline">Informe o consumo da gasolina.</string>
+    <string name="vehicle_error_consumption">Informe um consumo entre %1$d e %2$d km/L.</string>
+    <plurals name="vehicle_error_tank">
+        <item quantity="one">Informe de %1$d a %2$d litro, ou deixe vazio.</item>
+        <item quantity="other">Informe de %1$d a %2$d litros, ou deixe vazio.</item>
+    </plurals>
+
+    <!-- Passo 3 -->
+    <string-array name="vehicle_sources">
+        <item>Desenho</item>
+        <item>Foto do celular</item>
+    </string-array>
+    <string name="vehicle_body_label">Carroceria</string>
+    <string name="vehicle_body_hatch">Hatch</string>
+    <string name="vehicle_body_sedan">Sedã</string>
+    <string name="vehicle_body_suv">SUV</string>
+    <string name="vehicle_body_pickup">Picape</string>
+    <string name="vehicle_body_wagon">Perua</string>
+    <string name="vehicle_body_minivan">Minivan</string>
+    <string name="vehicle_color">Cor %1$s</string>
+    <string name="vehicle_color_label">Cor: %1$s</string>
+    <string name="vehicle_choose_photo">Escolher foto</string>
+    <string name="vehicle_change_photo">Trocar foto</string>
+    <string name="vehicle_remove_photo">Remover</string>
+    <string name="vehicle_no_photo">Sem foto, usamos o desenho.</string>
+    <string name="vehicle_photo_privacy">O app recebe só a foto que você escolher, e ela fica neste celular.</string>
+    <string name="vehicle_photo_description">Foto do carro</string>
+    <string name="vehicle_photo_saving">Salvando a foto</string>
+    <string name="vehicle_photo_ready">Foto pronta</string>
+    <string name="vehicle_photo_failed">Não consegui abrir essa imagem. Escolha outra.</string>
+    <string name="vehicle_photo_lost">A foto escolhida não está mais disponível. Escolha outra.</string>
+    <string name="vehicle_name_label">Como você chama este carro?</string>
+    <string name="vehicle_error_name">Dê um nome para o carro.</string>
+
+    <!-- Saída no meio -->
+    <string name="vehicle_discard_title">Descartar este carro?</string>
+    <string name="vehicle_discard_text">O que você preencheu será perdido.</string>
+    <string name="vehicle_discard_edit_title">Descartar as mudanças?</string>
+    <string name="vehicle_discard_edit_text">O carro continua como estava.</string>
+    <string name="vehicle_keep_registering">Continuar cadastro</string>
+    <string name="vehicle_keep_editing">Continuar editando</string>
+    <string name="vehicle_discard">Descartar</string>
+</resources>

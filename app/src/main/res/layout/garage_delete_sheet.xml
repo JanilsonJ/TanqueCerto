@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/deleteText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Body"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="O cadastro e a foto, se houver, serão apagados do celular." />
+
+    <TextView
+        android:id="@+id/deleteError"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/block_spacing"
+        android:accessibilityLiveRegion="polite"
+        android:text="@string/garage_delete_failed"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
+        android:textColor="?attr/colorError"
+        android:visibility="gone" />
+
+    <com.tanquecerto.app.ui.common.EqualColumnsLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/card_padding"
+        app:columnGap="@dimen/block_spacing">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/deleteKeep"
+            style="@style/Widget.TanqueCerto.Button.Secondary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/garage_delete_keep" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/deleteConfirm"
+            style="@style/Widget.TanqueCerto.Button.Delete"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/garage_delete_confirm" />
+    </com.tanquecerto.app.ui.common.EqualColumnsLayout>
+</LinearLayout>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:divider="@drawable/bg_ds_divider"
+    android:orientation="vertical"
+    android:showDividers="middle">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/optionUse"
+        style="@style/Widget.TanqueCerto.Button.Text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="start|center_vertical"
+        android:minHeight="@dimen/ds_row_min_height"
+        android:text="@string/garage_option_use"
+        android:textColor="?attr/colorOnSurface"
+        app:icon="@drawable/ic_check"
+        app:iconPadding="@dimen/ds_row_gap"
+        app:iconTint="?attr/colorPrimary" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/optionConsumption"
+        style="@style/Widget.TanqueCerto.Button.Text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="start|center_vertical"
+        android:minHeight="@dimen/ds_row_min_height"
+        android:text="@string/garage_option_consumption"
+        android:textColor="?attr/colorOnSurface"
+        app:icon="@drawable/ic_edit"
+        app:iconPadding="@dimen/ds_row_gap"
+        app:iconTint="?attr/colorPrimary" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/optionAppearance"
+        style="@style/Widget.TanqueCerto.Button.Text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="start|center_vertical"
+        android:minHeight="@dimen/ds_row_min_height"
+        android:text="@string/garage_option_appearance"
+        android:textColor="?attr/colorOnSurface"
+        app:icon="@drawable/ic_image"
+        app:iconPadding="@dimen/ds_row_gap"
+        app:iconTint="?attr/colorPrimary" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/optionDelete"
+        style="@style/Widget.TanqueCerto.Button.Text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="start|center_vertical"
+        android:minHeight="@dimen/ds_row_min_height"
+        android:text="@string/garage_option_delete"
+        android:textColor="?attr/colorError"
+        app:icon="@drawable/ic_trash"
+        app:iconPadding="@dimen/ds_row_gap"
+        app:iconTint="?attr/colorError" />
+</LinearLayout>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <View
+        android:id="@+id/rowDivider"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/ds_divider"
+        android:background="?attr/colorOutlineVariant" />
+
+    <!-- O preenchimento fica aqui: o TrailingValueLayout não o considera. -->
+    <FrameLayout
+        android:id="@+id/versionRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:defaultFocusHighlightEnabled="false"
+        android:focusable="true"
+        android:foreground="@drawable/bg_ds_focus_row"
+        android:minHeight="@dimen/ds_row_min_height"
+        android:paddingHorizontal="@dimen/ds_row_padding_horizontal"
+        android:paddingVertical="@dimen/ds_row_padding_vertical">
+
+    <com.tanquecerto.app.ui.common.TrailingValueLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical"
+        app:droppedAtEnd="true"
+        app:keepWords="true">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/versionTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+                android:textColor="?attr/colorOnSurface" />
+
+            <TextView
+                android:id="@+id/versionDetails"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/versionEthanol"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+                android:textColor="?attr/colorOnSurface" />
+
+            <TextView
+                android:id="@+id/versionGasoline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+                android:textColor="?attr/colorOnSurface" />
+        </LinearLayout>
+    </com.tanquecerto.app.ui.common.TrailingValueLayout>
+    </FrameLayout>
+</LinearLayout>

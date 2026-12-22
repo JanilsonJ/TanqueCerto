@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/block_spacing"
+    android:background="@drawable/bg_ds_card"
+    android:baselineAligned="false"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/garage_row_padding"
+    android:paddingTop="@dimen/garage_row_padding"
+    android:paddingEnd="@dimen/ds_field_error_gap"
+    android:paddingBottom="@dimen/garage_row_padding">
+
+    <FrameLayout
+        android:id="@+id/thumbBlock"
+        android:layout_width="@dimen/garage_thumb_width"
+        android:layout_height="@dimen/garage_thumb_height"
+        android:layout_marginEnd="@dimen/ds_row_gap"
+        android:background="@drawable/garage_block">
+
+        <com.tanquecerto.app.ui.common.CarThumbnailView
+            android:id="@+id/thumb"
+            android:layout_width="@dimen/garage_thumb_width"
+            android:layout_height="@dimen/garage_thumb_height" />
+    </FrameLayout>
+
+    <!-- Com fonte grande, "Usar" desce antes de partir o nome do carro. -->
+    <com.tanquecerto.app.ui.common.TrailingValueLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        app:keepWords="true">
+
+        <LinearLayout
+            android:id="@+id/texts"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="HB20X 1.6" />
+
+            <TextView
+                android:id="@+id/support"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="7,7 etanol, 10,9 gasolina" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/use"
+            style="@style/Widget.TanqueCerto.Button.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/ds_button_height_compact"
+            android:text="@string/garage_use" />
+    </com.tanquecerto.app.ui.common.TrailingValueLayout>
+
+    <androidx.appcompat.widget.AppCompatImageButton
+        android:id="@+id/more"
+        style="@style/Widget.TanqueCerto.IconButton"
+        android:src="@drawable/ic_more_vert" />
+</LinearLayout>

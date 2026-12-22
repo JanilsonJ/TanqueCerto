@@ -50,7 +50,7 @@ The activities and the service share state only through `SharedPreferences`, in 
 
 `VehicleStore` stores one vehicle per line; `VehicleCodec` maps it to positional `|`-separated fields with URL-encoded text. When adding a field, append it at the end and read it with `getOrNull`; reserved positions stay in place. Unreadable lines are preserved on rewrite.
 
-Vehicle photos are copied to `filesDir/vehicle_images` and referenced by `Vehicle.photoPath`. `VehicleStore` deletes a saved photo only after writing; `PhotoDraft` discards photos chosen in the form and never saved. The app has no `INTERNET` permission and should not regain it without need: accessibility plus network matches the risk profile banking apps block.
+Vehicle photos are copied to `filesDir/vehicle_images` and referenced by `Vehicle.photoPath`. `VehicleStore` deletes a saved photo only after writing; `VehicleImages` keeps photos chosen in the form and not yet saved in `vehicle_images/pending/`. The app has no `INTERNET` permission and should not regain it without need: accessibility plus network matches the risk profile banking apps block.
 
 ### Planned redesign
 

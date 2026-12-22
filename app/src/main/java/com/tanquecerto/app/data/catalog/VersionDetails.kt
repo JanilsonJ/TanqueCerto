@@ -2,6 +2,8 @@ package com.tanquecerto.app.data.catalog
 
 enum class Transmission { MANUAL, AUTOMATIC }
 
+data class VersionTitle(val name: String, val turbo: Boolean)
+
 /** O que o texto da versão permite afirmar; o que não for reconhecido fica `null`. */
 data class VersionDetails(
     val transmission: Transmission?,
@@ -25,6 +27,20 @@ data class VersionDetails(
             return VersionDetails(transmission, gears, engine)
         }
 
+        /**
+         * O nome da versão sem o motor e o câmbio do fim, que a tela mostra por extenso. Só corta
+         * quando reconhece o fim inteiro: nada que diferencie duas versões pode sumir.
+         */
+        fun title(version: String): VersionTitle {
+            val match = TECHNICAL_TAIL.matchEntire(version) ?: return VersionTitle(version, turbo = false)
+            val (name, engineTurbo, looseTurbo) = match.destructured
+            return VersionTitle(name, engineTurbo.isNotEmpty() || looseTurbo.isNotEmpty())
+        }
+
+        private val TECHNICAL_TAIL = Regex(
+            """(.*\S)\s+[0-6]\.\d(T)?\s*-\s*\d{1,2}\s*V(\s+T)?(?:\s+(?:MTA|DCT|CVT|DHT|BVA|MT|AT|A|M)(?:\s*-\s*\d{1,2})?)?""",
+            RegexOption.IGNORE_CASE
+        )
         private val CODED = Regex(
             """(?<![A-Za-z])(MTA|DCT|CVT|BVA|MT|AT|A|M)(?: ?- ?| )?(\d{1,2})(?![\dA-Za-z.])""",
             RegexOption.IGNORE_CASE

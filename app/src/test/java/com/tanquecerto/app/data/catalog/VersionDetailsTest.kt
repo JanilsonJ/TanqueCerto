@@ -39,4 +39,16 @@ class VersionDetailsTest {
     private fun check(version: String, transmission: Transmission?, gears: Int?, engine: Double?) {
         assertEquals(version, VersionDetails(transmission, gears, engine), VersionDetails.parse(version))
     }
+
+    @Test
+    fun titleLosesTheEngineAndGearboxOnlyWhenTheWholeEndIsKnown() {
+        fun title(version: String) = VersionDetails.title(version)
+
+        assertEquals(VersionTitle("10MT HB", turbo = false), title("10MT HB 1.0 - 12 V M-6"))
+        assertEquals(VersionTitle("10TAT RS", turbo = true), title("10TAT RS 1.0T - 12 V A-6"))
+        assertEquals(VersionTitle("Vision", turbo = true), title("Vision 1.0-12V T A-6"))
+        assertEquals(VersionTitle("ALTIS 20", turbo = false), title("ALTIS 20 2.0 - 16V CVT"))
+        assertEquals(VersionTitle("DRIVE 1.3-8V M-5 (X)", turbo = false), title("DRIVE 1.3-8V M-5 (X)"))
+        assertEquals(VersionTitle("1.6 16V", turbo = false), title("1.6 16V"))
+    }
 }

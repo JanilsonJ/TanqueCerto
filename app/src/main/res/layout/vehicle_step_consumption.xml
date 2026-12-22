@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/screen_margin">
+
+            <TextView
+                android:id="@+id/usageUnavailable"
+                style="@style/Widget.TanqueCerto.VehicleHint"
+                android:layout_marginTop="@dimen/block_spacing"
+                android:text="@string/vehicle_usage_unavailable"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/usageLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/block_spacing"
+                android:text="@string/vehicle_usage_label"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+                android:textColor="?attr/colorOnSurface" />
+
+            <com.tanquecerto.app.ui.common.SegmentedControl
+                android:id="@+id/usage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/vehicle_label_gap"
+                app:segmentOptions="@array/vehicle_usages" />
+
+            <com.tanquecerto.app.ui.common.EqualColumnsLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/block_spacing"
+                app:columnGap="@dimen/block_spacing">
+
+                <com.tanquecerto.app.ui.common.FieldView
+                    android:id="@+id/ethanolField"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionNext"
+                    android:inputType="numberDecimal"
+                    app:fieldFuel="ethanol"
+                    app:fieldHint="@string/vehicle_consumption_example"
+                    app:fieldLabel="@string/fuel_ethanol"
+                    app:fieldSuffix="@string/vehicle_unit_consumption" />
+
+                <com.tanquecerto.app.ui.common.FieldView
+                    android:id="@+id/gasolineField"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionNext"
+                    android:inputType="numberDecimal"
+                    app:fieldFuel="regular"
+                    app:fieldHint="@string/vehicle_consumption_example"
+                    app:fieldLabel="@string/vehicle_gasoline"
+                    app:fieldSuffix="@string/vehicle_unit_consumption" />
+            </com.tanquecerto.app.ui.common.EqualColumnsLayout>
+
+            <TextView
+                android:id="@+id/consumptionHint"
+                style="@style/Widget.TanqueCerto.VehicleHint" />
+
+            <TextView
+                android:id="@+id/ratioWarning"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/block_spacing"
+                android:accessibilityLiveRegion="polite"
+                android:background="@drawable/bg_ds_notice"
+                android:padding="@dimen/card_padding"
+                android:text="@string/vehicle_unusual_ratio"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
+                android:textColor="?attr/colorOnWarning"
+                android:visibility="gone" />
+
+            <com.tanquecerto.app.ui.common.FieldView
+                android:id="@+id/tankField"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/block_spacing"
+                android:imeOptions="actionDone"
+                android:inputType="number"
+                app:fieldHint="@string/vehicle_tank_example"
+                app:fieldLabel="@string/vehicle_tank_label"
+                app:fieldSuffix="@string/vehicle_unit_liters" />
+
+            <TextView
+                android:id="@+id/tankHint"
+                style="@style/Widget.TanqueCerto.VehicleHint" />
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <LinearLayout
+                android:id="@+id/card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/block_spacing"
+                android:background="@drawable/vehicle_bg_preview_card"
+                android:orientation="vertical"
+                android:padding="@dimen/card_padding">
+
+                <TextView
+                    android:id="@+id/cardLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/vehicle_for_this_car"
+                    android:textAppearance="@style/TextAppearance.TanqueCerto.Caption.Label"
+                    android:textColor="?attr/colorOnPrimaryContainer" />
+
+                <TextView
+                    android:id="@+id/cardTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.TanqueCerto.ScreenTitle"
+                    android:textColor="?attr/colorOnPrimaryContainer" />
+
+                <TextView
+                    android:id="@+id/cardText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/vehicle_label_gap"
+                    android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
+                    android:textColor="?attr/colorOnPrimaryContainer" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <include
+        android:id="@+id/footer"
+        layout="@layout/vehicle_footer" />
+</LinearLayout>

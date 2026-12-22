@@ -78,6 +78,11 @@ class HeaderView @JvmOverloads constructor(
         binding.headerAction.isVisible = true
     }
 
+    /** Esconde ou volta a mostrar a ação já definida. */
+    fun showAction(visible: Boolean) {
+        binding.headerAction.isVisible = visible
+    }
+
     fun setOnActionClickListener(listener: () -> Unit) {
         binding.headerAction.setOnClickListener { listener() }
     }

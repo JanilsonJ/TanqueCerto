@@ -1,195 +1,80 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tela provisória no tema antigo, até ser redesenhada. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/legacy_background">
+    android:background="?android:attr/colorBackground">
 
-    <ScrollView
+    <androidx.core.widget.NestedScrollView
         android:id="@+id/garageScroll"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:fillViewport="true">
 
         <com.tanquecerto.app.ui.main.ContentColumn
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
-            android:orientation="vertical"
-            android:paddingHorizontal="18dp"
-            android:paddingTop="14dp">
+            android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/screenTitle"
+            <com.tanquecerto.app.ui.common.HeaderView
+                android:id="@+id/header"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="14dp"
-                android:text="@string/tab_garage"
-                android:textColor="@color/legacy_textPrimary"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                app:headerActionIcon="@drawable/ic_plus"
+                app:headerActionLabel="@string/garage_add_car"
+                app:headerTitle="@string/tab_garage" />
 
-        <!-- Active Vehicle Card -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="18dp"
-            app:cardBackgroundColor="@color/legacy_surfaceContainer"
-            app:cardCornerRadius="18dp"
-            app:strokeColor="@color/legacy_outlineVariant"
-            app:strokeWidth="1dp">
+            <!-- Ocupa o resto da tela, para o estado vazio ficar no meio. -->
+            <LinearLayout
+                android:id="@+id/emptyArea"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <com.tanquecerto.app.ui.common.EmptyStateView
+                    android:id="@+id/emptyGarage"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:emptyAction="@string/garage_empty_search"
+                    app:emptyActionIcon="@drawable/ic_search"
+                    app:emptyIllustration="@drawable/garage_ill_empty"
+                    app:emptySecondaryAction="@string/garage_empty_manual"
+                    app:emptyText="@string/garage_empty_text"
+                    app:emptyTitle="@string/garage_empty_title" />
+            </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/carsArea"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:paddingHorizontal="@dimen/screen_margin"
+                android:paddingBottom="@dimen/garage_bottom_space">
 
-                <com.tanquecerto.app.ui.common.TrailingValueLayout
-                    android:layout_width="match_parent"
+                <include
+                    android:id="@+id/featured"
+                    layout="@layout/garage_featured" />
+
+                <TextView
+                    android:id="@+id/othersTitle"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="10dp"
-                    app:besideShare="0.6">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:letterSpacing="0.08"
-                        android:text="@string/garage_active_label"
-                        android:textColor="@color/legacy_textSecondary"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/activeWidgetBadge"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_vehicle_item"
-                        android:paddingHorizontal="8dp"
-                        android:paddingVertical="3dp"
-                        android:text="@string/garage_active_badge"
-                        android:textColor="@color/legacy_textSecondary"
-                        android:textSize="13sp" />
-                </com.tanquecerto.app.ui.common.TrailingValueLayout>
+                    android:layout_marginTop="@dimen/card_padding"
+                    android:paddingHorizontal="@dimen/ds_field_error_gap"
+                    android:text="@string/garage_others"
+                    android:textAppearance="@style/TextAppearance.TanqueCerto.Caption.Label"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
 
                 <LinearLayout
+                    android:id="@+id/otherCars"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <com.tanquecerto.app.ui.common.CarThumbnailView
-                        android:id="@+id/vehicleImage"
-                        android:layout_width="104dp"
-                        android:layout_height="78dp" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:id="@+id/vehicleTitle"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            tools:text="Onix 1.0"
-                            android:textColor="@color/legacy_textPrimary"
-                            android:textSize="17sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/vehicleSubtitle"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            tools:text="Chevrolet Onix"
-                            android:textColor="@color/legacy_textSecondary"
-                            android:textSize="13sp" />
-
-                        <TextView
-                            android:id="@+id/cutoffBadge"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:background="@drawable/bg_status_pill_active"
-                            android:paddingHorizontal="8dp"
-                            android:paddingVertical="3dp"
-                            tools:text="Corte: 69,9%"
-                            android:textColor="@color/legacy_primary"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/inmetroReference"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:textColor="@color/legacy_textSecondary"
-                            android:textSize="13sp" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/firstVehicleButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="@string/garage_add_first"
-                    android:textColor="@color/legacy_onPrimary"
-                    android:textStyle="bold"
-                    app:backgroundTint="@color/legacy_primary"
-                    app:cornerRadius="12dp" />
+                    android:orientation="vertical" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- My Vehicles Section -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/vehiclesSectionTitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                tools:text="Meus Veículos"
-                android:textColor="@color/legacy_textPrimary"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/manageCarsButton"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:text="@string/garage_add_short"
-                android:textColor="@color/legacy_primary"
-                android:textSize="13sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/garageList"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:orientation="vertical" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/addVehicleBottomButton"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/garage_add"
-            android:textColor="@color/legacy_textPrimary"
-            app:cornerRadius="12dp"
-            app:strokeColor="@color/legacy_outlineVariant" />
         </com.tanquecerto.app.ui.main.ContentColumn>
-    </ScrollView>
+    </androidx.core.widget.NestedScrollView>
 </FrameLayout>

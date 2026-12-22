@@ -50,6 +50,7 @@ class EmptyStateView @JvmOverloads constructor(
                 getText(R.styleable.EmptyStateView_emptyText) ?: ""
             )
             action.text = getText(R.styleable.EmptyStateView_emptyAction)
+            action.isVisible = action.isVisible && !action.text.isNullOrEmpty()
             action.icon = drawable(getResourceId(R.styleable.EmptyStateView_emptyActionIcon, 0))
             setSecondaryLabel(getText(R.styleable.EmptyStateView_emptySecondaryAction))
         }
@@ -67,6 +68,7 @@ class EmptyStateView @JvmOverloads constructor(
 
     fun setAction(label: CharSequence, onClick: () -> Unit) {
         action.text = label
+        action.isVisible = true
         setOnActionClickListener(onClick)
     }
 

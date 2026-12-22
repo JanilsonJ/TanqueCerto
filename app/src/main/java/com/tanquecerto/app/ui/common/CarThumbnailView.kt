@@ -9,13 +9,16 @@ import android.util.AttributeSet
 import android.util.Log
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.core.graphics.drawable.toDrawable
+import com.google.android.material.color.MaterialColors
 import com.tanquecerto.app.R
 import com.tanquecerto.app.domain.Vehicle
 import java.util.concurrent.Executors
+import kotlin.math.min
 
 /**
  * Miniatura do carro: a foto, decodificada fora da thread principal no tamanho em que aparece, ou o
- * desenho. É decorativa (o nome do carro fica ao lado). Precisa de largura e altura fixas no layout.
+ * desenho. É decorativa (o nome do carro fica ao lado) e precisa de largura e altura fixas no layout.
+ * Com [isCover] é a imagem do cartão grande.
  */
 class CarThumbnailView @JvmOverloads constructor(
     context: Context,
@@ -25,39 +28,76 @@ class CarThumbnailView @JvmOverloads constructor(
     /** Foto pedida por último; um resultado de outra é descartado. */
     private var photoPath: String? = null
 
+    /** A foto pedida não abriu: o desenho no lugar dela acompanha o carro. */
+    private var unreadable = false
+    private var shownCar: Vehicle? = null
+
+    /**
+     * Imagem grande do cartão: o desenho vira a cena na rua, a largura pode ser `match_parent` e o
+     * leitor de tela a descreve. Definir antes do primeiro [show]; quem recorta os cantos é o cartão.
+     */
+    var isCover = false
+        set(value) {
+            field = value
+            clipToOutline = !value
+            importantForAccessibility =
+                if (value) IMPORTANT_FOR_ACCESSIBILITY_YES else IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         clipToOutline = true
     }
 
     fun show(vehicle: Vehicle) {
+        shownCar = vehicle
         val path = vehicle.photoPath
         if (path == null) {
             photoPath = null
             drawCar(vehicle)
             return
         }
-        if (path == photoPath) return
+        if (path == photoPath) {
+            if (unreadable) drawCar(vehicle)
+            return
+        }
         photoPath = path
-        setBackgroundResource(R.drawable.home_photo_block)
+        unreadable = false
+        if (isCover) {
+            setBackgroundColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurfaceVariant))
+            contentDescription = context.getString(R.string.car_photo_description)
+        } else {
+            setBackgroundResource(R.drawable.home_photo_block)
+        }
         scaleType = ScaleType.CENTER_CROP
         setImageDrawable(null)
-        val width = layoutParams.width
+        // Sem largura fixa, a maior que o cartão pode ter.
+        val width = layoutParams.width.takeIf { it > 0 } ?: min(
+            resources.displayMetrics.widthPixels,
+            resources.getDimensionPixelSize(R.dimen.content_max_width)
+        )
         val height = layoutParams.height
         decoder.execute {
-            val bitmap = decode(path, width, height)
+            val bitmap = decodeSampled(path, width, height)
             post {
                 if (photoPath != path) return@post
                 // Foto que não abre: usa o desenho.
-                if (bitmap == null) drawCar(vehicle) else fadeIn(bitmap)
+                unreadable = bitmap == null
+                if (bitmap == null) drawCar(requireNotNull(shownCar)) else fadeIn(bitmap)
             }
         }
     }
 
     private fun drawCar(vehicle: Vehicle) {
         background = null
-        scaleType = ScaleType.FIT_CENTER
-        setImageDrawable(CarDrawable(context, vehicle.body, vehicle.color))
+        if (isCover) {
+            scaleType = ScaleType.FIT_XY
+            setImageDrawable(CarSceneDrawable(context, vehicle.body, vehicle.color))
+            contentDescription = carDescription(context, vehicle.body, vehicle.color)
+        } else {
+            scaleType = ScaleType.FIT_CENTER
+            setImageDrawable(CarDrawable(context, vehicle.body, vehicle.color))
+        }
     }
 
     private fun fadeIn(bitmap: Bitmap) {
@@ -66,25 +106,28 @@ class CarThumbnailView @JvmOverloads constructor(
         fade.startTransition(FADE_MS)
     }
 
-    private fun decode(path: String, width: Int, height: Int): Bitmap? = try {
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeFile(path, bounds)
-        val options = BitmapFactory.Options().apply {
-            inSampleSize = sampleSize(bounds.outWidth, bounds.outHeight, width, height)
-        }
-        BitmapFactory.decodeFile(path, options)
-    } catch (error: OutOfMemoryError) {
-        Log.w(LOG_TAG, "Foto grande demais para a memória", error)
-        null
-    }
-
     private companion object {
         const val FADE_MS = 150
-        const val LOG_TAG = "TanqueCerto"
 
         /** Do processo, como o do catálogo: uma thread basta para miniaturas. */
         val decoder = Executors.newSingleThreadExecutor()
     }
+}
+
+/**
+ * A foto reduzida para perto do tamanho em que aparece; `null` se o arquivo não abrir. Fora da thread
+ * principal.
+ */
+internal fun decodeSampled(path: String, width: Int, height: Int): Bitmap? = try {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeFile(path, bounds)
+    val options = BitmapFactory.Options().apply {
+        inSampleSize = sampleSize(bounds.outWidth, bounds.outHeight, width, height)
+    }
+    BitmapFactory.decodeFile(path, options)
+} catch (error: OutOfMemoryError) {
+    Log.w("TanqueCerto", "Foto grande demais para a memória", error)
+    null
 }
 
 /** Maior potência de 2 que reduz a imagem sem ficar menor que o tamanho em que aparece. */

@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/screen_margin">
+
+            <com.tanquecerto.app.ui.common.SegmentedControl
+                android:id="@+id/source"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/block_spacing"
+                app:segmentOptions="@array/vehicle_sources" />
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/block_spacing">
+
+                <com.tanquecerto.app.ui.common.SkeletonView
+                    android:id="@+id/photoSkeleton"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="invisible"
+                    app:boneRadius="@dimen/radius_card" />
+
+                <FrameLayout
+                    android:id="@+id/previewContent"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <ImageView
+                        android:id="@+id/carScene"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/vehicle_preview_height"
+                        android:background="@drawable/vehicle_bg_preview"
+                        android:scaleType="fitXY"
+                        tools:ignore="ContentDescription" />
+
+                    <ImageView
+                        android:id="@+id/photo"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/vehicle_preview_height"
+                        android:background="@drawable/vehicle_bg_preview"
+                        android:contentDescription="@string/vehicle_photo_description"
+                        android:scaleType="centerCrop" />
+
+                    <LinearLayout
+                        android:id="@+id/photoEmpty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/vehicle_bg_dashed"
+                        android:gravity="center"
+                        android:minHeight="@dimen/vehicle_preview_height"
+                        android:orientation="vertical"
+                        android:padding="@dimen/card_padding">
+
+                        <ImageView
+                            android:layout_width="@dimen/vehicle_empty_icon"
+                            android:layout_height="@dimen/vehicle_empty_icon"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_image"
+                            app:tint="?attr/colorPrimary" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/choosePhoto"
+                            style="@style/Widget.TanqueCerto.Button.Secondary"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/block_spacing"
+                            android:text="@string/vehicle_choose_photo" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/vehicle_label_gap"
+                            android:gravity="center"
+                            android:text="@string/vehicle_no_photo"
+                            android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
+                </FrameLayout>
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/photoError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/vehicle_label_gap"
+                android:accessibilityLiveRegion="polite"
+                android:text="@string/vehicle_photo_failed"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+                android:textColor="?attr/colorError"
+                android:visibility="gone" />
+
+            <com.tanquecerto.app.ui.common.EqualColumnsLayout
+                android:id="@+id/photoButtons"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/block_spacing"
+                app:columnGap="@dimen/block_spacing">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/changePhoto"
+                    style="@style/Widget.TanqueCerto.Button.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/vehicle_change_photo" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/removePhoto"
+                    style="@style/Widget.TanqueCerto.Button.Outline"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/vehicle_remove_photo"
+                    android:textColor="?attr/colorError" />
+            </com.tanquecerto.app.ui.common.EqualColumnsLayout>
+
+            <TextView
+                android:id="@+id/photoPrivacy"
+                style="@style/Widget.TanqueCerto.VehicleHint"
+                android:text="@string/vehicle_photo_privacy" />
+
+            <LinearLayout
+                android:id="@+id/drawingOptions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/bodyLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/block_spacing"
+                    android:text="@string/vehicle_body_label"
+                    android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+                    android:textColor="?attr/colorOnSurface" />
+
+                <com.tanquecerto.app.ui.vehicle.AdaptiveGridLayout
+                    android:id="@+id/bodies"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/vehicle_label_gap" />
+
+                <TextView
+                    android:id="@+id/colorLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/block_spacing"
+                    android:accessibilityLiveRegion="polite"
+                    android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+                    android:textColor="?attr/colorOnSurface" />
+
+                <com.tanquecerto.app.ui.vehicle.AdaptiveGridLayout
+                    android:id="@+id/colors"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/vehicle_label_gap" />
+            </LinearLayout>
+
+            <com.tanquecerto.app.ui.common.FieldView
+                android:id="@+id/nameField"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/block_spacing"
+                android:imeOptions="actionDone"
+                android:inputType="textCapSentences"
+                app:fieldLabel="@string/vehicle_name_label" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <include
+        android:id="@+id/footer"
+        layout="@layout/vehicle_footer" />
+</LinearLayout>

@@ -1,13 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="garage_active_label">VEÍCULO ATIVO</string>
-    <string name="garage_active_badge">Ativo para o widget</string>
-    <string name="garage_add_first">Cadastrar meu primeiro veículo</string>
-    <string name="garage_add_short">+ Adicionar</string>
-    <string name="garage_add">+ Adicionar veículo</string>
-    <string name="garage_empty_title">Sua garagem começa aqui</string>
-    <string name="garage_empty_subtitle">Cadastre um veículo para comparar combustíveis</string>
-    <string name="garage_list_title">Meus veículos</string>
-    <string name="garage_list_title_count">Meus veículos (%1$d)</string>
-    <string name="garage_options">Opções do veículo</string>
+    <string name="garage_add_car">Cadastrar outro carro</string>
+    <string name="garage_in_use">Em uso no widget</string>
+    <string name="garage_gasoline">Gasolina</string>
+    <string name="garage_km_per_liter">%1$s km/L</string>
+    <string name="garage_consumption_unknown">Não informado</string>
+    <string name="garage_consumption_spoken">%1$s, %2$s quilômetros por litro</string>
+    <string name="garage_consumption_spoken_unknown">%1$s, consumo não informado</string>
+    <string name="garage_cutoff">Etanol compensa até %1$s do preço da gasolina.</string>
+    <string name="garage_missing_consumption">Falta o consumo deste carro</string>
+    <string name="garage_others">Outros carros</string>
+    <string name="garage_row_both">%1$s etanol, %2$s gasolina</string>
+    <string name="garage_row_ethanol">%1$s etanol</string>
+    <string name="garage_row_gasoline">%1$s gasolina</string>
+    <string name="garage_row_none">Consumo não informado</string>
+    <string name="garage_use">Usar</string>
+    <string name="garage_use_spoken">Usar %1$s</string>
+    <string name="garage_options_spoken">Opções de %1$s</string>
+
+    <string name="garage_empty_title">Sua garagem está vazia</string>
+    <string name="garage_empty_text">O consumo do seu carro é o que diz se o etanol compensa. Cadastre em menos de um minuto.</string>
+    <string name="garage_empty_search">Buscar meu carro</string>
+    <string name="garage_empty_manual">Informar o consumo à mão</string>
+
+    <string name="garage_option_use">Usar no widget</string>
+    <string name="garage_option_consumption">Editar consumo e tanque</string>
+    <string name="garage_option_appearance">Mudar nome e aparência</string>
+    <string name="garage_option_delete">Excluir carro</string>
+
+    <string name="garage_delete_title">Excluir %1$s?</string>
+    <string name="garage_delete_text">O cadastro e a foto, se houver, serão apagados do celular. Isso não pode ser desfeito.</string>
+    <string name="garage_delete_substitute">O %1$s passa a ser o carro em uso.</string>
+    <string name="garage_delete_keep">Manter</string>
+    <string name="garage_delete_confirm">Excluir</string>
+    <string name="garage_delete_failed">Não foi possível gravar a exclusão. Libere espaço no celular e tente de novo.</string>
+    <string name="garage_deleted">Carro excluído</string>
 </resources>

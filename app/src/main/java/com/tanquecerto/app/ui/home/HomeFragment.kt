@@ -1,7 +1,6 @@
 package com.tanquecerto.app.ui.home
 
 import android.os.Bundle
-import android.os.SystemClock
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -12,9 +11,9 @@ import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import com.google.android.material.color.MaterialColors
-import com.google.android.material.snackbar.Snackbar
 import com.tanquecerto.app.AccessibilityAccess
 import com.tanquecerto.app.R
+import com.tanquecerto.app.ui.vehicle.FormStep
 import com.tanquecerto.app.ui.vehicle.VehicleFormActivity
 import com.tanquecerto.app.WidgetStatus
 import com.tanquecerto.app.data.LastReadingStore
@@ -32,7 +31,7 @@ import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.PricePerLiter
 import com.tanquecerto.app.domain.UsageProfile
 import com.tanquecerto.app.domain.Vehicle
-import com.tanquecerto.app.ui.common.AppSnackbar
+import com.tanquecerto.app.ui.common.CarSwitchUndo
 import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.ListRowView
 import com.tanquecerto.app.ui.common.applySystemInsets
@@ -51,7 +50,7 @@ class HomeFragment : Fragment(), TabScreen {
     private var binding: FragmentHomeBinding? = null
     private var rendered: HomeState? = null
     private var scrollMemory: ScrollMemory? = null
-    private var undo: PendingUndo? = null
+    private lateinit var undo: CarSwitchUndo
     private val subscriptions = mutableListOf<Subscription>()
 
     private val vehicles by lazy { VehicleStore.from(requireContext()) }
@@ -63,12 +62,10 @@ class HomeFragment : Fragment(), TabScreen {
     private var widgetAppNames: List<String>? = null
     private var readingAppPackage: String? = null
     private var readingAppName: String? = null
-    private var restoreUndo = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        undo = PendingUndo.from(savedInstanceState)
-        restoreUndo = undo != null
+        undo = CarSwitchUndo(savedInstanceState)
         childFragmentManager.setFragmentResultListener(SwitchCarSheet.RESULT, this) { _, result ->
             announceSwitch(result)
         }
@@ -106,7 +103,7 @@ class HomeFragment : Fragment(), TabScreen {
 
     override fun onSaveInstanceState(outState: Bundle) {
         scrollMemory?.save(outState)
-        undo?.save(outState)
+        undo.save(outState)
         super.onSaveInstanceState(outState)
     }
 
@@ -120,8 +117,7 @@ class HomeFragment : Fragment(), TabScreen {
         }
         subscriptions += AccessibilityAccess.observe(requireContext(), ::refresh)
         // Só aqui a view já está na janela, onde o aviso se prende.
-        if (restoreUndo) showUndo()
-        restoreUndo = false
+        undo.restore(requireView(), tabBar(), vehicles)
     }
 
     override fun onResume() {
@@ -174,14 +170,14 @@ class HomeFragment : Fragment(), TabScreen {
         views.stepCarButton.setOnClickListener { openVehicleForm(null) }
         views.onlyCompareButton.setOnClickListener { compare() }
         views.noReadingState.setOnActionClickListener(compare)
-        views.cutoffFix.setOnClickListener { openVehicleForm(rendered?.car?.id) }
+        views.cutoffFix.setOnClickListener { openVehicleForm(rendered?.car?.id, FormStep.CONSUMPTION) }
         views.resultCompare.setOnClickListener { compare() }
         views.resultPrimary.setOnClickListener {
             val body = rendered?.body as? HomeBody.Comparing ?: return@setOnClickListener
             when (body.comparison) {
                 is Comparison.Estimate -> openVehicleForm(null)
                 is Comparison.MissingPrice -> compare()
-                is Comparison.MissingConsumption -> openVehicleForm(rendered?.car?.id)
+                is Comparison.MissingConsumption -> openVehicleForm(rendered?.car?.id, FormStep.CONSUMPTION)
                 // Nestes o botão fica escondido.
                 is Comparison.Winner, is Comparison.Tie, Comparison.NoPrices -> Unit
             }
@@ -190,41 +186,18 @@ class HomeFragment : Fragment(), TabScreen {
         bindWidgetSwitch(views.widgetRow)
     }
 
-    private fun openVehicleForm(id: String?) {
-        val intent = VehicleFormActivity.intent(requireContext(), id)
+    private fun openVehicleForm(id: String?, step: FormStep? = null) {
+        val intent = VehicleFormActivity.intent(requireContext(), id, step)
         startActivity(intent)
     }
 
     private fun announceSwitch(result: Bundle) {
         val previous = result.getString(SwitchCarSheet.KEY_PREVIOUS) ?: return
         val current = result.getString(SwitchCarSheet.KEY_CURRENT) ?: return
-        undo = PendingUndo(previous, current, SystemClock.elapsedRealtime() + AppSnackbar.ACTION_MILLIS)
-        showUndo()
+        undo.announce(view ?: return, tabBar(), vehicles, previous, current)
     }
 
-    private fun showUndo() {
-        val view = view ?: return
-        val pending = undo ?: return
-        val left = (pending.until - SystemClock.elapsedRealtime()).toInt()
-        val name = vehicles.getVehicles().firstOrNull { it.id == pending.current }?.name
-        if (left <= 0 || name == null) {
-            undo = null
-            return
-        }
-        val store = vehicles
-        AppSnackbar.show(
-            view,
-            getString(R.string.switch_car_done, name),
-            getString(R.string.action_undo),
-            requireActivity().findViewById(R.id.tabBar),
-            left
-        ) { store.select(pending.previous) }.addCallback(object : Snackbar.Callback() {
-            override fun onDismissed(bar: Snackbar?, event: Int) {
-                // Trocar de novo substitui o aviso: o antigo não pode apagar o pedido novo.
-                if (undo === pending) undo = null
-            }
-        })
-    }
+    private fun tabBar(): View = requireActivity().findViewById(R.id.tabBar)
 
     private fun loadAppNames() {
         val context = requireContext().applicationContext

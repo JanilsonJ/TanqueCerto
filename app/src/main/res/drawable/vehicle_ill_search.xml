@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A lupa dos ícones, maior, como ilustração do estado sem resultado. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="@dimen/vehicle_illustration"
+        android:height="@dimen/vehicle_illustration"
+        android:drawable="@drawable/ic_search" />
+</layer-list>
