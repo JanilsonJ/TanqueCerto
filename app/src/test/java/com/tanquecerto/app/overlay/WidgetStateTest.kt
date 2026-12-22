@@ -167,6 +167,16 @@ class WidgetStateTest {
     }
 
     @Test
+    fun withoutCarThePromoIsAnnouncedAndCanBeToggled() {
+        val promo = promoWithoutRegular.state(car = null) as WidgetState.NoCar
+        assertEquals(Complement.Promo(usingNormalPrice = false), promo.promo)
+
+        val normal = promoWithoutRegular.after(CardEvent.PromoToggled).state(car = null) as WidgetState.NoCar
+        assertEquals(Complement.Promo(usingNormalPrice = true), normal.promo)
+        assertEquals(4_440.0 / 6_840, normal.ratio, 0.0001)
+    }
+
+    @Test
     fun promoComplementAlsoAppearsOnATie() {
         val tie = CardSession(
             reading(

@@ -37,7 +37,7 @@ A ordem é a da verificação. **O primeiro que se aplica vence.**
 | 5 | Diferença menor que 1% | `Widget-Empate` | "Dá quase na mesma". "Muda só R$ 1,25 por tanque" | Nenhum bloco preenchido |
 | 6 | Há um vencedor | `Widget-Etanol` | Ver acima | |
 
-**Preço promocional** não é um estado: é um complemento de 5 e 6 (`Widget-Promocao`). Quando um combustível traz dois preços juntos, usa-se o menor e uma linha embaixo diz "Com o preço promocional do app", com o botão "Usar o normal". Usando o normal: "Com o preço normal" e "Usar o promocional".
+**Preço promocional** não é um estado: é um complemento de 5 e 6 (`Widget-Promocao`), e também da estimativa sem carro. Quando um combustível traz dois preços juntos, usa-se o menor e uma linha embaixo diz "Com o preço promocional do app", com o botão "Usar o normal". Usando o normal: "Com o preço normal" e "Usar o promocional".
 
 Outros complementos, um por vez, nesta prioridade: promocional, falta da comum, aviso da aditivada.
 

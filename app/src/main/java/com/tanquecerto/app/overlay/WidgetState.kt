@@ -36,7 +36,7 @@ sealed interface WidgetState {
     ) : WidgetState
 
     /** Sem carro: só a estimativa, nunca reais por km. */
-    data class NoCar(val likely: FuelType, val ratio: Double) : WidgetState
+    data class NoCar(val likely: FuelType, val ratio: Double, val promo: Complement.Promo?) : WidgetState
 
     data class MissingConsumption(val car: Vehicle, val missing: FuelType) : WidgetState
 
@@ -86,7 +86,7 @@ fun widgetState(
     if (session.asksWhichPrice) return severalPrices(session)
 
     fun complement(comparison: Comparison): Complement? {
-        if (session.hasPromo) return Complement.Promo(session.usingNormalPrice)
+        session.promo()?.let { return it }
         if (prices[Fuel.REGULAR] == null) return Complement.NoRegular
         val tolerance = premiumWarningTolerance ?: return null
         return FuelComparator.premiumSurcharge(prices, comparison, tolerance)
@@ -107,7 +107,7 @@ fun widgetState(
                 form = session.missingForm
             )
         }
-        is Comparison.Estimate -> WidgetState.NoCar(comparison.likely, comparison.ratio)
+        is Comparison.Estimate -> WidgetState.NoCar(comparison.likely, comparison.ratio, session.promo())
         is Comparison.MissingConsumption ->
             WidgetState.MissingConsumption(checkNotNull(carInUse), comparison.missing)
         is Comparison.Tie -> WidgetState.Tie(
@@ -118,6 +118,8 @@ fun widgetState(
         )
     }
 }
+
+private fun CardSession.promo() = if (hasPromo) Complement.Promo(usingNormalPrice) else null
 
 private fun severalPrices(session: CardSession) = WidgetState.SeveralPrices(
     Fuel.entries.mapNotNull { fuel ->

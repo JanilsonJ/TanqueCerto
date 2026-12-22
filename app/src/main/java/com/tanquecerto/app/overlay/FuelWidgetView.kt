@@ -192,7 +192,8 @@ class FuelWidgetView @JvmOverloads constructor(
                 is WidgetState.NoPrices -> listOf(widgetNoPrices)
                 is WidgetState.SeveralPrices -> listOf(widgetChoices, widgetPrimary)
                 is WidgetState.MissingPrice -> listOf(widgetMissing)
-                is WidgetState.NoCar -> listOf(widgetPrimary)
+                is WidgetState.NoCar ->
+                    listOfNotNull(widgetComplement.takeIf { state.promo != null }, widgetPrimary)
                 is WidgetState.MissingConsumption -> listOf(widgetCarRow, widgetPrimary)
                 is WidgetState.Tie -> resultSections(state.complement)
                 is WidgetState.Winner -> resultSections(state.complement)
@@ -260,6 +261,7 @@ class FuelWidgetView @JvmOverloads constructor(
             FuelType.GASOLINE -> R.string.verdict_estimate_gasoline to R.string.widget_estimate_gasoline
         }
         header(text(title), text(support, Formatters.estimateRatio(state.ratio)))
+        renderComplement(state.promo)
         primary(R.string.widget_register_car, R.drawable.ic_plus) { listener?.onRegisterCar() }
     }
 
