@@ -1,5 +1,6 @@
 package com.tanquecerto.app.domain.reading
 
+import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.NumberInput
 import java.text.Normalizer
 import java.util.Locale
@@ -61,9 +62,23 @@ internal object Tokenizer {
         val readable = texts.map { it.copy(text = normalized(it.text)) }.filter { it.text.isNotEmpty() }
         val shortNames = trustedShortNames(readable)
         val clockTimes = clockTimes(readable)
+        val labels = readable.map { FuelNames.labelOf(it.text) ?: shortNames[it.text] }
+        val trustsBareDiesel = isAboutFuel(readable, labels)
         return readable.mapIndexed { index, text ->
-            token(index, text, shortNames[text.text], isClockTime = text.text in clockTimes)
+            val label = labels[index]
+            // "S10" sem contexto descarta o que vier depois, mas não diz que é diesel.
+            val isDoubtful = label is FuelLabel.Known && !trustsBareDiesel && FuelNames.isBareDieselGrade(text.text)
+            token(index, text, if (isDoubtful) FuelLabel.Unsupported else label, text.text in clockTimes)
         }
+    }
+
+    /**
+     * Outro combustível pelo nome, ou duas variações diferentes ("S10" e "S500", "S10" e "Aditivada").
+     * "Comum" não conta: pode ser só o resto do nome do S10.
+     */
+    private fun isAboutFuel(texts: List<ScreenText>, labels: List<FuelLabel?>): Boolean {
+        val fuels = labels.mapNotNull { (it as? FuelLabel.Known)?.fuel }.toSet() - Fuel.REGULAR
+        return fuels.size > 1 || texts.any { FuelNames.namesFuel(it.text) }
     }
 
     /** "GAS" e "ETA" só valem quando a tela usa as abreviações dos dois combustíveis. */
@@ -80,9 +95,8 @@ internal object Tokenizer {
         return if (prices.any { ',' in it }) prices.filter(clockTime::matches).toSet() else emptySet()
     }
 
-    private fun token(index: Int, source: ScreenText, shortName: FuelLabel?, isClockTime: Boolean): Token {
+    private fun token(index: Int, source: ScreenText, label: FuelLabel?, isClockTime: Boolean): Token {
         val text = source.text
-        val label = FuelNames.labelOf(text) ?: shortName
         val isPriceText = !isClockTime && isPriceText(text, hasLabel = label != null)
         val numbers = price.findAll(text).map { it.value }.toList()
         val prices = if (isPriceText) numbers.mapNotNull(NumberInput::parsePrice) else emptyList()

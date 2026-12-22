@@ -224,4 +224,27 @@ class ReadingTrapsTest {
     fun ethanolDearerThanGasolineMeansSwappedPrices() {
         assertEquals(nothing, readInOrder(at("Etanol", 0, 0), at("5,99", 0, 0), at("Gasolina", 0, 0), at("4,59", 0, 0)))
     }
+
+    @Test
+    fun valueBetweenAFuelWithoutPriceAndAnotherProduct() {
+        // Nada mais mostra se o nome vem em cima ou embaixo, e outro combustível está sem preço.
+        assertEquals(
+            nothing,
+            read(at("Gasolina", 0, 100), at("Etanol", 0, 180), at("6,50", 0, 210), at("Café", 0, 240))
+        )
+        // O valor não está alinhado com rótulo nenhum, e está na linha do café.
+        assertEquals(nothing, read(at("Etanol", 160, 100), at("6,50", 10, 145), at("Café", 160, 145)))
+    }
+
+    @Test
+    fun textUnderThePriceDoesNotTakeItFromTheFuel() {
+        assertEquals(regular, read(at("Gasolina", 0, 100), at("5,99", 0, 130), at("Rua tal", 0, 160)))
+        assertEquals(
+            mapOf(Fuel.ETHANOL to listOf(quote(4090)), Fuel.REGULAR to listOf(quote(5990))),
+            read(
+                at("Etanol", 0, 100), at("4,09", 0, 130), at("Rua tal", 0, 155),
+                at("Gasolina", 0, 200), at("5,99", 0, 230), at("Rua tal", 0, 255), at("Aditivada", 0, 300)
+            )
+        )
+    }
 }

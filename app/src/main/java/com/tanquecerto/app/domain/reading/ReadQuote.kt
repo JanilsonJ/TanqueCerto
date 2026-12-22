@@ -4,14 +4,17 @@ import com.tanquecerto.app.domain.PricePerLiter
 import com.tanquecerto.app.domain.PriceQuote
 
 /** Preços atribuídos a um rótulo. [sources] são os textos de onde eles vieram. */
-internal class ReadQuote(val label: Token, val sources: List<Token>) {
+internal class ReadQuote(val label: Token, val sources: List<Token>, val isAdditive: Boolean = label.isAdditive) {
     private val prices: List<PricePerLiter> = sources.flatMap { it.prices }.distinct().take(MAX_PRICES)
 
     val isFull: Boolean get() = prices.size == MAX_PRICES
 
-    fun with(source: Token) = ReadQuote(label, sources + source)
+    fun with(source: Token) = ReadQuote(label, sources + source, isAdditive)
 
-    fun without(source: Token) = ReadQuote(label, sources - source)
+    fun without(source: Token) = ReadQuote(label, sources - source, isAdditive)
+
+    /** O "Aditivado" veio em um texto depois do nome. */
+    fun additive() = ReadQuote(label, sources, isAdditive = true)
 
     /** `null` quando não há preço ou quando os dois lidos não podem ser do mesmo litro. */
     fun toPriceQuote(): PriceQuote? {

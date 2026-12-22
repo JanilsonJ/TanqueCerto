@@ -166,9 +166,9 @@ class PositionReadingTest {
     }
 
     @Test
-    fun gridOfCardsWithDiscardedFuelAmongThem() {
+    fun gridOfCardsWithDieselAmongThem() {
         assertEquals(
-            threeFuels,
+            threeFuels + (Fuel.DIESEL_S10 to listOf(quote(6490))),
             read(
                 at("Etanol", 10, 100), at("Diesel S10", 200, 100), at("4,09", 10, 126), at("6,49", 200, 126),
                 at("Gasolina", 10, 190), at("Aditivada", 200, 190), at("5,99", 10, 216), at("6,19", 200, 216)

@@ -20,7 +20,7 @@ data class ScreenReading(val quotes: Map<Fuel, List<PriceQuote>>)   // vazio = n
 data class FuelPrices(val byFuel: Map<Fuel, PricePerLiter>)         // um preço por combustível, já escolhido
 ```
 
-O leitor de tela ainda descarta diesel e GNV. Os preços de diesel só entram digitados, até o leitor passar a aceitá-los.
+O leitor de tela descarta o GNV.
 
 O preço em milésimos inteiros permite comparar e deduplicar sem erro de ponto flutuante. A divisão pelo consumo usa `Double`.
 
@@ -130,7 +130,9 @@ O Inmetro mede o consumo com gasolina de 22% de etanol (declarado na tabela de 2
 
    | Contém | Combustível |
    | --- | --- |
-   | gnv, gas natural, diesel, s10, s500, biodiesel, arla, querosene | Não suportado: fecha o atual e descarta os preços seguintes |
+   | gnv, gas natural, biodiesel, arla, querosene | Não suportado: fecha o atual e descarta os preços seguintes |
+   | s10 | Diesel S10 |
+   | diesel, s500 | Diesel (o comum) |
    | etanol, alcool | Etanol |
    | aditiv, adit, adi, adt, premium e nomes comerciais | Aditivada |
    | gasolina, comum, regular | Comum |
@@ -151,6 +153,15 @@ O Inmetro mede o consumo com gasolina de 22% de etanol (declarado na tabela de 2
 13. **Nome depois do preço.** Preço logo antes do primeiro rótulo e nenhum depois do último, ou só o de outro texto: a ordem daria a cada um o preço do seguinte, e não lê nada.
 
 Lista de postos com preços soltos, sem rótulo de combustível, não gera nada. Melhor dizer "Não há preços aqui" do que adivinhar.
+
+### Diesel
+
+A tela é lida duas vezes. Na primeira, o diesel é só mais um produto a descartar, como o GNV, e dela saem etanol e gasolinas: nada que um posto escreva sobre diesel muda o que vê quem tem carro flex ou a gasolina. A segunda conhece todos os combustíveis e só responde pelo diesel. Preços de diesel incompatíveis descartam só o diesel; se a primeira leitura rejeita a tela, nada é lido.
+
+- **"Diesel" sem o tipo** é o comum, haja ou não um S10 na tela.
+- **"S10" ou "S500" sem a palavra diesel** só vale com outro combustível na tela, porque S10 também é uma picape. Serve o nome de um combustível, ou outra variação ("S500", "Aditivada"). "Comum" não serve: pode ser o resto de "S10 comum".
+- **Aditivado:** o app não tem um diesel aditivado. Com o comum do mesmo tipo na tela, só o comum é lido. Os dois como opções fariam a pessoa escolher entre dois preços sem ver que um é de outro produto, e o cartão chamaria o aditivado de "Diesel S10". Sem o comum, vale o preço do aditivado, que é o que o posto mostrou. O custo é perder, em uma lista de postos, o que só tem o aditivado.
+- **Ordem:** "Diesel S500", "Diesel S10" e dois preços depois são um cabeçalho, e não o normal e o promocional do S10.
 
 ### Leitura pela posição
 
@@ -181,7 +192,8 @@ Cada preço procura o nome na própria linha, à esquerda ou à direita, e só e
 
 - Combustíveis nas linhas e **postos** nas colunas: os dois primeiros preços passam por normal e promocional.
 - Tela com barra fixa por cima da lista cai na leitura pela ordem.
-- Combustível **sem preço** logo antes de outro produto com o preço em cima do nome ("Etanol", "6,50", "Café"): sem outra linha que mostre a direção, o 6,50 é lido como do etanol, porque um nome seguido do preço e de um texto qualquer é a disposição mais comum.
+- Um só combustível na tela, **sem preço**, logo acima de outro produto com o preço em cima do nome ("Etanol", "6,50", "Café"): o 6,50 é lido como do etanol. É a mesma disposição de "Gasolina", "5,99" e o endereço do posto, bem mais comum. Com outro combustível sem preço na tela, o valor é descartado.
+- Coluna com o nome **embaixo** do preço, sem o preço do primeiro combustível e com todos os espaços iguais: cada nome fica com o preço de baixo. Ela é idêntica a uma lista com o nome em cima.
 - Um texto desconhecido entre o nome e o preço, na linha ou à mesma distância dos dois, impede a leitura.
 
 ### Textos reais para os testes
@@ -197,7 +209,7 @@ listOf("ETANOL HIDRATADO COMUM", "3.97", "3.67", "GASOLINA C COMUM", "6.57", "5.
 listOf("1.7 km")
 ```
 
-Esperado no posto 1: etanol 4,44 com promocional 3,67; aditivada 6,84 com promocional 5,77; sem comum; diesel fora. O leitor atual acerta os promocionais desses dois casos só porque fica com o último preço.
+Esperado no posto 1: etanol 4,44 com promocional 3,67; aditivada 6,84 com promocional 5,77; diesel S10 6,24 com promocional 6,12; sem comum. O leitor atual acerta os promocionais desses dois casos só porque fica com o último preço.
 
 ## Veículo
 

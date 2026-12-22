@@ -46,7 +46,7 @@ private class Reading(private val placed: List<Placed>, private val prices: List
         doubtRowsNextToUnpricedLabels()
         closeRows()
         val byColumn = unowned
-        owners += NameMatcher(textHeight).match(columnNames(byColumn), siblings())
+        owners += NameMatcher(textHeight).match(columnNames(byColumn), labels.filter { !hasRowPrice(it) }, siblings())
         markPricesOfOtherTexts()
         return PositionReading(
             quotes = labels.flatMap { quotesOf(it, byColumn.toSet()) },
@@ -224,7 +224,9 @@ private class Reading(private val placed: List<Placed>, private val prices: List
 
     /** O litro do etanol custa menos que o da gasolina; o contrário é coluna trocada ou outro valor. */
     private fun ethanolIsCheapest(line: List<Placed>, headers: List<Placed>): Boolean {
-        val byType = line.indices.groupBy({ headers[it].token.fuel?.type }, { line[it].token.prices.min() })
+        val byType = line.indices.groupBy(
+            { (headers[it].token.label as? FuelLabel.Known)?.fuel?.type }, { line[it].token.prices.min() }
+        )
         val ethanol = byType[FuelType.ETHANOL]?.max() ?: return true
         val gasoline = byType[FuelType.GASOLINE]?.min() ?: return true
         return ethanol < gasoline
@@ -240,7 +242,9 @@ private class Reading(private val placed: List<Placed>, private val prices: List
         for (price in unowned) {
             val above = Side.ABOVE.nearest(price.box, names).firstOrNull()
             val isUnderText = above != null && Side.ABOVE.gap(price.box, above.box) <= textHeight
-            if (textOnTheLeft(price) != null || isUnderText) owners[price] = PriceOwner.OtherText
+            // Nenhum rótulo está alinhado com o preço, e um texto qualquer está: o valor é dele.
+            val isBesideText = Side.RIGHT.nearest(price.box, names).any { it.token.kind == TokenKind.OTHER }
+            if (textOnTheLeft(price) != null || isUnderText || isBesideText) owners[price] = PriceOwner.OtherText
         }
     }
 

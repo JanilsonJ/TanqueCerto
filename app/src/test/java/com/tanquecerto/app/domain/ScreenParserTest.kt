@@ -12,8 +12,8 @@ class ScreenParserTest {
     fun qualifierAfterDieselDoesNotBecomeGasoline() {
         val quotes = parse("Gasolina", "5,99", "Diesel S10", "Aditivado", "5,49", "Diesel S10", "Comum", "6,12")
 
-        assertEquals(setOf(Fuel.REGULAR), quotes.keys)
-        assertEquals(listOf(quote(5990)), quotes[Fuel.REGULAR])
+        // O S10 aditivado não é outra oferta do comum.
+        assertEquals(mapOf(Fuel.REGULAR to listOf(quote(5990)), Fuel.DIESEL_S10 to listOf(quote(6120))), quotes)
     }
 
     @Test
@@ -173,7 +173,8 @@ class ScreenParserTest {
         assertEquals(
             mapOf(
                 Fuel.ETHANOL to listOf(quote(4440, 3670)),
-                Fuel.PREMIUM to listOf(quote(6840, 5770))
+                Fuel.PREMIUM to listOf(quote(6840, 5770)),
+                Fuel.DIESEL_S10 to listOf(quote(6240, 6120))
             ),
             parse(
                 "ETANOL COMUM", "4.44", "3.67", "OLEO DIESEL S-10", "6.24", "6.12",
@@ -216,7 +217,7 @@ class ScreenParserTest {
 
     @Test
     fun unsupportedFuelsDiscardTheFollowingPrices() {
-        for (label in listOf("Diesel S10", "Diesel aditivado", "Biodiesel", "Arla 32", "Querosene")) {
+        for (label in listOf("GNV", "Gás natural", "Biodiesel", "Arla 32", "Querosene")) {
             assertNothingRead("Gasolina", label, "6,24")
         }
     }

@@ -1,6 +1,7 @@
 package com.tanquecerto.app.domain.reading
 
 import com.tanquecerto.app.domain.Fuel
+import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.PricePerLiter
 
 internal enum class TokenKind {
@@ -43,10 +44,19 @@ internal class Token(
     val prices: List<PricePerLiter>,
     val hasNumber: Boolean,
     /** Traz um valor acima de qualquer preço por litro. */
-    val exceedsPriceRange: Boolean
+    val exceedsPriceRange: Boolean,
+    /** Os combustíveis que interessam a esta leitura. Os rótulos dos outros valem como os do GNV. */
+    private val read: Collection<FuelType> = FuelType.entries
 ) {
-    /** Só nos rótulos de combustível que entram na comparação. */
-    val fuel: Fuel? get() = if (kind == TokenKind.LABEL) (label as? FuelLabel.Known)?.fuel else null
+    /** Só nos rótulos de combustível que esta leitura aceita. */
+    val fuel: Fuel?
+        get() = if (kind == TokenKind.LABEL) (label as? FuelLabel.Known)?.fuel?.takeIf { it.type in read } else null
+
+    val isAdditive: Boolean get() = (label as? FuelLabel.Known)?.isAdditive == true
+
+    /** O mesmo texto, em uma leitura que só aceita [types]. */
+    fun reading(types: Collection<FuelType>) =
+        Token(index, text, box, kind, label, prices, hasNumber, exceedsPriceRange, types)
 
     /** Um valor sozinho no texto, seja ou não de preço por litro. */
     val isAmount: Boolean get() = kind == TokenKind.PRICE || kind == TokenKind.AMOUNT

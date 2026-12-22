@@ -29,6 +29,7 @@
   ],
   "esperado": {
     "ETHANOL": [{ "normal": "3,79" }],
-    "REGULAR": [{ "normal": "5,59" }]
+    "REGULAR": [{ "normal": "5,59" }],
+    "DIESEL_S10": [{ "normal": "6,29" }]
   }
 }

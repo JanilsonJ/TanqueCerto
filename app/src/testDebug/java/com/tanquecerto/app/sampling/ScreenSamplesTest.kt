@@ -1,7 +1,9 @@
 package com.tanquecerto.app.sampling
 
+import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.PriceQuote
 import com.tanquecerto.app.domain.ScreenParser
+import com.tanquecerto.app.domain.reading.ScreenText
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -31,6 +33,18 @@ class ScreenSamplesTest(private val name: String) {
         }
     }
 
+    /** Para quem não usa diesel, ele é um produto qualquer da tela, como o GNV. */
+    @Test
+    fun dieselDoesNotChangeTheOtherFuels() {
+        val withoutDiesel = sample.texts.map { it.copy(text = it.text.replace(dieselName, "GNV")) }
+        for (texts in listOf<(List<ScreenText>) -> List<ScreenText>>({ it }, { all -> all.map { it.copy(box = null) } })) {
+            assertEquals(
+                ScreenParser.parse(texts(withoutDiesel)).quotes,
+                ScreenParser.parse(texts(sample.texts)).quotes.filterKeys { it.type != FuelType.DIESEL }
+            )
+        }
+    }
+
     private fun prices(quotes: List<PriceQuote>) = quotes.flatMap { listOfNotNull(it.regularPrice, it.promoPrice) }
 
     /** A última barreira antes do repositório: o que o anonimizador tiraria não pode estar no arquivo. */
@@ -45,6 +59,7 @@ class ScreenSamplesTest(private val name: String) {
     }
 
     companion object {
+        private val dieselName = Regex("(oleo )?(diesel|d\\.) s-?\\d+", RegexOption.IGNORE_CASE)
         private const val DIRECTORY = "src/test/resources/screens"
 
         @JvmStatic

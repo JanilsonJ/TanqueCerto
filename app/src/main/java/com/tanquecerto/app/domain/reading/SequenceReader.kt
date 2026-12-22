@@ -1,5 +1,6 @@
 package com.tanquecerto.app.domain.reading
 
+import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.Fuel
 
 /**
@@ -34,11 +35,13 @@ private class SequenceReading(private val tokens: List<Token>) {
 
     /**
      * Rótulos seguidos sem preço entre eles. De tipos diferentes, indicam cabeçalho de tabela ou
-     * filtros: não dá para saber de quem são os preços que vierem em seguida.
+     * filtros: não dá para saber de quem são os preços que vierem em seguida. Os dois diesel também;
+     * já "Gasolina" e "Aditivada" seguidas costumam ser um nome só.
      */
     private val unpricedLabels = mutableSetOf<Fuel>()
 
-    private val isHeader: Boolean get() = unpricedLabels.map { it.type }.distinct().size > 1
+    private val isHeader: Boolean
+        get() = unpricedLabels.map { it.type }.distinct().size > 1 || unpricedLabels.containsAll(EngineType.DIESEL.fuels)
 
     fun run(): List<ReadQuote> {
         tokens.forEachIndexed { index, token ->
@@ -54,9 +57,16 @@ private class SequenceReading(private val tokens: List<Token>) {
      */
     private fun isQualifier(token: Token): Boolean {
         val name = unfinishedName?.let { FuelNames.qualified(it, token.text) }
-        unfinishedName = name?.takeIf { FuelNames.labelOf(it) != token.label }
+        val label = name?.let(FuelNames::labelOf)
+        unfinishedName = name?.takeIf { !meansTheSame(label, token.label) }
+        // "Diesel" e "S10" seguidos são um nome só, e não os dois diesel de um cabeçalho.
+        if (name != null && token.fuel == Fuel.DIESEL_S10) unpricedLabels -= Fuel.DIESEL
+        if (label is FuelLabel.Known && label.isAdditive) open = open?.additive()
         return unfinishedName != null
     }
+
+    private fun meansTheSame(one: FuelLabel?, other: FuelLabel?): Boolean =
+        if (one is FuelLabel.Known && other is FuelLabel.Known) one.fuel == other.fuel else one == other
 
     private fun take(token: Token, previous: Token?, next: Token?) {
         when (token.kind) {

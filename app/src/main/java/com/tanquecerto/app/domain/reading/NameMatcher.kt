@@ -45,8 +45,13 @@ internal class NameMatcher(
         AFTER(PriceNames::after, PriceNames::before)
     }
 
-    /** Um preço longe de rótulos e de nomes na direção provada fica sem resposta. [siblings] são rótulos que valem ou caem juntos. */
-    fun match(prices: List<PriceNames>, siblings: List<Pair<Placed, Placed>> = emptyList()): Map<Placed, PriceOwner> {
+    /**
+     * Um preço longe de rótulos e de nomes na direção provada fica sem resposta. [labels] são todos os
+     * rótulos que esperam preço; [siblings], os que valem ou caem juntos.
+     */
+    fun match(
+        prices: List<PriceNames>, labels: List<Placed> = emptyList(), siblings: List<Pair<Placed, Placed>> = emptyList()
+    ): Map<Placed, PriceOwner> {
         val groups = DisjointGroups<Placed>()
         for (item in prices) {
             groups.add(item.price)
@@ -68,10 +73,26 @@ internal class NameMatcher(
                 owners[item.price] = if (direction != null && direction == proven) owner(item, direction) else unsure(item)
             }
         }
+        if (proven != null && isLoneClue(owners, labels)) {
+            for (item in prices.filter { owners[it.price] is PriceOwner.Label && isAsCloseToOtherText(it, proven) }) {
+                owners[item.price] = unsure(item)
+            }
+        }
         for (item in others.flatMap { it.value }) {
             if (proven?.of(item)?.name != null) owners[item.price] = PriceOwner.OtherText
         }
         return owners
+    }
+
+    /** Só um rótulo ganhou preço e outro ficou sem: nada mais na tela confirma a direção. */
+    private fun isLoneClue(owners: Map<Placed, PriceOwner>, labels: List<Placed>): Boolean =
+        labels.size > 1 && owners.values.filterIsInstance<PriceOwner.Label>().distinct().size == 1
+
+    /** Em "Etanol", "6,50" e "Café", o valor tanto pode ser do nome de cima quanto do de baixo. */
+    private fun isAsCloseToOtherText(item: PriceNames, direction: Direction): Boolean {
+        val chosen = direction.of(item) ?: return false
+        val opposite = direction.opposite(item) ?: return false
+        return opposite.name?.token?.kind == TokenKind.OTHER && opposite.gap <= chosen.gap
     }
 
     private fun directionOf(prices: List<PriceNames>, labels: List<Placed>): Direction? {

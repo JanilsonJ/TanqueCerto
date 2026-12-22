@@ -15,6 +15,7 @@
   ],
   "esperado": {
     "ETHANOL": [{ "normal": "4,44", "promocional": "3,67" }],
-    "PREMIUM": [{ "normal": "6,84", "promocional": "5,77" }]
+    "PREMIUM": [{ "normal": "6,84", "promocional": "5,77" }],
+    "DIESEL_S10": [{ "normal": "6,24", "promocional": "6,12" }]
   }
 }

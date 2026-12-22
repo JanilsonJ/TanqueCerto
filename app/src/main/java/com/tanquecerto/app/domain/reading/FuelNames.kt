@@ -4,23 +4,26 @@ import com.tanquecerto.app.domain.Fuel
 
 /** O que um texto com nome de combustível quer dizer. */
 internal sealed interface FuelLabel {
-    data class Known(val fuel: Fuel) : FuelLabel
+    /** [isAdditive] só no diesel: nas gasolinas a aditivada é outro [Fuel], e no etanol não há distinção. */
+    data class Known(val fuel: Fuel, val isAdditive: Boolean = false) : FuelLabel
 
-    /** Combustível reconhecido e fora da comparação: os preços dele são dele, e são descartados. */
+    /** Combustível reconhecido que o app não lê: os preços dele são dele, e são descartados. */
     data object Unsupported : FuelLabel
 
     /** Mais de um combustível, ou um produto com nome parecido: não dá nome a preço nenhum. */
     data object Unclear : FuelLabel
 }
 
-/** Variação de um combustível. [fuel] nulo é descartado. */
-private class FuelGrade(val names: Regex, val fuel: Fuel?)
+/** Variação de um combustível. */
+private class FuelGrade(val names: Regex, val fuel: Fuel)
 
 private class FuelFamily(
     val names: Regex,
     /** Sem variação no texto. Nulo é descartado. */
     val fuel: Fuel?,
     val grades: List<FuelGrade> = emptyList(),
+    /** Nomes da versão aditivada, quando ela não é um combustível à parte. */
+    val additive: Regex? = null,
     /** Textos que, colados no nome, só o qualificam. */
     val qualifiers: Set<String> = emptySet(),
     /** Palavras que podem estar no mesmo texto do nome sem mudar o que ele diz. */
@@ -30,8 +33,7 @@ private class FuelFamily(
 )
 
 /**
- * Nomes de combustível usados pelos apps. Os textos chegam normalizados por [normalized]. Para ler
- * mais um combustível, basta trocar o `null` dele nesta tabela.
+ * Nomes de combustível usados pelos apps. Os textos chegam normalizados por [normalized].
  */
 internal object FuelNames {
     /** Produtos e programas que usam nome de combustível sem ser um. */
@@ -69,14 +71,18 @@ internal object FuelNames {
 
     private val diesel = FuelFamily(
         names = Regex("\\bdiesel\\b|\\bs[- ]?(10|500)\\b"),
-        fuel = null,
+        fuel = Fuel.DIESEL,
         grades = listOf(
-            FuelGrade(Regex("\\bs[- ]?10\\b"), fuel = null),
-            FuelGrade(Regex("\\bs[- ]?500\\b"), fuel = null)
+            FuelGrade(Regex("\\bs[- ]?10\\b"), Fuel.DIESEL_S10),
+            FuelGrade(Regex("\\bs[- ]?500\\b"), Fuel.DIESEL)
         ),
+        additive = Regex("\\b(adi|adt|adit(iv(ad[ao])?)?|premium|grid|podium|v-?power|evolux|ipimax)\\b"),
         qualifiers = setOf("comum", "regular", "aditivado", "s10", "s500", "s-10", "s-500"),
         words = setOf("diesel", "oleo", "d", "b", "s", "s10", "s500", "10", "500", "comum", "aditivado")
     )
+
+    private val bareDieselGrade = Regex("\\bs[- ]?(10|500)\\b")
+    private val dieselWord = Regex("\\bdiesel\\b")
 
     private val others = FuelFamily(
         names = Regex("\\bgnv\\b|gas natural|biodiesel|\\barla\\b|querosene"),
@@ -101,9 +107,20 @@ internal object FuelNames {
         return when {
             family == null && grades.isEmpty() -> null
             grades.size > 1 -> FuelLabel.Unclear
-            else -> labelFor(if (grades.isEmpty()) family?.fuel else grades.single().fuel)
+            else -> labelFor(
+                fuel = if (grades.isEmpty()) family?.fuel else grades.single().fuel,
+                isAdditive = family?.additive?.containsMatchIn(text) == true
+            )
         }
     }
+
+    /** O texto traz o nome de um combustível, e não só uma variação ("Comum", "S10"). */
+    fun namesFuel(text: String): Boolean =
+        families.any { it.names.containsMatchIn(text) } && !isBareDieselGrade(text)
+
+    /** "S10" sem a palavra diesel, que também é o nome de uma picape e de um celular. */
+    fun isBareDieselGrade(text: String): Boolean =
+        bareDieselGrade.containsMatchIn(text) && !dieselWord.containsMatchIn(text)
 
     /** O nome completo quando [next] só qualifica [name] ("Etanol" + "Comum"); `null` quando não. */
     fun qualified(name: String, next: String): String? {
@@ -119,5 +136,6 @@ internal object FuelNames {
     fun shortNameOf(words: List<String>): FuelLabel? =
         families.firstOrNull { it.shortName != null && words == listOf(it.shortName) }?.let { labelFor(it.fuel) }
 
-    private fun labelFor(fuel: Fuel?): FuelLabel = fuel?.let(FuelLabel::Known) ?: FuelLabel.Unsupported
+    private fun labelFor(fuel: Fuel?, isAdditive: Boolean = false): FuelLabel =
+        fuel?.let { FuelLabel.Known(it, isAdditive) } ?: FuelLabel.Unsupported
 }
