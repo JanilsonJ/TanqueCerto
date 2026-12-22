@@ -210,6 +210,46 @@
                         android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
                         android:textColor="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/tripShare"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/card_padding"
+                    android:orientation="vertical">
+
+                    <com.tanquecerto.app.ui.common.FieldView
+                        android:id="@+id/tripPeople"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:imeOptions="actionDone"
+                        android:inputType="number"
+                        android:maxLength="2"
+                        app:fieldLabel="@string/trip_people" />
+
+                    <com.tanquecerto.app.ui.common.ListCardView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/block_spacing">
+
+                        <com.tanquecerto.app.ui.common.ListRowView
+                            android:id="@+id/tripDriverPays"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:rowTitle="@string/trip_driver_pays"
+                            app:rowTrailing="toggle" />
+                    </com.tanquecerto.app.ui.common.ListCardView>
+
+                    <TextView
+                        android:id="@+id/tripSplit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/block_spacing"
+                        android:accessibilityLiveRegion="polite"
+                        android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+                        android:textColor="?attr/colorOnSurface"
+                        tools:text="3 pessoas pagam R$ 49,40." />
+                </LinearLayout>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
     </com.tanquecerto.app.ui.main.ContentColumn>

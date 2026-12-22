@@ -16,6 +16,7 @@ import com.tanquecerto.app.data.VehicleStore
 import com.tanquecerto.app.databinding.ActivityTripBinding
 import com.tanquecerto.app.databinding.TripLineBinding
 import com.tanquecerto.app.domain.Comparison
+import com.tanquecerto.app.domain.CostSplit
 import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelComparator
 import com.tanquecerto.app.domain.NumberInput
@@ -75,6 +76,7 @@ class TripActivity : AppCompatActivity() {
         if (savedInstanceState == null) binding.tripPrice.text = prices[fuel].orEmpty()
         fields().forEach { field -> field.editText.doAfterTextChanged { render() } }
         binding.tripRoundTrip.onCheckedChange = { render() }
+        binding.tripDriverPays.onCheckedChange = { render() }
         render()
     }
 
@@ -95,11 +97,13 @@ class TripActivity : AppCompatActivity() {
         outState.putString(KEY_FUEL, fuel.name)
         outState.putBoolean(KEY_ROAD, road)
         outState.putBoolean(KEY_ROUND_TRIP, binding.tripRoundTrip.isChecked)
+        outState.putBoolean(KEY_DRIVER_PAYS, binding.tripDriverPays.isChecked)
         Fuel.entries.forEach { outState.putString(KEY_PRICE + it.name, prices[it]) }
         super.onSaveInstanceState(outState)
     }
 
     private fun restore(state: Bundle?) {
+        binding.tripDriverPays.isChecked = state?.getBoolean(KEY_DRIVER_PAYS) ?: true
         if (state == null) {
             reading?.prices?.byFuel?.forEach { (fuel, price) -> prices[fuel] = Formatters.priceValue(price) }
             fuel = bestFuel()
@@ -170,7 +174,8 @@ class TripActivity : AppCompatActivity() {
         binding.tripPrice,
         binding.tripConsumption,
         binding.tripToll,
-        binding.tripParking
+        binding.tripParking,
+        binding.tripPeople
     )
 
     private fun render() {
@@ -186,7 +191,9 @@ class TripActivity : AppCompatActivity() {
                 road = road,
                 typedConsumption = binding.tripConsumption.text,
                 toll = binding.tripToll.text,
-                parking = binding.tripParking.text
+                parking = binding.tripParking.text,
+                people = binding.tripPeople.text,
+                driverPays = binding.tripDriverPays.isChecked
             )
         )
         binding.tripCar.title = car.name
@@ -194,6 +201,7 @@ class TripActivity : AppCompatActivity() {
         renderConsumption(state.carKmPerLiter)
         renderErrors(state.invalid)
         renderResult(state.cost)
+        renderSplit(state.split)
     }
 
     private fun renderConsumption(carKmPerLiter: Double?) {
@@ -228,11 +236,13 @@ class TripActivity : AppCompatActivity() {
         show(binding.tripConsumption, TripField.CONSUMPTION) { consumptionRangeError() }
         show(binding.tripToll, TripField.TOLL) { getString(R.string.trip_fee_error) }
         show(binding.tripParking, TripField.PARKING) { getString(R.string.trip_fee_error) }
+        show(binding.tripPeople, TripField.PEOPLE) { peopleRangeError() }
     }
 
     private fun renderResult(cost: TripCost?) {
         binding.tripIncomplete.isVisible = cost == null
         binding.tripResult.isVisible = cost != null
+        binding.tripShare.isVisible = cost != null
         if (cost == null) return
         binding.tripTotal.text = Formatters.cents(cost.totalCents)
         val lines = binding.tripLines
@@ -262,6 +272,29 @@ class TripActivity : AppCompatActivity() {
         getString(R.string.trip_tank_default).takeIf { !cost.tankInformed }
     ).joinToString(" ")
 
+    private fun renderSplit(split: CostSplit?) {
+        binding.tripSplit.isVisible = split != null
+        if (split != null) binding.tripSplit.text = splitText(split)
+    }
+
+    private fun splitText(split: CostSplit): String {
+        fun group(payers: Int, cents: Long) =
+            resources.getQuantityString(R.plurals.trip_payers, payers, payers, Formatters.cents(cents))
+        val shares = if (split.higherPayers == 0) {
+            group(split.payers, split.baseCents)
+        } else {
+            getString(
+                R.string.trip_split_uneven,
+                group(split.higherPayers, split.higherCents),
+                group(split.basePayers, split.baseCents)
+            )
+        }
+        return listOfNotNull(
+            getString(R.string.trip_split_sentence, shares),
+            getString(R.string.trip_driver_free).takeIf { !binding.tripDriverPays.isChecked }
+        ).joinToString(" ")
+    }
+
     private fun addLine(parent: LinearLayout, label: String, value: String) {
         val line = TripLineBinding.inflate(layoutInflater, parent, true)
         line.lineLabel.text = label
@@ -274,6 +307,12 @@ class TripActivity : AppCompatActivity() {
         Formatters.price(NumberInput.PRICE_RANGE.endInclusive)
     )
 
+    private fun peopleRangeError(): String = getString(
+        R.string.trip_people_error,
+        NumberInput.PEOPLE_RANGE.first,
+        NumberInput.PEOPLE_RANGE.last
+    )
+
     private fun consumptionRangeError(): String = getString(
         R.string.vehicle_error_consumption,
         NumberInput.CONSUMPTION_RANGE.start.toInt(),
@@ -284,6 +323,7 @@ class TripActivity : AppCompatActivity() {
         private const val KEY_FUEL = "fuel"
         private const val KEY_ROAD = "road"
         private const val KEY_ROUND_TRIP = "round_trip"
+        private const val KEY_DRIVER_PAYS = "driver_pays"
         private const val KEY_PRICE = "price_"
 
         fun intent(context: Context) = Intent(context, TripActivity::class.java)

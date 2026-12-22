@@ -29,4 +29,14 @@
     </plurals>
     <string name="trip_refuels_assumption">A conta supõe saída de tanque cheio.</string>
     <string name="trip_tank_default">O tanque do carro não foi informado.</string>
+    <string name="trip_people">Pessoas no carro, para dividir (opcional)</string>
+    <string name="trip_people_error">Informe de %1$d a %2$d pessoas, ou deixe em branco.</string>
+    <string name="trip_driver_pays">O motorista também paga</string>
+    <plurals name="trip_payers">
+        <item quantity="one">%1$d pessoa paga %2$s</item>
+        <item quantity="other">%1$d pessoas pagam %2$s</item>
+    </plurals>
+    <string name="trip_split_uneven">%1$s e %2$s</string>
+    <string name="trip_split_sentence">%1$s.</string>
+    <string name="trip_driver_free">O motorista não paga.</string>
 </resources>

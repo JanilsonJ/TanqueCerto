@@ -18,6 +18,7 @@ object NumberInput {
     val TANK_RANGE: IntRange = 5..250
     val AMOUNT_RANGE: ClosedRange<Double> = 1.0..10_000.0
     val DISTANCE_RANGE: ClosedRange<Double> = 1.0..20_000.0
+    val PEOPLE_RANGE: IntRange = 2..20
     private val distanceFormat = Regex("\\d+([.,]\\d?)?")
     private val amountFormat = Regex("\\d+([.,]\\d{0,2})?")
 
@@ -49,6 +50,10 @@ object NumberInput {
         if (reais.toDouble() > AMOUNT_RANGE.endInclusive) return null
         return reais.movePointRight(2).longValueExact()
     }
+
+    /** Pessoas no carro, contando o motorista. */
+    fun parsePeople(text: String): Int? =
+        text.trim().takeIf(wholeFormat::matches)?.toIntOrNull()?.takeIf { it in PEOPLE_RANGE }
 
     fun parseTank(text: String): TankInput {
         val trimmed = text.trim()

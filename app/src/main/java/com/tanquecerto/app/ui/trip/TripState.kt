@@ -1,5 +1,6 @@
 package com.tanquecerto.app.ui.trip
 
+import com.tanquecerto.app.domain.CostSplit
 import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.NumberInput
 import com.tanquecerto.app.domain.TripCalculator
@@ -19,10 +20,13 @@ data class TripInput(
     /** Só vale quando o carro não tem o consumo pedido. */
     val typedConsumption: String,
     val toll: String,
-    val parking: String
+    val parking: String,
+    /** Vazio não divide. */
+    val people: String = "",
+    val driverPays: Boolean = true
 )
 
-enum class TripField { DISTANCE, PRICE, CONSUMPTION, TOLL, PARKING }
+enum class TripField { DISTANCE, PRICE, CONSUMPTION, TOLL, PARKING, PEOPLE }
 
 data class TripState(
     /** Consumo que o carro já tem; nulo pede o valor à pessoa. */
@@ -30,7 +34,8 @@ data class TripState(
     /** Campos preenchidos com valor que não serve. Vazio não é erro. */
     val invalid: Set<TripField>,
     /** Nulo enquanto faltar distância, preço ou consumo, ou houver campo inválido. */
-    val cost: TripCost?
+    val cost: TripCost?,
+    val split: CostSplit? = null
 )
 
 fun tripState(input: TripInput): TripState {
@@ -46,6 +51,7 @@ fun tripState(input: TripInput): TripState {
     val typed = NumberInput.parseConsumption(input.typedConsumption)
     val toll = NumberInput.parseFeeCents(input.toll)
     val parking = NumberInput.parseFeeCents(input.parking)
+    val people = NumberInput.parsePeople(input.people)
 
     val invalid = buildSet {
         if (input.distance.isNotBlank() && distance == null) add(TripField.DISTANCE)
@@ -55,6 +61,7 @@ fun tripState(input: TripInput): TripState {
         }
         if (toll == null) add(TripField.TOLL)
         if (parking == null) add(TripField.PARKING)
+        if (input.people.isNotBlank() && people == null) add(TripField.PEOPLE)
     }
 
     val kmPerLiter = carKmPerLiter ?: typed
@@ -65,5 +72,10 @@ fun tripState(input: TripInput): TripState {
             TripPlan(distance, input.roundTrip, price, kmPerLiter, input.car.tankLiters, toll, parking)
         )
     }
-    return TripState(carKmPerLiter, invalid, cost)
+    val split = if (cost != null && people != null) {
+        CostSplit.of(cost.totalCents, people, input.driverPays)
+    } else {
+        null
+    }
+    return TripState(carKmPerLiter, invalid, cost, split)
 }

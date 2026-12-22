@@ -65,4 +65,18 @@ class TripStateTest {
         assertEquals(setOf(TripField.DISTANCE, TripField.TOLL), bad.invalid)
         assertNull(bad.cost)
     }
+
+    @Test
+    fun splitsOnlyWhenPeopleAreGiven() {
+        assertNull(tripState(input()).split)
+
+        val divided = tripState(input().copy(people = "4", driverPays = false)).split!!
+        assertEquals(3, divided.payers)
+        assertEquals(1_666L, divided.baseCents)
+        assertEquals(2, divided.higherPayers)
+
+        val alone = tripState(input().copy(people = "1"))
+        assertEquals(setOf(TripField.PEOPLE), alone.invalid)
+        assertNull(alone.split)
+    }
 }
