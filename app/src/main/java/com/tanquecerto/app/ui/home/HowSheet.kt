@@ -19,8 +19,7 @@ import com.tanquecerto.app.domain.FuelRules
 import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.ui.common.AppSheetFragment
 import com.tanquecerto.app.ui.common.Formatters
-import com.tanquecerto.app.ui.settings.MonitoredApps
-import java.time.ZoneId
+import com.tanquecerto.app.ui.common.fullName
 import kotlin.math.roundToInt
 
 /** "Como calculei": os preços, o consumo e a conta do resultado que está no Início. */
@@ -71,15 +70,10 @@ class HowSheet : AppSheetFragment() {
         val context = requireContext()
         val prices = Fuel.entries.mapNotNull { fuel ->
             reading.prices[fuel]?.let {
-                getString(R.string.how_price_line, getString(name(fuel)), Formatters.price(it))
+                getString(R.string.how_price_line, getString(fuel.fullName), Formatters.price(it))
             }
         }
-        val origin = ReadingOrigin(
-            source = reading.source,
-            moment = readingMoment(reading.readAtMillis, System.currentTimeMillis(), ZoneId.systemDefault()),
-            appName = reading.appPackage?.let { MonitoredApps.label(context, it) }
-        )
-        return (prices + context.originText(origin)).joinToString("\n")
+        return (prices + context.originText(reading)).joinToString("\n")
     }
 
     private fun consumptionText(explanation: Explanation.ByCar): String = explanation.consumption.joinToString("\n") {
@@ -111,7 +105,7 @@ class HowSheet : AppSheetFragment() {
             }
             getString(
                 R.string.how_math_line,
-                getString(name(cost.fuel)),
+                getString(cost.fuel.fullName),
                 Formatters.price(cost.price),
                 Formatters.consumption(kmPerLiter),
                 text
@@ -129,12 +123,6 @@ class HowSheet : AppSheetFragment() {
     )
 
     private fun percent(share: Double): String = "${(share * HUNDRED).roundToInt()}%"
-
-    private fun name(fuel: Fuel): Int = when (fuel) {
-        Fuel.ETHANOL -> R.string.fuel_ethanol
-        Fuel.REGULAR -> R.string.fuel_regular
-        Fuel.PREMIUM -> R.string.fuel_premium
-    }
 
     companion object {
         private const val TAG = "how"

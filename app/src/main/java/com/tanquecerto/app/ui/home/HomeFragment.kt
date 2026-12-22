@@ -34,6 +34,7 @@ import com.tanquecerto.app.domain.UsageProfile
 import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.ui.common.CarSwitchUndo
 import com.tanquecerto.app.ui.common.Formatters
+import com.tanquecerto.app.ui.common.fullName
 import com.tanquecerto.app.ui.common.ListRowView
 import com.tanquecerto.app.ui.common.applySystemInsets
 import com.tanquecerto.app.ui.main.ScrollMemory
@@ -364,7 +365,7 @@ class HomeFragment : Fragment(), TabScreen {
 
     private fun renderWinner(views: FragmentHomeBinding, winner: Comparison.Winner, cost: String) {
         val label = getString(R.string.home_best_option)
-        val name = getString(fuelName(winner.ranking.first().fuel))
+        val name = getString(winner.ranking.first().fuel.fullName)
         val against = getString(
             when (winner.against) {
                 Fuel.REGULAR -> R.string.home_against_regular
@@ -423,7 +424,7 @@ class HomeFragment : Fragment(), TabScreen {
 
     private fun addCostRow(views: FragmentHomeBinding, cost: FuelCost, costText: String) {
         val row = addFuelRow(views, cost.fuel, cost.price)
-        val name = getString(fuelName(cost.fuel))
+        val name = getString(cost.fuel.fullName)
         val price = Formatters.price(cost.price)
         row.fuelCostPerKm.text = getString(R.string.home_cost_per_km, costText)
         // Zero só no mais barato de um empate: mostrar "+ R$ 0,00" o apontaria como vencedor.
@@ -443,14 +444,14 @@ class HomeFragment : Fragment(), TabScreen {
             val row = addFuelRow(views, fuel, price)
             row.fuelCost.isVisible = false
             row.root.contentDescription =
-                getString(R.string.home_row_spoken_price, getString(fuelName(fuel)), Formatters.price(price))
+                getString(R.string.home_row_spoken_price, getString(fuel.fullName), Formatters.price(price))
         }
     }
 
     private fun addFuelRow(views: FragmentHomeBinding, fuel: Fuel, price: PricePerLiter): ItemHomeFuelBinding {
         val row = ItemHomeFuelBinding.inflate(layoutInflater, views.fuelRows, false)
         row.fuelLetter.fuel = fuel
-        row.fuelName.setText(fuelName(fuel))
+        row.fuelName.setText(fuel.fullName)
         row.fuelPrice.text = getString(R.string.home_price_per_liter, Formatters.price(price))
         views.fuelRows.addView(row.root)
         return row
@@ -470,12 +471,6 @@ class HomeFragment : Fragment(), TabScreen {
             }
             WidgetCard.Hidden -> Unit
         }
-    }
-
-    private fun fuelName(fuel: Fuel): Int = when (fuel) {
-        Fuel.ETHANOL -> R.string.fuel_ethanol
-        Fuel.REGULAR -> R.string.fuel_regular
-        Fuel.PREMIUM -> R.string.fuel_premium
     }
 
     private fun missingConsumptionTitle(type: FuelType): Int = when (type) {

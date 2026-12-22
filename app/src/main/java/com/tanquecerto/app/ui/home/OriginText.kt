@@ -2,7 +2,10 @@ package com.tanquecerto.app.ui.home
 
 import android.content.Context
 import com.tanquecerto.app.R
+import com.tanquecerto.app.data.LastReading
 import com.tanquecerto.app.data.ReadingSource
+import com.tanquecerto.app.ui.settings.MonitoredApps
+import java.time.ZoneId
 
 /** "Preços lidos hoje às 8h42, no app X." */
 fun Context.originText(origin: ReadingOrigin): String {
@@ -18,3 +21,12 @@ fun Context.originText(origin: ReadingOrigin): String {
             ?: getString(R.string.home_origin_read, moment)
     }
 }
+
+/** A procedência de uma leitura guardada, vista de agora. */
+fun Context.originText(reading: LastReading): String = originText(
+    ReadingOrigin(
+        source = reading.source,
+        moment = readingMoment(reading.readAtMillis, System.currentTimeMillis(), ZoneId.systemDefault()),
+        appName = reading.appPackage?.let { MonitoredApps.label(this, it) }
+    )
+)

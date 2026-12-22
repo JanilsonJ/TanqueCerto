@@ -18,14 +18,6 @@ internal val Fuel.shortName: Int
         Fuel.PREMIUM -> R.string.widget_fuel_premium
     }
 
-@get:StringRes
-internal val Fuel.fullName: Int
-    get() = when (this) {
-        Fuel.ETHANOL -> R.string.fuel_ethanol
-        Fuel.REGULAR -> R.string.fuel_regular
-        Fuel.PREMIUM -> R.string.fuel_premium
-    }
-
 /** A letra menor do cartão, que ainda cresce com a fonte. */
 internal fun FuelLetterView.compact() {
     val size = resources.getDimensionPixelSize(R.dimen.widget_letter_size)

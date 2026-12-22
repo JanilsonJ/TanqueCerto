@@ -7,6 +7,7 @@ import android.widget.LinearLayout
 import com.tanquecerto.app.R
 import com.tanquecerto.app.databinding.WidgetPriceColumnBinding
 import com.tanquecerto.app.domain.Fuel
+import com.tanquecerto.app.ui.common.fullName
 import com.tanquecerto.app.ui.common.RequiredWidth
 
 /** Letra e nome curto em cima do campo, para os três preços da correção caberem lado a lado. */

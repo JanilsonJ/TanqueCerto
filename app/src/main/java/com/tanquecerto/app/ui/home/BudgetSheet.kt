@@ -12,15 +12,13 @@ import com.tanquecerto.app.data.LastReadingStore
 import com.tanquecerto.app.data.VehicleStore
 import com.tanquecerto.app.databinding.ItemHomeFuelBinding
 import com.tanquecerto.app.databinding.SheetHomeBudgetBinding
-import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelBudget
 import com.tanquecerto.app.domain.FuelRange
 import com.tanquecerto.app.domain.NumberInput
 import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.ui.common.AppSheetFragment
 import com.tanquecerto.app.ui.common.Formatters
-import com.tanquecerto.app.ui.settings.MonitoredApps
-import java.time.ZoneId
+import com.tanquecerto.app.ui.common.fullName
 
 /** "Quanto rodo?": o que um valor compra com os preços da última leitura. Nada é guardado. */
 class BudgetSheet : AppSheetFragment() {
@@ -50,7 +48,7 @@ class BudgetSheet : AppSheetFragment() {
             dismissAllowingStateLoss()
             return
         }
-        views.budgetNote.text = getString(R.string.budget_note, car.name, originText(reading))
+        views.budgetNote.text = getString(R.string.budget_note, car.name, requireContext().originText(reading))
         views.budgetAmount.editText.doAfterTextChanged { render(views, reading, car) }
         views.budgetAmount.onFocusLost = {
             if (NumberInput.parseAmount(views.budgetAmount.text) == null) showError(views)
@@ -81,13 +79,7 @@ class BudgetSheet : AppSheetFragment() {
 
     private fun addRow(views: SheetHomeBudgetBinding, range: FuelRange) {
         val row = ItemHomeFuelBinding.inflate(layoutInflater, views.budgetRows, false)
-        val name = getString(
-            when (range.fuel) {
-                Fuel.ETHANOL -> R.string.fuel_ethanol
-                Fuel.REGULAR -> R.string.fuel_regular
-                Fuel.PREMIUM -> R.string.fuel_premium
-            }
-        )
+        val name = getString(range.fuel.fullName)
         val price = Formatters.price(range.price)
         val liters = Formatters.liters(range.liters)
         val km = range.km?.let(Formatters::distance)
@@ -102,17 +94,6 @@ class BudgetSheet : AppSheetFragment() {
             getString(R.string.budget_row_spoken, name, price, km, liters)
         }
         views.budgetRows.addView(row.root)
-    }
-
-    private fun originText(reading: LastReading): String {
-        val context = requireContext()
-        return context.originText(
-            ReadingOrigin(
-                source = reading.source,
-                moment = readingMoment(reading.readAtMillis, System.currentTimeMillis(), ZoneId.systemDefault()),
-                appName = reading.appPackage?.let { MonitoredApps.label(context, it) }
-            )
-        )
     }
 
     companion object {

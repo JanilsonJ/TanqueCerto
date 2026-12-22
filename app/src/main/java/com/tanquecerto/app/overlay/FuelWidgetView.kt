@@ -29,6 +29,7 @@ import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelCost
 import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.Vehicle
+import com.tanquecerto.app.ui.common.fullName
 import com.tanquecerto.app.ui.common.CarThumbnailView
 import com.tanquecerto.app.ui.common.Formatters
 import com.google.android.material.R as MaterialR

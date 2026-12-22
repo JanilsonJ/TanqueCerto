@@ -14,7 +14,6 @@ import com.tanquecerto.app.data.VehicleStore
 import com.tanquecerto.app.databinding.ItemHomeFuelBinding
 import com.tanquecerto.app.databinding.SheetHomeMonthlyBinding
 import com.tanquecerto.app.domain.DistancePeriod
-import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.MonthlyEstimate
 import com.tanquecerto.app.domain.MonthlyFuel
 import com.tanquecerto.app.domain.MonthlySaving
@@ -22,8 +21,7 @@ import com.tanquecerto.app.domain.NumberInput
 import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.ui.common.AppSheetFragment
 import com.tanquecerto.app.ui.common.Formatters
-import com.tanquecerto.app.ui.settings.MonitoredApps
-import java.time.ZoneId
+import com.tanquecerto.app.ui.common.fullName
 
 /** Gasto estimado por mês com os preços da última leitura. Nada é guardado. */
 class MonthlySheet : AppSheetFragment() {
@@ -58,7 +56,7 @@ class MonthlySheet : AppSheetFragment() {
             dismissAllowingStateLoss()
             return
         }
-        views.monthlyNote.text = getString(R.string.monthly_note, car.name, originText(reading))
+        views.monthlyNote.text = getString(R.string.monthly_note, car.name, requireContext().originText(reading))
         views.monthlyDistance.editText.doAfterTextChanged { render(views, reading, car) }
         views.monthlyPeriod.onSelectionChange = { index ->
             period = DistancePeriod.entries[index]
@@ -97,7 +95,7 @@ class MonthlySheet : AppSheetFragment() {
 
     private fun addRow(views: SheetHomeMonthlyBinding, fuel: MonthlyFuel) {
         val row = ItemHomeFuelBinding.inflate(layoutInflater, views.monthlyRows, false)
-        val name = fuelName(fuel.fuel)
+        val name = getString(fuel.fuel.fullName)
         val price = getString(R.string.home_price_per_liter, Formatters.price(fuel.price))
         val cost = fuel.cents?.let(Formatters::cents)
         val interval = fuel.refuelEveryDays?.let {
@@ -117,32 +115,13 @@ class MonthlySheet : AppSheetFragment() {
     }
 
     private fun savingText(saving: MonthlySaving): String {
-        val cheaper = fuelName(saving.cheaper).lowercase()
-        val other = fuelName(saving.other).lowercase()
+        val cheaper = getString(saving.cheaper.fullName).lowercase()
+        val other = getString(saving.other.fullName).lowercase()
         return if (saving.cents == 0L) {
             getString(R.string.monthly_same_cost, cheaper, other)
         } else {
             getString(R.string.monthly_saving, cheaper, Formatters.cents(saving.cents), other)
         }
-    }
-
-    private fun fuelName(fuel: Fuel): String = getString(
-        when (fuel) {
-            Fuel.ETHANOL -> R.string.fuel_ethanol
-            Fuel.REGULAR -> R.string.fuel_regular
-            Fuel.PREMIUM -> R.string.fuel_premium
-        }
-    )
-
-    private fun originText(reading: LastReading): String {
-        val context = requireContext()
-        return context.originText(
-            ReadingOrigin(
-                source = reading.source,
-                moment = readingMoment(reading.readAtMillis, System.currentTimeMillis(), ZoneId.systemDefault()),
-                appName = reading.appPackage?.let { MonitoredApps.label(context, it) }
-            )
-        )
     }
 
     companion object {

@@ -28,13 +28,10 @@ import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.ui.common.AppSnackbar
 import com.tanquecerto.app.ui.common.FieldView
 import com.tanquecerto.app.ui.common.Formatters
+import com.tanquecerto.app.ui.common.fullName
 import com.tanquecerto.app.ui.common.applySystemInsets
-import com.tanquecerto.app.ui.home.ReadingOrigin
 import com.tanquecerto.app.ui.home.SwitchCarSheet
 import com.tanquecerto.app.ui.home.originText
-import com.tanquecerto.app.ui.home.readingMoment
-import com.tanquecerto.app.ui.settings.MonitoredApps
-import java.time.ZoneId
 
 /** Custo de uma viagem com o carro em uso e os preços da última leitura. Nada é guardado. */
 class TripActivity : AppCompatActivity() {
@@ -138,7 +135,7 @@ class TripActivity : AppCompatActivity() {
     private fun setUpSelectors() {
         binding.tripFuel.setOptions(
             listOf(
-                getString(R.string.fuel_ethanol),
+                getString(Fuel.ETHANOL.fullName),
                 getString(R.string.widget_fuel_regular),
                 getString(R.string.widget_fuel_premium)
             )
@@ -228,13 +225,7 @@ class TripActivity : AppCompatActivity() {
         val showing = last != null && read == binding.tripPrice.text
         binding.tripPriceOrigin.isVisible = showing
         if (!showing || last == null) return
-        binding.tripPriceOrigin.text = originText(
-            ReadingOrigin(
-                source = last.source,
-                moment = readingMoment(last.readAtMillis, System.currentTimeMillis(), ZoneId.systemDefault()),
-                appName = last.appPackage?.let { MonitoredApps.label(this, it) }
-            )
-        )
+        binding.tripPriceOrigin.text = originText(last)
     }
 
     private fun renderErrors(invalid: Set<TripField>) {
@@ -324,17 +315,12 @@ class TripActivity : AppCompatActivity() {
         val state = shown ?: return null
         val cost = state.cost ?: return null
         val price = NumberInput.parsePrice(binding.tripPrice.text) ?: return null
-        val fuelName = when (fuel) {
-            Fuel.ETHANOL -> R.string.fuel_ethanol
-            Fuel.REGULAR -> R.string.fuel_regular
-            Fuel.PREMIUM -> R.string.fuel_premium
-        }
         return buildList {
             add(getString(R.string.trip_summary_total, Formatters.cents(cost.totalCents)))
             costLines(cost).forEach { (label, value) ->
                 add(getString(R.string.trip_summary_line, label, value))
             }
-            add(getString(R.string.trip_summary_price, getString(fuelName), Formatters.price(price)))
+            add(getString(R.string.trip_summary_price, getString(fuel.fullName), Formatters.price(price)))
             state.split?.let { add(splitText(it)) }
         }.joinToString("\n")
     }
