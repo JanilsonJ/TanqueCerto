@@ -51,6 +51,10 @@ The activities and the service share state only through `SharedPreferences`, in 
 
 Vehicle photos are copied to `filesDir/vehicle_images` and referenced by `localImagePath`. `imageUrl` is a legacy field kept only for the positional storage format. The app has no `INTERNET` permission and should not regain it without need: accessibility plus network matches the risk profile banking apps block.
 
+### Planned redesign
+
+`docs/redesign/README.md` is the entry point for a full rewrite of the UI, widget, parsing rules and vehicle storage. Read it before changing any of those areas; progress is tracked by the checkboxes in `docs/redesign/etapas.md`. The architecture described above is the current code, not the target.
+
 ### Further reading
 
 - Before changing the overlay: `docs/overlay-maintenance.md` (themed inflation, view cleanup, node recycling).
