@@ -11,6 +11,7 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.RecyclerView
 import com.tanquecerto.app.R
+import com.tanquecerto.app.data.MonitoredAppsStore
 import com.tanquecerto.app.databinding.AppsActivityBinding
 import com.tanquecerto.app.ui.common.SkeletonController
 import com.tanquecerto.app.ui.common.applySystemInsets
@@ -22,7 +23,7 @@ class AppsActivity : AppCompatActivity() {
     private lateinit var binding: AppsActivityBinding
     private lateinit var skeleton: SkeletonController
     private val executor = Executors.newSingleThreadExecutor()
-    private val preferences by lazy { MonitoredApps.preferences(this) }
+    private val monitoredApps by lazy { MonitoredAppsStore.from(this) }
     private val adapter = AppsAdapter(::toggle)
 
     /** Nulo até a primeira carga dar certo. */
@@ -121,7 +122,7 @@ class AppsActivity : AppCompatActivity() {
     private fun render(onShown: Runnable? = null) {
         val installed = apps ?: return
         val query = binding.appsSearch.text.trim()
-        val rows = appRows(installed, MonitoredApps.selected(preferences), query)
+        val rows = appRows(installed, monitoredApps.selected(), query)
         binding.appsEmptyArea.isVisible = rows.isEmpty()
         binding.appsList.isVisible = rows.isNotEmpty()
         if (rows.isEmpty()) {
@@ -134,7 +135,7 @@ class AppsActivity : AppCompatActivity() {
     }
 
     private fun toggle(packageName: String, checked: Boolean) {
-        MonitoredApps.setMonitored(preferences, packageName, checked)
+        monitoredApps.setMonitored(packageName, checked)
         render()
     }
 

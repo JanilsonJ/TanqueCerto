@@ -6,13 +6,13 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.util.Log
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import androidx.core.content.ContextCompat
 import com.tanquecerto.app.data.LastReadingStore
+import com.tanquecerto.app.data.MonitoredAppsStore
 import com.tanquecerto.app.data.SettingsStore
 import com.tanquecerto.app.data.Subscription
 import com.tanquecerto.app.data.VehicleStore
@@ -46,20 +46,12 @@ class FuelCalculatorAccessibilityService : AccessibilityService(), ResultCardCon
 
     private val settings by lazy { SettingsStore.from(this) }
     private val vehicles by lazy { VehicleStore.from(this) }
-    private val preferences by lazy { getSharedPreferences(PREFERENCES, MODE_PRIVATE) }
     private val sampler by lazy { createScreenSampler(this) }
+    private val monitoredApps by lazy { MonitoredAppsStore.from(this) }
     private val appWindows = AppWindows()
     private var widget: Widget? = null
     private var presence = Presence()
     private var monitoredPackages: Set<String> = emptySet()
-
-    /** Referência forte: o Android guarda o ouvinte só com referência fraca. */
-    private val monitoredListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key == null || key == TARGET_PACKAGES_KEY) {
-            loadMonitoredPackages()
-            refreshPresence()
-        }
-    }
 
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -73,8 +65,7 @@ class FuelCalculatorAccessibilityService : AccessibilityService(), ResultCardCon
         disconnect()
         connected = this
         widget = createWidget()
-        loadMonitoredPackages()
-        preferences.registerOnSharedPreferenceChangeListener(monitoredListener)
+        monitoredPackages = monitoredApps.selected()
         val screenChanges = IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_USER_PRESENT) }
         ContextCompat.registerReceiver(this, screenReceiver, screenChanges, ContextCompat.RECEIVER_NOT_EXPORTED)
         AccessibilityAccess.notifyServiceChanged()
@@ -142,6 +133,10 @@ class FuelCalculatorAccessibilityService : AccessibilityService(), ResultCardCon
                     button.rebuild()
                     card.rebuild()
                 }
+            },
+            monitoredApps.observe {
+                monitoredPackages = monitoredApps.selected()
+                refreshPresence()
             }
         )
         return Widget(button, card, subscriptions)
@@ -154,7 +149,6 @@ class FuelCalculatorAccessibilityService : AccessibilityService(), ResultCardCon
         widget = null
         presence = Presence()
         current.subscriptions.forEach(Subscription::cancel)
-        preferences.unregisterOnSharedPreferenceChangeListener(monitoredListener)
         unregisterReceiver(screenReceiver)
         if (connected === this) connected = null
         AccessibilityAccess.notifyServiceChanged()
@@ -163,10 +157,6 @@ class FuelCalculatorAccessibilityService : AccessibilityService(), ResultCardCon
     private fun removeWindows() {
         widget?.card?.close()
         widget?.button?.hide()
-    }
-
-    private fun loadMonitoredPackages() {
-        monitoredPackages = preferences.getStringSet(TARGET_PACKAGES_KEY, emptySet()).orEmpty().toSet()
     }
 
     private fun isMonitored(appPackage: String): Boolean =
@@ -282,9 +272,6 @@ class FuelCalculatorAccessibilityService : AccessibilityService(), ResultCardCon
             return true
         }
 
-        const val PREFERENCES = "fuel_float_preferences"
-        const val TARGET_PACKAGE_KEY = "target_package_name"
-        const val TARGET_PACKAGES_KEY = "target_package_names"
         const val POSTOAKI_PACKAGE_PREFIX = "com.coffeeincode.postoaki."
 
         /** Só com o registro detalhado ligado, e só com preços. */

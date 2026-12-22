@@ -1,7 +1,7 @@
 package com.tanquecerto.app.ui.common
 
 import androidx.appcompat.app.AppCompatDelegate
-import com.tanquecerto.app.data.AppTheme
+import com.tanquecerto.app.domain.AppTheme
 
 /** Vale para as telas do app. O widget monta o próprio contexto a partir do mesmo ajuste. */
 fun applyTheme(theme: AppTheme) = AppCompatDelegate.setDefaultNightMode(

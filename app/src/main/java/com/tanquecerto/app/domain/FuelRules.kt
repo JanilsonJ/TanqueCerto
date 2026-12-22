@@ -33,6 +33,9 @@ object FuelRules {
 
     const val DEFAULT_PREMIUM_TOLERANCE = 0.15
 
+    /** Faixa do aviso da aditivada, em reais a mais por litro. */
+    val PREMIUM_TOLERANCE_RANGE: ClosedFloatingPointRange<Double> = 0.05..1.00
+
     private fun blendEnergy(ethanolShare: Double) =
         PURE_GASOLINE_KCAL_PER_LITER * (1 - ethanolShare) + ANHYDROUS_ETHANOL_KCAL_PER_LITER * ethanolShare
 }

@@ -125,7 +125,7 @@ class VehicleStore(
     }
 
     companion object {
-        private const val PREFERENCES = "fuel_float_preferences"
+        internal const val PREFERENCES = "fuel_float_preferences"
         private const val KEY_VEHICLES = "vehicles"
         private const val KEY_SELECTED = "selected_vehicle"
         private const val LOG_TAG = "TanqueCerto"

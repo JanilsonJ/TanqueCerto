@@ -2,15 +2,12 @@ package com.tanquecerto.app.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.tanquecerto.app.domain.AppTheme
+import com.tanquecerto.app.domain.ButtonPosition
+import com.tanquecerto.app.domain.ButtonSide
 import com.tanquecerto.app.domain.FuelRules
+import com.tanquecerto.app.domain.UserSettings
 import kotlin.math.roundToInt
-
-enum class AppTheme { SYSTEM, LIGHT, DARK }
-
-enum class ButtonSide { LEFT, RIGHT }
-
-/** Onde o botão flutuante ficou. [heightFraction] vai de 0 a 1 na área útil; `null` se nunca foi movido. */
-data class ButtonPosition(val side: ButtonSide, val heightFraction: Float? = null)
 
 /** Ajustes usados pelas telas e pelo widget. */
 class SettingsStore(private val preferences: SharedPreferences) {
@@ -22,9 +19,9 @@ class SettingsStore(private val preferences: SharedPreferences) {
             val stored = preferences.getFloat(KEY_PREMIUM_TOLERANCE, FuelRules.DEFAULT_PREMIUM_TOLERANCE.toFloat())
             // O Float gravado não representa o centavo exato; arredondar evita errar o limite.
             return ((stored * 1000).roundToInt() / 1000.0)
-                .coerceIn(MIN_PREMIUM_TOLERANCE, MAX_PREMIUM_TOLERANCE)
+                .coerceIn(FuelRules.PREMIUM_TOLERANCE_RANGE)
         }
-        set(value) = edit { putFloat(KEY_PREMIUM_TOLERANCE, value.toFloat()) }
+        set(value) = edit { putPremiumTolerance(value) }
 
     var premiumWarningEnabled: Boolean
         get() = preferences.getBoolean(KEY_PREMIUM_WARNING, true)
@@ -63,11 +60,7 @@ class SettingsStore(private val preferences: SharedPreferences) {
                 }
             )
         }
-        set(value) = edit {
-            putString(KEY_WIDGET_POSITION, value.side.name)
-            val height = value.heightFraction
-            if (height == null) remove(KEY_WIDGET_HEIGHT) else putFloat(KEY_WIDGET_HEIGHT, height.coerceIn(0f, 1f))
-        }
+        set(value) = edit { putButtonPosition(value) }
 
     /** Antigo tanque global, só para migrar carros; `null` se a pessoa nunca o gravou. */
     val legacyTankLiters: Int?
@@ -77,8 +70,35 @@ class SettingsStore(private val preferences: SharedPreferences) {
             null
         }
 
+    /** Os ajustes que vão no backup. O registro detalhado fica fora: é diagnóstico deste aparelho. */
+    fun userSettings() = UserSettings(
+        theme = theme,
+        autoCollapse = autoCollapse,
+        premiumWarningEnabled = premiumWarningEnabled,
+        premiumGasolineTolerance = premiumGasolineTolerance,
+        buttonPosition = buttonPosition
+    )
+
+    /** Grava todos de uma vez, de forma síncrona; `false` quando a gravação em disco falha. */
+    fun restore(settings: UserSettings): Boolean = preferences.edit()
+        .putString(KEY_THEME, settings.theme.name)
+        .putBoolean(KEY_AUTO_COLLAPSE, settings.autoCollapse)
+        .putBoolean(KEY_PREMIUM_WARNING, settings.premiumWarningEnabled)
+        .putPremiumTolerance(settings.premiumGasolineTolerance)
+        .putButtonPosition(settings.buttonPosition)
+        .commit()
+
     /** O ouvinte roda na thread principal e pode ser chamado mais de uma vez por alteração. */
     fun observe(listener: () -> Unit): Subscription = observers.add(listener)
+
+    private fun SharedPreferences.Editor.putPremiumTolerance(reais: Double) =
+        putFloat(KEY_PREMIUM_TOLERANCE, reais.toFloat())
+
+    private fun SharedPreferences.Editor.putButtonPosition(position: ButtonPosition): SharedPreferences.Editor {
+        putString(KEY_WIDGET_POSITION, position.side.name)
+        val height = position.heightFraction ?: return remove(KEY_WIDGET_HEIGHT)
+        return putFloat(KEY_WIDGET_HEIGHT, height.coerceIn(0f, 1f))
+    }
 
     private fun edit(change: SharedPreferences.Editor.() -> Unit) {
         val editor = preferences.edit()
@@ -87,10 +107,6 @@ class SettingsStore(private val preferences: SharedPreferences) {
     }
 
     companion object {
-        /** Faixa do aviso da aditivada, em reais a mais por litro. */
-        const val MIN_PREMIUM_TOLERANCE = 0.05
-        const val MAX_PREMIUM_TOLERANCE = 1.00
-
         private const val PREFERENCES = "tanquecerto_settings"
         private const val KEY_PREMIUM_TOLERANCE = "premium_gasoline_tolerance"
         private const val KEY_PREMIUM_WARNING = "premium_warning_enabled"

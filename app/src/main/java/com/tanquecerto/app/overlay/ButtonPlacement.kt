@@ -1,7 +1,7 @@
 package com.tanquecerto.app.overlay
 
-import com.tanquecerto.app.data.ButtonPosition
-import com.tanquecerto.app.data.ButtonSide
+import com.tanquecerto.app.domain.ButtonPosition
+import com.tanquecerto.app.domain.ButtonSide
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 

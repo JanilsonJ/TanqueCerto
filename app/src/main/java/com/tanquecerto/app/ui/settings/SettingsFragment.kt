@@ -10,10 +10,10 @@ import androidx.core.view.ViewCompat
 import androidx.fragment.app.Fragment
 import com.tanquecerto.app.AccessibilityAccess
 import com.tanquecerto.app.R
-import com.tanquecerto.app.data.AppTheme
 import com.tanquecerto.app.data.SettingsStore
 import com.tanquecerto.app.data.Subscription
 import com.tanquecerto.app.databinding.FragmentSettingsBinding
+import com.tanquecerto.app.domain.AppTheme
 import com.tanquecerto.app.overlay.AUTO_CLOSE_MILLIS
 import com.tanquecerto.app.ui.about.AboutActivity
 import com.tanquecerto.app.ui.apps.AppsActivity

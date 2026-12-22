@@ -2,12 +2,12 @@ package com.tanquecerto.app.ui.settings
 
 import android.content.Context
 import android.content.Intent
-import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import android.os.Build
 import com.tanquecerto.app.FuelCalculatorAccessibilityService
 import com.tanquecerto.app.R
+import com.tanquecerto.app.data.MonitoredAppsStore
 
 /** Onde o widget aparece: os apps PostoAki instalados e os escolhidos pela pessoa. */
 object MonitoredApps {
@@ -19,33 +19,11 @@ object MonitoredApps {
             .map { it.activityInfo.packageName }
             .distinct()
             .filter(::isPostoAki)
-        return orderNames(postoAki, selected(preferences(context))) { label(context, it) }
+        return orderNames(postoAki, MonitoredAppsStore.from(context).selected()) { label(context, it) }
     }
 
     fun isPostoAki(packageName: String): Boolean =
         packageName.startsWith(FuelCalculatorAccessibilityService.POSTOAKI_PACKAGE_PREFIX)
-
-    /** O mesmo arquivo que o serviço observa. */
-    fun preferences(context: Context): SharedPreferences =
-        context.getSharedPreferences(FuelCalculatorAccessibilityService.PREFERENCES, Context.MODE_PRIVATE)
-
-    /** Os escolhidos pela pessoa, inclusive os que foram desinstalados. */
-    fun selected(preferences: SharedPreferences): Set<String> =
-        preferences.getStringSet(FuelCalculatorAccessibilityService.TARGET_PACKAGES_KEY, emptySet())
-            .orEmpty()
-            .toSet()
-
-    /** Muda só este app: os demais escolhidos ficam, mesmo os que não estão instalados agora. */
-    fun setMonitored(preferences: SharedPreferences, packageName: String, monitored: Boolean) {
-        val current = selected(preferences)
-        preferences.edit()
-            .putStringSet(
-                FuelCalculatorAccessibilityService.TARGET_PACKAGES_KEY,
-                if (monitored) current + packageName else current - packageName
-            )
-            .remove(FuelCalculatorAccessibilityService.TARGET_PACKAGE_KEY)
-            .apply()
-    }
 
     internal fun orderNames(
         postoAki: List<String>,

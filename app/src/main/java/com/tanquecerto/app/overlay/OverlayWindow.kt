@@ -12,7 +12,7 @@ import android.view.View
 import android.view.WindowInsets
 import android.view.WindowManager
 import com.tanquecerto.app.R
-import com.tanquecerto.app.data.AppTheme
+import com.tanquecerto.app.domain.AppTheme
 
 /** Uma janela do serviço sobre outros apps. Pode ser removida mais de uma vez sem efeito. */
 internal class OverlayWindow(

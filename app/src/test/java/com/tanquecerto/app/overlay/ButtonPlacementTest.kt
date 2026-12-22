@@ -1,7 +1,7 @@
 package com.tanquecerto.app.overlay
 
-import com.tanquecerto.app.data.ButtonPosition
-import com.tanquecerto.app.data.ButtonSide
+import com.tanquecerto.app.domain.ButtonPosition
+import com.tanquecerto.app.domain.ButtonSide
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

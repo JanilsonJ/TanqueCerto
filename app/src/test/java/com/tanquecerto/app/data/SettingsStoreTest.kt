@@ -1,5 +1,9 @@
 package com.tanquecerto.app.data
 
+import com.tanquecerto.app.domain.AppTheme
+import com.tanquecerto.app.domain.ButtonPosition
+import com.tanquecerto.app.domain.ButtonSide
+import com.tanquecerto.app.domain.UserSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -81,6 +85,32 @@ class SettingsStoreTest {
 
         store.buttonPosition = ButtonPosition(ButtonSide.RIGHT)
         assertNull(store.buttonPosition.heightFraction)
+    }
+
+    @Test
+    fun restoresEverythingInOneWriteAndLeavesTheDiagnosticsAlone() {
+        val settings = UserSettings(
+            theme = AppTheme.DARK,
+            autoCollapse = false,
+            premiumWarningEnabled = false,
+            premiumGasolineTolerance = 0.35,
+            buttonPosition = ButtonPosition(ButtonSide.LEFT, 0.25f)
+        )
+        store.detailedLogging = true
+        val writes = preferences.writes
+
+        assertTrue(store.restore(settings))
+
+        assertEquals(settings, store.userSettings())
+        assertEquals(writes + 1, preferences.writes)
+        assertTrue(store.detailedLogging)
+
+        val neverMoved = settings.copy(buttonPosition = ButtonPosition(ButtonSide.RIGHT))
+        preferences.commitSucceeds = false
+        assertFalse(store.restore(neverMoved))
+        preferences.commitSucceeds = true
+        assertTrue(store.restore(neverMoved))
+        assertEquals(neverMoved, store.userSettings())
     }
 
     @Test
