@@ -6,10 +6,8 @@
     <!-- Contorno de controle: precisa de 3:1 sobre o fundo e os cartões. -->
     <color name="legacy_outline">#8B93A1</color>
     <color name="legacy_primary">#6EE7B7</color>
-    <color name="legacy_etanolAccent">#6EE7B7</color>
     <color name="legacy_onPrimary">#064E3B</color>
     <color name="legacy_secondary">#FBBF24</color>
-    <color name="legacy_gasolinaAccent">#FBBF24</color>
     <color name="legacy_error">#F87171</color>
     <color name="legacy_textPrimary">#F3F4F6</color>
     <color name="legacy_textSecondary">#9CA3AF</color>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.AppCompatTextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/widget_chip_bg"
+    android:defaultFocusHighlightEnabled="false"
+    android:focusable="true"
+    android:foreground="@drawable/widget_touch"
+    android:gravity="center"
+    android:minWidth="@dimen/widget_chip_width"
+    android:minHeight="@dimen/touch_target"
+    android:padding="@dimen/widget_text_inset"
+    android:textAppearance="@style/TextAppearance.TanqueCerto.Input"
+    android:textColor="?attr/colorOnSurface" />

@@ -986,5 +986,30 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_section_widget"
+            android:accessibilityHeading="true"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+            android:textColor="?attr/colorOnSurface"
+            tools:targetApi="28" />
+
+        <LinearLayout
+            android:id="@+id/catalogWidget"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <com.tanquecerto.app.overlay.FloatingButtonView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing" />
+
+        <com.tanquecerto.app.overlay.HideTargetView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
     </LinearLayout>
 </ScrollView>

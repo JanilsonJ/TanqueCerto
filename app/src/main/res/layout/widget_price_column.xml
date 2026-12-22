@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:orientation="vertical"
+    tools:parentTag="android.widget.LinearLayout">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/widget_gap"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.tanquecerto.app.ui.common.FuelLetterView
+            android:id="@+id/widgetColumnLetter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/widget_gap"
+            android:importantForAccessibility="no" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/widgetColumnName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Small.Tag"
+            android:textColor="?attr/colorOnSurface" />
+    </LinearLayout>
+
+    <com.tanquecerto.app.ui.common.FieldView
+        android:id="@+id/widgetColumnField"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="numberDecimal"
+        app:fieldShowLabel="false" />
+</merge>

@@ -26,11 +26,11 @@ The repo is named FuelFloat, but the app is TanqueCerto (`com.tanquecerto.app`).
 
 ### Price reading flow
 
-1. `FuelCalculatorAccessibilityService.onAccessibilityEvent` shows the floating button when the foreground package was selected by the user or starts with `POSTOAKI_PACKAGE_PREFIX` (always monitored, even with nothing selected). Events from the app itself and from enabled keyboards are ignored so that the overlay does not disappear while the user edits prices.
-2. Only a tap on the button walks the accessibility tree. This is a privacy guarantee stated in the README; do not read the screen from event callbacks.
+1. `FuelCalculatorAccessibilityService.onAccessibilityEvent` decides, from the application windows in front, whether to show the floating button: a package selected by the user or starting with `POSTOAKI_PACKAGE_PREFIX` (always monitored, even with nothing selected). Events never request a window root (before Android 13 that prefetches content); the package of each window is learned from the events (`overlay/WindowPackages`).
+2. Only a tap on the button (or "Ler de novo") walks the accessibility tree, in `overlay/AccessibilityTextReader`. This is a privacy guarantee stated in the README; do not read the screen from event callbacks.
 3. The flattened texts go to `domain/ScreenParser.parse`, which is order-dependent: each fuel label opens a quote that takes up to two prices (normal and promotional). Prices need two or three decimal places and must be alone in their text apart from price words. The rules are in `docs/redesign/dominio-e-dados.md`.
 4. `domain/FuelComparator.compare` compares cost per km with the selected vehicle's consumption, not a fixed 70% rule (that one is only the estimate shown without a car). Diesel and GNV are discarded by the parser.
-5. The result card renders the recommendation and allows manual price edits and cycling through vehicles. Prices read or typed are saved by `LastReadingStore`; the screen text never is.
+5. `overlay/CardSession` (one per reading) and `widgetState` are pure and decide what the card shows; `FuelWidgetView` only draws it. Prices read or typed are saved by `LastReadingStore`; the screen text never is.
 
 `Comparison` is a sealed type: decide with an exhaustive `when` over it, never by matching display text. The domain carries no screen text; each screen picks its words from `strings.xml` and formats numbers with `ui/common/Formatters`.
 

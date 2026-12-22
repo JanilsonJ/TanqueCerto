@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Janela do cartão: margem lateral, largura máxima e distância do topo, além dos insets. -->
+    <dimen name="widget_margin_horizontal">10dp</dimen>
+    <dimen name="widget_max_width">480dp</dimen>
+    <dimen name="widget_margin_top">8dp</dimen>
+    <item name="widget_max_height_fraction" format="float" type="dimen">0.6</item>
+
+    <!-- Tela baixa demais para o cartão e o teclado; vira false em values-h480dp. -->
+    <bool name="widget_compact">true</bool>
+
+    <!-- Quanto o cartão desce ao aparecer. -->
+    <dimen name="widget_card_slide">12dp</dimen>
+
+    <dimen name="widget_padding">10dp</dimen>
+    <dimen name="widget_elevation">8dp</dimen>
+    <dimen name="widget_gap">6dp</dimen>
+    <dimen name="widget_text_inset">8dp</dimen>
+    <dimen name="widget_block_padding">7dp</dimen>
+    <!-- Metade em cima e metade embaixo: o botão continua centrado na caixa e não encosta ao descer. -->
+    <dimen name="widget_field_spacing">3dp</dimen>
+    <dimen name="widget_letter_size">20dp</dimen>
+    <dimen name="widget_letter_padding">2dp</dimen>
+    <dimen name="widget_letter_text">13sp</dimen>
+    <dimen name="widget_thumbnail_width">36dp</dimen>
+    <dimen name="widget_thumbnail_height">18dp</dimen>
+    <dimen name="widget_row_height">52dp</dimen>
+    <dimen name="widget_choice_label_width">104dp</dimen>
+    <dimen name="widget_chip_width">96dp</dimen>
+    <dimen name="widget_chip_stroke">1.5dp</dimen>
+    <dimen name="widget_chip_stroke_selected">2dp</dimen>
+
+    <!-- Botão flutuante e alvo de ocultar -->
+    <dimen name="widget_button_size">56dp</dimen>
+    <dimen name="widget_button_dot">18dp</dimen>
+    <dimen name="widget_button_dot_stroke">2dp</dimen>
+    <dimen name="widget_button_shadow">6dp</dimen>
+    <!-- Distância do fim da tela enquanto o botão nunca foi arrastado. -->
+    <dimen name="widget_button_default_bottom">92dp</dimen>
+    <dimen name="widget_hide_size">76dp</dimen>
+    <dimen name="widget_hide_icon">28dp</dimen>
+    <item name="widget_hide_armed_scale" format="float" type="dimen">1.15</item>
+    <dimen name="widget_hide_padding">12dp</dimen>
+</resources>

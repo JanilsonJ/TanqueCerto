@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/widget_car_bg"
+    android:defaultFocusHighlightEnabled="false"
+    android:focusable="true"
+    android:foreground="@drawable/widget_touch"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/widget_row_height"
+    android:orientation="horizontal"
+    android:padding="@dimen/widget_text_inset">
+
+    <com.tanquecerto.app.ui.common.CarThumbnailView
+        android:id="@+id/widgetRowThumbnail"
+        android:layout_width="@dimen/widget_thumbnail_width"
+        android:layout_height="@dimen/widget_thumbnail_height"
+        android:layout_marginEnd="@dimen/widget_padding" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/widgetRowName"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+        android:textColor="?attr/colorOnSurface" />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/widgetRowCheck"
+        android:layout_width="@dimen/ds_icon_small"
+        android:layout_height="@dimen/ds_icon_small"
+        android:layout_marginStart="@dimen/widget_text_inset"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_check"
+        app:tint="?attr/colorPrimary" />
+</LinearLayout>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.tanquecerto.app.overlay.FuelBlockView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/widget_block_bg"
+    android:defaultFocusHighlightEnabled="false"
+    android:focusable="true"
+    android:foreground="@drawable/widget_touch"
+    android:minHeight="@dimen/touch_target"
+    android:padding="@dimen/widget_block_padding">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.tanquecerto.app.ui.common.FuelLetterView
+            android:id="@+id/widgetBlockLetter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/widget_gap"
+            android:importantForAccessibility="no" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/widgetBlockName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Small.Tag" />
+    </LinearLayout>
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/widgetBlockCost"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Price" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/widgetBlockPrice"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Small" />
+</com.tanquecerto.app.overlay.FuelBlockView>

@@ -53,6 +53,7 @@ class ComponentCatalogActivity : AppCompatActivity() {
         setUpSkeleton()
         addCars()
         addScenes()
+        addWidgetSamples(binding.catalogWidget)
     }
 
     override fun onDestroy() {

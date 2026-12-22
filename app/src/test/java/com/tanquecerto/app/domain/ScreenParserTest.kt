@@ -96,7 +96,7 @@ class ScreenParserTest {
 
     private fun assertNothingRead(vararg lines: String) {
         val reading = ScreenParser.parse(lines.toList())
-        assertTrue("Lido de ${lines.toList()}: ${reading.quotes}", reading.isEmpty)
+        assertTrue("Lido de ${lines.toList()}: ${reading.quotes}", reading.quotes.values.all { it.isEmpty() })
     }
 
     // Tabela "Defeitos do leitor atual"

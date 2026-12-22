@@ -71,13 +71,13 @@ Regras e dados, sem mudar o visual. Detalhes em [dominio-e-dados.md](dominio-e-d
 
 [widget.md](widget.md).
 
-- [ ] `WidgetState` com testes para cada linha da tabela de estados e para a ordem entre elas.
-- [ ] `FuelWidgetView`, `ResultCardController`, `FloatingButtonController`, `AccessibilityTextReader`.
-- [ ] Cartão no alto, foco só ao digitar, fechar por inatividade real.
-- [ ] Preço promocional, repetidos, corrigir, trocar de carro.
-- [ ] Botão que lembra a posição e pode ser ocultado.
-- [ ] Saída do app detectada sem ser enganada pela cortina de notificações.
-- [ ] Tema, rotação, tela dividida.
+- [x] `WidgetState` com testes para cada linha da tabela de estados e para a ordem entre elas.
+- [x] `FuelWidgetView`, `ResultCardController`, `FloatingButtonController`, `AccessibilityTextReader`.
+- [x] Cartão no alto, foco só ao digitar, fechar por inatividade real.
+- [x] Preço promocional, repetidos, corrigir, trocar de carro.
+- [x] Botão que lembra a posição e pode ser ocultado.
+- [x] Saída do app detectada sem ser enganada pela cortina de notificações.
+- [x] Tema, rotação, tela dividida.
 
 **Pronto quando, no aparelho:** o cartão não cobre os preços do PostoAki; os valores lidos batem com a tela em pelo menos três postos; os seis estados foram vistos; não sobra janela presa ao sair do app; voltar funciona no app do posto com o cartão aberto; nada é lido sem toque (conferir com o registro ligado).
 

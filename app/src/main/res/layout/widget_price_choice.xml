@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.tanquecerto.app.ui.common.TrailingValueLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:droppedAtEnd="true">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minWidth="@dimen/widget_choice_label_width"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/widget_text_inset"
+        android:paddingTop="@dimen/widget_gap"
+        android:paddingEnd="0dp"
+        android:paddingBottom="@dimen/widget_gap">
+
+        <com.tanquecerto.app.ui.common.FuelLetterView
+            android:id="@+id/widgetChoiceLetter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/widget_text_inset"
+            android:importantForAccessibility="no" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/widgetChoiceName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Caption.Label"
+            android:textColor="?attr/colorOnSurface" />
+    </LinearLayout>
+
+    <HorizontalScrollView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <LinearLayout
+            android:id="@+id/widgetChoiceOptions"
+            android:baselineAligned="false"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:divider="@drawable/widget_chip_gap"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:showDividers="middle" />
+    </HorizontalScrollView>
+</com.tanquecerto.app.ui.common.TrailingValueLayout>

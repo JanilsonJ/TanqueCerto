@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Toque e foco de blocos, opções e linhas: por cima do fundo de cada um. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <ripple android:color="?attr/colorControlHighlight">
+            <item android:id="@android:id/mask">
+                <shape>
+                    <corners android:radius="@dimen/radius_control" />
+                    <solid android:color="@android:color/white" />
+                </shape>
+            </item>
+        </ripple>
+    </item>
+    <item android:drawable="@drawable/bg_ds_focus_control" />
+</layer-list>

@@ -1,22 +1,19 @@
 <resources>
     <string name="app_name">TanqueCerto</string>
-    <string name="accessibility_description">Mostra o botão flutuante nos apps de posto escolhidos e lê os preços visíveis somente quando você toca nele. O texto lido não sai do aparelho, e os últimos preços lidos ficam salvos só nele.</string>
+    <string name="accessibility_description">Mostra o botão flutuante nos apps de posto escolhidos e lê o texto da tela aberta, em busca dos preços, somente quando você toca nele ou em “Ler de novo”. O texto lido não sai do aparelho, e os últimos preços lidos ficam salvos só nele.</string>
     <string name="accessibility_summary">Botão flutuante que compara preços de combustível</string>
     <string name="accessibility_service_name">TanqueCerto — leitura de preços</string>
     <string name="widget_enabled">Widget ativado</string>
 
     <!-- Divulgação do uso de acessibilidade -->
-    <string name="onboarding_disclosure">O TanqueCerto usa o serviço de acessibilidade do Android (AccessibilityService) para:\n\n• saber qual app está aberto e mostrar o botão flutuante nos apps de posto;\n• ler o texto visível na tela do app monitorado, somente quando você toca no botão, para encontrar os preços dos combustíveis.\n\nNada sai do celular: o texto lido é processado aqui e o app não tem permissão de internet. Os últimos preços lidos ou digitados ficam salvos só neste celular, com o horário e o app em que foram obtidos. O restante do texto da tela não é guardado.</string>
+    <string name="onboarding_disclosure">O TanqueCerto usa o serviço de acessibilidade do Android (AccessibilityService) para:\n\n• saber qual app está aberto e mostrar o botão flutuante nos apps de posto;\n• ler o texto da tela aberta do app monitorado, somente quando você toca no botão ou em “Ler de novo”, para encontrar os preços dos combustíveis.\n\nNada sai do celular: o texto lido é processado aqui e o app não tem permissão de internet. Os últimos preços lidos ou digitados ficam salvos só neste celular, com o horário e o app em que foram obtidos. O restante do texto da tela não é guardado.</string>
 
     <!-- Combustíveis -->
     <string name="fuel_ethanol">Etanol</string>
     <string name="fuel_regular">Gasolina comum</string>
     <string name="fuel_premium">Gasolina aditivada</string>
 
-    <!-- Cartão de resultado -->
-    <string name="verdict_ethanol">Etanol compensa • %1$s</string>
-    <string name="verdict_regular">Gasolina compensa • %1$s</string>
-    <string name="verdict_premium">Aditivada compensa • %1$s</string>
+    <!-- Widget: veredito e erros -->
     <string name="verdict_tie">Dá quase na mesma</string>
     <string name="verdict_estimate_ethanol">Etanol tende a compensar</string>
     <string name="verdict_estimate_gasoline">Gasolina tende a compensar</string>
@@ -26,33 +23,6 @@
     <string name="verdict_missing_gasoline_consumption">Falta o consumo da gasolina neste carro</string>
     <string name="verdict_no_prices">Não há preços aqui</string>
     <string name="verdict_read_failed">Não consegui ler esta tela</string>
-    <string name="card_savings_per_tank">%1$s a menos por tanque de %2$d L</string>
-    <string name="card_cost_per_km">%1$s: %2$s por km</string>
-    <string name="card_premium_surcharge">A aditivada sai só %1$s a mais por litro.</string>
-    <string name="card_tie_difference">Muda só %1$s por tanque</string>
-    <string name="card_estimate_ratio">Estimativa: o etanol está a %1$s do preço da gasolina</string>
-    <string name="card_estimate_detail">Cadastre um veículo no TanqueCerto para ver o custo por km.</string>
-    <string name="card_missing_price_title">Digite o preço que falta</string>
-    <string name="card_missing_price_detail">A comparação precisa do etanol e de uma gasolina.</string>
-    <string name="card_missing_consumption_detail">Edite o carro no TanqueCerto para informar o consumo.</string>
-    <string name="card_no_prices_detail">Abra a página do posto que mostra etanol e gasolina, ou digite os preços abaixo.</string>
-    <string name="card_manual_title">Ajustar preços manualmente (R$/L)</string>
-    <string name="card_vehicle">%1$s ▾</string>
-    <string name="card_no_vehicle">Cadastre um veículo no app</string>
-    <string name="card_register_more_vehicles">Cadastre mais veículos no TanqueCerto para alternar aqui</string>
-    <string name="card_price_ethanol">E %1$s</string>
-    <string name="card_price_regular">GC %1$s</string>
-    <string name="card_price_premium">GA %1$s</string>
-    <string name="card_no_price_identified">Nenhum preço identificado</string>
-    <string name="badge_savings">Economia: %1$s/tanque</string>
-    <string name="badge_no_difference">Sem diferença relevante</string>
-    <string name="badge_no_savings">Economia: —</string>
-    <string name="bar_cutoff">Corte: %1$s</string>
-    <string name="bar_cutoff_unknown">Corte: —</string>
-    <string name="bar_ratio">Atual: %1$s</string>
-    <string name="bar_waiting_prices">Aguardando preços de etanol e gasolina</string>
-    <string name="bar_ratio_only">Etanol a %1$s do preço da gasolina.</string>
-    <string name="bar_ratio_and_cutoff">Etanol a %1$s do preço da gasolina. Neste carro, compensa até %2$s.</string>
     <string name="error_price_range">Informe um preço entre %1$s e %2$s.</string>
 
     <!-- Ajustes -->

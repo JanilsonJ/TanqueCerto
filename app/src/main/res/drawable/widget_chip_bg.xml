@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <shape>
+            <corners android:radius="@dimen/radius_control" />
+            <solid android:color="?attr/colorPrimaryContainer" />
+            <stroke android:width="@dimen/widget_chip_stroke_selected" android:color="?attr/colorPrimary" />
+        </shape>
+    </item>
+    <item>
+        <shape>
+            <corners android:radius="@dimen/radius_control" />
+            <stroke android:width="@dimen/widget_chip_stroke" android:color="?attr/colorOutlineVariant" />
+        </shape>
+    </item>
+</selector>

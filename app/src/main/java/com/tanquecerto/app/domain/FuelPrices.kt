@@ -14,14 +14,7 @@ data class PriceQuote(val regularPrice: PricePerLiter, val promoPrice: PricePerL
 }
 
 /** O que foi lido da tela. As cotações de cada combustível ficam na ordem em que apareceram. */
-data class ScreenReading(val quotes: Map<Fuel, List<PriceQuote>>) {
-    val isEmpty: Boolean get() = quotes.values.all { it.isEmpty() }
-
-    /** Primeira cotação de cada combustível, pelo menor preço. */
-    fun defaultPrices(): FuelPrices = FuelPrices(
-        quotes.mapNotNull { (fuel, list) -> list.firstOrNull()?.let { fuel to it.lowest } }.toMap()
-    )
-}
+data class ScreenReading(val quotes: Map<Fuel, List<PriceQuote>>)
 
 /** Um preço por combustível, já escolhido. */
 data class FuelPrices(val byFuel: Map<Fuel, PricePerLiter> = emptyMap()) {

@@ -131,4 +131,9 @@
 
     <string name="catalog_section_cars">Carros: 6 carrocerias e 8 cores</string>
     <string name="catalog_section_scene">Cena</string>
+
+    <string name="catalog_section_widget">Widget</string>
+    <string name="catalog_widget_close">Fechar o cartão</string>
+    <string name="catalog_widget_register">Abrir o cadastro</string>
+    <string name="catalog_widget_edit">Abrir a edição do carro</string>
 </resources>

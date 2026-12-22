@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cartão -->
+    <string name="widget_pane_title">Comparação do TanqueCerto</string>
+    <string name="widget_verdict_ethanol">Etanol compensa</string>
+    <string name="widget_verdict_regular">Gasolina compensa</string>
+    <string name="widget_verdict_premium">Aditivada compensa</string>
+    <string name="widget_savings">^1 a menos por tanque</string>
+    <string name="widget_tie_difference">Muda só %1$s por tanque</string>
+    <string name="widget_estimate_ethanol">Estimativa: está a %1$s do preço da gasolina</string>
+    <string name="widget_estimate_gasoline">Estimativa: o etanol está a %1$s do preço da gasolina</string>
+    <string name="widget_no_prices_text">Abra a página do posto que mostra etanol e gasolina.</string>
+    <string name="widget_several_prices">Qual preço você vai pagar?</string>
+
+    <!-- Preço que já se conhece, quando falta o outro tipo -->
+    <string name="widget_read_ethanol">Etanol lido: %1$s o litro</string>
+    <string name="widget_read_regular">Comum lida: %1$s o litro</string>
+    <string name="widget_read_premium">Aditivada lida: %1$s o litro</string>
+    <string name="widget_typed_ethanol">Etanol digitado: %1$s o litro</string>
+    <string name="widget_typed_regular">Comum digitada: %1$s o litro</string>
+    <string name="widget_typed_premium">Aditivada digitada: %1$s o litro</string>
+
+    <!-- Nomes curtos -->
+    <string name="widget_fuel_ethanol">Etanol</string>
+    <string name="widget_fuel_regular">Comum</string>
+    <string name="widget_fuel_premium">Aditivada</string>
+
+    <!-- Carro e combustíveis -->
+    <string name="widget_cost_per_km_car">Custo por km no ^1</string>
+    <string name="widget_per_liter">litro a %1$s</string>
+    <string name="widget_block_spoken_best">%1$s, %2$s, %3$s por km, %4$s o litro</string>
+    <string name="widget_option_spoken">%1$s, %2$s</string>
+    <string name="widget_option_normal">normal %1$s</string>
+    <string name="widget_fix_this_price">corrigir este preço</string>
+
+    <!-- Complementos -->
+    <string name="widget_promo_on">Com o preço promocional do app</string>
+    <string name="widget_promo_off">Com o preço normal</string>
+    <string name="widget_use_normal">Usar o normal</string>
+    <string name="widget_use_promo">Usar o promocional</string>
+    <string name="widget_no_regular">Comparado com a aditivada. Este posto não mostrou a comum.</string>
+    <string name="widget_premium_surcharge">A aditivada sai só %1$s a mais por litro.</string>
+
+    <!-- Correção -->
+    <string name="widget_correct_title">Corrigir preços</string>
+    <string name="widget_correct_text">Valor do litro, em reais</string>
+    <string name="widget_price_of">%1$s, preço do litro</string>
+
+    <!-- Carros -->
+    <string name="widget_which_car">Qual carro?</string>
+
+    <!-- Ações -->
+    <string name="widget_read_again">Ler de novo</string>
+    <string name="widget_type">Digitar</string>
+    <string name="widget_compare">Comparar</string>
+    <string name="widget_register_car">Cadastrar carro e ver por km</string>
+
+    <!-- Botão flutuante -->
+    <string name="widget_button_description">Comparar preços com o TanqueCerto</string>
+    <string name="widget_button_no_car">Nenhum carro cadastrado</string>
+    <string name="widget_button_hide">Ocultar até sair deste app</string>
+</resources>
