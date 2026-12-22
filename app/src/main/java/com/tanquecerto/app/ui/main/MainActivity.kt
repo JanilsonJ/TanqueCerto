@@ -15,6 +15,7 @@ import com.tanquecerto.app.databinding.ActivityMainBinding
 import com.tanquecerto.app.ui.garage.GarageFragment
 import com.tanquecerto.app.ui.home.HomeFragment
 import com.tanquecerto.app.ui.settings.SettingsFragment
+import com.tanquecerto.app.ui.vehicle.backfillRoutes
 
 /**
  * Hospeda as três abas. Os fragments são criados uma vez e alternados com show/hide, para cada
@@ -41,6 +42,7 @@ class MainActivity : AppCompatActivity() {
         binding.tabBar.onSelect = ::showTab
         binding.tabBar.onReselect = { (fragmentOf(it) as TabScreen).scrollToTop() }
         showTab(saved)
+        if (savedInstanceState == null) backfillRoutes(applicationContext)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

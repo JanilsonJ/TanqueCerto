@@ -10,6 +10,7 @@ import com.tanquecerto.app.data.catalog.versionKey
 import com.tanquecerto.app.domain.CarBody
 import com.tanquecerto.app.domain.CarColor
 import com.tanquecerto.app.domain.ConsumptionFill
+import com.tanquecerto.app.domain.ConsumptionPair
 import com.tanquecerto.app.domain.NumberInput
 import com.tanquecerto.app.domain.SavedVersion
 import com.tanquecerto.app.domain.TankInput
@@ -53,6 +54,9 @@ data class VehicleDraft(
     val fill: ConsumptionFill? = null,
     val ethanol: String = "",
     val gasoline: String = "",
+    /** Consumo de estrada digitado: opcional, só para quem não tem o da tabela. */
+    val roadEthanol: String = "",
+    val roadGasoline: String = "",
     val tank: String = "",
     val body: CarBody = CarBody.HATCH,
     val color: CarColor = CarColor.RED,
@@ -87,6 +91,9 @@ fun editDraft(car: Vehicle, step: FormStep?): VehicleDraft {
         fill = fillOf(gasoline, ethanol, car.usage),
         ethanol = ethanol,
         gasoline = gasoline,
+        // O da tabela não entra nos campos: passaria por digitado.
+        roadEthanol = car.road.takeIf { car.city == null }?.ethanolKmPerLiter?.let(Formatters::consumption).orEmpty(),
+        roadGasoline = car.road.takeIf { car.city == null }?.gasolineKmPerLiter?.let(Formatters::consumption).orEmpty(),
         tank = car.tankLiters?.toString().orEmpty(),
         body = car.body,
         color = car.color,
@@ -266,6 +273,48 @@ private fun VehicleDraft.withAppearance(car: Vehicle, original: Vehicle?, photo:
     photoPath = photo
 )
 
+/** O tipo de uso que o salvamento vai gravar: `null` quando o consumo é de quem digitou. */
+private fun VehicleDraft.resultingUsage(original: Vehicle?): UsageProfile? {
+    val typedGasoline = NumberInput.parseConsumption(gasoline)
+    val typedEthanol = NumberInput.parseConsumption(ethanol)
+    return when {
+        fill != null && typedGasoline != null && typedEthanol != null -> fill.usageFor(typedGasoline, typedEthanol)
+        original != null && gasoline == original.gasolineKmPerLiter?.let(Formatters::consumption).orEmpty() &&
+            ethanol == original.ethanolKmPerLiter?.let(Formatters::consumption).orEmpty() -> original.usage
+        else -> null
+    }
+}
+
+/** Os dois pares virão da tabela, pela versão conhecida agora ou já gravados no carro. */
+private fun VehicleDraft.hasTableRoutes(original: Vehicle?): Boolean =
+    resultingUsage(original) != null && (entry != null || original?.city != null)
+
+/** O campo de estrada só aparece quando a tabela não responde e o consumo salvo não é o de estrada. */
+fun VehicleDraft.asksRoad(original: Vehicle?): Boolean =
+    !hasTableRoutes(original) && resultingUsage(original) != UsageProfile.ROAD
+
+/** Os dois vazios valem; preenchido um, o outro passa a ser obrigatório. */
+fun VehicleDraft.roadIssue(text: String): FieldIssue? =
+    if (roadEthanol.isBlank() && roadGasoline.isBlank()) null else consumptionIssue(text)
+
+private fun VehicleDraft.routes(original: Vehicle?): Pair<ConsumptionPair?, ConsumptionPair?> {
+    if (hasTableRoutes(original)) {
+        val chosen = entry ?: return original?.city to original?.road
+        fun pair(usage: UsageProfile) = chosen.consumption(usage).let {
+            ConsumptionPair(it.ethanolKmPerLiter, it.gasolineKmPerLiter)
+        }
+        return pair(UsageProfile.CITY) to pair(UsageProfile.ROAD)
+    }
+    if (!asksRoad(original)) return null to null
+    val saved = original?.road.takeIf { original?.city == null }
+    fun value(text: String, before: Double?): Double? =
+        if (before != null && text == Formatters.consumption(before)) before else NumberInput.parseConsumption(text)
+    val ethanolValue = value(roadEthanol, saved?.ethanolKmPerLiter)
+    val gasolineValue = value(roadGasoline, saved?.gasolineKmPerLiter)
+    if (ethanolValue == null || gasolineValue == null) return null to null
+    return null to ConsumptionPair(ethanolValue, gasolineValue)
+}
+
 private fun VehicleDraft.withConsumption(car: Vehicle, original: Vehicle?): Vehicle {
     fun consumption(text: String, saved: Double?): Double? =
         if (saved != null && text == Formatters.consumption(saved)) {
@@ -276,12 +325,10 @@ private fun VehicleDraft.withConsumption(car: Vehicle, original: Vehicle?): Vehi
 
     val gasolineValue = consumption(gasoline, original?.gasolineKmPerLiter)
     val ethanolValue = consumption(ethanol, original?.ethanolKmPerLiter)
-    val unchanged = original != null &&
-        gasolineValue == original.gasolineKmPerLiter && ethanolValue == original.ethanolKmPerLiter
-    val typedGasoline = NumberInput.parseConsumption(gasoline)
-    val typedEthanol = NumberInput.parseConsumption(ethanol)
-    val filled = fill
+    val (city, road) = routes(original)
     return car.copy(
+        city = city,
+        road = road,
         gasolineKmPerLiter = gasolineValue,
         ethanolKmPerLiter = ethanolValue,
         tankLiters = if (original != null && tank == original.tankLiters?.toString().orEmpty()) {
@@ -289,18 +336,13 @@ private fun VehicleDraft.withConsumption(car: Vehicle, original: Vehicle?): Vehi
         } else {
             (NumberInput.parseTank(tank) as? TankInput.Liters)?.value
         },
-        usage = when {
-            filled != null && typedGasoline != null && typedEthanol != null ->
-                filled.usageFor(typedGasoline, typedEthanol)
-            unchanged -> original?.usage
-            else -> null
-        }
+        usage = resultingUsage(original)
     )
 }
 
 /** O que seria perdido ao sair. Navegar e buscar não contam. */
 private fun VehicleDraft.content() = listOf(
-    ethanol, gasoline, tank, name, body, color, usage, picked, entry.takeIf { picked },
+    ethanol, gasoline, roadEthanol, roadGasoline, tank, name, body, color, usage, picked, entry.takeIf { picked },
     // Só olhar a aba da foto, sem escolher nada, não muda o carro.
     photoPath.takeIf { photoSelected }, importing
 )

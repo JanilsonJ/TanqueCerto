@@ -2,6 +2,7 @@ package com.tanquecerto.app.data
 
 import com.tanquecerto.app.domain.CarBody
 import com.tanquecerto.app.domain.CarColor
+import com.tanquecerto.app.domain.ConsumptionPair
 import com.tanquecerto.app.domain.UsageProfile
 import com.tanquecerto.app.domain.Vehicle
 import java.net.URLDecoder
@@ -31,6 +32,10 @@ object VehicleCodec {
     private const val TANK = 12
     private const val USAGE = 13
     private const val COLOR = 14
+    private const val CITY_GASOLINE = 15
+    private const val CITY_ETHANOL = 16
+    private const val ROAD_GASOLINE = 17
+    private const val ROAD_ETHANOL = 18
 
     fun encode(vehicle: Vehicle): String {
         // O id vai sem codificação: um separador nele embaralharia a linha inteira.
@@ -50,7 +55,11 @@ object VehicleCodec {
             escape(vehicle.photoPath.orEmpty()),
             vehicle.tankLiters?.toString().orEmpty(),
             vehicle.usage?.let(::usageValue).orEmpty(),
-            colorValue(vehicle.color)
+            colorValue(vehicle.color),
+            vehicle.city?.gasolineKmPerLiter?.toString().orEmpty(),
+            vehicle.city?.ethanolKmPerLiter?.toString().orEmpty(),
+            vehicle.road?.gasolineKmPerLiter?.toString().orEmpty(),
+            vehicle.road?.ethanolKmPerLiter?.toString().orEmpty()
         ).joinToString(SEPARATOR.toString())
     }
 
@@ -83,8 +92,17 @@ object VehicleCodec {
             body = bodyOf(category),
             color = fields.getOrNull(COLOR)?.let { value -> CarColor.entries.firstOrNull { colorValue(it) == value } }
                 ?: CarColor.RED,
-            photoPath = photoPath.ifBlank { null }
+            photoPath = photoPath.ifBlank { null },
+            city = pairOf(fields, CITY_GASOLINE, CITY_ETHANOL),
+            road = pairOf(fields, ROAD_GASOLINE, ROAD_ETHANOL)
         )
+    }
+
+    /** `null` se faltar um dos dois: meio par não serve para comparar. */
+    private fun pairOf(fields: List<String>, gasoline: Int, ethanol: Int): ConsumptionPair? {
+        val gasolineValue = fields.getOrNull(gasoline)?.toDoubleOrNull()?.takeIf { it > 0 } ?: return null
+        val ethanolValue = fields.getOrNull(ethanol)?.toDoubleOrNull()?.takeIf { it > 0 } ?: return null
+        return ConsumptionPair(ethanolValue, gasolineValue)
     }
 
     /** Aceita também a categoria em texto livre das versões anteriores. */

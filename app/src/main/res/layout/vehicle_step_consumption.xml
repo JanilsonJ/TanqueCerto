@@ -85,6 +85,55 @@
                 android:textColor="?attr/colorOnWarning"
                 android:visibility="gone" />
 
+            <LinearLayout
+                android:id="@+id/roadSection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/block_spacing"
+                    android:text="@string/vehicle_road_title"
+                    android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+                    android:textColor="?attr/colorOnSurface" />
+
+                <TextView
+                    style="@style/Widget.TanqueCerto.VehicleHint"
+                    android:text="@string/vehicle_road_hint" />
+
+                <com.tanquecerto.app.ui.common.EqualColumnsLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/vehicle_label_gap"
+                    app:columnGap="@dimen/block_spacing">
+
+                    <com.tanquecerto.app.ui.common.FieldView
+                        android:id="@+id/roadEthanolField"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:imeOptions="actionNext"
+                        android:inputType="numberDecimal"
+                        app:fieldFuel="ethanol"
+                        app:fieldHint="@string/vehicle_consumption_example"
+                        app:fieldLabel="@string/fuel_ethanol"
+                        app:fieldSuffix="@string/vehicle_unit_consumption" />
+
+                    <com.tanquecerto.app.ui.common.FieldView
+                        android:id="@+id/roadGasolineField"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:imeOptions="actionNext"
+                        android:inputType="numberDecimal"
+                        app:fieldFuel="regular"
+                        app:fieldHint="@string/vehicle_consumption_example"
+                        app:fieldLabel="@string/vehicle_gasoline"
+                        app:fieldSuffix="@string/vehicle_unit_consumption" />
+                </com.tanquecerto.app.ui.common.EqualColumnsLayout>
+            </LinearLayout>
+
             <com.tanquecerto.app.ui.common.FieldView
                 android:id="@+id/tankField"
                 android:layout_width="match_parent"

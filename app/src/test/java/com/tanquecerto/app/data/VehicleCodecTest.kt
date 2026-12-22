@@ -76,9 +76,9 @@ class VehicleCodecTest {
     }
 
     @Test
-    fun writesFifteenFieldsInContractPositions() {
+    fun writesNineteenFieldsInContractPositions() {
         assertEquals(
-            "a1|Meu+Onix|13.3|9.3||true|Chevrolet|Onix|10MT+HB||sedan|%2Fdata%2Ffotos%2Fa+1.jpg|44|road|blue",
+            "a1|Meu+Onix|13.3|9.3||true|Chevrolet|Onix|10MT+HB||sedan|%2Fdata%2Ffotos%2Fa+1.jpg|44|road|blue||||",
             VehicleCodec.encode(full)
         )
     }
@@ -86,6 +86,14 @@ class VehicleCodecTest {
     @Test
     fun readsFifteenFieldLineAndIgnoresLegacyTank() {
         assertEquals(full, decode(VehicleCodec.encode(full), legacyTank = 60))
+    }
+
+    @Test
+    fun readsFifteenFieldLineWithoutRoutes() {
+        val line = VehicleCodec.encode(full).removeSuffix("||||")
+
+        assertEquals(15, line.split('|').size)
+        assertEquals(full, decode(line))
     }
 
     @Test
@@ -104,7 +112,7 @@ class VehicleCodecTest {
         )
         val line = VehicleCodec.encode(vehicle)
 
-        assertEquals(15, line.split('|').size)
+        assertEquals(19, line.split('|').size)
         assertEquals(-1, line.indexOf('\n'))
         assertEquals(vehicle, decode(line))
     }

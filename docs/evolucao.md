@@ -28,7 +28,6 @@ A correção da gasolina pela mistura atual já foi feita; a regra está em [red
 
 ## Fase 1: viagem e gasto estimado
 
-- [ ] **1.1 Guardar consumo de cidade e de estrada** (M): hoje o carro guarda só um par, conforme o tipo de uso. Preencher os carros já salvos pelo catálogo quando a versão for encontrada; senão, pedir o de estrada.
 - [ ] **1.2 "Com R$ 100, rodo quanto?"** (P): valor editável, resultado em km e litros para cada combustível.
 - [ ] **1.3 Calculadora de viagem** (M)
   - [ ] Distância digitada, ida e volta, carro, combustível e preço (vem da última leitura).

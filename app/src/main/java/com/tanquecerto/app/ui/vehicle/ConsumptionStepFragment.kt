@@ -43,12 +43,18 @@ class ConsumptionStepFragment : StepFragment() {
         limit(views.ethanolField, draft.ethanol, CONSUMPTION_LENGTH)
         limit(views.gasolineField, draft.gasoline, CONSUMPTION_LENGTH)
         limit(views.tankField, draft.tank, TANK_LENGTH)
+        limit(views.roadEthanolField, draft.roadEthanol, CONSUMPTION_LENGTH)
+        limit(views.roadGasolineField, draft.roadGasoline, CONSUMPTION_LENGTH)
+        views.roadEthanolField.text = draft.roadEthanol
+        views.roadGasolineField.text = draft.roadGasoline
         views.ethanolField.text = draft.ethanol
         views.gasolineField.text = draft.gasoline
         views.tankField.text = draft.tank
 
         watch(views.ethanolField, ::consumptionMessageEthanol) { text -> form.update { it.copy(ethanol = text) } }
         watch(views.gasolineField, ::consumptionMessageGasoline) { text -> form.update { it.copy(gasoline = text) } }
+        watch(views.roadEthanolField, ::roadMessageEthanol) { text -> form.update { it.copy(roadEthanol = text) } }
+        watch(views.roadGasolineField, ::roadMessageGasoline) { text -> form.update { it.copy(roadGasoline = text) } }
         watch(views.tankField, ::tankMessage) { text -> form.update { it.copy(tank = text) } }
         views.tankField.editText.setOnEditorActionListener { _, action, _ ->
             if (action == EditorInfo.IME_ACTION_DONE) proceed()
@@ -90,6 +96,11 @@ class ConsumptionStepFragment : StepFragment() {
         views.tankHint.setText(if (typed) R.string.vehicle_tank_hint else R.string.vehicle_tank_hint_inmetro)
         views.footer.saveError.isVisible = form.saveFailed
         renderRatio(views)
+        renderRoad(views)
+    }
+
+    private fun renderRoad(views: VehicleStepConsumptionBinding) {
+        views.roadSection.isVisible = form.draft.asksRoad(form.original)
     }
 
     /** Aviso de consumos estranhos e a prévia, ou como medir, para quem digita à mão. */
@@ -147,7 +158,13 @@ class ConsumptionStepFragment : StepFragment() {
         views.ethanolField.error = consumptionMessageEthanol(draft.ethanol)
         views.gasolineField.error = consumptionMessageGasoline(draft.gasoline)
         views.tankField.error = tankMessage(draft.tank)
-        val invalid = listOf(views.ethanolField, views.gasolineField, views.tankField).firstOrNull { it.error != null }
+        // Escondidos, os campos de estrada não são gravados nem podem barrar.
+        val road = draft.asksRoad(form.original)
+        views.roadEthanolField.error = if (road) roadMessageEthanol(draft.roadEthanol) else null
+        views.roadGasolineField.error = if (road) roadMessageGasoline(draft.roadGasoline) else null
+        val invalid = listOf(
+            views.ethanolField, views.gasolineField, views.roadEthanolField, views.roadGasolineField, views.tankField
+        ).firstOrNull { it.error != null }
         when {
             invalid != null -> pointTo(invalid, views.root)
             draft.only == FormStep.CONSUMPTION -> form.requestSave()
@@ -160,7 +177,10 @@ class ConsumptionStepFragment : StepFragment() {
         field.editText.doAfterTextChanged {
             store(field.text)
             if (field.error != null) field.error = message(field.text)
-            binding?.let(::renderRatio)
+            binding?.let {
+                renderRatio(it)
+                renderRoad(it)
+            }
         }
         field.onFocusLost = { if (field.text.isNotBlank()) field.error = message(field.text) }
     }
@@ -171,7 +191,17 @@ class ConsumptionStepFragment : StepFragment() {
     private fun consumptionMessageGasoline(text: String) =
         consumptionMessage(text, R.string.vehicle_missing_gasoline)
 
-    private fun consumptionMessage(text: String, missing: Int): String? = when (consumptionIssue(text)) {
+    private fun roadMessageEthanol(text: String) =
+        consumptionMessage(text, R.string.vehicle_missing_ethanol, form.draft.roadIssue(text))
+
+    private fun roadMessageGasoline(text: String) =
+        consumptionMessage(text, R.string.vehicle_missing_gasoline, form.draft.roadIssue(text))
+
+    private fun consumptionMessage(
+        text: String,
+        missing: Int,
+        issue: FieldIssue? = consumptionIssue(text)
+    ): String? = when (issue) {
         FieldIssue.MISSING -> getString(missing)
         FieldIssue.OUT_OF_RANGE -> getString(
             R.string.vehicle_error_consumption,

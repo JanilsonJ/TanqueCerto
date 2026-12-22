@@ -122,4 +122,6 @@
     <string name="vehicle_keep_registering">Continuar cadastro</string>
     <string name="vehicle_keep_editing">Continuar editando</string>
     <string name="vehicle_discard">Descartar</string>
+    <string name="vehicle_road_title">Consumo na estrada (opcional)</string>
+    <string name="vehicle_road_hint">Ainda não muda a comparação. Vai servir para calcular viagens.</string>
 </resources>
