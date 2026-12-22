@@ -43,6 +43,7 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
+        connected = this
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         targetPackages = selectedTargetPackages()
         returnToAppAfterActivation()
@@ -85,7 +86,13 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
 
     override fun onInterrupt() = Unit
 
+    override fun onUnbind(intent: Intent?): Boolean {
+        connected = null
+        return super.onUnbind(intent)
+    }
+
     override fun onDestroy() {
+        connected = null
         handler.removeCallbacksAndMessages(null)
         hideResultCard()
         hideFloatingButton()
@@ -490,6 +497,17 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     companion object {
+        /** Instância ligada pelo Android, usada pelo app para desligar o próprio serviço. */
+        private var connected: FuelCalculatorAccessibilityService? = null
+
+        /** Desliga o serviço nas configurações do Android; religar exige o usuário. */
+        fun disable(): Boolean {
+            val service = connected ?: return false
+            connected = null
+            service.disableSelf()
+            return true
+        }
+
         const val PREFERENCES = "fuel_float_preferences"
         const val TARGET_PACKAGE_KEY = "target_package_name"
         const val TARGET_PACKAGES_KEY = "target_package_names"

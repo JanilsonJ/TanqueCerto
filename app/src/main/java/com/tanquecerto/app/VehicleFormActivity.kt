@@ -272,20 +272,7 @@ class VehicleFormActivity : Activity() {
             }
         }
         binding.vehicleImage.setImageResource(R.drawable.ic_directions_car)
-        if (car.imageUrl != null) {
-            val version = ++imageSelectionVersion
-            executor.execute {
-                val bitmap = WikimediaImages.download(car.imageUrl)
-                runOnUiThread {
-                    if (!isFinishing && version == imageSelectionVersion && bitmap != null) {
-                        binding.vehicleImage.setImageBitmap(bitmap)
-                        binding.photoModelLabel.text = "Imagem de exemplo"
-                    }
-                }
-            }
-        } else {
-            binding.photoModelLabel.text = "Imagem padrão"
-        }
+        binding.photoModelLabel.text = "Imagem padrão"
     }
 
     private fun save() {

@@ -31,9 +31,10 @@ A acessibilidade é a única permissão especial: o widget é desenhado pelo pr�
 
 - **APK instalado manualmente:** o Android pode exibir "Configuração restrita". Libere em Informações do app > ⋮ > Permitir configurações restritas. A tela de ativação explica esse passo.
 - **Serviço ligado mas parado:** após reinstalar o app, o Android pode manter a chave ligada sem rodar o serviço. O app avisa e pede para desligar e ligar.
+- **Apps de banco:** alguns bloqueiam o acesso quando há um serviço de acessibilidade ativo de app instalado fora da Play Store. Use **Desativar widget** na tela inicial antes de abrir o banco e reative depois.
 - **Proteção Avançada (Android 17):** bloqueia serviços de acessibilidade de apps que não são ferramentas de acessibilidade, caso deste.
 
-A leitura de tela acontece somente após o toque no widget. O app mantém os dados no aparelho e não requer internet. Para diagnóstico local use `adb logcat -s FUEL_PARSER`.
+A leitura de tela acontece somente após o toque no widget. O app mantém os dados no aparelho e não declara a permissão de internet. Para diagnóstico local use `adb logcat -s FUEL_PARSER`.
 
 ## Arquitetura
 

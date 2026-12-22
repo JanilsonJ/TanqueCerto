@@ -336,6 +336,28 @@
                     android:textColor="@color/textPrimary"
                     app:cornerRadius="12dp"
                     app:strokeColor="@color/outlineVariant" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/disableButton"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Desativar widget"
+                    android:textColor="@color/secondary"
+                    android:visibility="gone"
+                    app:cornerRadius="12dp"
+                    app:strokeColor="@color/secondary" />
+
+                <TextView
+                    android:id="@+id/disableHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Alguns apps de banco bloqueiam o acesso enquanto o widget está ativo. Desative antes de usá-los; para religar, é preciso voltar à Acessibilidade."
+                    android:textColor="@color/textSecondary"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>

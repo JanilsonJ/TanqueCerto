@@ -11,8 +11,6 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import com.tanquecerto.app.databinding.ActivityMainBinding
 import com.tanquecerto.app.databinding.ItemGarageVehicleBinding
-import java.net.HttpURLConnection
-import java.net.URL
 import java.util.Locale
 import java.util.concurrent.Executors
 
@@ -23,6 +21,7 @@ class MainActivity : Activity() {
 
     private companion object {
         const val SERVICE_RECHECK_MS = 2_000L
+        const val SERVICE_DISABLE_DELAY_MS = 500L
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -33,6 +32,7 @@ class MainActivity : Activity() {
         applySystemBarInsets(binding.root)
 
         binding.activateButton.setOnClickListener { openOnboarding() }
+        binding.disableButton.setOnClickListener { disableWidget() }
         binding.selectAppsButton.setOnClickListener { startActivity(Intent(this, AppSelectionActivity::class.java)) }
         binding.manageCarsButton.setOnClickListener { openForm(null) }
         binding.addVehicleBottomButton.setOnClickListener { openForm(null) }
@@ -48,6 +48,15 @@ class MainActivity : Activity() {
     }
 
     private fun openOnboarding() = startActivity(Intent(this, OnboardingActivity::class.java))
+
+    private fun disableWidget() {
+        if (FuelCalculatorAccessibilityService.disable()) {
+            // O Android atualiza a lista de serviços ativos com um pequeno atraso.
+            binding.root.postDelayed(::updateStatuses, SERVICE_DISABLE_DELAY_MS)
+        } else {
+            AccessibilityAccess.openSystemSettings(this)
+        }
+    }
 
     override fun onResume() {
         super.onResume()
@@ -195,6 +204,8 @@ class MainActivity : Activity() {
     private fun updateStatuses() {
         val ready = AccessibilityAccess.isEnabled(this)
         binding.permissionsBanner.visibility = if (ready) View.GONE else View.VISIBLE
+        binding.disableButton.visibility = if (ready) View.VISIBLE else View.GONE
+        binding.disableHint.visibility = binding.disableButton.visibility
         val stalled = !ready && AccessibilityAccess.isStalled(this)
         binding.permissionsTitle.text =
             if (stalled) "O widget parou de funcionar" else "O widget ainda não está ativo"
@@ -231,31 +242,4 @@ internal fun applySystemBarInsets(target: View) {
         insets
     }
     ViewCompat.requestApplyInsets(target)
-}
-
-object WikimediaImages {
-    fun search(brand: String, model: String): String? = runCatching {
-        val query = listOf(brand, model).filter(String::isNotBlank).joinToString(" ").trim()
-        val encoded = java.net.URLEncoder.encode(query, "UTF-8")
-        val url = URL("https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=filetype%3Abitmap%20$encoded&gsrnamespace=6&gsrlimit=1&prop=imageinfo&iiprop=url&iiurlwidth=900&format=json")
-        val connection = (url.openConnection() as HttpURLConnection).apply {
-            connectTimeout = 7000
-            readTimeout = 7000
-            setRequestProperty("User-Agent", "TanqueCertoAndroidApp/1.0 (https://github.com)")
-        }
-        connection.inputStream.bufferedReader().use { reader ->
-            val root = org.json.JSONObject(reader.readText()).optJSONObject("query")?.optJSONObject("pages") ?: return null
-            val page = root.keys().asSequence().mapNotNull(root::optJSONObject).firstOrNull() ?: return null
-            page.optJSONArray("imageinfo")?.optJSONObject(0)?.optString("thumburl")?.takeIf(String::isNotBlank)
-        }
-    }.getOrNull()
-
-    fun download(url: String): android.graphics.Bitmap? = runCatching {
-        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 7000
-            readTimeout = 7000
-            setRequestProperty("User-Agent", "TanqueCertoAndroidApp/1.0 (https://github.com)")
-        }
-        connection.inputStream.use(android.graphics.BitmapFactory::decodeStream)
-    }.getOrNull()
 }

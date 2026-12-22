@@ -49,7 +49,7 @@ The activities and the service share state only through `SharedPreferences`, in 
 
 `VehicleStore` stores one vehicle per line as positional `|`-separated fields with URL-encoded text. When adding a field, append it at the end, read it with `getOrNull`, and raise the upper bound of the accepted size range in `decode`; otherwise saved vehicles are silently dropped.
 
-Vehicle photos are copied to `filesDir/vehicle_images` and referenced by `localImagePath`. `imageUrl` is a legacy remote image, downloaded by `VehicleFormActivity` only when there is no usable local photo. That is the app's only active network use.
+Vehicle photos are copied to `filesDir/vehicle_images` and referenced by `localImagePath`. `imageUrl` is a legacy field kept only for the positional storage format. The app has no `INTERNET` permission and should not regain it without need: accessibility plus network matches the risk profile banking apps block.
 
 ### Further reading
 
