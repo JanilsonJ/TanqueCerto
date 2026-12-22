@@ -128,6 +128,37 @@ Se a assinatura for diferente da instalada, o Android recusa. **Não desinstalar
 | Dados | Sem carro, um carro, muitos carros, nome de 30 letras |
 | Serviço | Desligado, ligado, parado |
 
+### Resultado em 22/12/2026
+
+Galaxy S24+ (SM-S926B), Android 17, navegação por gestos, versão 2.0 instalada por cima.
+
+**Conferido:** carros, foto e última leitura mantidos na atualização; preços corretos em três postos do app Etanóis; correção de preço, "Ler de novo", fechamento automático, arrastar e ocultar o botão, tela sem preços; exclusão, estados vazios, cadastro pelo catálogo, nome de 30 letras e apps monitorados; tema claro e escuro; fonte em 200% no Início, Garagem, Configurações e cartão sem preços; Configurações com a tela deitada.
+
+**Defeito corrigido (`5419380`):** o cartão às vezes abria invisível e bloqueava os toques, porque o aparelho parava as animações do serviço; sombras cortadas. Ver [overlay-maintenance.md](../overlay-maintenance.md#animações). A correção não passou por revisor separado.
+
+**Falta conferir:**
+
+- Nada é lido sem toque (com o registro detalhado ligado).
+- Ativação, "Banco não abre", "Comparar outros preços", tolerância da aditivada, edição de carro, cadastro à mão e foto do celular.
+- Widget deitado (o app do posto testado não gira), animações desligadas, navegação por três botões, recentes e tela bloqueada.
+
+**Depende do usuário:**
+
+- TalkBack no widget e no cadastro.
+- Conforto dos dois toques no posto.
+- Botão na posição inicial cobre a coluna do preço promocional do etanol.
+- Desenho "Hatch": a traseira parece longa demais (observação visual, não confirmada).
+
+**Decisões de produto em aberto:**
+
+- Preços de postos diferentes podem se misturar, sem opção de descartar os anteriores.
+- Carro antigo com consumo fora de 3 a 30 km/L só é editado depois de corrigir o valor.
+- Sem carro, o widget usa o preço promocional sem avisar e não deixa corrigir.
+- `allowBackup="false"` pode não bloquear a transferência entre aparelhos no Android 12 ou mais novo (hipótese).
+- Com fonte grande, o cartão cresce e pode cobrir os preços.
+
+**Limites conhecidos do leitor:** layout em colunas, preço antes do nome do combustível, formato "8.45" e texto de cupom dividido.
+
 ## Riscos
 
 | Risco | Consequência | Como evitar |

@@ -32,6 +32,16 @@ O serviço não é uma Activity. Infle sempre com o contexto de `themedForOverla
 - Em tela baixa (`widget_compact`, falso em `values-h480dp`), "Comparar" vai para o topo do cartão na correção e o texto de apoio sai, para caber acima do teclado.
 - Os campos usam `IME_FLAG_NO_EXTRACT_UI`: deitado, o teclado em tela cheia esconderia o cartão.
 
+## Animações
+
+O processo do serviço não tem tela em primeiro plano, e a One UI (visto no Galaxy S24+ com Android 17) para as animações que rodam dentro dele. O logcat mostra `Choreographer ... stop animation in background states`.
+
+- Entrada e saída do cartão são animações de janela (`Animation.TanqueCerto.WidgetCard`), executadas pelo sistema. Não use `View.animate()` para isso: o cartão já abriu invisível, com a janela bloqueando os toques no app do posto.
+- Nada pode depender de uma animação terminar para ficar visível ou no lugar. O encostar do botão na borda usa `ValueAnimator` e tem a posição final garantida por um `postDelayed` com a mesma duração.
+- A sombra precisa caber na janela. `elevation` maior que a folga em volta aparece cortada.
+
+A falha é intermitente. Depois de mexer nisso, confira no aparelho várias aberturas seguidas, não uma só.
+
 ## Ciclo de vida e permissões
 
 - As janelas usam `TYPE_ACCESSIBILITY_OVERLAY`: não precisam de `SYSTEM_ALERT_WINDOW`, só do serviço conectado. Trate falhas do `WindowManager`.
@@ -44,3 +54,9 @@ O serviço não é uma Activity. Infle sempre com o contexto de `themedForOverla
 ## Validação
 
 Execute `.\gradlew.bat testDebugUnitTest` para as regras puras e `.\gradlew.bat assembleDebug` para a integração Android. Mudanças de layout e permissões ainda precisam de conferência em aparelho.
+
+Para copiar e devolver os dados do app num aparelho (build de depuração, com `run-as`):
+
+- Faça o backup antes de mexer e compare o hash de cada arquivo depois de restaurar.
+- No Windows, `adb exec-in` pode terminar sem erro e sem gravar o conteúdo. Use `adb shell -T "run-as com.tanquecerto.app sh -c 'cat > <arquivo>'"`; para binários, envie em base64 e decodifique no aparelho.
+- O app guarda as preferências em memória. Depois de restaurar, reinicie o processo com `adb install -r`.

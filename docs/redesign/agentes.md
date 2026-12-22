@@ -89,4 +89,4 @@ Antes de apagar, levar o que continua útil:
 | Funcionamento do widget e do leitor | `docs/overlay-maintenance.md` |
 | Correções e remoções do catálogo | `docs/inmetro-pbev-data.md` |
 
-Tirar do `CLAUDE.md` a seção "Planned redesign". Fazer a remoção em um commit só dela, para ser fácil de recuperar. `docs/overlay-maintenance.md`, `docs/inmetro-pbev-data.md`, `README.md` e `AGENTS.md` **ficam**, atualizados.
+Tirar do `CLAUDE.md` a seção "Redesign documents" e a referência a `dominio-e-dados.md` no fluxo de leitura. Fazer a remoção em um commit só dela, para ser fácil de recuperar. `docs/overlay-maintenance.md`, `docs/inmetro-pbev-data.md`, `README.md` e `AGENTS.md` **ficam**, atualizados.

@@ -12,6 +12,7 @@ Aplicativo Android nativo que compara preços de combustíveis a partir do texto
 
 ```powershell
 .\gradlew.bat testDebugUnitTest
+.\gradlew.bat lintDebug
 .\gradlew.bat assembleDebug
 ```
 

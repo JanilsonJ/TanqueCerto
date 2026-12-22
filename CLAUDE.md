@@ -58,9 +58,9 @@ Vehicle photos are copied to `filesDir/vehicle_images` and referenced by `Vehicl
 
 ### Redesign documents
 
-`docs/redesign/` is the specification the current UI, widget, parsing rules and storage were built from. It stays until the validation on a real device is finished (`docs/redesign/etapas.md`); where it disagrees with the code, check the code.
+`docs/redesign/` is the specification the current UI, widget, parsing rules and storage were built from. All stages are implemented; it stays until the remaining device checks and user confirmations listed in `docs/redesign/etapas.md` are done. Where it disagrees with the code, check the code.
 
 ### Further reading
 
-- Before changing the overlay: `docs/overlay-maintenance.md` (themed inflation, view cleanup, node recycling).
+- Before changing the overlay: `docs/overlay-maintenance.md` (themed inflation, view cleanup, node recycling, window animations only: in-process ones can be stopped by the system and left the card invisible).
 - Before changing `inmetro_veiculos.json`: `docs/inmetro-pbev-data.md` (source and format). `CatalogParser` reports rejected records and `CatalogFileTest` fails on any.

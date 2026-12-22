@@ -2,7 +2,7 @@
 
 Este diretório é o contrato para refazer o TanqueCerto inteiro: regras de cálculo, leitura de preços, dados, design system, telas, widget e documentação. Foi escrito para uma sessão nova, sem acesso à conversa que o originou.
 
-**Situação em 22/12/2026:** execução em andamento; o progresso está marcado em [etapas.md](etapas.md). O planejamento partiu do commit `b060f28`.
+**Situação em 22/12/2026:** as seis etapas estão implementadas. A validação no aparelho está incompleta; o que falta está em [etapas.md](etapas.md#resultado-em-22122026). O planejamento partiu do commit `b060f28`.
 
 ## O que se espera
 
@@ -90,8 +90,7 @@ Seguir com o padrão abaixo. São fáceis de reverter e não bloqueiam nada.
 
 Tratar como hipótese até conferir:
 
-- O leitor **atual** acertou os textos de dois postos de um app da rede PostoAki, em teste JVM. O leitor novo passa nos mesmos textos em teste JVM; o toque real no widget ainda não foi testado.
-- Outros apps de posto não foram lidos.
+- O leitor foi conferido no aparelho em três postos de um app da rede PostoAki. Outros apps de posto não foram lidos.
 - O preço promocional pode exigir "Gerar Código Promocional" no app do posto. Não se sabe se é obrigatório.
-- As telas foram conferidas em imagem de 390 dp, e o widget também em 360 dp. Nada foi visto em celular.
+- As telas foram vistas em um único aparelho, e não todas. Ver o resultado em [etapas.md](etapas.md#resultado-em-22122026).
 - As APIs do Android citadas em [arquitetura.md](arquitetura.md) vêm de conhecimento geral, não de teste neste projeto. Confirmar na documentação ao usar.
