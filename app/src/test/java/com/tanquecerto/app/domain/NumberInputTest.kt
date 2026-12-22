@@ -1,10 +1,22 @@
 package com.tanquecerto.app.domain
 
+import com.tanquecerto.app.domain.history.GasolineReminder
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NumberInputTest {
+    @Test
+    fun reminderIntervalIsAWholeNumberInsideTheRange() {
+        assertEquals(1_000, NumberInput.parseReminderInterval(" 1000 "))
+        assertEquals(50_000, NumberInput.parseReminderInterval("50000"))
+        listOf("", "999", "50001", "10.000", "5000,5", "mil").forEach {
+            assertNull(it, NumberInput.parseReminderInterval(it))
+        }
+        assertTrue(GasolineReminder.DEFAULT_INTERVAL_KM in GasolineReminder.INTERVAL_RANGE_KM)
+    }
+
     @Test
     fun priceAcceptsCommaAndDotWithinRange() {
         assertEquals(PricePerLiter(4090), NumberInput.parsePrice(" 4,09 "))

@@ -61,6 +61,7 @@ internal fun applyChanges(opened: Vehicle, edited: Vehicle, current: Vehicle): V
         model = identity.second,
         version = identity.third,
         tankLiters = pick { it.tankLiters },
+        gasolineReminderKm = pick { it.gasolineReminderKm },
         body = pick { it.body },
         color = pick { it.color },
         photoPath = pick { it.photoPath }

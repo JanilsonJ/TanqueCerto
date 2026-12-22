@@ -126,7 +126,7 @@ class VehicleSaverTest {
     }
 
     @Test
-    fun whatTheFormDoesNotShowIsKept() {
+    fun aReminderChangedElsewhereIsKept() {
         val opened = car().copy(gasolineReminderKm = 5_000)
         store.add(opened)
         // Outra tela mudou o lembrete com o cadastro aberto.
@@ -135,6 +135,17 @@ class VehicleSaverTest {
         val result = save(editDraft(opened, null).typing(gasoline = "12"), opened) as SaveResult.Saved
 
         assertEquals(10_000, result.car.gasolineReminderKm)
+    }
+
+    @Test
+    fun turningTheReminderOffIsSaved() {
+        val opened = car().copy(gasolineReminderKm = 5_000)
+        store.add(opened)
+
+        val result = save(editDraft(opened, FormStep.CONSUMPTION).copy(remindsGasoline = false), opened) as SaveResult.Saved
+
+        assertEquals(null, result.car.gasolineReminderKm)
+        assertEquals(listOf(result.car), store.getVehicles())
     }
 
     @Test

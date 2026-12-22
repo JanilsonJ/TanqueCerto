@@ -1,5 +1,6 @@
 package com.tanquecerto.app.domain
 
+import com.tanquecerto.app.domain.history.GasolineReminder
 import java.math.BigDecimal
 
 /** Tanque digitado. Vazio é válido (não informado) e precisa ser distinto de inválido. */
@@ -60,6 +61,10 @@ object NumberInput {
         val liters = trimmed.takeIf(wholeFormat::matches)?.toIntOrNull()?.takeIf { it in kind.tankRange }
         return liters?.let { TankInput.Liters(it) } ?: TankInput.Invalid
     }
+
+    /** De quantos em quantos km lembrar do tanque de gasolina. */
+    fun parseReminderInterval(text: String): Int? =
+        text.trim().takeIf(wholeFormat::matches)?.toIntOrNull()?.takeIf { it in GasolineReminder.INTERVAL_RANGE_KM }
 
     private fun parseDecimal(text: String, format: Regex): BigDecimal? =
         text.trim().takeIf(format::matches)?.replace(',', '.')?.toBigDecimal()

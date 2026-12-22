@@ -53,7 +53,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="@dimen/vehicle_preview_height"
                         android:background="@drawable/vehicle_bg_preview"
-                        android:contentDescription="@string/vehicle_photo_description"
+                        android:contentDescription="@string/car_photo_description"
                         android:scaleType="centerCrop" />
 
                     <LinearLayout
@@ -140,12 +140,8 @@
 
                 <TextView
                     android:id="@+id/bodyLabel"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/block_spacing"
-                    android:text="@string/vehicle_body_label"
-                    android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
-                    android:textColor="?attr/colorOnSurface" />
+                    style="@style/Widget.TanqueCerto.VehicleLabel"
+                    tools:text="@string/vehicle_body_label" />
 
                 <com.tanquecerto.app.ui.vehicle.AdaptiveGridLayout
                     android:id="@+id/bodies"
@@ -155,12 +151,8 @@
 
                 <TextView
                     android:id="@+id/colorLabel"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/block_spacing"
-                    android:accessibilityLiveRegion="polite"
-                    android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
-                    android:textColor="?attr/colorOnSurface" />
+                    style="@style/Widget.TanqueCerto.VehicleLabel"
+                    android:accessibilityLiveRegion="polite" />
 
                 <com.tanquecerto.app.ui.vehicle.AdaptiveGridLayout
                     android:id="@+id/colors"
@@ -176,7 +168,7 @@
                 android:layout_marginTop="@dimen/block_spacing"
                 android:imeOptions="actionDone"
                 android:inputType="textCapSentences"
-                app:fieldLabel="@string/vehicle_name_label" />
+                tools:fieldLabel="@string/vehicle_name_label" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 

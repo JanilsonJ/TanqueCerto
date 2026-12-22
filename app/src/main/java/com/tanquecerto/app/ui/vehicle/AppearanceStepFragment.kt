@@ -23,14 +23,14 @@ import com.tanquecerto.app.databinding.VehicleItemColorBinding
 import com.tanquecerto.app.databinding.VehicleStepAppearanceBinding
 import com.tanquecerto.app.domain.CarColor
 import com.tanquecerto.app.domain.VehicleBody
-import com.tanquecerto.app.domain.VehicleKind
+import com.tanquecerto.app.ui.common.SkeletonController
 import com.tanquecerto.app.ui.common.VehicleSceneDrawable
 import com.tanquecerto.app.ui.common.VehicleSilhouetteDrawable
-import com.tanquecerto.app.ui.common.SkeletonController
-import com.tanquecerto.app.ui.common.vehicleDescription
+import com.tanquecerto.app.ui.common.choose
 import com.tanquecerto.app.ui.common.decodeSampled
 import com.tanquecerto.app.ui.common.nameRes
 import com.tanquecerto.app.ui.common.paintworkRes
+import com.tanquecerto.app.ui.common.vehicleDescription
 import java.util.concurrent.Executors
 import kotlin.math.min
 
@@ -84,7 +84,7 @@ class AppearanceStepFragment : StepFragment() {
     private fun createBodies(views: VehicleStepAppearanceBinding) {
         views.bodies.columnOptions = BODY_COLUMNS
         val brand = MaterialColors.getColor(views.bodies, androidx.appcompat.R.attr.colorPrimary)
-        VehicleBody.entries.filter { it.kind == VehicleKind.CAR }.forEach { body ->
+        VehicleBody.entries.filter { it.kind == form.draft.body.kind }.forEach { body ->
             val item = VehicleItemBodyBinding.inflate(layoutInflater, views.bodies, false)
             item.bodyImage.setImageDrawable(VehicleSilhouetteDrawable(body, brand))
             item.bodyName.setText(body.labelRes)
@@ -129,7 +129,10 @@ class AppearanceStepFragment : StepFragment() {
     override fun bind() {
         val views = requireNotNull(binding)
         val draft = form.draft
+        val kind = draft.body.kind
+        views.bodyLabel.setText(kind.choose(R.string.vehicle_body_label, R.string.vehicle_body_label_motorcycle))
         val name = views.nameField
+        name.label = getString(kind.choose(R.string.vehicle_name_label, R.string.vehicle_name_label_motorcycle))
         // O limite nunca corta um nome antigo mais comprido.
         name.editText.filters =
             arrayOf(InputFilter.LengthFilter(maxOf(MAX_NAME_LENGTH, form.original?.name?.length ?: 0)))
@@ -156,7 +159,10 @@ class AppearanceStepFragment : StepFragment() {
         views.changePhoto.setOnClickListener(choose)
         views.removePhoto.setOnClickListener { form.removePhoto() }
         val button = views.footer.primaryButton
-        button.setText(if (draft.only == null) R.string.vehicle_save_car else R.string.vehicle_save)
+        button.setText(
+            if (draft.only == null) kind.choose(R.string.vehicle_save_car, R.string.vehicle_save_motorcycle)
+            else R.string.vehicle_save
+        )
         button.setIconResource(R.drawable.ic_check)
         button.setOnClickListener { submit() }
     }
@@ -173,10 +179,6 @@ class AppearanceStepFragment : StepFragment() {
         views.photoButtons.isVisible = path != null && draft.importing == null
         views.photoPrivacy.isVisible = photo
         views.drawingOptions.isVisible = !photo
-        // A lista só tem carros: a carroceria de uma moto fica como está.
-        val choosesBody = draft.body.kind == VehicleKind.CAR
-        views.bodyLabel.isVisible = choosesBody
-        views.bodies.isVisible = choosesBody
         if (photo) showPhoto(views, path) else showDrawing(views)
         renderSelection(views)
         renderImport(photo && draft.importing != null)
@@ -264,8 +266,9 @@ class AppearanceStepFragment : StepFragment() {
         views.colorLabel.text = getString(R.string.vehicle_color_label, getString(draft.color.nameRes(VehicleBody.HATCH)))
     }
 
-    private fun nameMessage(text: String): String? =
-        nameIssue(text)?.let { getString(R.string.vehicle_error_name) }
+    private fun nameMessage(text: String): String? = nameIssue(text)?.let {
+        getString(form.draft.body.kind.choose(R.string.vehicle_error_name, R.string.vehicle_error_name_motorcycle))
+    }
 
     /** Valida o apelido e pede a gravação. */
     fun submit() {

@@ -1,15 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="vehicle_title_model">Qual é o seu carro?</string>
+    <string name="vehicle_title_model">Qual é o seu veículo?</string>
     <string name="vehicle_title_consumption">Consumo e tanque</string>
     <string name="vehicle_title_appearance">Aparência e nome</string>
     <string name="vehicle_step">%1$d de %2$d</string>
     <string name="vehicle_continue">Continuar</string>
     <string name="vehicle_save">Salvar</string>
     <string name="vehicle_save_car">Salvar carro</string>
-    <string name="vehicle_save_failed">Não foi possível gravar o carro. Libere espaço no celular e tente de novo.</string>
-    <string name="vehicle_saved">Carro salvo</string>
-    <string name="vehicle_saved_and_selected">%1$s salvo e em uso</string>
+    <string name="vehicle_save_motorcycle">Salvar moto</string>
+    <string name="vehicle_save_failed">Não foi possível gravar o cadastro. Libere espaço no celular e tente de novo.</string>
+    <string name="vehicle_saved">Cadastro salvo</string>
+    <string name="vehicle_saved_and_selected">Cadastro salvo. Em uso: %1$s</string>
+
+    <!-- Tipo e motor -->
+    <string name="vehicle_kind_label">Tipo de veículo</string>
+    <string name="vehicle_kind_car">Carro</string>
+    <string name="vehicle_kind_motorcycle">Moto</string>
+    <string name="vehicle_engine_label">Motor</string>
+    <string name="vehicle_engine_flex">Flex</string>
+    <string name="vehicle_engine_leaves_out">Só o consumo do motor escolhido é salvo. O que você digitou para os outros combustíveis fica guardado até lá, caso mude de ideia.</string>
 
     <!-- Passo 1 -->
     <string name="vehicle_search_label">Buscar carro</string>
@@ -43,9 +52,11 @@
     <string name="vehicle_manual_entry">Não achei, informar à mão</string>
     <string name="vehicle_manual_entry_primary">Informar o consumo à mão</string>
     <string name="vehicle_no_result_title">Nenhum carro com “%1$s”</string>
-    <string name="vehicle_no_result_text">A tabela do Inmetro tem carros flex das edições de %1$d a %2$d. Confira o nome e o ano, ou informe o consumo à mão.</string>
+    <string name="vehicle_no_result_text">A tabela do Inmetro neste app só tem carros flex, das edições de %1$d a %2$d. Confira o nome e o ano, ou informe o consumo à mão.</string>
     <string name="vehicle_catalog_failed_title">Não foi possível abrir a tabela do Inmetro</string>
     <string name="vehicle_catalog_failed_text">Tente de novo ou informe o consumo à mão.</string>
+    <string name="vehicle_motorcycle_title">Moto é informada à mão</string>
+    <string name="vehicle_motorcycle_text">A tabela do Inmetro não traz motos, por isso o consumo é você quem informa.</string>
     <string name="vehicle_retry">Tentar de novo</string>
 
     <!-- Passo 2 -->
@@ -68,10 +79,18 @@
     <string name="vehicle_consumption_example">0,0</string>
     <string name="vehicle_inmetro_hint">Valores do Inmetro para o %1$s %2$s. Se você já mediu o seu, corrija aqui.</string>
     <string name="vehicle_unusual_ratio">Confira os valores: o etanol costuma render cerca de 70% da gasolina.</string>
+    <string name="vehicle_road_title">Consumo na estrada (opcional)</string>
+    <string name="vehicle_road_hint">Usado só no cálculo de viagens.</string>
     <string name="vehicle_tank_label">Tamanho do tanque</string>
     <string name="vehicle_unit_liters">litros</string>
     <string name="vehicle_tank_hint_inmetro">O Inmetro não informa. Veja no manual. Se deixar vazio, usamos %1$d.</string>
     <string name="vehicle_tank_hint">Veja no manual. Se deixar vazio, usamos %1$d.</string>
+    <string name="vehicle_reminder_title">Lembrar do tanque de gasolina</string>
+    <string name="vehicle_reminder_hint">Alguns manuais pedem um tanque de gasolina a cada tantos km. Siga o do seu veículo. O app conta os km pelos abastecimentos que você registrar.</string>
+    <string name="vehicle_reminder_interval">A cada quantos km?</string>
+    <string name="vehicle_unit_km">km</string>
+    <string name="vehicle_missing_reminder">Informe de quantos em quantos km.</string>
+    <string name="vehicle_error_reminder">Informe um intervalo de %1$s a %2$s.</string>
     <string name="vehicle_for_this_car">Para este carro</string>
     <string name="vehicle_cutoff">Etanol compensa até %1$s do preço da gasolina</string>
     <string name="vehicle_cutoff_price">Com a gasolina a %1$s, vale até %2$s.</string>
@@ -92,6 +111,7 @@
         <item>Foto do celular</item>
     </string-array>
     <string name="vehicle_body_label">Carroceria</string>
+    <string name="vehicle_body_label_motorcycle">Estilo</string>
     <string name="vehicle_body_hatch">Hatch</string>
     <string name="vehicle_body_sedan">Sedã</string>
     <string name="vehicle_body_suv">SUV</string>
@@ -108,22 +128,22 @@
     <string name="vehicle_remove_photo">Remover</string>
     <string name="vehicle_no_photo">Sem foto, usamos o desenho.</string>
     <string name="vehicle_photo_privacy">O app recebe só a foto que você escolher, e ela fica neste celular.</string>
-    <string name="vehicle_photo_description">Foto do carro</string>
     <string name="vehicle_photo_saving">Salvando a foto</string>
     <string name="vehicle_photo_ready">Foto pronta</string>
     <string name="vehicle_photo_failed">Não consegui abrir essa imagem. Escolha outra.</string>
     <string name="vehicle_photo_lost">A foto escolhida não está mais disponível. Escolha outra.</string>
     <string name="vehicle_name_label">Como você chama este carro?</string>
+    <string name="vehicle_name_label_motorcycle">Como você chama esta moto?</string>
     <string name="vehicle_error_name">Dê um nome para o carro.</string>
+    <string name="vehicle_error_name_motorcycle">Dê um nome para a moto.</string>
 
     <!-- Saída no meio -->
     <string name="vehicle_discard_title">Descartar este carro?</string>
+    <string name="vehicle_discard_title_motorcycle">Descartar esta moto?</string>
     <string name="vehicle_discard_text">O que você preencheu será perdido.</string>
     <string name="vehicle_discard_edit_title">Descartar as mudanças?</string>
-    <string name="vehicle_discard_edit_text">O carro continua como estava.</string>
+    <string name="vehicle_discard_edit_text">O cadastro continua como estava.</string>
     <string name="vehicle_keep_registering">Continuar cadastro</string>
     <string name="vehicle_keep_editing">Continuar editando</string>
     <string name="vehicle_discard">Descartar</string>
-    <string name="vehicle_road_title">Consumo na estrada (opcional)</string>
-    <string name="vehicle_road_hint">Ainda não muda a comparação. Vai servir para calcular viagens.</string>
 </resources>

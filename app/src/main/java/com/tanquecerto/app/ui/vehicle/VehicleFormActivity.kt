@@ -24,6 +24,7 @@ import com.tanquecerto.app.databinding.ActivityVehicleFormBinding
 import com.tanquecerto.app.domain.UsageProfile
 import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.ui.common.applySystemInsets
+import com.tanquecerto.app.ui.common.choose
 import java.util.UUID
 import java.util.concurrent.Executors
 
@@ -34,7 +35,7 @@ sealed interface CatalogState {
 }
 
 /**
- * Cadastro e edição do carro. Guarda o [VehicleDraft], cuida da navegação entre os passos, da cópia
+ * Cadastro e edição do veículo. Guarda o [VehicleDraft], cuida da navegação entre os passos, da cópia
  * da foto e da gravação; cada passo é um [StepFragment] que só desenha o rascunho.
  */
 class VehicleFormActivity : AppCompatActivity() {
@@ -317,7 +318,10 @@ class VehicleFormActivity : AppCompatActivity() {
         VehicleChoiceSheet.show(
             supportFragmentManager,
             SHEET_DISCARD,
-            title = getString(if (editing) R.string.vehicle_discard_edit_title else R.string.vehicle_discard_title),
+            title = getString(
+                if (editing) R.string.vehicle_discard_edit_title
+                else draft.body.kind.choose(R.string.vehicle_discard_title, R.string.vehicle_discard_title_motorcycle)
+            ),
             message = getString(
                 if (editing) R.string.vehicle_discard_edit_text else R.string.vehicle_discard_text
             ),

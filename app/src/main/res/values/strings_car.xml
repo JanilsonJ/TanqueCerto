@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="car_description">Desenho de %1$s %2$s</string>
-    <string name="car_photo_description">Foto do carro</string>
+    <string name="car_photo_description">Foto do veículo</string>
 
     <string name="car_body_hatch">hatch</string>
     <string name="car_body_sedan">sedã</string>

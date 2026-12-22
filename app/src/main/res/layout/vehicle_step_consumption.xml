@@ -17,6 +17,35 @@
             android:paddingHorizontal="@dimen/screen_margin">
 
             <TextView
+                android:id="@+id/kindLabel"
+                style="@style/Widget.TanqueCerto.VehicleLabel"
+                android:text="@string/vehicle_kind_label" />
+
+            <com.tanquecerto.app.ui.common.SegmentedControl
+                android:id="@+id/kind"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/vehicle_label_gap" />
+
+            <TextView
+                android:id="@+id/engineLabel"
+                style="@style/Widget.TanqueCerto.VehicleLabel"
+                android:text="@string/vehicle_engine_label" />
+
+            <com.tanquecerto.app.ui.common.SegmentedControl
+                android:id="@+id/engine"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/vehicle_label_gap" />
+
+            <TextView
+                android:id="@+id/engineLeavesOut"
+                style="@style/Widget.TanqueCerto.VehicleHint"
+                android:accessibilityLiveRegion="polite"
+                android:text="@string/vehicle_engine_leaves_out"
+                android:visibility="gone" />
+
+            <TextView
                 android:id="@+id/usageUnavailable"
                 style="@style/Widget.TanqueCerto.VehicleHint"
                 android:layout_marginTop="@dimen/block_spacing"
@@ -25,12 +54,8 @@
 
             <TextView
                 android:id="@+id/usageLabel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/block_spacing"
-                android:text="@string/vehicle_usage_label"
-                android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
-                android:textColor="?attr/colorOnSurface" />
+                style="@style/Widget.TanqueCerto.VehicleLabel"
+                android:text="@string/vehicle_usage_label" />
 
             <com.tanquecerto.app.ui.common.SegmentedControl
                 android:id="@+id/usage"
@@ -105,12 +130,8 @@
                 android:visibility="gone">
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/block_spacing"
-                    android:text="@string/vehicle_road_title"
-                    android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
-                    android:textColor="?attr/colorOnSurface" />
+                    style="@style/Widget.TanqueCerto.VehicleLabel"
+                    android:text="@string/vehicle_road_title" />
 
                 <TextView
                     style="@style/Widget.TanqueCerto.VehicleHint"
@@ -171,6 +192,40 @@
             <TextView
                 android:id="@+id/tankHint"
                 style="@style/Widget.TanqueCerto.VehicleHint" />
+
+            <LinearLayout
+                android:id="@+id/reminderSection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/screen_margin"
+                android:orientation="vertical">
+
+                <com.tanquecerto.app.ui.common.ListCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <com.tanquecerto.app.ui.common.ListRowView
+                        android:id="@+id/reminderRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:rowTitle="@string/vehicle_reminder_title"
+                        app:rowTrailing="toggle" />
+                </com.tanquecerto.app.ui.common.ListCardView>
+
+                <com.tanquecerto.app.ui.common.FieldView
+                    android:id="@+id/reminderField"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/block_spacing"
+                    android:imeOptions="actionDone"
+                    android:inputType="number"
+                    app:fieldLabel="@string/vehicle_reminder_interval"
+                    app:fieldSuffix="@string/vehicle_unit_km" />
+
+                <TextView
+                    style="@style/Widget.TanqueCerto.VehicleHint"
+                    android:text="@string/vehicle_reminder_hint" />
+            </LinearLayout>
 
             <Space
                 android:layout_width="match_parent"

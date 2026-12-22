@@ -4,18 +4,12 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <com.tanquecerto.app.ui.common.FieldView
-        android:id="@+id/searchField"
+    <com.tanquecerto.app.ui.common.SegmentedControl
+        android:id="@+id/kind"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/screen_margin"
-        android:layout_marginTop="@dimen/block_spacing"
-        android:imeOptions="actionSearch"
-        android:inputType="text"
-        app:fieldHint="@string/vehicle_search_hint"
-        app:fieldLabel="@string/vehicle_search_label"
-        app:fieldSearch="true"
-        app:fieldShowLabel="false" />
+        android:layout_marginTop="@dimen/block_spacing" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -23,101 +17,142 @@
         android:layout_weight="1">
 
         <LinearLayout
-            android:id="@+id/modelSkeleton"
+            android:id="@+id/carSearch"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:paddingHorizontal="@dimen/screen_margin"
-            android:visibility="invisible">
+            android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/skeletonHeading"
-                style="@style/Widget.TanqueCerto.VehicleHeading"
-                android:text="@string/vehicle_choose_brand" />
-
-            <com.tanquecerto.app.ui.common.ListCardView
+            <com.tanquecerto.app.ui.common.FieldView
+                android:id="@+id/searchField"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/screen_margin"
+                android:layout_marginTop="@dimen/block_spacing"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                app:fieldHint="@string/vehicle_search_hint"
+                app:fieldLabel="@string/vehicle_search_label"
+                app:fieldSearch="true"
+                app:fieldShowLabel="false" />
 
-                    <com.tanquecerto.app.ui.common.SkeletonRowView
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <LinearLayout
+                    android:id="@+id/modelSkeleton"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/screen_margin"
+                    android:visibility="invisible">
+
+                    <TextView
+                        android:id="@+id/skeletonHeading"
+                        style="@style/Widget.TanqueCerto.VehicleHeading"
+                        android:text="@string/vehicle_choose_brand" />
+
+                    <com.tanquecerto.app.ui.common.ListCardView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                            <com.tanquecerto.app.ui.common.SkeletonRowView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                app:skeletonTitleWidth="@dimen/vehicle_bone_medium"
+                                app:skeletonTrailing="square" />
+                            <com.tanquecerto.app.ui.common.SkeletonRowView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                app:skeletonTitleWidth="@dimen/vehicle_bone_short"
+                                app:skeletonTrailing="square" />
+                            <com.tanquecerto.app.ui.common.SkeletonRowView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                app:skeletonTitleWidth="@dimen/vehicle_bone_long"
+                                app:skeletonTrailing="square" />
+                            <com.tanquecerto.app.ui.common.SkeletonRowView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                app:skeletonTitleWidth="@dimen/vehicle_bone_medium"
+                                app:skeletonTrailing="square" />
+                            <com.tanquecerto.app.ui.common.SkeletonRowView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                app:skeletonTitleWidth="@dimen/vehicle_bone_long"
+                                app:skeletonTrailing="square" />
+                            <com.tanquecerto.app.ui.common.SkeletonRowView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                app:skeletonTitleWidth="@dimen/vehicle_bone_medium"
+                                app:skeletonTrailing="square" />
+                            <com.tanquecerto.app.ui.common.SkeletonRowView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                app:skeletonTitleWidth="@dimen/vehicle_bone_short"
+                                app:skeletonTrailing="square" />
+                    </com.tanquecerto.app.ui.common.ListCardView>
+                </LinearLayout>
+
+                <FrameLayout
+                    android:id="@+id/modelContent"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/modelList"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:clipToPadding="false"
+                        android:paddingHorizontal="@dimen/screen_margin"
+                        android:paddingBottom="@dimen/block_spacing" />
+
+                    <androidx.core.widget.NestedScrollView
+                        android:id="@+id/noResultScroll"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:visibility="gone">
+
+                        <com.tanquecerto.app.ui.common.EmptyStateView
+                            android:id="@+id/noResult"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:accessibilityLiveRegion="polite"
+                            app:emptyIllustration="@drawable/vehicle_ill_search" />
+                    </androidx.core.widget.NestedScrollView>
+                </FrameLayout>
+
+                <androidx.core.widget.NestedScrollView
+                    android:id="@+id/modelFailed"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="gone">
+
+                    <com.tanquecerto.app.ui.common.EmptyStateView
+                        android:id="@+id/modelFailedState"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        app:skeletonTitleWidth="@dimen/vehicle_bone_medium"
-                        app:skeletonTrailing="square" />
-                    <com.tanquecerto.app.ui.common.SkeletonRowView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        app:skeletonTitleWidth="@dimen/vehicle_bone_short"
-                        app:skeletonTrailing="square" />
-                    <com.tanquecerto.app.ui.common.SkeletonRowView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        app:skeletonTitleWidth="@dimen/vehicle_bone_long"
-                        app:skeletonTrailing="square" />
-                    <com.tanquecerto.app.ui.common.SkeletonRowView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        app:skeletonTitleWidth="@dimen/vehicle_bone_medium"
-                        app:skeletonTrailing="square" />
-                    <com.tanquecerto.app.ui.common.SkeletonRowView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        app:skeletonTitleWidth="@dimen/vehicle_bone_long"
-                        app:skeletonTrailing="square" />
-                    <com.tanquecerto.app.ui.common.SkeletonRowView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        app:skeletonTitleWidth="@dimen/vehicle_bone_medium"
-                        app:skeletonTrailing="square" />
-                    <com.tanquecerto.app.ui.common.SkeletonRowView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        app:skeletonTitleWidth="@dimen/vehicle_bone_short"
-                        app:skeletonTrailing="square" />
-            </com.tanquecerto.app.ui.common.ListCardView>
+                        app:emptyAction="@string/vehicle_retry"
+                        app:emptyText="@string/vehicle_catalog_failed_text"
+                        app:emptyTitle="@string/vehicle_catalog_failed_title" />
+                </androidx.core.widget.NestedScrollView>
+            </FrameLayout>
         </LinearLayout>
 
-        <FrameLayout
-            android:id="@+id/modelContent"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent">
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/modelList"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:clipToPadding="false"
-                android:paddingHorizontal="@dimen/screen_margin"
-                android:paddingBottom="@dimen/block_spacing" />
-
-            <androidx.core.widget.NestedScrollView
-                android:id="@+id/noResultScroll"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:visibility="gone">
-
-                <com.tanquecerto.app.ui.common.EmptyStateView
-                    android:id="@+id/noResult"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:accessibilityLiveRegion="polite"
-                    app:emptyIllustration="@drawable/vehicle_ill_search" />
-            </androidx.core.widget.NestedScrollView>
-        </FrameLayout>
-
+        <!-- Moto não tem busca: a tabela não a traz. -->
         <androidx.core.widget.NestedScrollView
-            android:id="@+id/modelFailed"
+            android:id="@+id/motorcycleIntro"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:visibility="gone">
 
             <com.tanquecerto.app.ui.common.EmptyStateView
-                android:id="@+id/modelFailedState"
+                android:id="@+id/motorcycleState"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:emptyAction="@string/vehicle_retry"
-                app:emptyText="@string/vehicle_catalog_failed_text"
-                app:emptyTitle="@string/vehicle_catalog_failed_title" />
+                app:emptyText="@string/vehicle_motorcycle_text"
+                app:emptyTitle="@string/vehicle_motorcycle_title" />
         </androidx.core.widget.NestedScrollView>
     </FrameLayout>
 

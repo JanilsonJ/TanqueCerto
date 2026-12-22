@@ -6,8 +6,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
-import android.view.inputmethod.InputMethodManager
-import androidx.core.content.getSystemService
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
@@ -16,18 +14,25 @@ import com.tanquecerto.app.data.LastReadingStore
 import com.tanquecerto.app.databinding.VehicleStepConsumptionBinding
 import com.tanquecerto.app.domain.Consumption
 import com.tanquecerto.app.domain.ConsumptionCheck
+import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelComparator
 import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.UsageProfile
 import com.tanquecerto.app.domain.Vehicle
+import com.tanquecerto.app.domain.VehicleKind
+import com.tanquecerto.app.domain.history.GasolineReminder
 import com.tanquecerto.app.ui.common.FieldView
 import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.consumptionRangeError
+import com.tanquecerto.app.ui.common.nameRes
 
-/** Passo 2: tipo de uso, consumos e tanque. Só aparecem os campos dos combustíveis do motor. */
+/** Passo 2: motor, tipo de uso, consumos, tanque e lembrete. Só aparecem os campos dos combustíveis do motor. */
 class ConsumptionStepFragment : StepFragment() {
     private var binding: VehicleStepConsumptionBinding? = null
+
+    /** Os motores que o seletor mostra agora: a moto tem menos. */
+    private var shownEngines: List<EngineType> = emptyList()
 
     /** Os dois campos de um tipo de combustível: o consumo de sempre e o da estrada. */
     private class TypeFields(val type: FuelType, val consumption: FieldView, val road: FieldView)
@@ -49,8 +54,12 @@ class ConsumptionStepFragment : StepFragment() {
     override fun bind() {
         val views = requireNotNull(binding)
         val draft = form.draft
-        ViewCompat.setAccessibilityHeading(views.usageLabel, true)
+        listOf(views.kindLabel, views.engineLabel, views.usageLabel).forEach { ViewCompat.setAccessibilityHeading(it, true) }
         ViewCompat.setAccessibilityHeading(views.cardTitle, true)
+        shownEngines = emptyList()
+        views.kind.setOptions(VehicleKind.entries.map { getString(it.nameRes) })
+        views.kind.onSelectionChange = { index -> change { it.withKind(VehicleKind.entries[index]) } }
+        views.engine.onSelectionChange = { index -> change { it.copy(engine = shownEngines[index]) } }
         views.typeFields().forEach { fields ->
             val type = fields.type
             fill(fields.consumption, draft.consumption[type].orEmpty(), CONSUMPTION_LENGTH)
@@ -63,24 +72,30 @@ class ConsumptionStepFragment : StepFragment() {
             }
         }
         fill(views.tankField, draft.tank, TANK_LENGTH)
-        views.tankField.editText.hint = draft.body.kind.defaultTankLiters.toString()
         watch(views.tankField, ::tankMessage) { text -> form.update { it.copy(tank = text) } }
-        views.tankField.editText.setOnEditorActionListener { _, action, _ ->
-            if (action == EditorInfo.IME_ACTION_DONE) proceed()
-            action == EditorInfo.IME_ACTION_DONE
+        fill(views.reminderField, draft.reminderInterval, REMINDER_LENGTH)
+        watch(views.reminderField, ::reminderMessage) { text -> form.update { it.copy(reminderText = text) } }
+        views.reminderRow.onCheckedChange = { on ->
+            form.update { it.copy(remindsGasoline = on) }
+            render()
+        }
+        listOf(views.tankField, views.reminderField).forEach { field ->
+            field.editText.setOnEditorActionListener { _, action, _ ->
+                if (action == EditorInfo.IME_ACTION_DONE) proceed()
+                action == EditorInfo.IME_ACTION_DONE
+            }
         }
         views.usage.onSelectionChange = ::choose
         views.footer.primaryButton.setText(
             if (draft.only == null) R.string.vehicle_continue else R.string.vehicle_save
         )
         views.footer.primaryButton.setOnClickListener { proceed() }
-        val first = views.typeFields().first { it.type == draft.engine.fuelTypes.first() }
-        if (draft.manual && first.consumption.text.isEmpty()) openKeyboard(first.consumption)
     }
 
     override fun render() {
         val views = binding ?: return
         val draft = form.draft
+        renderEngine(views)
         val showUsage = draft.entry != null
         views.usageLabel.isVisible = showUsage
         views.usage.isVisible = showUsage
@@ -105,13 +120,56 @@ class ConsumptionStepFragment : StepFragment() {
         if (fromTable) {
             views.consumptionHint.text = getString(R.string.vehicle_inmetro_hint, entry.model, entry.year)
         }
+        val tank = draft.body.kind.defaultTankLiters
+        views.tankField.editText.hint = tank.toString()
         views.tankHint.text = getString(
             if (typed) R.string.vehicle_tank_hint else R.string.vehicle_tank_hint_inmetro,
-            draft.body.kind.defaultTankLiters
+            tank
         )
+        renderReminder(views)
         views.footer.saveError.isVisible = form.saveFailed
         renderRatio(views)
         renderRoad(views)
+    }
+
+    /** O tipo e o motor de quem informa à mão; a tabela já diz os dela. */
+    private fun renderEngine(views: VehicleStepConsumptionBinding) {
+        val draft = form.draft
+        views.kindLabel.isVisible = draft.choosesKind
+        views.kind.isVisible = draft.choosesKind
+        views.kind.selectedIndex = draft.body.kind.ordinal
+        val choosesEngine = draft.isTyped(form.original)
+        views.engineLabel.isVisible = choosesEngine
+        views.engine.isVisible = choosesEngine
+        val engines = draft.body.kind.engines
+        if (engines != shownEngines) {
+            shownEngines = engines
+            views.engine.setOptions(engines.map { getString(it.nameRes) })
+        }
+        views.engine.selectedIndex = engines.indexOf(draft.engine)
+        views.engineLeavesOut.isVisible = draft.leavesConsumptionOut
+    }
+
+    private fun renderReminder(views: VehicleStepConsumptionBinding) {
+        val draft = form.draft
+        val offered = draft.engine == EngineType.FLEX
+        val on = offered && draft.remindsGasoline
+        views.reminderSection.isVisible = offered
+        views.reminderRow.isChecked = draft.remindsGasoline
+        views.reminderField.isVisible = on
+        views.tankField.editText.imeOptions = if (on) EditorInfo.IME_ACTION_NEXT else EditorInfo.IME_ACTION_DONE
+    }
+
+    /** Outro tipo ou motor: os erros à mostra eram das faixas e dos campos de antes. */
+    private fun change(edit: (VehicleDraft) -> VehicleDraft) {
+        val views = binding ?: return
+        form.update(edit)
+        views.typeFields().forEach {
+            it.consumption.error = null
+            it.road.error = null
+        }
+        views.tankField.error = null
+        render()
     }
 
     private fun renderRoad(views: VehicleStepConsumptionBinding) {
@@ -179,7 +237,9 @@ class ConsumptionStepFragment : StepFragment() {
             it.road.error = if (road) roadMessage(it.type, it.road.text) else null
         }
         views.tankField.error = tankMessage(draft.tank)
-        val invalid = (used.map { it.consumption } + used.map { it.road } + views.tankField)
+        val reminds = draft.engine == EngineType.FLEX && draft.remindsGasoline
+        views.reminderField.error = if (reminds) reminderMessage(draft.reminderInterval) else null
+        val invalid = (used.map { it.consumption } + used.map { it.road } + views.tankField + views.reminderField)
             .firstOrNull { it.error != null }
         when {
             invalid != null -> pointTo(invalid, views.root)
@@ -223,23 +283,29 @@ class ConsumptionStepFragment : StepFragment() {
         resources.getQuantityString(R.plurals.vehicle_error_tank, range.last, range.first, range.last)
     }
 
+    private fun reminderMessage(text: String): String? = when (reminderIssue(text)) {
+        FieldIssue.MISSING -> getString(R.string.vehicle_missing_reminder)
+        FieldIssue.OUT_OF_RANGE -> {
+            val range = GasolineReminder.INTERVAL_RANGE_KM
+            getString(
+                R.string.vehicle_error_reminder,
+                Formatters.distance(range.first.toDouble()),
+                Formatters.distance(range.last.toDouble())
+            )
+        }
+        null -> null
+    }
+
     /** O limite nunca corta um valor já salvo que seja mais comprido. */
     private fun fill(field: FieldView, saved: String, length: Int) {
         field.editText.filters = arrayOf(InputFilter.LengthFilter(maxOf(length, saved.length)))
         field.text = saved
     }
 
-    private fun openKeyboard(field: FieldView) {
-        field.editText.requestFocus()
-        field.editText.post {
-            requireContext().getSystemService<InputMethodManager>()
-                ?.showSoftInput(field.editText, InputMethodManager.SHOW_IMPLICIT)
-        }
-    }
-
     private companion object {
         const val CONSUMPTION_LENGTH = 5
         const val TANK_LENGTH = 3
+        const val REMINDER_LENGTH = 5
         const val NO_SELECTION = -1
     }
 }

@@ -11,10 +11,25 @@ enum class VehicleKind(
     val consumptionRange: ClosedRange<Double>,
     val tankRange: IntRange,
     /** Usado na conta quando o tanque não foi informado. */
-    val defaultTankLiters: Int
+    val defaultTankLiters: Int,
+    /** Os motores que existem no tipo, na ordem em que aparecem na tela. */
+    val engines: List<EngineType>
 ) {
-    CAR(consumptionRange = 3.0..30.0, tankRange = 5..250, defaultTankLiters = 50),
-    MOTORCYCLE(consumptionRange = 8.0..80.0, tankRange = 3..40, defaultTankLiters = 12)
+    CAR(
+        consumptionRange = 3.0..30.0,
+        tankRange = 5..250,
+        defaultTankLiters = 50,
+        engines = listOf(EngineType.FLEX, EngineType.GASOLINE, EngineType.DIESEL)
+    ),
+    MOTORCYCLE(
+        consumptionRange = 8.0..80.0,
+        tankRange = 3..40,
+        defaultTankLiters = 12,
+        engines = listOf(EngineType.FLEX, EngineType.GASOLINE)
+    );
+
+    /** A carroceria de quem ainda não escolheu. */
+    val defaultBody: VehicleBody get() = VehicleBody.entries.first { it.kind == this }
 }
 
 /** O tipo de veículo sai da carroceria, para não existir moto com carroceria de carro. */

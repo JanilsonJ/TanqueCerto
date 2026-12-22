@@ -19,6 +19,7 @@ import com.tanquecerto.app.domain.UsageProfile
 import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.domain.VehicleBody
 import com.tanquecerto.app.domain.VehicleKind
+import com.tanquecerto.app.domain.history.GasolineReminder
 import com.tanquecerto.app.ui.common.Formatters
 import java.io.Serializable
 
@@ -35,7 +36,13 @@ enum class PhotoProblem {
 /** Onde a lista do passo 1 estava, para voltar ao mesmo lugar. */
 data class ListScroll(val input: SearchInput, val position: Int, val offset: Int) : Serializable
 
-/** Tudo que a pessoa escolheu ou digitou no cadastro. É o que sobrevive à recriação da tela. */
+/**
+ * Tudo que a pessoa escolheu ou digitou no cadastro. É o que sobrevive à recriação da tela.
+ *
+ * O Android pode devolver um rascunho gravado pela versão anterior do app. Por isso a identidade da
+ * classe é fixa e um campo novo precisa valer com o que a leitura põe no lugar do que falta: `false`,
+ * `0` ou `null`, nunca o padrão escrito aqui.
+ */
 data class VehicleDraft(
     /** Fixo desde a abertura: repetir um salvamento que falhou não duplica o carro. */
     val id: String,
@@ -61,6 +68,10 @@ data class VehicleDraft(
     /** Consumo de estrada digitado: opcional, só para quem não tem o da tabela. */
     val roadConsumption: Map<FuelType, String> = emptyMap(),
     val tank: String = "",
+    /** Lembrar do tanque de gasolina que alguns manuais pedem. Só vale em flex. */
+    val remindsGasoline: Boolean = false,
+    /** O intervalo digitado; `null` enquanto for o sugerido. */
+    val reminderText: String? = null,
     val body: VehicleBody = VehicleBody.HATCH,
     val color: CarColor = CarColor.RED,
     val photoSelected: Boolean = false,
@@ -73,7 +84,15 @@ data class VehicleDraft(
     /** "Salvar carro" foi tocado com a foto ainda sendo copiada. */
     val savePending: Boolean = false,
     val listScroll: ListScroll? = null
-) : Serializable
+) : Serializable {
+    private companion object {
+        const val serialVersionUID = 4356398723254536366L
+    }
+}
+
+/** O que está no campo do intervalo do lembrete. */
+val VehicleDraft.reminderInterval: String
+    get() = reminderText ?: GasolineReminder.DEFAULT_INTERVAL_KM.toString()
 
 /** Carro novo. Pedir o passo do consumo é informar à mão; voltar leva à busca. */
 fun newDraft(id: String, step: FormStep? = null): VehicleDraft {
@@ -96,6 +115,8 @@ fun editDraft(car: Vehicle, step: FormStep?): VehicleDraft {
         // O da tabela não entra nos campos: passaria por digitado.
         roadConsumption = textsOf(car.road.takeIf { car.city == null }, car.engine),
         tank = car.tankLiters?.toString().orEmpty(),
+        remindsGasoline = car.gasolineReminderKm != null,
+        reminderText = car.gasolineReminderKm?.toString(),
         body = car.body,
         color = car.color,
         photoSelected = car.photoPath != null,
@@ -125,6 +146,29 @@ fun VehicleDraft.withRoadConsumption(type: FuelType, text: String): VehicleDraft
 private fun Map<FuelType, String>.with(type: FuelType, text: String): Map<FuelType, String> =
     if (text.isEmpty()) this - type else this + (type to text)
 
+/** O tipo só se escolhe em um cadastro novo: ao informar à mão ou antes da busca. */
+val VehicleDraft.choosesKind: Boolean get() = !editing && (manual || step == FormStep.MODEL)
+
+/**
+ * Passa para carro ou moto. O que foi digitado continua nos campos; uma versão da tabela não serve
+ * para o outro tipo e sai, com os valores que vieram dela.
+ */
+fun VehicleDraft.withKind(kind: VehicleKind): VehicleDraft {
+    if (kind == body.kind) return this
+    val base = if (picked) chooseManual(null).copy(step = step, manual = manual) else this
+    return base.copy(
+        body = kind.defaultBody,
+        engine = if (engine in kind.engines) engine else kind.engines.first()
+    )
+}
+
+/**
+ * Há consumo digitado de um combustível que o motor escolhido não usa. Ele continua no rascunho, para
+ * quem voltar atrás, mas não é gravado.
+ */
+val VehicleDraft.leavesConsumptionOut: Boolean
+    get() = (consumption.keys + roadConsumption.keys).any { it !in engine.fuelTypes }
+
 /** "Onix 1.0". */
 fun suggestedName(entry: CatalogEntry): String {
     val engine = VersionDetails.parse(entry.version).engineLiters
@@ -141,7 +185,7 @@ fun VehicleDraft.pickEntry(chosen: CatalogEntry): VehicleDraft {
         manual = false,
         // A tabela só tem carros flex.
         engine = EngineType.FLEX,
-        body = if (body.kind == VehicleKind.CAR) body else VehicleBody.HATCH,
+        body = if (body.kind == VehicleKind.CAR) body else VehicleKind.CAR.defaultBody,
         name = if (nameTouched) name else suggestedName(chosen)
     ).applyUsage(usage ?: UsageProfile.CITY)
 }
@@ -194,9 +238,15 @@ fun VehicleDraft.applyUsage(chosen: UsageProfile): VehicleDraft {
 val VehicleDraft.overwritesUntouchedValues: Boolean
     get() = fill?.usage == null && matchesFill()
 
-/** O consumo é de quem digitou, sem tabela: carro informado à mão, agora ou quando foi salvo. */
-fun VehicleDraft.isTyped(original: Vehicle?): Boolean =
-    manual || (!picked && original != null && SavedVersion.parse(original.version) == null)
+/**
+ * O consumo é de quem digitou, sem tabela: informado à mão, agora ou quando foi salvo. Um motor que
+ * não é flex também só pode ter sido informado à mão, mesmo que a versão tenha vindo da tabela.
+ */
+fun VehicleDraft.isTyped(original: Vehicle?): Boolean = when {
+    manual -> true
+    picked || original == null -> false
+    else -> original.engine != EngineType.FLEX || SavedVersion.parse(original.version) == null
+}
 
 /**
  * A versão da tabela de um carro já salvo, para oferecer a troca do tipo de uso. `null` quando não
@@ -251,6 +301,12 @@ fun consumptionIssue(text: String, kind: VehicleKind): FieldIssue? = when {
 
 fun tankIssue(text: String, kind: VehicleKind): FieldIssue? =
     if (NumberInput.parseTank(text, kind) == TankInput.Invalid) FieldIssue.OUT_OF_RANGE else null
+
+fun reminderIssue(text: String): FieldIssue? = when {
+    text.isBlank() -> FieldIssue.MISSING
+    NumberInput.parseReminderInterval(text) == null -> FieldIssue.OUT_OF_RANGE
+    else -> null
+}
 
 fun nameIssue(text: String): FieldIssue? = if (text.isBlank()) FieldIssue.MISSING else null
 
@@ -324,7 +380,7 @@ fun VehicleDraft.asksRoad(original: Vehicle?): Boolean =
 
 /** Todos vazios valem; preenchido um, os outros do motor passam a ser obrigatórios. */
 fun VehicleDraft.roadIssue(text: String): FieldIssue? =
-    if (roadConsumption.values.all(String::isBlank)) null else consumptionIssue(text, body.kind)
+    if (engine.fuelTypes.all { roadConsumption[it].isNullOrBlank() }) null else consumptionIssue(text, body.kind)
 
 /** Cidade e estrada a gravar. */
 private fun VehicleDraft.routes(original: Vehicle?): Pair<Consumption?, Consumption?> = when (routeSource(original)) {
@@ -361,20 +417,29 @@ private fun VehicleDraft.withConsumption(car: Vehicle, original: Vehicle?): Vehi
         } else {
             (NumberInput.parseTank(tank, body.kind) as? TankInput.Liters)?.value
         },
-        usage = resultingUsage(original)
+        usage = resultingUsage(original),
+        gasolineReminderKm = reminderKm()
     )
+}
+
+/** Fora do flex não há o que lembrar: o tanque já é só de um combustível. */
+private fun VehicleDraft.reminderKm(): Int? {
+    if (!remindsGasoline || engine != EngineType.FLEX) return null
+    return requireNotNull(NumberInput.parseReminderInterval(reminderInterval)) { "Intervalo não validado" }
 }
 
 /** O que seria perdido ao sair. Navegar e buscar não contam. */
 private fun VehicleDraft.content() = listOf(
     engine, consumption, roadConsumption, tank, name, body, color, usage, picked, entry.takeIf { picked },
+    remindsGasoline, reminderInterval.takeIf { remindsGasoline },
     // Só olhar a aba da foto, sem escolher nada, não muda o carro.
     photoPath.takeIf { photoSelected }, importing
 )
 
 /** Há algo que a pessoa escolheu ou digitou e ainda não salvou. */
 fun VehicleDraft.hasChanges(original: Vehicle?): Boolean {
-    val start = original?.let { editDraft(it, only) } ?: newDraft(id)
+    // Só escolher carro ou moto também não: é um toque, fácil de refazer.
+    val start = original?.let { editDraft(it, only) } ?: newDraft(id).withKind(body.kind)
     return content() != start.content()
 }
 
@@ -385,6 +450,8 @@ fun VehicleDraft.back(): VehicleDraft? {
         FormStep.APPEARANCE -> copy(step = FormStep.CONSUMPTION, savePending = false)
         FormStep.CONSUMPTION -> copy(step = FormStep.MODEL)
         FormStep.MODEL -> when {
+            // A moto não mostra a busca: voltar por ela não teria efeito à vista.
+            body.kind == VehicleKind.MOTORCYCLE -> null
             // Lista aberta a partir da busca: volta aos resultados.
             query.isNotBlank() && browseBrand != null -> copy(browseBrand = null, browseModel = null, browseYear = null)
             browseYear != null -> copy(browseYear = null)

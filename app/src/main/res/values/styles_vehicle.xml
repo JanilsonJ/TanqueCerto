@@ -10,6 +10,15 @@
         <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 
+    <!-- Título de um grupo de campos ou de opções. -->
+    <style name="Widget.TanqueCerto.VehicleLabel" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">@dimen/block_spacing</item>
+        <item name="android:textAppearance">@style/TextAppearance.TanqueCerto.Body.Item</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
     <style name="Widget.TanqueCerto.VehicleHint" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>

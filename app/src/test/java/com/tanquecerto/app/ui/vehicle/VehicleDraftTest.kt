@@ -219,13 +219,28 @@ class VehicleDraftTest {
     /** É o que o Android faz com o estado salvo quando encerra o processo. */
     @Test
     fun theDraftSurvivesBeingSerialized() {
-        val draft = newDraft("n").pickEntry(onix).applyUsage(UsageProfile.ROAD).copy(tank = "44")
+        val draft = newDraft("n").withKind(VehicleKind.MOTORCYCLE)
+            .copy(engine = EngineType.GASOLINE, tank = "12", remindsGasoline = true, reminderText = "5000")
+            .typing(gasoline = "42")
         val bytes = ByteArrayOutputStream()
         ObjectOutputStream(bytes).use { it.writeObject(draft) }
 
         val restored = ObjectInputStream(bytes.toByteArray().inputStream()).use { it.readObject() }
 
         assertEquals(draft, restored)
+    }
+
+    /** Uma atualização do app no meio de um cadastro devolve o rascunho que a versão 1.0 gravou. */
+    @Test
+    fun aDraftSavedByTheFirstVersionIsStillRead() {
+        val file = requireNotNull(javaClass.getResourceAsStream("/vehicle_draft_1_0.ser"))
+
+        val restored = ObjectInputStream(file).use { it.readObject() } as VehicleDraft
+
+        val expected = newDraft("antigo").pickEntry(onix).typingRoad(ethanol = "11")
+            .copy(tank = "44", listScroll = ListScroll(SearchInput("onix"), 3, -8))
+        assertEquals(expected, restored)
+        assertEquals("10000", restored.reminderInterval)
     }
 
     @Test
@@ -330,7 +345,6 @@ class VehicleDraftTest {
         assertNull(save(corrected, measured).city)
     }
 
-    /** Ainda não há como cadastrá-los aqui, mas podem vir de um arquivo exportado. */
     @Test
     fun editingAVehicleWithAnotherEngineKeepsWhatItIs() {
         val biz = saved.copy(
@@ -362,6 +376,119 @@ class VehicleDraftTest {
         val car = save(picked, biz)
         assertEquals(EngineType.FLEX to VehicleBody.HATCH, car.engine to car.body)
         assertEquals(biz, save(picked.chooseManual(biz), biz))
+    }
+
+    @Test
+    fun aMotorcycleIsRegisteredByHand() {
+        val chosen = newDraft("n").withKind(VehicleKind.MOTORCYCLE)
+        assertTrue(chosen.choosesKind)
+        assertFalse(chosen.hasChanges(null))
+
+        val biz = chosen.chooseManual(null).copy(engine = EngineType.GASOLINE, body = VehicleBody.SCOOTER, name = "Biz", tank = "5")
+            .typing(gasoline = "52")
+        assertTrue(biz.hasChanges(null))
+        assertEquals(
+            Vehicle("n", "Biz", EngineType.GASOLINE, Consumption.of(gasoline = 52.0), body = VehicleBody.SCOOTER, tankLiters = 5),
+            biz.toVehicle(null, null)
+        )
+    }
+
+    @Test
+    fun changingTheKindKeepsWhatWasTypedAndDropsWhatTheOtherKindDoesNotHave() {
+        val car = newDraft("n").chooseManual(null).typing(diesel = "10,5")
+            .copy(engine = EngineType.DIESEL, tank = "80", body = VehicleBody.PICKUP, color = CarColor.BLACK)
+
+        val motorcycle = car.withKind(VehicleKind.MOTORCYCLE)
+
+        assertEquals(EngineType.FLEX to VehicleBody.STREET, motorcycle.engine to motorcycle.body)
+        assertEquals("80" to CarColor.BLACK, motorcycle.tank to motorcycle.color)
+        assertEquals("10,5", motorcycle.consumption[FuelType.DIESEL])
+        assertEquals(car, car.withKind(VehicleKind.CAR))
+    }
+
+    @Test
+    fun aTableVersionDoesNotFollowToAMotorcycle() {
+        val back = requireNotNull(newDraft("n").pickEntry(onix).back()).withKind(VehicleKind.MOTORCYCLE)
+
+        assertEquals(FormStep.MODEL, back.step)
+        assertNull(back.entry)
+        assertFalse(back.picked)
+        assertEquals(listOf("", "", ""), listOf(back.ethanolText, back.gasolineText, back.name))
+    }
+
+    @Test
+    fun theKindIsOnlyChosenOnANewVehicleWithoutATableVersion() {
+        assertTrue(newDraft("n", FormStep.CONSUMPTION).choosesKind)
+        assertFalse(newDraft("n").pickEntry(onix).choosesKind)
+        assertFalse(editDraft(saved, null).copy(step = FormStep.MODEL).choosesKind)
+        assertFalse(editDraft(saved, null).chooseManual(saved).choosesKind)
+    }
+
+    @Test
+    fun backFromTheMotorcycleSkipsTheHiddenSearch() {
+        assertNull(newDraft("n").copy(query = "onix", browseBrand = "Fiat").withKind(VehicleKind.MOTORCYCLE).back())
+    }
+
+    @Test
+    fun changingTheEngineWarnsAboutWhatWillNotBeSavedAndGivesItBack() {
+        val flex = typed("9,3", "13,3")
+        assertFalse(flex.leavesConsumptionOut)
+
+        val gasoline = flex.copy(engine = EngineType.GASOLINE)
+
+        assertTrue(gasoline.leavesConsumptionOut)
+        assertEquals(Consumption.of(gasoline = 13.3), gasoline.toVehicle(null, null).consumption)
+        assertEquals(flex, gasoline.copy(engine = EngineType.FLEX))
+        assertFalse(newDraft("n").chooseManual(null).copy(engine = EngineType.DIESEL).leavesConsumptionOut)
+    }
+
+    /** O campo escondido de outro motor não pode cobrar os que estão à vista. */
+    @Test
+    fun roadOfAnotherEngineDoesNotMakeThisOneRequired() {
+        val draft = newDraft("n").chooseManual(null).typingRoad(ethanol = "11").copy(engine = EngineType.GASOLINE)
+
+        assertNull(draft.roadIssue(""))
+        assertEquals(FieldIssue.MISSING, draft.copy(engine = EngineType.FLEX).roadIssue(""))
+    }
+
+    @Test
+    fun aVehicleThatIsNotFlexWasTypedEvenWithATableVersion() {
+        val diesel = saved.copy(engine = EngineType.DIESEL, consumption = Consumption.of(diesel = 10.0))
+
+        assertTrue(editDraft(diesel, null).isTyped(diesel))
+    }
+
+    @Test
+    fun theReminderIsOffUntilAskedAndSuggestsAnInterval() {
+        val draft = typed("9,3", "13,3")
+        assertNull(draft.toVehicle(null, null).gasolineReminderKm)
+
+        val on = draft.copy(remindsGasoline = true)
+        assertTrue(on.hasChanges(null))
+        assertEquals(10_000, on.toVehicle(null, null).gasolineReminderKm)
+        assertEquals(5_000, on.copy(reminderText = "5000").toVehicle(null, null).gasolineReminderKm)
+    }
+
+    @Test
+    fun onlyAFlexEngineIsReminded() {
+        val draft = typed("9,3", "13,3").copy(remindsGasoline = true, reminderText = "")
+
+        assertNull(draft.copy(engine = EngineType.GASOLINE).toVehicle(null, null).gasolineReminderKm)
+    }
+
+    @Test
+    fun reminderIntervalIsValidated() {
+        assertEquals(FieldIssue.MISSING, reminderIssue(" "))
+        assertEquals(FieldIssue.OUT_OF_RANGE, reminderIssue("999"))
+        assertNull(reminderIssue("10000"))
+    }
+
+    @Test
+    fun aSavedReminderComesBackAsItWas() {
+        val reminded = saved.copy(gasolineReminderKm = 5_000)
+
+        assertEquals(reminded, save(editDraft(reminded, FormStep.CONSUMPTION), reminded))
+        assertFalse(editDraft(reminded, null).hasChanges(reminded))
     }
 
     @Test

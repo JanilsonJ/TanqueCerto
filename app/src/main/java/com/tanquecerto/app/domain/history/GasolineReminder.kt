@@ -23,6 +23,12 @@ sealed interface GasolineReminder {
     }
 
     companion object {
+        /** O intervalo mais citado nos manuais que fazem o pedido. */
+        const val DEFAULT_INTERVAL_KM = 10_000
+
+        /** Barra erro de digitação, como um zero a menos ou a mais. */
+        val INTERVAL_RANGE_KM: IntRange = 1_000..50_000
+
         /**
          * [intervalKm] é o que o manual do veículo pede; [refuels] é de um veículo só, em qualquer
          * ordem. Um tanque de gasolina mais antigo não substitui o último sem km: a distância

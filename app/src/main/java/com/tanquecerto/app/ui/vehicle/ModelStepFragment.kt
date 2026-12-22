@@ -1,5 +1,7 @@
 package com.tanquecerto.app.ui.vehicle
 
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -17,11 +19,18 @@ import com.tanquecerto.app.data.catalog.LoadedCatalog
 import com.tanquecerto.app.data.catalog.Transmission
 import com.tanquecerto.app.data.catalog.VersionDetails
 import com.tanquecerto.app.databinding.VehicleStepModelBinding
+import com.tanquecerto.app.domain.CarColor
+import com.tanquecerto.app.domain.VehicleKind
 import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.SkeletonController
+import com.tanquecerto.app.ui.common.VehicleDrawable
+import com.tanquecerto.app.ui.common.nameRes
 import java.util.concurrent.Executors
 
-/** Passo 1: achar o carro na tabela do Inmetro, por marca ou por busca. */
+/**
+ * Passo 1: carro ou moto e, para o carro, achar a versão na tabela do Inmetro, por marca ou por busca.
+ * A moto não está na tabela e segue direto para o consumo.
+ */
 class ModelStepFragment : StepFragment() {
     private var binding: VehicleStepModelBinding? = null
     private var skeleton: SkeletonController? = null
@@ -43,6 +52,7 @@ class ModelStepFragment : StepFragment() {
         views.modelList.adapter = adapter
         views.modelList.itemAnimator = null
         ViewCompat.setAccessibilityHeading(views.skeletonHeading, true)
+        views.motorcycleState.setIllustration(motorcycle(view))
         skeleton = SkeletonController(
             views.modelSkeleton,
             views.modelContent,
@@ -52,6 +62,16 @@ class ModelStepFragment : StepFragment() {
         loading = false
         shown = null
     }
+
+    /** O tamanho vem da camada: o desenho sozinho teria o de uma miniatura. */
+    private fun motorcycle(view: View): Drawable =
+        LayerDrawable(arrayOf(VehicleDrawable(view.context, VehicleKind.MOTORCYCLE.defaultBody, CarColor.RED))).apply {
+            setLayerSize(
+                0,
+                resources.getDimensionPixelSize(R.dimen.vehicle_motorcycle_width),
+                resources.getDimensionPixelSize(R.dimen.vehicle_motorcycle_height)
+            )
+        }
 
     override fun onSaveInstanceState(outState: Bundle) {
         rememberScroll()
@@ -79,6 +99,12 @@ class ModelStepFragment : StepFragment() {
 
     override fun bind() {
         val views = requireNotNull(binding)
+        views.kind.setOptions(VehicleKind.entries.map { getString(it.nameRes) })
+        views.kind.onSelectionChange = { index ->
+            hideKeyboard()
+            form.update { it.withKind(VehicleKind.entries[index]) }
+            render()
+        }
         views.searchField.text = form.draft.query
         views.searchField.editText.doAfterTextChanged { onTyped(views.searchField.text) }
         views.searchField.editText.setOnEditorActionListener { _, action, _ ->
@@ -93,6 +119,23 @@ class ModelStepFragment : StepFragment() {
 
     override fun render() {
         val views = binding ?: return
+        val kind = form.draft.body.kind
+        views.kind.isVisible = form.draft.choosesKind
+        views.kind.selectedIndex = kind.ordinal
+        views.carSearch.isVisible = kind == VehicleKind.CAR
+        views.motorcycleIntro.isVisible = kind == VehicleKind.MOTORCYCLE
+        when (kind) {
+            VehicleKind.CAR -> renderSearch(views)
+            VehicleKind.MOTORCYCLE -> {
+                // Um resultado que chegasse agora mexeria nos botões.
+                cancelPendingSearch()
+                request++
+                setManualAsPrimary(true)
+            }
+        }
+    }
+
+    private fun renderSearch(views: VehicleStepModelBinding) {
         // O campo só diverge do rascunho quando o "voltar" limpa a busca.
         if (views.searchField.text != form.draft.query) views.searchField.text = form.draft.query
         views.skeletonHeading.isVisible = form.draft.query.isBlank()

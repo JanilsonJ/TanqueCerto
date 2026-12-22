@@ -4,6 +4,9 @@
     <dimen name="vehicle_grid_gap">8dp</dimen>
     <dimen name="vehicle_preview_height">186dp</dimen>
     <dimen name="vehicle_illustration">48dp</dimen>
+    <!-- Na proporção de 2:1 dos desenhos. -->
+    <dimen name="vehicle_motorcycle_width">176dp</dimen>
+    <dimen name="vehicle_motorcycle_height">88dp</dimen>
     <dimen name="vehicle_empty_icon">40dp</dimen>
     <dimen name="vehicle_dash_stroke">1.5dp</dimen>
     <dimen name="vehicle_dash_width">6dp</dimen>
