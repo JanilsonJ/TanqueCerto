@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="0dp"
+            android:lineSpacingExtra="3dp"
+            android:text="Ative o widget"
+            android:textColor="@color/textPrimary"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:lineSpacingExtra="3dp"
+            android:text="É uma única permissão e você só faz isso uma vez."
+            android:textColor="@color/textSecondary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/stalledWarning"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="A chave já está ligada, mas o Android parou o serviço. Nas configurações, desligue o TanqueCerto e ligue de novo."
+            android:textColor="@color/secondary"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/advancedProtectionWarning"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="A Proteção Avançada do Android está ligada neste aparelho. Ela bloqueia o serviço de acessibilidade do TanqueCerto, e o widget não funciona enquanto ela estiver ativa."
+            android:textColor="@color/error"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:lineSpacingExtra="3dp"
+            android:text="O que o TanqueCerto acessa"
+            android:textColor="@color/textPrimary"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:lineSpacingExtra="3dp"
+            android:text="O TanqueCerto usa o serviço de acessibilidade do Android (AccessibilityService) para:&#10;&#10;• saber qual app está aberto e mostrar o botão flutuante nos apps de posto;&#10;• ler o texto visível na tela do app monitorado, somente quando você toca no botão, para encontrar os preços dos combustíveis.&#10;&#10;O texto lido é processado no próprio aparelho e não é enviado a ninguém."
+            android:textColor="@color/textPrimary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:lineSpacingExtra="3dp"
+            android:text="Como ativar"
+            android:textColor="@color/textPrimary"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:lineSpacingExtra="3dp"
+            android:text="1. Toque no botão abaixo.&#10;2. Escolha “TanqueCerto” (em alguns aparelhos, dentro de “Aplicativos instalados”).&#10;3. Ligue a chave e confirme. O app volta sozinho."
+            android:textColor="@color/textPrimary"
+            android:textSize="14sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/activateButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Concordo, abrir Acessibilidade"
+            android:layout_marginTop="20dp"
+            android:textColor="@color/onPrimary"
+            android:textStyle="bold"
+            app:backgroundTint="@color/primary"
+            app:cornerRadius="12dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/laterButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Agora não"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:textColor="@color/textSecondary" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/restrictedHelpToggle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Apareceu “Configuração restrita”?"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/secondary" />
+
+        <LinearLayout
+            android:id="@+id/restrictedHelp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:lineSpacingExtra="3dp"
+                android:text="O Android pode fazer esse bloqueio em apps instalados por arquivo APK. Para liberar:&#10;&#10;1. Tente ligar o serviço uma vez e feche o aviso.&#10;2. Abra as informações do app (botão abaixo).&#10;3. Toque no menu ⋮ e em “Permitir configurações restritas”.&#10;4. Volte aqui e ative novamente."
+                android:textColor="@color/textPrimary"
+                android:textSize="14sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/appDetailsButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Abrir informações do app"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_marginTop="12dp"
+                android:textColor="@color/textPrimary"
+                app:cornerRadius="12dp" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

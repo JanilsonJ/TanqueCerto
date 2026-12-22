@@ -2,11 +2,10 @@ package com.tanquecerto.app
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Context
+import android.content.Intent
 import android.graphics.PixelFormat
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
 import android.util.Log
 import android.view.ContextThemeWrapper
 import android.view.Gravity
@@ -16,6 +15,7 @@ import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
@@ -45,6 +45,21 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
         super.onServiceConnected()
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         targetPackages = selectedTargetPackages()
+        returnToAppAfterActivation()
+    }
+
+    /** Traz o usuário de volta das configurações quando a ativação partiu do app. */
+    private fun returnToAppAfterActivation() {
+        val elapsed = System.currentTimeMillis() - settingsStore.activationRequestedAt
+        if (elapsed !in 0..ACTIVATION_RETURN_WINDOW_MS) return
+        settingsStore.activationRequestedAt = 0L
+        Toast.makeText(this, "Widget ativado", Toast.LENGTH_SHORT).show()
+        runCatching {
+            startActivity(
+                Intent(this, MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            )
+        }.onFailure { Log.e(TAG, "Falha ao voltar para o app", it) }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -59,7 +74,7 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
         if (isTarget) {
             activeTargetPackage = pkg
             if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) temporarilyHidden = false
-            if (!temporarilyHidden && Settings.canDrawOverlays(this)) showFloatingButton()
+            if (!temporarilyHidden) showFloatingButton()
         } else if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             temporarilyHidden = false
             activeTargetPackage = null
@@ -83,7 +98,7 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
         val params = WindowManager.LayoutParams(
             dp(52),
             dp(52),
-            overlayType(),
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         ).apply {
@@ -114,7 +129,7 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
                         hideFloatingButton()
                         handler.postDelayed({
                             temporarilyHidden = false
-                            if (activeTargetPackage != null && Settings.canDrawOverlays(this)) {
+                            if (activeTargetPackage != null) {
                                 showFloatingButton()
                             }
                         }, 2000)
@@ -162,7 +177,7 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
 
     private fun readScreenAndCalculate() {
         try {
-            val root = rootInActiveWindow
+            val root = targetAppRoot()
             if (root == null) {
                 showResultCard("Não foi possível ler esta tela. Informe os preços manualmente.")
                 return
@@ -182,6 +197,19 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
             if (settingsStore.detailedLogging) Log.e(TAG, "Falha ao ler preços da tela", error)
             showResultCard("A leitura falhou. Informe os preços manualmente abaixo.")
         }
+    }
+
+    /**
+     * Devolve apenas a janela do app monitorado. O cartão de resultado também é uma janela
+     * focável do serviço, por isso a janela ativa nem sempre é a do app.
+     */
+    private fun targetAppRoot(): AccessibilityNodeInfo? {
+        val target = activeTargetPackage ?: return null
+        return windows.asSequence()
+            .filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
+            .mapNotNull { it.root }
+            .firstOrNull { it.packageName?.toString() == target }
+            ?: rootInActiveWindow?.takeIf { it.packageName?.toString() == target }
     }
 
     private fun collectTexts(node: AccessibilityNodeInfo, out: MutableList<String>) {
@@ -230,6 +258,7 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
         view.findViewById<ImageButton>(R.id.editPricesButton).setOnClickListener {
             manualPanel.visibility = if (manualPanel.visibility == View.VISIBLE) View.GONE else View.VISIBLE
             if (manualPanel.visibility == View.VISIBLE) populateManualInputs()
+            moveResultCard(manualPanel.visibility == View.VISIBLE)
         }
 
         applyButton.setOnClickListener {
@@ -239,6 +268,7 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
                 premium = parseConsumption(premiumEdit.text.toString())
             )
             manualPanel.visibility = View.GONE
+            moveResultCard(false)
             render(pricesView, recommendationView, detailView, null)
         }
 
@@ -258,13 +288,12 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
         val params = WindowManager.LayoutParams(
             (screenWidth - horizontalMargin * 2).coerceAtLeast(dp(280)),
             WindowManager.LayoutParams.WRAP_CONTENT,
-            overlayType(),
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
             PixelFormat.TRANSLUCENT
         ).apply {
-            gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             x = 0
-            y = dp(92)
+            anchorResultCard(manualPanel.visibility == View.VISIBLE)
             softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
         }
         resultParams = params
@@ -275,9 +304,32 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
                 Log.e(TAG, "Falha ao exibir resultado", it)
             }
         render(pricesView, recommendationView, detailView, message)
-        if (settingsStore.autoCollapse) {
-            resultTimeout = Runnable { hideResultCard() }.also { handler.postDelayed(it, RESULT_AUTO_COLLAPSE_MS) }
+        scheduleAutoCollapse(editing = manualPanel.visibility == View.VISIBLE)
+    }
+
+    /** O cartão não se recolhe enquanto o usuário está digitando os preços. */
+    private fun scheduleAutoCollapse(editing: Boolean) {
+        resultTimeout?.let(handler::removeCallbacks)
+        resultTimeout = null
+        if (editing || !settingsStore.autoCollapse) return
+        resultTimeout = Runnable { hideResultCard() }.also { handler.postDelayed(it, RESULT_AUTO_COLLAPSE_MS) }
+    }
+
+    /** O teclado ocupa a parte de baixo da tela: ao editar, o cartão sobe. */
+    private fun WindowManager.LayoutParams.anchorResultCard(editing: Boolean) {
+        gravity = (if (editing) Gravity.TOP else Gravity.BOTTOM) or Gravity.CENTER_HORIZONTAL
+        y = dp(if (editing) 40 else 92)
+    }
+
+    private fun moveResultCard(editing: Boolean) {
+        scheduleAutoCollapse(editing)
+        val view = resultCard ?: return
+        val params = resultParams ?: return
+        if (!editing) {
+            (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(view.windowToken, 0)
         }
+        params.anchorResultCard(editing)
+        runCatching { windowManager.updateViewLayout(view, params) }
     }
 
     private fun render(prices: TextView, recommendation: TextView, detail: TextView, message: String?) {
@@ -437,14 +489,6 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
-    private fun overlayType() =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-        } else {
-            @Suppress("DEPRECATION")
-            WindowManager.LayoutParams.TYPE_PHONE
-        }
-
     companion object {
         const val PREFERENCES = "fuel_float_preferences"
         const val TARGET_PACKAGE_KEY = "target_package_name"
@@ -452,5 +496,6 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
         const val POSTOAKI_PACKAGE_PREFIX = "com.coffeeincode.postoaki."
         private const val TAG = "FUEL_PARSER"
         private const val RESULT_AUTO_COLLAPSE_MS = 15_000L
+        private const val ACTIVATION_RETURN_WINDOW_MS = 10 * 60_000L
     }
 }

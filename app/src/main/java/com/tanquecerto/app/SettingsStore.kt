@@ -28,6 +28,15 @@ class SettingsStore(context: Context) {
         get() = preferences.getBoolean(KEY_DETAILED_LOGGING, false)
         set(value) { preferences.edit().putBoolean(KEY_DETAILED_LOGGING, value).apply() }
 
+    var onboardingShown: Boolean
+        get() = preferences.getBoolean(KEY_ONBOARDING_SHOWN, false)
+        set(value) { preferences.edit().putBoolean(KEY_ONBOARDING_SHOWN, value).apply() }
+
+    /** Momento em que o usuário saiu para as configurações para ativar o widget; 0 se não há pedido. */
+    var activationRequestedAt: Long
+        get() = preferences.getLong(KEY_ACTIVATION_REQUESTED_AT, 0L)
+        set(value) { preferences.edit().putLong(KEY_ACTIVATION_REQUESTED_AT, value).apply() }
+
     companion object {
         const val PREFERENCES = "tanquecerto_settings"
         const val DEFAULT_PREMIUM_GASOLINE_TOLERANCE = 0.15
@@ -37,6 +46,8 @@ class SettingsStore(context: Context) {
         private const val KEY_WIDGET_POSITION = "widget_position"
         private const val KEY_AUTO_COLLAPSE = "auto_collapse"
         private const val KEY_DETAILED_LOGGING = "detailed_logging"
+        private const val KEY_ONBOARDING_SHOWN = "onboarding_shown"
+        private const val KEY_ACTIVATION_REQUESTED_AT = "activation_requested_at"
     }
 }
 

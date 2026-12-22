@@ -1,14 +1,10 @@
 package com.tanquecerto.app
 
 import android.app.Activity
-import android.content.ComponentName
 import android.content.Intent
 import android.graphics.BitmapFactory
-import android.net.Uri
 import android.os.Bundle
-import android.provider.Settings
 import android.view.View
-import android.view.accessibility.AccessibilityManager
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -25,6 +21,10 @@ class MainActivity : Activity() {
     private val images = Executors.newSingleThreadExecutor()
     private val store by lazy { VehicleStore(this) }
 
+    private companion object {
+        const val SERVICE_RECHECK_MS = 2_000L
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -32,19 +32,28 @@ class MainActivity : Activity() {
         setContentView(binding.root)
         applySystemBarInsets(binding.root)
 
-        binding.overlayButton.setOnClickListener { openOverlaySettings() }
-        binding.accessibilityButton.setOnClickListener { openAccessibilitySettings() }
+        binding.activateButton.setOnClickListener { openOnboarding() }
         binding.selectAppsButton.setOnClickListener { startActivity(Intent(this, AppSelectionActivity::class.java)) }
         binding.manageCarsButton.setOnClickListener { openForm(null) }
         binding.addVehicleBottomButton.setOnClickListener { openForm(null) }
         binding.firstVehicleButton.setOnClickListener { openForm(null) }
         binding.settingsButton.setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
-        binding.serviceStatus.setOnClickListener { showPermissionsDialog() }
+        binding.serviceStatus.setOnClickListener {
+            if (AccessibilityAccess.isEnabled(this)) startActivity(Intent(this, SettingsActivity::class.java))
+            else openOnboarding()
+        }
+
+        val firstRun = savedInstanceState == null && !SettingsStore(this).onboardingShown
+        if (firstRun && !AccessibilityAccess.isEnabled(this)) openOnboarding()
     }
+
+    private fun openOnboarding() = startActivity(Intent(this, OnboardingActivity::class.java))
 
     override fun onResume() {
         super.onResume()
         updateStatuses()
+        // O Android pode levar um instante para religar o serviço, por exemplo após atualizar o app.
+        binding.root.postDelayed(::updateStatuses, SERVICE_RECHECK_MS)
         renderGarage()
         updateSelectedApps()
     }
@@ -183,62 +192,25 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun isAccessibilityEnabled(): Boolean {
-        val manager = getSystemService(ACCESSIBILITY_SERVICE) as AccessibilityManager
-        val target = ComponentName(this, FuelCalculatorAccessibilityService::class.java)
-        return manager.getEnabledAccessibilityServiceList(-1).any {
-            it.resolveInfo.serviceInfo.let { info ->
-                ComponentName(info.packageName, info.name) == target
-            }
-        }
-    }
-
     private fun updateStatuses() {
-        val overlay = Settings.canDrawOverlays(this)
-        val accessibility = isAccessibilityEnabled()
-        val allReady = overlay && accessibility
+        val ready = AccessibilityAccess.isEnabled(this)
+        binding.permissionsBanner.visibility = if (ready) View.GONE else View.VISIBLE
+        val stalled = !ready && AccessibilityAccess.isStalled(this)
+        binding.permissionsTitle.text =
+            if (stalled) "O widget parou de funcionar" else "O widget ainda não está ativo"
+        binding.activateButton.text = if (stalled) "Reativar widget" else "Ativar widget"
 
-        binding.permissionsBanner.visibility = if (allReady) View.GONE else View.VISIBLE
-        binding.overlayButton.text = if (overlay) "Sobreposição ativa" else "Ativar sobreposição"
-        binding.accessibilityButton.text = if (accessibility) "Acessibilidade ativa" else "Ativar acessibilidade"
-
-        if (allReady) {
+        if (ready) {
             binding.serviceStatus.text = "● SERVIÇO ATIVO"
             binding.serviceStatus.setTextColor(getColor(R.color.primary))
             binding.serviceStatus.setBackgroundResource(R.drawable.bg_status_pill_active)
-            binding.widgetReadyStatus.text = "Widget pronto para sobreposição"
+            binding.widgetReadyStatus.text = "Widget pronto para uso"
         } else {
-            binding.serviceStatus.text = "● PERMISSÕES"
+            binding.serviceStatus.text = "● INATIVO"
             binding.serviceStatus.setTextColor(getColor(R.color.secondary))
             binding.serviceStatus.setBackgroundResource(R.drawable.bg_status_pill_warning)
-            binding.widgetReadyStatus.text = "Ative Acessibilidade e Sobreposição para usar o widget"
+            binding.widgetReadyStatus.text = "Ative o widget para usar nos postos"
         }
-    }
-
-    private fun showPermissionsDialog() {
-        val overlay = Settings.canDrawOverlays(this)
-        val accessibility = isAccessibilityEnabled()
-        val items = arrayOf(
-            "Acessibilidade: ${if (accessibility) "Ativa ✓" else "Pendente (toque para ativar)"}",
-            "Sobreposição na tela: ${if (overlay) "Ativa ✓" else "Pendente (toque para ativar)"}"
-        )
-        AlertDialog.Builder(this)
-            .setTitle("Status do Serviço")
-            .setItems(items) { _, which ->
-                if (which == 0) openAccessibilitySettings() else openOverlaySettings()
-            }
-            .setPositiveButton("Fechar", null)
-            .show()
-    }
-
-    private fun openOverlaySettings() {
-        if (!Settings.canDrawOverlays(this)) {
-            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
-        }
-    }
-
-    private fun openAccessibilitySettings() {
-        startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
     }
 }
 

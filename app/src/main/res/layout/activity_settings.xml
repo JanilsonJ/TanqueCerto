@@ -77,19 +77,9 @@
                     <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="16dp" android:contentDescription="" android:src="@drawable/ic_settings_accessibility" app:tint="@color/primary" />
                     <LinearLayout style="@style/SettingsRowText">
                         <TextView style="@style/SettingsItemTitle" android:text="Serviço de Acessibilidade" />
-                        <TextView style="@style/SettingsItemSubtitle" android:text="Necessário para ler os preços na tela" />
+                        <TextView style="@style/SettingsItemSubtitle" android:text="Exibe o widget e lê os preços ao tocar" />
                     </LinearLayout>
                     <TextView android:id="@+id/accessibilityBadge" style="@style/SettingsBadge" android:text="Inativo" />
-                    <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_marginStart="10dp" android:contentDescription="" android:src="@drawable/ic_arrow_back" android:rotation="180" app:tint="@color/textSecondary" />
-                </LinearLayout>
-                <View style="@style/SettingsDivider" />
-                <LinearLayout android:id="@+id/overlayRow" style="@style/SettingsRow">
-                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="16dp" android:contentDescription="" android:src="@drawable/ic_settings_overlay" app:tint="@color/primary" />
-                    <LinearLayout style="@style/SettingsRowText">
-                        <TextView style="@style/SettingsItemTitle" android:text="Sobreposição de Tela" />
-                        <TextView style="@style/SettingsItemSubtitle" android:text="Exibe o botão flutuante sobre outros apps" />
-                    </LinearLayout>
-                    <TextView android:id="@+id/overlayBadge" style="@style/SettingsBadge" android:text="Inativo" />
                     <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_marginStart="10dp" android:contentDescription="" android:src="@drawable/ic_arrow_back" android:rotation="180" app:tint="@color/textSecondary" />
                 </LinearLayout>
             </LinearLayout>

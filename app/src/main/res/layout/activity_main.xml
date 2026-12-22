@@ -85,40 +85,24 @@
                 android:padding="14dp">
 
                 <TextView
+                    android:id="@+id/permissionsTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Permissões necessárias para o widget"
+                    android:text="O widget ainda não está ativo"
                     android:textColor="@color/secondary"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
-                <LinearLayout
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/activateButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:text="Ativar widget"
                     android:layout_marginTop="10dp"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/accessibilityButton"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Acessibilidade"
-                        android:textSize="12sp"
-                        app:cornerRadius="12dp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/overlayButton"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:layout_weight="1"
-                        android:text="Sobreposição"
-                        android:textSize="12sp"
-                        app:cornerRadius="12dp" />
-                </LinearLayout>
+                    android:textColor="@color/onPrimary"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/primary"
+                    app:cornerRadius="12dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -338,7 +322,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Widget pronto para sobreposição"
+                    android:text="Widget pronto para uso"
                     android:textColor="@color/textSecondary"
                     android:textSize="12sp" />
 

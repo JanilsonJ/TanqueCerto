@@ -1,12 +1,8 @@
 package com.tanquecerto.app
 
 import android.app.Activity
-import android.content.ComponentName
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
-import android.provider.Settings
-import android.view.accessibility.AccessibilityManager
 import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
@@ -29,10 +25,8 @@ class SettingsActivity : Activity() {
 
         binding.backButton.setOnClickListener { finish() }
         binding.accessibilityRow.setOnClickListener {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-        }
-        binding.overlayRow.setOnClickListener {
-            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+            if (AccessibilityAccess.isEnabled(this)) AccessibilityAccess.openSystemSettings(this)
+            else startActivity(Intent(this, OnboardingActivity::class.java))
         }
         binding.toleranceRow.setOnClickListener { editTolerance() }
         binding.tankCapacityRow.setOnClickListener { editTankCapacity() }
@@ -63,13 +57,7 @@ class SettingsActivity : Activity() {
     }
 
     private fun updatePermissionBadges() {
-        val manager = getSystemService(ACCESSIBILITY_SERVICE) as AccessibilityManager
-        val target = ComponentName(this, FuelCalculatorAccessibilityService::class.java)
-        val accessibilityEnabled = manager.getEnabledAccessibilityServiceList(-1).any {
-            it.resolveInfo.serviceInfo.let { info -> ComponentName(info.packageName, info.name) == target }
-        }
-        renderBadge(binding.accessibilityBadge, accessibilityEnabled)
-        renderBadge(binding.overlayBadge, Settings.canDrawOverlays(this))
+        renderBadge(binding.accessibilityBadge, AccessibilityAccess.isEnabled(this))
     }
 
     private fun renderBadge(badge: TextView, active: Boolean) {

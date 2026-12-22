@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.QUERY_ADVANCED_PROTECTION_MODE" />
     <uses-permission android:name="android.permission.INTERNET" />
 
     <queries>
@@ -25,6 +25,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".OnboardingActivity" android:exported="false" />
         <activity android:name=".VehicleFormActivity" android:exported="false" />
         <activity android:name=".AppSelectionActivity" android:exported="false" />
         <activity android:name=".SettingsActivity" android:exported="false" />
