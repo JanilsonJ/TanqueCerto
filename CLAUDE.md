@@ -22,7 +22,7 @@ The import above covers build/install commands, code style, commit format and pr
 
 ## Architecture
 
-The app is TanqueCerto (`com.tanquecerto.app`), formerly FuelFloat. Two legacy names must stay: the `FuelCalculatorAccessibilityService` class (Android stores the activation by that name) and the `fuel_float_preferences` file (renaming it loses the saved vehicles). UI text is Brazilian Portuguese. It is a single module with view binding: no Compose, ViewModel, DI, coroutines or database. Background work uses executors plus `runOnUiThread`.
+The app is TanqueCerto (`com.tanquecerto.app`), formerly FuelFloat. Two legacy names must stay: the `FuelCalculatorAccessibilityService` class (Android stores the activation by that name) and the `fuel_float_preferences` file (renaming it loses the saved vehicles). UI text is Brazilian Portuguese. It is a single module with view binding: no Compose, ViewModel, DI or coroutines. Room is used only for the refuel and price history. Background work uses executors plus `runOnUiThread`.
 
 `ui/main/MainActivity` hosts three fragments (`ui/home`, `ui/garage`, `ui/settings`), created once and switched with show/hide. The vehicle form (`ui/vehicle`), monitored apps (`ui/apps`), activation (`ui/onboarding`), the trip calculator (`ui/trip`) and About (`ui/about`) are separate activities. Each screen builds an immutable state with a pure, tested function and draws it in one place. Shared components live in `ui/common`; the floating button and result card live in `overlay/`.
 
@@ -38,6 +38,8 @@ The manifest keeps an `activity-alias` named `.MainActivity` as the launcher ent
 
 `Comparison` is a sealed type: decide with an exhaustive `when` over it, never by matching display text. The domain carries no screen text; each screen picks its words from `strings.xml` and formats numbers with `ui/common/Formatters`.
 
+`domain/history` holds the refuel rules (amounts, real consumption, savings, monthly summary, price level, detour, gasoline reminder); invalid values are refused by the constructors.
+
 The `domain/` package and the pure classes in `data/` must stay free of Android dependencies: the unit tests run on the plain JVM without Robolectric.
 
 ### Activation
@@ -46,11 +48,13 @@ Accessibility is the only special permission. `OnboardingActivity` holds the dis
 
 ### Persistence
 
-The activities and the service share state only through `SharedPreferences`, in three files:
+The activities and the service share settings through `SharedPreferences`, in three files:
 
 - `fuel_float_preferences`: monitored packages and vehicles (`VehicleStore`).
 - `tanquecerto_settings`: widget and calculation settings (`SettingsStore`).
 - `tanquecerto_last_reading`: last compared prices, time, app package and source (`LastReadingStore`).
+
+The history (refuels and prices read from the screen) lives in the Room database `tanquecerto_history`. `data/history/HistoryRepository` is its only door: call it on the main thread, get a `HistoryResult` back on it, and cancel the returned `Subscription` in `onDestroyView`. Changing a table requires a new version, a migration and the exported schema in `app/schemas/`; there is no destructive fallback on purpose. Instrumented tests run with `adb install` plus `adb shell am instrument -w com.tanquecerto.app.test/androidx.test.runner.AndroidJUnitRunner`; `connectedDebugAndroidTest` may uninstall the app and erase its data.
 
 `VehicleStore` stores one vehicle per line; `VehicleCodec` maps it to positional `|`-separated fields with URL-encoded text. When adding a field, append it at the end and read it with `getOrNull`; reserved positions stay in place. Unreadable lines are preserved on rewrite.
 

@@ -48,7 +48,7 @@ data class ComparedFuel(fuel, price, relativeYield)        // o que a outra opç
 
 ## Regras novas
 
-**Consumo real (3.5).** De um tanque cheio até o próximo, com km nos dois: distância ÷ litros postos depois do primeiro. O trecho é descartado se algum abastecimento dele for de outro tipo, se o anterior ao primeiro for sabidamente de outro tipo, se houver "faltou registro", se o km não crescer ou se o resultado sair da faixa do veículo ou ficar a menos da metade ou a mais de 1,6 vez o consumo cadastrado. Média pelos litros, dos últimos cinco trechos. Aparece com um trecho; oferecer ao carro, só com dois.
+**Consumo real (3.5).** De um tanque cheio até o próximo, com km nos dois: distância ÷ litros postos depois do primeiro. O trecho é descartado se algum abastecimento dele for de outro tipo, se houver outro tipo desde o tanque cheio anterior ao primeiro, se houver "faltou registro", se o km não crescer ou se o resultado sair da faixa do veículo ou ficar a menos da metade ou a mais de 1,6 vez o consumo cadastrado. Média pelos litros, dos últimos cinco trechos. Aparece com um trecho; oferecer ao carro, só com dois.
 
 **Economia (4.1).** Litros × (preço da outra opção ÷ rendimento relativo − preço pago). O rendimento é o do dia do abastecimento, guardado junto: corrigir o carro depois não reescreve o passado. Sem a outra opção conhecida, o abastecimento fica fora da economia e a tela diz isso.
 
