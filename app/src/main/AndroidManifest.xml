@@ -15,7 +15,7 @@
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.TanqueCerto.Legacy">
+        android:theme="@style/Theme.TanqueCerto">
         <activity
             android:name=".ui.main.MainActivity"
             android:exported="false"
@@ -31,17 +31,20 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
-        <activity android:name=".ui.onboarding.OnboardingActivity" android:exported="false" />
+        <activity
+            android:name=".ui.onboarding.OnboardingActivity"
+            android:exported="false" />
         <activity
             android:name=".ui.vehicle.VehicleFormActivity"
             android:exported="false"
-            android:launchMode="singleTop"
-            android:theme="@style/Theme.TanqueCerto" />
-        <activity android:name=".ui.apps.AppsActivity" android:exported="false" />
+            android:launchMode="singleTop" />
+        <activity
+            android:name=".ui.apps.AppsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.about.AboutActivity"
-            android:exported="false"
-            android:theme="@style/Theme.TanqueCerto" />
+            android:exported="false" />
 
         <service
             android:name=".FuelCalculatorAccessibilityService"

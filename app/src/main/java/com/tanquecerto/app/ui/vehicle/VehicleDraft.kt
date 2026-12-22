@@ -4,6 +4,7 @@ import com.tanquecerto.app.data.catalog.CatalogEntry
 import com.tanquecerto.app.data.catalog.Transmission
 import com.tanquecerto.app.data.catalog.VersionDetails
 import com.tanquecerto.app.data.catalog.brandKey
+import com.tanquecerto.app.data.catalog.fullNameKey
 import com.tanquecerto.app.data.catalog.nameKey
 import com.tanquecerto.app.data.catalog.versionKey
 import com.tanquecerto.app.domain.CarBody
@@ -177,25 +178,48 @@ fun VehicleDraft.isTyped(original: Vehicle?): Boolean =
 
 /**
  * A versão da tabela de um carro já salvo, para oferecer a troca do tipo de uso. `null` quando não
- * dá para saber qual é: carro digitado à mão ou versões de mesmo nome que não batem com o consumo.
+ * dá para saber qual é: carro digitado à mão ou candidatas com consumos diferentes entre si.
  */
 fun findEntry(entries: List<CatalogEntry>, car: Vehicle): CatalogEntry? {
     val saved = SavedVersion.parse(car.version) ?: return null
-    val sameCar = entries.filter {
-        it.year == saved.year && brandKey(it.brand) == brandKey(car.brand) && nameKey(it.model) == nameKey(car.model)
-    }
-    // A grafia exata vale mais; a tolerante cobre o que a tabela antiga escrevia diferente.
-    val namesakes = sameCar.filter { it.version.equals(saved.name, true) }
-        .ifEmpty { sameCar.filter { versionKey(it.version) == versionKey(saved.name) } }
-    val usages = car.usage?.let(::listOf) ?: UsageProfile.entries
-    return namesakes.firstOrNull { candidate ->
-        usages.any {
-            val values = candidate.consumption(it)
-            rounded(values.ethanolKmPerLiter) == car.ethanolKmPerLiter?.let(::rounded) &&
-                rounded(values.gasolineKmPerLiter) == car.gasolineKmPerLiter?.let(::rounded)
-        }
-    } ?: namesakes.singleOrNull()
+    val edition = entries.filter { it.year == saved.year && brandKey(it.brand) == brandKey(car.brand) }
+    return sameName(edition, car, saved.name) ?: renamed(edition, car, saved.name)
 }
+
+/** Mesmo modelo e versão. Sendo uma só, vale mesmo com o consumo diferente: a pessoa o corrigiu. */
+private fun sameName(edition: List<CatalogEntry>, car: Vehicle, version: String): CatalogEntry? {
+    val sameModel = edition.filter { nameKey(it.model) == nameKey(car.model) }
+    // A grafia exata vale mais; a tolerante cobre o que a tabela antiga escrevia diferente.
+    val namesakes = sameModel.filter { it.version.equals(version, true) }
+        .ifEmpty { sameModel.filter { versionKey(it.version) == versionKey(version) } }
+    val matching = namesakes.filter { it.hasConsumptionOf(car) }
+    return if (matching.isEmpty()) namesakes.singleOrNull() else matching.sameTable()
+}
+
+/**
+ * O texto passou de um campo para o outro: a marca de ano saiu do modelo, ou a versão estava no
+ * lugar dele. Só vale se o consumo do carro também for o da tabela.
+ */
+private fun renamed(edition: List<CatalogEntry>, car: Vehicle, version: String): CatalogEntry? {
+    val wanted = fullNameKey(car.model + " " + version)
+    return edition.filter { fullNameKey(it.model + " " + it.version) == wanted }
+        .ifEmpty { edition.filter { fullNameKey(it.version) == wanted } }
+        .filter { it.hasConsumptionOf(car) }
+        .sameTable()
+}
+
+private fun CatalogEntry.hasConsumptionOf(car: Vehicle): Boolean {
+    val usages = car.usage?.let(::listOf) ?: UsageProfile.entries
+    return usages.any {
+        val values = consumption(it)
+        rounded(values.ethanolKmPerLiter) == car.ethanolKmPerLiter?.let(::rounded) &&
+            rounded(values.gasolineKmPerLiter) == car.gasolineKmPerLiter?.let(::rounded)
+    }
+}
+
+/** Qualquer uma serve se todas têm os mesmos consumos; senão não há como escolher. */
+private fun List<CatalogEntry>.sameTable(): CatalogEntry? =
+    firstOrNull()?.takeIf { distinctBy { entry -> UsageProfile.entries.map(entry::consumption) }.size == 1 }
 
 enum class FieldIssue { MISSING, OUT_OF_RANGE }
 

@@ -17,12 +17,16 @@ The import above covers build/install commands, code style, commit format and pr
 .\gradlew.bat lintDebug
 ```
 
-- The `FUEL_PARSER` logcat tag shows parsed prices and read failures only when detailed logging is enabled in the app's settings screen (`SettingsStore.detailedLogging`).
+- The `FUEL_PARSER` logcat tag shows parsed prices only when detailed logging is enabled on the About screen, after seven taps on the version (`SettingsStore.detailedLogging`). Failures are logged under the `TanqueCerto` tag regardless of that setting.
 - Gradle prints deprecation warnings about `android.builtInKotlin=false` / `android.newDsl=false` on every build. They are expected: `gradle.properties` opts out of the AGP 9 defaults because the project still applies the `org.jetbrains.kotlin.android` plugin.
 
 ## Architecture
 
-The repo is named FuelFloat, but the app is TanqueCerto (`com.tanquecerto.app`). UI text is Brazilian Portuguese. It is a single module of plain `Activity` classes with view binding: no Compose, ViewModel, DI, coroutines or database. Background work uses executors plus `runOnUiThread`.
+The repo is named FuelFloat, but the app is TanqueCerto (`com.tanquecerto.app`). UI text is Brazilian Portuguese. It is a single module with view binding: no Compose, ViewModel, DI, coroutines or database. Background work uses executors plus `runOnUiThread`.
+
+`ui/main/MainActivity` hosts three fragments (`ui/home`, `ui/garage`, `ui/settings`), created once and switched with show/hide. The vehicle form (`ui/vehicle`), monitored apps (`ui/apps`), activation (`ui/onboarding`) and About (`ui/about`) are separate activities. Each screen builds an immutable state with a pure, tested function and draws it in one place. Shared components live in `ui/common`; the floating button and result card live in `overlay/`.
+
+The manifest keeps an `activity-alias` named `.MainActivity` as the launcher entry so that existing home screen shortcuts survive; do not remove or rename it.
 
 ### Price reading flow
 
@@ -52,9 +56,9 @@ The activities and the service share state only through `SharedPreferences`, in 
 
 Vehicle photos are copied to `filesDir/vehicle_images` and referenced by `Vehicle.photoPath`. `VehicleStore` deletes a saved photo only after writing; `VehicleImages` keeps photos chosen in the form and not yet saved in `vehicle_images/pending/`. The app has no `INTERNET` permission and should not regain it without need: accessibility plus network matches the risk profile banking apps block.
 
-### Planned redesign
+### Redesign documents
 
-`docs/redesign/README.md` is the entry point for a full rewrite of the UI, widget, parsing rules and vehicle storage. Read it before changing any of those areas; progress is tracked by the checkboxes in `docs/redesign/etapas.md`. The architecture described above is the current code, not the target.
+`docs/redesign/` is the specification the current UI, widget, parsing rules and storage were built from. It stays until the validation on a real device is finished (`docs/redesign/etapas.md`); where it disagrees with the code, check the code.
 
 ### Further reading
 

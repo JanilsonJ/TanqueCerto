@@ -20,6 +20,8 @@ import androidx.core.view.doOnLayout
 import com.google.android.material.color.MaterialColors
 import com.tanquecerto.app.R
 import com.tanquecerto.app.databinding.ViewTabBinding
+import kotlin.math.ceil
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -84,7 +86,28 @@ class FloatingTabBar @JvmOverloads constructor(
 
     // LinearLayout ignora android:maxWidth: sem isto a barra atravessa a tela deitada ou o tablet.
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        super.onMeasure(context.cappedWidthSpec(widthMeasureSpec), heightMeasureSpec)
+        val width = context.cappedWidthSpec(widthMeasureSpec)
+        fitTabPadding(MeasureSpec.getSize(width) - paddingLeft - paddingRight)
+        super.onMeasure(width, heightMeasureSpec)
+    }
+
+    /**
+     * Em tela estreita com fonte grande, o respiro dos lados encolhe o bastante para os três nomes
+     * caberem inteiros; onde já cabem, fica o do desenho.
+     */
+    private fun fitTabPadding(available: Int) {
+        val full = resources.getDimensionPixelSize(R.dimen.tab_padding)
+        val icon = resources.getDimensionPixelSize(R.dimen.tab_icon)
+        val natural = tabs.values.sumOf { tab ->
+            val label = ceil(tab.tabLabel.paint.measureText(tab.tabLabel.text.toString())).toInt()
+            max(tab.root.minimumWidth, max(icon, label) + 2 * full)
+        }
+        val excess = (natural - available).coerceAtLeast(0)
+        val sides = 2 * tabs.size
+        val padding = (full - (excess + sides - 1) / sides).coerceAtLeast(0)
+        tabs.values.forEach {
+            if (it.root.paddingLeft != padding) it.root.setPadding(padding, 0, padding, 0)
+        }
     }
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {

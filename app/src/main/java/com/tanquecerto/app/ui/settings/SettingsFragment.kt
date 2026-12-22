@@ -5,27 +5,36 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ScrollView
-import androidx.core.view.isVisible
+import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.view.ViewCompat
+import androidx.fragment.app.Fragment
 import com.tanquecerto.app.AccessibilityAccess
-import com.tanquecerto.app.ui.apps.AppsActivity
 import com.tanquecerto.app.R
-import com.tanquecerto.app.WidgetStatus
-import com.tanquecerto.app.data.ButtonSide
+import com.tanquecerto.app.data.AppTheme
 import com.tanquecerto.app.data.SettingsStore
 import com.tanquecerto.app.data.Subscription
 import com.tanquecerto.app.databinding.FragmentSettingsBinding
+import com.tanquecerto.app.overlay.AUTO_CLOSE_MILLIS
+import com.tanquecerto.app.ui.about.AboutActivity
+import com.tanquecerto.app.ui.apps.AppsActivity
 import com.tanquecerto.app.ui.common.Formatters
-import com.tanquecerto.app.ui.common.ListRowView
+import com.tanquecerto.app.ui.common.applySystemInsets
+import com.tanquecerto.app.ui.common.applyTheme
+import com.tanquecerto.app.ui.main.ScrollMemory
+import com.tanquecerto.app.ui.main.TabScreen
+import com.tanquecerto.app.ui.main.applyTabInsets
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
-/** Configurações provisórias: o que havia nos Ajustes e na tela inicial antiga. */
-class SettingsFragment : LegacyTabFragment() {
+/** Configurações: só o que muda o uso. */
+class SettingsFragment : Fragment(), TabScreen {
     private var binding: FragmentSettingsBinding? = null
-    override val scroll: ScrollView? get() = binding?.settingsScroll
+    private var scrollMemory: ScrollMemory? = null
 
     private val store by lazy { SettingsStore.from(requireContext()) }
     private val subscriptions = mutableListOf<Subscription>()
+
+    // Nomes de apps vêm do PackageManager, fora da thread principal.
     private val executor = Executors.newSingleThreadExecutor()
     private var appNames: List<String>? = null
 
@@ -34,20 +43,25 @@ class SettingsFragment : LegacyTabFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val views = requireNotNull(binding)
-        setUpScreen(view, views.screenTitle)
-        views.widgetRow.trailing = ListRowView.Trailing.SWITCH
-        bindWidgetSwitch(views.widgetRow)
-        views.selectAppsButton.setOnClickListener {
-            startActivity(Intent(requireContext(), AppsActivity::class.java))
-        }
-        views.toleranceRow.setOnClickListener { PremiumToleranceDialog.show(childFragmentManager) }
-        views.positionRow.setOnClickListener { ButtonSideDialog.show(childFragmentManager) }
-        views.autoCollapseSwitch.setOnCheckedChangeListener { _, checked -> store.autoCollapse = checked }
-        views.diagnosticsSwitch.setOnCheckedChangeListener { _, checked -> store.detailedLogging = checked }
-        val context = requireContext()
-        val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
-        views.appVersion.text = getString(R.string.settings_version, version)
+        view.applySystemInsets(horizontal = false, bottom = false, drawUnderBars = false)
+        views.settingsScroll.applyTabInsets(top = false)
+        listOf(views.widgetSection, views.comparisonSection, views.appearanceSection, views.helpSection)
+            .forEach { ViewCompat.setAccessibilityHeading(it, true) }
+        // Recorta o ripple das linhas nos cantos (o atributo XML só existe no Android 12).
+        listOf(views.widgetCard, views.comparisonCard, views.helpCard).forEach { it.clipToOutline = true }
+        setUpRows(views)
+        // Pintar já, antes do primeiro layout, para a rolagem salva ser restaurada.
         render()
+    }
+
+    override fun onViewStateRestored(savedInstanceState: Bundle?) {
+        super.onViewStateRestored(savedInstanceState)
+        scrollMemory = ScrollMemory(requireNotNull(binding).settingsScroll, savedInstanceState)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        scrollMemory?.save(outState)
+        super.onSaveInstanceState(outState)
     }
 
     override fun onStart() {
@@ -58,6 +72,7 @@ class SettingsFragment : LegacyTabFragment() {
 
     override fun onResume() {
         super.onResume()
+        // Apps podem ter sido escolhidos ou desinstalados.
         loadAppNames()
         render()
     }
@@ -70,12 +85,35 @@ class SettingsFragment : LegacyTabFragment() {
 
     override fun onDestroyView() {
         binding = null
+        scrollMemory = null
         super.onDestroyView()
     }
 
     override fun onDestroy() {
         executor.shutdown()
         super.onDestroy()
+    }
+
+    override fun scrollToTop() {
+        binding?.settingsScroll?.smoothScrollTo(0, 0)
+    }
+
+    private fun setUpRows(views: FragmentSettingsBinding) {
+        views.widgetRow.setIcon(AppCompatResources.getDrawable(views.root.context, R.drawable.ic_tap))
+        bindWidgetSwitch(views.widgetRow)
+        views.appsRow.setOnClickListener { startActivity(Intent(requireContext(), AppsActivity::class.java)) }
+        val seconds = TimeUnit.MILLISECONDS.toSeconds(AUTO_CLOSE_MILLIS).toInt()
+        views.autoCloseRow.subtitle = resources.getQuantityString(R.plurals.settings_auto_close_hint, seconds, seconds)
+        views.autoCloseRow.onCheckedChange = { checked -> store.autoCollapse = checked }
+        views.premiumRow.setOnClickListener { PremiumSheet.show(childFragmentManager) }
+        views.theme.onSelectionChange = { index ->
+            // As opções seguem a ordem do enum. O widget observa o mesmo ajuste.
+            val theme = AppTheme.entries[index]
+            store.theme = theme
+            applyTheme(theme)
+        }
+        views.bankRow.setOnClickListener { BankSheet.show(childFragmentManager) }
+        views.aboutRow.setOnClickListener { startActivity(Intent(requireContext(), AboutActivity::class.java)) }
     }
 
     private fun loadAppNames() {
@@ -92,21 +130,24 @@ class SettingsFragment : LegacyTabFragment() {
 
     private fun render() {
         val views = binding ?: return
-        val context = views.root.context
-        val status = AccessibilityAccess.status(context)
-        views.widgetRow.renderWidgetStatus(status, appNames)
-        // Com o widget ligado a própria chave diz onde ele aparece.
-        views.monitoredApps.isVisible = status != WidgetStatus.ON
-        views.monitoredApps.text = appNames?.let { MonitoredApps.summary(context, it) }
-        views.toleranceValue.text =
-            getString(R.string.settings_premium_value, Formatters.money(store.premiumGasolineTolerance))
-        views.positionValue.setText(labelOf(store.buttonPosition.side))
-        views.autoCollapseSwitch.isChecked = store.autoCollapse
-        views.diagnosticsSwitch.isChecked = store.detailedLogging
+        views.widgetRow.renderWidgetSwitch(
+            AccessibilityAccess.status(views.root.context),
+            getString(R.string.settings_widget_on_hint)
+        )
+        views.appsRow.subtitle = appNames?.let(::appsSubtitle)
+        views.autoCloseRow.isChecked = store.autoCollapse
+        views.premiumRow.subtitle = if (store.premiumWarningEnabled) {
+            getString(R.string.settings_premium_up_to, Formatters.money(store.premiumGasolineTolerance))
+        } else {
+            getString(R.string.settings_premium_off)
+        }
+        views.theme.selectedIndex = store.theme.ordinal
     }
-}
 
-internal fun labelOf(side: ButtonSide): Int = when (side) {
-    ButtonSide.LEFT -> R.string.settings_side_left
-    ButtonSide.RIGHT -> R.string.settings_side_right
+    /** "Rede Avenida e mais 1". */
+    private fun appsSubtitle(names: List<String>): String {
+        val first = names.firstOrNull() ?: return getString(R.string.widget_apps_none)
+        val others = names.size - 1
+        return if (others == 0) first else resources.getQuantityString(R.plurals.settings_apps_more, others, first, others)
+    }
 }

@@ -1,146 +1,141 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/onboardingRoot"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/legacy_background">
+    android:layout_height="match_parent">
 
-    <LinearLayout
+    <com.tanquecerto.app.ui.main.ContentColumn
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="20dp">
+        android:layout_height="match_parent"
+        android:layout_gravity="center_horizontal"
+        android:orientation="vertical">
 
-        <TextView
+        <com.tanquecerto.app.ui.common.HeaderView
+            android:id="@+id/onboardingHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="0dp"
-            android:lineSpacingExtra="3dp"
-            android:text="Ative o widget"
-            android:textColor="@color/legacy_textPrimary"
-            android:textSize="24sp"
-            android:textStyle="bold" />
+            app:headerTitle="@string/onboarding_title"
+            app:headerType="screen" />
 
-        <TextView
+        <!-- O consentimento rola junto e vem depois da divulgação; sobrando espaço, fica no rodapé. -->
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/onboardingScroll"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:lineSpacingExtra="3dp"
-            android:text="É uma única permissão e você só faz isso uma vez."
-            android:textColor="@color/legacy_textSecondary"
-            android:textSize="14sp" />
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fillViewport="true">
 
-        <TextView
-            android:id="@+id/stalledWarning"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="A chave já está ligada, mas o Android parou o serviço. Nas configurações, desligue o TanqueCerto e ligue de novo."
-            android:textColor="@color/legacy_secondary"
-            android:textSize="14sp"
-            android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/advancedProtectionWarning"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="A Proteção Avançada do Android está ligada neste aparelho. Ela bloqueia o serviço de acessibilidade do TanqueCerto, e o widget não funciona enquanto ela estiver ativa."
-            android:textColor="@color/legacy_error"
-            android:textSize="14sp"
-            android:visibility="gone" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:lineSpacingExtra="3dp"
-            android:text="O que o TanqueCerto acessa"
-            android:textColor="@color/legacy_textPrimary"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:lineSpacingExtra="3dp"
-            android:text="@string/onboarding_disclosure"
-            android:textColor="@color/legacy_textPrimary"
-            android:textSize="14sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:lineSpacingExtra="3dp"
-            android:text="Como ativar"
-            android:textColor="@color/legacy_textPrimary"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:lineSpacingExtra="3dp"
-            android:text="1. Toque no botão abaixo.&#10;2. Escolha “TanqueCerto” (em alguns aparelhos, dentro de “Aplicativos instalados”).&#10;3. Ligue a chave e confirme. O app volta sozinho."
-            android:textColor="@color/legacy_textPrimary"
-            android:textSize="14sp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/activateButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Concordo, abrir Acessibilidade"
-            android:layout_marginTop="20dp"
-            android:textColor="@color/legacy_onPrimary"
-            android:textStyle="bold"
-            app:backgroundTint="@color/legacy_primary"
-            app:cornerRadius="12dp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/laterButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Agora não"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:textColor="@color/legacy_textSecondary" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/restrictedHelpToggle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Apareceu “Configuração restrita”?"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_marginTop="8dp"
-            android:textColor="@color/legacy_secondary" />
-
-        <LinearLayout
-            android:id="@+id/restrictedHelp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <TextView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:lineSpacingExtra="3dp"
-                android:text="O Android pode fazer esse bloqueio em apps instalados por arquivo APK. Para liberar:&#10;&#10;1. Tente ligar o serviço uma vez e feche o aviso.&#10;2. Abra as informações do app (botão abaixo).&#10;3. Toque no menu ⋮ e em “Permitir configurações restritas”.&#10;4. Volte aqui e ative novamente."
-                android:textColor="@color/legacy_textPrimary"
-                android:textSize="14sp" />
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/screen_margin"
+                android:paddingBottom="@dimen/screen_margin">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/appDetailsButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Abrir informações do app"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_marginTop="12dp"
-                android:textColor="@color/legacy_textPrimary"
-                app:cornerRadius="12dp" />
-        </LinearLayout>
-    </LinearLayout>
-</ScrollView>
+                <com.tanquecerto.app.ui.common.NoticeView
+                    android:id="@+id/protectionNotice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/block_spacing" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/onboarding_intro"
+                    android:textAppearance="@style/TextAppearance.TanqueCerto.Body"
+                    android:textColor="?attr/colorOnSurface" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/block_spacing"
+                    android:background="@drawable/bg_ds_card"
+                    android:orientation="vertical"
+                    android:paddingVertical="@dimen/onboarding_card_padding_vertical">
+
+                    <com.tanquecerto.app.ui.common.ListRowView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:rowIcon="@drawable/ic_apps"
+                        app:rowSubtitle="@string/onboarding_app_text"
+                        app:rowTitle="@string/onboarding_app_title" />
+
+                    <com.tanquecerto.app.ui.common.ListRowView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:rowIcon="@drawable/ic_tap"
+                        app:rowSubtitle="@string/onboarding_read_text"
+                        app:rowTitle="@string/onboarding_read_title" />
+
+                    <com.tanquecerto.app.ui.common.ListRowView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:rowIcon="@drawable/ic_lock"
+                        app:rowSubtitle="@string/onboarding_data_text"
+                        app:rowTitle="@string/onboarding_data_title" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/block_spacing"
+                    android:background="@drawable/bg_ds_card"
+                    android:orientation="vertical"
+                    android:padding="@dimen/card_padding">
+
+                    <TextView
+                        android:id="@+id/nextTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/onboarding_next_title"
+                        android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+                        android:textColor="?attr/colorOnSurface" />
+
+                    <LinearLayout
+                        android:id="@+id/nextSteps"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/restrictedHelp"
+                    style="@style/Widget.TanqueCerto.Button.Text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/block_spacing"
+                    android:text="@string/onboarding_restricted_title"
+                    app:icon="@drawable/ic_help" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:minHeight="@dimen/block_spacing" />
+
+                <com.tanquecerto.app.ui.common.NoticeView
+                    android:id="@+id/stalledNotice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/block_spacing" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/agreeButton"
+                    style="@style/Widget.TanqueCerto.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/block_spacing"
+                    android:text="@string/onboarding_agree" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/laterButton"
+                    style="@style/Widget.TanqueCerto.Button.Text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/onboarding_step_gap"
+                    android:text="@string/onboarding_later" />
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </com.tanquecerto.app.ui.main.ContentColumn>
+</FrameLayout>

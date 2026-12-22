@@ -6,6 +6,7 @@
     android:defaultFocusHighlightEnabled="false"
     android:focusable="true"
     android:foreground="@drawable/bg_ds_focus_control"
+    android:minHeight="@dimen/touch_target"
     android:minWidth="@dimen/touch_target">
 
     <View

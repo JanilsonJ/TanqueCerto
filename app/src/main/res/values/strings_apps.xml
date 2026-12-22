@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="apps_title">Onde o widget aparece</string>
+    <string name="apps_search">Buscar app</string>
+    <string name="apps_section_fuel">Apps de combustível</string>
+    <string name="apps_section_other">Outros apps instalados</string>
+    <string name="apps_detected">App PostoAki, detectado</string>
+    <string name="apps_always_active">Sempre ativo</string>
+    <string name="apps_footer">O widget só lê a tela quando você toca nele.</string>
+    <string name="apps_loading">Carregando lista de apps</string>
+    <string name="apps_empty_title">Nenhum app com “%1$s”</string>
+    <string name="apps_empty_text">Confira o nome do app.</string>
+    <string name="apps_empty_action">Limpar busca</string>
+    <string name="apps_error_title">Não deu para listar os apps</string>
+    <string name="apps_error_text">O Android não respondeu como esperado.</string>
+    <string name="apps_retry">Tentar de novo</string>
+</resources>

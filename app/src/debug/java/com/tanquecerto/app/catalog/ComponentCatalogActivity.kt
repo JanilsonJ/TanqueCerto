@@ -148,16 +148,15 @@ class ComponentCatalogActivity : AppCompatActivity() {
     private fun addIcons() {
         val icons = listOf(
             R.drawable.ic_apps, R.drawable.ic_arrow_back, R.drawable.ic_bank, R.drawable.ic_check,
-            R.drawable.ic_check_circle, R.drawable.ic_chevron_down, R.drawable.ic_chevron_right,
-            R.drawable.ic_close, R.drawable.ic_database, R.drawable.ic_directions_car,
+            R.drawable.ic_chevron_down, R.drawable.ic_chevron_right,
+            R.drawable.ic_close, R.drawable.ic_database,
             R.drawable.ic_drop, R.drawable.ic_edit, R.drawable.ic_garage, R.drawable.ic_help,
-            R.drawable.ic_help_outline, R.drawable.ic_home, R.drawable.ic_image, R.drawable.ic_info,
-            R.drawable.ic_local_fuel, R.drawable.ic_lock, R.drawable.ic_more_vert,
-            R.drawable.ic_plus, R.drawable.ic_refresh, R.drawable.ic_save, R.drawable.ic_search,
-            R.drawable.ic_settings, R.drawable.ic_settings_accessibility,
-            R.drawable.ic_settings_bug, R.drawable.ic_settings_database,
-            R.drawable.ic_settings_timer, R.drawable.ic_side, R.drawable.ic_tap,
-            R.drawable.ic_theme, R.drawable.ic_timer, R.drawable.ic_trash, R.drawable.ic_warning
+            R.drawable.ic_home, R.drawable.ic_image, R.drawable.ic_info,
+            R.drawable.ic_lock, R.drawable.ic_more_vert,
+            R.drawable.ic_plus, R.drawable.ic_refresh, R.drawable.ic_search,
+            R.drawable.ic_settings,
+            R.drawable.ic_tap,
+            R.drawable.ic_timer, R.drawable.ic_trash, R.drawable.ic_warning
         ).map { icon ->
             cell(image(icon, dimen(R.dimen.ds_icon)), resources.getResourceEntryName(icon))
         }

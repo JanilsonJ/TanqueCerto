@@ -1,12 +1,8 @@
 <resources>
     <string name="app_name">TanqueCerto</string>
-    <string name="accessibility_description">Mostra o botão flutuante nos apps de posto escolhidos e lê o texto da tela aberta, em busca dos preços, somente quando você toca nele ou em “Ler de novo”. O texto lido não sai do aparelho, e os últimos preços lidos ficam salvos só nele.</string>
+    <string name="accessibility_description">Mostra o botão flutuante nos apps de posto escolhidos e nos da rede PostoAki, e lê o texto da tela aberta, em busca dos preços, somente quando você toca nele ou em “Ler de novo”. O texto lido não sai do aparelho, e os últimos preços lidos ficam salvos só nele.</string>
     <string name="accessibility_summary">Botão flutuante que compara preços de combustível</string>
     <string name="accessibility_service_name">TanqueCerto — leitura de preços</string>
-    <string name="widget_enabled">Widget ativado</string>
-
-    <!-- Divulgação do uso de acessibilidade -->
-    <string name="onboarding_disclosure">O TanqueCerto usa o serviço de acessibilidade do Android (AccessibilityService) para:\n\n• saber qual app está aberto e mostrar o botão flutuante nos apps de posto;\n• ler o texto da tela aberta do app monitorado, somente quando você toca no botão ou em “Ler de novo”, para encontrar os preços dos combustíveis.\n\nNada sai do celular: o texto lido é processado aqui e o app não tem permissão de internet. Os últimos preços lidos ou digitados ficam salvos só neste celular, com o horário e o app em que foram obtidos. O restante do texto da tela não é guardado.</string>
 
     <!-- Combustíveis -->
     <string name="fuel_ethanol">Etanol</string>
@@ -24,13 +20,4 @@
     <string name="verdict_no_prices">Não há preços aqui</string>
     <string name="verdict_read_failed">Não consegui ler esta tela</string>
     <string name="error_price_range">Informe um preço entre %1$s e %2$s.</string>
-
-    <!-- Ajustes -->
-    <string name="settings_premium_title">Aviso da gasolina aditivada</string>
-    <string name="settings_premium_subtitle">Avisar quando ela custar pouco a mais que a comum</string>
-    <string name="settings_premium_value">Até %1$s/L</string>
-    <string name="settings_premium_dialog_title">Avisar se a aditivada custar até (R$/L a mais)</string>
-    <string name="settings_side_left">Lateral Esquerda</string>
-    <string name="settings_side_right">Lateral Direita</string>
-    <string name="settings_side_dialog_title">Posição inicial do widget</string>
 </resources>

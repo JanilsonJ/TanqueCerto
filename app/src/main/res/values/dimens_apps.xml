@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="apps_bone_short">72dp</dimen>
+    <dimen name="apps_bone_medium">96dp</dimen>
+    <dimen name="apps_bone_long">112dp</dimen>
+</resources>

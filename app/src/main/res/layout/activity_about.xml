@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/aboutRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <com.tanquecerto.app.ui.main.ContentColumn
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <com.tanquecerto.app.ui.common.HeaderView
+            android:id="@+id/aboutHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:headerTitle="@string/about_title"
+            app:headerType="screen" />
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/aboutScroll"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/screen_margin"
+                android:paddingBottom="@dimen/screen_margin">
+
+                <ImageView
+                    android:layout_width="@dimen/about_mark_size"
+                    android:layout_height="@dimen/about_mark_size"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="@dimen/about_brand_gap"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_brand_mark" />
+
+                <TextView
+                    android:id="@+id/aboutName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="@dimen/about_brand_gap"
+                    android:text="@string/app_name"
+                    android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+                    android:textColor="?attr/colorOnSurface" />
+
+                <!-- Sete toques abrem o diagnóstico. -->
+                <TextView
+                    android:id="@+id/aboutVersion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:background="?attr/selectableItemBackground"
+                    android:foreground="@drawable/bg_ds_focus_control"
+                    android:gravity="center"
+                    android:minWidth="@dimen/touch_target"
+                    android:minHeight="@dimen/touch_target"
+                    android:paddingHorizontal="@dimen/screen_margin"
+                    android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    tools:text="Versão 1.0" />
+
+                <com.tanquecerto.app.ui.common.ListCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/about_list_gap">
+
+                    <com.tanquecerto.app.ui.common.ListRowView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:rowIcon="@drawable/ic_lock"
+                        app:rowSubtitle="@string/about_privacy_text"
+                        app:rowTitle="@string/about_privacy_title" />
+
+                    <com.tanquecerto.app.ui.common.ListRowView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:rowIcon="@drawable/ic_tap"
+                        app:rowSubtitle="@string/about_reads_text"
+                        app:rowTitle="@string/about_reads_title" />
+
+                    <com.tanquecerto.app.ui.common.ListRowView
+                        android:id="@+id/catalogRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:rowIcon="@drawable/ic_database"
+                        app:rowSubtitle="@string/about_catalog_loading"
+                        app:rowTitle="@string/about_catalog_title" />
+
+                    <com.tanquecerto.app.ui.common.ListRowView
+                        android:id="@+id/fontRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:rowIcon="@drawable/ic_info"
+                        app:rowSubtitle="@string/about_font_text"
+                        app:rowTitle="@string/about_font_title"
+                        app:rowTrailing="arrow" />
+                </com.tanquecerto.app.ui.common.ListCardView>
+
+                <com.tanquecerto.app.ui.common.ListCardView
+                    android:id="@+id/diagnosticsCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/block_spacing"
+                    android:visibility="gone">
+
+                    <com.tanquecerto.app.ui.common.ListRowView
+                        android:id="@+id/loggingRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:rowSubtitle="@string/about_logging_text"
+                        app:rowTitle="@string/about_logging_title"
+                        app:rowTrailing="toggle" />
+                </com.tanquecerto.app.ui.common.ListCardView>
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </com.tanquecerto.app.ui.main.ContentColumn>
+</FrameLayout>

@@ -1,9 +1,6 @@
 package com.tanquecerto.app.ui.vehicle
 
 import android.content.Context
-import android.content.res.ColorStateList
-import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.RippleDrawable
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.TextAppearanceSpan
@@ -15,15 +12,16 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.color.MaterialColors
 import com.tanquecerto.app.R
 import com.tanquecerto.app.data.catalog.CatalogEntry
 import com.tanquecerto.app.data.catalog.Transmission
 import com.tanquecerto.app.databinding.VehicleItemFiltersBinding
 import com.tanquecerto.app.databinding.VehicleItemHeadingBinding
-import com.tanquecerto.app.databinding.VehicleItemRowBinding
+import com.tanquecerto.app.databinding.ViewCardRowBinding
 import com.tanquecerto.app.databinding.VehicleItemVersionBinding
 import com.tanquecerto.app.ui.common.ListRowView
+import com.tanquecerto.app.ui.common.cardSegment
+import com.tanquecerto.app.ui.common.setPosition
 
 sealed interface SearchRow {
     data class Heading(val text: String) : SearchRow
@@ -67,7 +65,7 @@ class SearchAdapter(
     override fun getItemViewType(position: Int): Int = when (getItem(position)) {
         is SearchRow.Heading -> R.layout.vehicle_item_heading
         is SearchRow.Filters -> R.layout.vehicle_item_filters
-        is SearchRow.Choice -> R.layout.vehicle_item_row
+        is SearchRow.Choice -> R.layout.view_card_row
         is SearchRow.Version -> R.layout.vehicle_item_version
     }
 
@@ -82,7 +80,7 @@ class SearchAdapter(
                 ViewCompat.setAccessibilityHeading(text, true)
             }
             is SearchRow.Filters -> bindFilters(VehicleItemFiltersBinding.bind(holder.itemView), row)
-            is SearchRow.Choice -> bindChoice(VehicleItemRowBinding.bind(holder.itemView), row)
+            is SearchRow.Choice -> bindChoice(ViewCardRowBinding.bind(holder.itemView), row)
             is SearchRow.Version -> bindVersion(VehicleItemVersionBinding.bind(holder.itemView), row)
         }
     }
@@ -100,13 +98,12 @@ class SearchAdapter(
         }
     }
 
-    private fun bindChoice(views: VehicleItemRowBinding, row: SearchRow.Choice) {
-        views.rowDivider.isVisible = !row.first
-        val line = views.choiceRow
+    private fun bindChoice(views: ViewCardRowBinding, row: SearchRow.Choice) {
+        views.setPosition(row.first, row.last)
+        val line = views.cardRow
         line.title = row.title
         line.subtitle = row.subtitle
         line.trailing = ListRowView.Trailing.ARROW
-        line.background = segment(line.context, row.first, row.last)
         line.setOnClickListener { onChoice(row) }
     }
 
@@ -118,7 +115,7 @@ class SearchAdapter(
         views.versionDetails.isVisible = row.details.isNotEmpty()
         views.versionEthanol.text = consumption(context, R.string.vehicle_version_ethanol, row.ethanol)
         views.versionGasoline.text = consumption(context, R.string.vehicle_version_gasoline, row.gasoline)
-        views.versionRow.background = segment(context, row.first, row.last)
+        views.versionRow.background = cardSegment(context, row.first, row.last)
         views.versionRow.setOnClickListener { onVersion(row.entry) }
     }
 
@@ -131,20 +128,6 @@ class SearchAdapter(
             start, start + value.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
         )
         return text
-    }
-
-    /** O pedaço do cartão que cabe a uma linha: cantos só na primeira e na última, com o ripple dentro. */
-    private fun segment(context: Context, first: Boolean, last: Boolean): RippleDrawable {
-        val radius = context.resources.getDimension(R.dimen.radius_card)
-        val top = if (first) radius else 0f
-        val bottom = if (last) radius else 0f
-        fun shape(color: Int) = GradientDrawable().apply {
-            setColor(color)
-            cornerRadii = floatArrayOf(top, top, top, top, bottom, bottom, bottom, bottom)
-        }
-        val surface = MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurface, "")
-        val ripple = MaterialColors.getColor(context, androidx.appcompat.R.attr.colorControlHighlight, "")
-        return RippleDrawable(ColorStateList.valueOf(ripple), shape(surface), shape(surface))
     }
 
     private object Differences : DiffUtil.ItemCallback<SearchRow>() {

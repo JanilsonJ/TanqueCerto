@@ -87,3 +87,26 @@ internal fun brandKey(brand: String): String = nameKey(brand).let { if (it == "v
  * diferenciava de outra só por ele.
  */
 internal fun versionKey(version: String): String = nameKey(version).removeSuffix(" e-h")
+
+/** Hífen invisível e travessões que a tabela antiga usava no lugar do hífen. */
+private val ODD_HYPHENS = Regex("[\\u00AD\\u2010-\\u2015]")
+
+/** "(MY19)", "(2017)", "(modelo 2017)" e "MY 22/23". */
+private val YEAR_MARK = Regex("""\((?:my|modelo )? ?\d{2,4}(?:/\d{2,4})?\)|\bmy ?\d\d(?:/\d\d)?\b""")
+
+/** Marcas de direção ("E-H", "H", "M/E"), que tinham vazado para a versão. */
+private val STEERING = Regex(""" (?:e-h|h|m/e)(?= |$)""")
+
+private val WORD_BREAKS = Regex("""[\s-]+""")
+
+/**
+ * Modelo e versão como um texto só, sem o que as correções da tabela tiraram ou mudaram de lugar
+ * (ver docs/inmetro-pbev-data.md).
+ */
+internal fun fullNameKey(text: String): String = nameKey(text.replace(ODD_HYPHENS, "-"))
+    .replace(YEAR_MARK, " ")
+    .replace(STEERING, " ")
+    .split(WORD_BREAKS)
+    .filter(String::isNotEmpty)
+    .joinToString(" ")
+

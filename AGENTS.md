@@ -2,14 +2,14 @@
 
 ## Project Structure & Module Organization
 
-TanqueCerto is a native Android app written in Kotlin. App code lives in `app/src/main/java/com/tanquecerto/app/`: `MainActivity.kt` handles setup and target app selection; `FuelCalculatorAccessibilityService.kt` contains overlay behavior and accessibility integration. Android resources are under `app/src/main/res/` (`layout/`, `drawable/`, `values/`, and `xml/`). The manifest is `app/src/main/AndroidManifest.xml`. Gradle configuration is in the root and `app/` Kotlin DSL files. JVM tests live in `app/src/test/java/com/tanquecerto/app/`.
+TanqueCerto is a native Android app written in Kotlin. App code lives in `app/src/main/java/com/tanquecerto/app/`: `FuelCalculatorAccessibilityService.kt` handles accessibility events and app presence; `overlay/` holds the floating button, result card and screen reading; `ui/` holds the screens (`main`, `home`, `garage`, `settings`, `vehicle`, `apps`, `onboarding`, `about`) and shared components (`common`); `domain/` and `data/` hold rules and persistence. Android resources are under `app/src/main/res/`. The manifest is `app/src/main/AndroidManifest.xml`. Gradle configuration is in the root and `app/` Kotlin DSL files. JVM tests live in `app/src/test/java/com/tanquecerto/app/`.
 
 ## Build, Test, and Development Commands
 
 - `.\gradlew.bat assembleDebug` — builds the debug APK at `app/build/outputs/apk/debug/app-debug.apk`.
 - `.\gradlew.bat testDebugUnitTest` — runs local JVM unit tests when test sources are present.
 - `adb install -r app/build/outputs/apk/debug/app-debug.apk` — installs or updates the app on a connected device.
-- `adb logcat -s FUEL_PARSER` — shows accessibility and parser diagnostics while testing.
+- `adb logcat -s FUEL_PARSER` — shows the parsed prices while testing, only after enabling detailed logging in the app (About screen, seven taps on the version).
 
 Use JDK 17 and an installed Android SDK. Keep machine-specific SDK paths in ignored `local.properties`; do not commit it.
 

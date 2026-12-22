@@ -60,17 +60,6 @@ class MainActivity : AppCompatActivity() {
             .forEach(transaction::hide)
         if (target.isAdded) transaction.show(target) else transaction.add(R.id.tabContent, target, tab.name)
         transaction.commitNow()
-        matchBarsTo(target as TabScreen)
-    }
-
-    /** Numa aba escura o degradê claro e os ícones escuros das barras ficariam errados. */
-    private fun matchBarsTo(screen: TabScreen) {
-        val darkIcons = !screen.isAlwaysDark && resources.getBoolean(R.bool.light_system_bars)
-        WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = darkIcons
-            isAppearanceLightNavigationBars = darkIcons
-        }
-        binding.tabFade.isVisible = !screen.isAlwaysDark
     }
 
     private fun fragmentOf(tab: Tab): Fragment =

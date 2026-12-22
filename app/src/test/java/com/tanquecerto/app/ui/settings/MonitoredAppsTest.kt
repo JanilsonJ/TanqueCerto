@@ -1,5 +1,6 @@
 package com.tanquecerto.app.ui.settings
 
+import com.tanquecerto.app.data.InMemoryPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -27,6 +28,21 @@ class MonitoredAppsTest {
         assertEquals(
             listOf("Rede Avenida"),
             names(listOf("br.postoaki.a"), setOf("br.postoaki.a", "com.copia"))
+        )
+    }
+
+    @Test
+    fun choosingAnAppKeepsTheOthersEvenTheUninstalledOnes() {
+        val preferences = InMemoryPreferences()
+        preferences.edit().putStringSet("target_package_names", setOf("com.abc", "com.removido")).apply()
+
+        MonitoredApps.setMonitored(preferences, "com.novo", true)
+        assertEquals(setOf("com.abc", "com.removido", "com.novo"), MonitoredApps.selected(preferences))
+
+        MonitoredApps.setMonitored(preferences, "com.abc", false)
+        assertEquals(
+            setOf("com.removido", "com.novo"),
+            preferences.getStringSet("target_package_names", null)
         )
     }
 

@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground">
+
+    <com.tanquecerto.app.ui.main.ContentColumn
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <com.tanquecerto.app.ui.common.HeaderView
+            android:id="@+id/header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:headerTitle="@string/apps_title"
+            app:headerType="screen" />
+
+        <com.tanquecerto.app.ui.common.FieldView
+            android:id="@+id/appsSearch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/screen_margin"
+            android:imeOptions="actionSearch"
+            android:inputType="text"
+            app:fieldHint="@string/apps_search"
+            app:fieldLabel="@string/apps_search"
+            app:fieldSearch="true"
+            app:fieldShowLabel="false" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <!-- Os títulos já são conhecidos: só as linhas viram ossos. -->
+            <LinearLayout
+                android:id="@+id/appsSkeleton"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/screen_margin"
+                android:visibility="invisible">
+
+                <TextView
+                    style="@style/Widget.TanqueCerto.VehicleHeading"
+                    android:text="@string/apps_section_fuel" />
+
+                <com.tanquecerto.app.ui.common.ListCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <com.tanquecerto.app.ui.common.SkeletonRowView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:skeletonCaption="true"
+                        app:skeletonIcon="true"
+                        app:skeletonTitleWidth="@dimen/apps_bone_medium"
+                        app:skeletonTrailing="toggle" />
+
+                    <com.tanquecerto.app.ui.common.SkeletonRowView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:skeletonCaption="false"
+                        app:skeletonIcon="true"
+                        app:skeletonTitleWidth="@dimen/apps_bone_long"
+                        app:skeletonTrailing="toggle" />
+                </com.tanquecerto.app.ui.common.ListCardView>
+
+                <TextView
+                    style="@style/Widget.TanqueCerto.VehicleHeading"
+                    android:text="@string/apps_section_other" />
+
+                <com.tanquecerto.app.ui.common.ListCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <com.tanquecerto.app.ui.common.SkeletonRowView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:skeletonCaption="false"
+                        app:skeletonIcon="true"
+                        app:skeletonTitleWidth="@dimen/apps_bone_short"
+                        app:skeletonTrailing="toggle" />
+
+                    <com.tanquecerto.app.ui.common.SkeletonRowView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:skeletonCaption="false"
+                        app:skeletonIcon="true"
+                        app:skeletonTitleWidth="@dimen/apps_bone_medium"
+                        app:skeletonTrailing="toggle" />
+
+                    <com.tanquecerto.app.ui.common.SkeletonRowView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:skeletonCaption="false"
+                        app:skeletonIcon="true"
+                        app:skeletonTitleWidth="@dimen/apps_bone_medium"
+                        app:skeletonTrailing="toggle" />
+
+                    <com.tanquecerto.app.ui.common.SkeletonRowView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:skeletonCaption="false"
+                        app:skeletonIcon="true"
+                        app:skeletonTitleWidth="@dimen/apps_bone_short"
+                        app:skeletonTrailing="toggle" />
+                </com.tanquecerto.app.ui.common.ListCardView>
+            </LinearLayout>
+
+            <FrameLayout
+                android:id="@+id/appsContent"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/appsList"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:paddingHorizontal="@dimen/screen_margin"
+                    android:paddingBottom="@dimen/block_spacing"
+                    android:scrollbars="vertical"
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+                <androidx.core.widget.NestedScrollView
+                    android:id="@+id/appsEmptyArea"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="gone">
+
+                    <com.tanquecerto.app.ui.common.EmptyStateView
+                        android:id="@+id/appsEmpty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:accessibilityLiveRegion="polite"
+                        app:emptyAction="@string/apps_empty_action"
+                        app:emptyIllustration="@drawable/vehicle_ill_search" />
+                </androidx.core.widget.NestedScrollView>
+            </FrameLayout>
+
+            <androidx.core.widget.NestedScrollView
+                android:id="@+id/appsErrorArea"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone">
+
+                <com.tanquecerto.app.ui.common.EmptyStateView
+                    android:id="@+id/appsError"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:emptyAction="@string/apps_retry"
+                    app:emptyText="@string/apps_error_text"
+                    app:emptyTitle="@string/apps_error_title" />
+            </androidx.core.widget.NestedScrollView>
+        </FrameLayout>
+    </com.tanquecerto.app.ui.main.ContentColumn>
+</FrameLayout>

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/settings_premium_text"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
+        android:textColor="?attr/colorOnSurfaceVariant" />
+
+    <com.tanquecerto.app.ui.settings.PremiumStepperLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginVertical="@dimen/card_padding">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/premiumDecrease"
+            style="@style/Widget.TanqueCerto.Button.Secondary"
+            android:layout_width="@dimen/settings_stepper_button"
+            android:layout_height="@dimen/settings_stepper_button"
+            android:text="@string/settings_premium_minus"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+            tools:ignore="ContentDescription" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:screenReaderFocusable="true"
+            tools:targetApi="28">
+
+            <TextView
+                android:id="@+id/premiumValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Display"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="R$ 0,15" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="@string/settings_premium_unit"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/premiumIncrease"
+            style="@style/Widget.TanqueCerto.Button.Secondary"
+            android:layout_width="@dimen/settings_stepper_button"
+            android:layout_height="@dimen/settings_stepper_button"
+            android:text="@string/settings_premium_plus"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+            tools:ignore="ContentDescription" />
+    </com.tanquecerto.app.ui.settings.PremiumStepperLayout>
+
+    <com.tanquecerto.app.ui.common.EqualColumnsLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:columnGap="@dimen/ds_field_gap">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/premiumOff"
+            style="@style/Widget.TanqueCerto.Button.Secondary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/settings_premium_off" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/premiumSave"
+            style="@style/Widget.TanqueCerto.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/settings_premium_save" />
+    </com.tanquecerto.app.ui.common.EqualColumnsLayout>
+</LinearLayout>

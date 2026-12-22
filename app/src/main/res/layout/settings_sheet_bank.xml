@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/settings_bank_text"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Body"
+        android:textColor="?attr/colorOnSurface" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/block_spacing"
+        android:layout_marginBottom="@dimen/card_padding"
+        android:text="@string/widget_off_text"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
+        android:textColor="?attr/colorOnSurfaceVariant" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/bankTurnOff"
+        style="@style/Widget.TanqueCerto.Button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/settings_bank_turn_off" />
+
+    <TextView
+        android:id="@+id/bankAlreadyOff"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:text="@string/settings_bank_already_off"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+        android:textColor="?attr/colorOnSurface"
+        android:visibility="gone" />
+</LinearLayout>

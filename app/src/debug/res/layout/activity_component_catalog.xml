@@ -575,7 +575,7 @@
                 android:id="@+id/catalogRowValue"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:rowIcon="@drawable/ic_local_fuel"
+                app:rowIcon="@drawable/ic_drop"
                 app:rowValue="@string/catalog_row_value_text"
                 app:rowTitle="@string/catalog_row_value"
                 app:rowTrailing="value" />
@@ -607,7 +607,7 @@
             <com.tanquecerto.app.ui.common.ListRowView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:rowIcon="@drawable/ic_directions_car"
+                app:rowIcon="@drawable/ic_garage"
                 app:rowSubtitle="@string/catalog_row_subtitle"
                 app:rowValue="@string/catalog_row_tag_text"
                 app:rowTitle="@string/catalog_row_tag"

@@ -43,6 +43,15 @@ class SettingsStoreTest {
     }
 
     @Test
+    fun oldToleranceOutsideTheRangeBecomesTheNearestLimit() {
+        preferences.edit().putFloat("premium_gasoline_tolerance", 0f).apply()
+        assertEquals(0.05, store.premiumGasolineTolerance, 0.0)
+
+        preferences.edit().putFloat("premium_gasoline_tolerance", 5f).apply()
+        assertEquals(1.0, store.premiumGasolineTolerance, 0.0)
+    }
+
+    @Test
     fun savesUnderTheExistingKeys() {
         store.premiumGasolineTolerance = 0.2
         store.premiumWarningEnabled = false

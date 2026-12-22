@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="onboarding_step_number_width">20dp</dimen>
+    <dimen name="onboarding_step_gap">6dp</dimen>
+    <dimen name="onboarding_card_padding_vertical">8dp</dimen>
+</resources>

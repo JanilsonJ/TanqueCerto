@@ -1,10 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A chave estica o botão até a altura da trilha: por isso cada círculo tem tamanho fixo e fica no
+     centro. A camada transparente mantém a largura igual nos dois estados. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_checked="true">
         <layer-list>
-            <item>
-                <shape android:shape="oval">
+            <item android:gravity="center">
+                <shape android:shape="rectangle">
                     <size android:width="@dimen/ds_switch_thumb" android:height="@dimen/ds_switch_thumb" />
+                    <solid android:color="@android:color/transparent" />
+                </shape>
+            </item>
+            <item
+                android:width="@dimen/ds_switch_thumb"
+                android:height="@dimen/ds_switch_thumb"
+                android:gravity="center">
+                <shape android:shape="oval">
                     <solid android:color="?attr/colorOnPrimary" />
                 </shape>
             </item>
@@ -17,13 +27,17 @@
     </item>
     <item>
         <layer-list>
+            <item android:gravity="center">
+                <shape android:shape="rectangle">
+                    <size android:width="@dimen/ds_switch_thumb" android:height="@dimen/ds_switch_thumb" />
+                    <solid android:color="@android:color/transparent" />
+                </shape>
+            </item>
             <item
-                android:bottom="@dimen/ds_switch_thumb_off_inset"
-                android:left="@dimen/ds_switch_thumb_off_inset"
-                android:right="@dimen/ds_switch_thumb_off_inset"
-                android:top="@dimen/ds_switch_thumb_off_inset">
+                android:width="@dimen/ds_switch_thumb_off"
+                android:height="@dimen/ds_switch_thumb_off"
+                android:gravity="center">
                 <shape android:shape="oval">
-                    <size android:width="@dimen/ds_switch_thumb_off" android:height="@dimen/ds_switch_thumb_off" />
                     <solid android:color="?attr/colorOutline" />
                 </shape>
             </item>

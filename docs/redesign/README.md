@@ -90,7 +90,7 @@ Seguir com o padrão abaixo. São fáceis de reverter e não bloqueiam nada.
 
 Tratar como hipótese até conferir:
 
-- O leitor **atual** acertou os textos de dois postos de um app da rede PostoAki, em teste JVM. O leitor novo ainda não existe, e o toque real no widget não foi testado.
+- O leitor **atual** acertou os textos de dois postos de um app da rede PostoAki, em teste JVM. O leitor novo passa nos mesmos textos em teste JVM; o toque real no widget ainda não foi testado.
 - Outros apps de posto não foram lidos.
 - O preço promocional pode exigir "Gerar Código Promocional" no app do posto. Não se sabe se é obrigatório.
 - As telas foram conferidas em imagem de 390 dp, e o widget também em 360 dp. Nada foi visto em celular.

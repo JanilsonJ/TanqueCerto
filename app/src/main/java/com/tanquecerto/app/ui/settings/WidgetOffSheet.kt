@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.FragmentManager
 import com.tanquecerto.app.AccessibilityAccess
-import com.tanquecerto.app.FuelCalculatorAccessibilityService
 import com.tanquecerto.app.R
 import com.tanquecerto.app.WidgetStatus
 import com.tanquecerto.app.databinding.SheetWidgetOffBinding
@@ -20,10 +19,7 @@ class WidgetOffSheet : AppSheetFragment() {
     override fun createContent(inflater: LayoutInflater, parent: ViewGroup, state: Bundle?): View {
         val binding = SheetWidgetOffBinding.inflate(inflater, parent, false)
         binding.widgetOffConfirm.setOnClickListener {
-            // Sem a instância do serviço, só as configurações do Android desligam.
-            if (!FuelCalculatorAccessibilityService.disable()) {
-                AccessibilityAccess.openSystemSettings(requireContext())
-            }
+            turnWidgetOff(requireContext())
             dismiss()
         }
         binding.widgetOffKeep.setOnClickListener { dismiss() }

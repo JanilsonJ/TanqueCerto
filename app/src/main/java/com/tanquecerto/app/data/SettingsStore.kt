@@ -16,11 +16,13 @@ data class ButtonPosition(val side: ButtonSide, val heightFraction: Float? = nul
 class SettingsStore(private val preferences: SharedPreferences) {
     private val observers = PreferenceObservers(preferences)
 
+    /** Valor gravado por versões antigas fora da faixa vale como o limite mais próximo. */
     var premiumGasolineTolerance: Double
         get() {
             val stored = preferences.getFloat(KEY_PREMIUM_TOLERANCE, FuelRules.DEFAULT_PREMIUM_TOLERANCE.toFloat())
             // O Float gravado não representa o centavo exato; arredondar evita errar o limite.
-            return (stored * 1000).roundToInt() / 1000.0
+            return ((stored * 1000).roundToInt() / 1000.0)
+                .coerceIn(MIN_PREMIUM_TOLERANCE, MAX_PREMIUM_TOLERANCE)
         }
         set(value) = edit { putFloat(KEY_PREMIUM_TOLERANCE, value.toFloat()) }
 
@@ -85,6 +87,10 @@ class SettingsStore(private val preferences: SharedPreferences) {
     }
 
     companion object {
+        /** Faixa do aviso da aditivada, em reais a mais por litro. */
+        const val MIN_PREMIUM_TOLERANCE = 0.05
+        const val MAX_PREMIUM_TOLERANCE = 1.00
+
         private const val PREFERENCES = "tanquecerto_settings"
         private const val KEY_PREMIUM_TOLERANCE = "premium_gasoline_tolerance"
         private const val KEY_PREMIUM_WARNING = "premium_warning_enabled"

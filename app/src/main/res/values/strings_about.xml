@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_title">Sobre</string>
+    <string name="about_version">Versão %1$s</string>
+
+    <string name="about_privacy_title">Privacidade</string>
+    <string name="about_privacy_text">Carros, fotos e preços ficam só neste celular. O app não tem permissão de internet.</string>
+    <string name="about_reads_title">O que o widget lê</string>
+    <string name="about_reads_text">O texto da tela aberta no app do posto, só quando você toca no botão ou em “Ler de novo”. Dele, só os preços são guardados.</string>
+
+    <string name="about_catalog_title">Tabela do Inmetro (PBEV)</string>
+    <string name="about_catalog_loading">Lendo a tabela…</string>
+    <string name="about_catalog_years">Carros flex das edições de %1$d a %2$d, gravados no app.</string>
+    <string name="about_catalog_failed">Não foi possível ler a tabela.</string>
+    <string name="about_retry">Tentar de novo</string>
+
+    <string name="about_font_title">Fonte Figtree</string>
+    <string name="about_font_text">Licença SIL Open Font 1.1</string>
+    <string name="about_license_loading">Lendo a licença…</string>
+    <string name="about_license_failed">Não foi possível ler a licença.</string>
+
+    <string name="about_logging_unlocked">Opção de registro detalhado liberada.</string>
+    <string name="about_logging_title">Registro detalhado de leitura</string>
+    <string name="about_logging_text">Só para diagnóstico por cabo: os preços lidos aparecem no registro do Android. O texto da tela não é registrado.</string>
+</resources>

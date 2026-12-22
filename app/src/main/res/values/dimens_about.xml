@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="about_mark_size">84dp</dimen>
+    <dimen name="about_brand_gap">12dp</dimen>
+    <dimen name="about_list_gap">16dp</dimen>
+</resources>

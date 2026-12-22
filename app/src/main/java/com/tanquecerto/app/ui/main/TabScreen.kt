@@ -9,9 +9,6 @@ import com.tanquecerto.app.R
 
 /** Conteúdo de uma aba. */
 interface TabScreen {
-    /** Fundo escuro nos dois temas (telas ainda no tema antigo): os ícones das barras ficam claros. */
-    val isAlwaysDark: Boolean get() = false
-
     fun scrollToTop()
 }
 

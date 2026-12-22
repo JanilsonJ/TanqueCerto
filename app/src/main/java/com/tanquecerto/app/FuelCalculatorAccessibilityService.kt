@@ -11,7 +11,6 @@ import android.content.res.Configuration
 import android.util.Log
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
-import android.widget.Toast
 import androidx.core.content.ContextCompat
 import com.tanquecerto.app.data.LastReadingStore
 import com.tanquecerto.app.data.SettingsStore
@@ -241,7 +240,6 @@ class FuelCalculatorAccessibilityService : AccessibilityService(), ResultCardCon
         val elapsed = System.currentTimeMillis() - settings.activationRequestedAt
         if (elapsed !in 0..ACTIVATION_RETURN_WINDOW_MS) return
         settings.activationRequestedAt = 0L
-        Toast.makeText(this, R.string.widget_enabled, Toast.LENGTH_SHORT).show()
         // SINGLE_TOP: sem ele o CLEAR_TOP recria a tela e a aba e a rolagem se perdem.
         val main = Intent(this, MainActivity::class.java).addFlags(
             Intent.FLAG_ACTIVITY_NEW_TASK or

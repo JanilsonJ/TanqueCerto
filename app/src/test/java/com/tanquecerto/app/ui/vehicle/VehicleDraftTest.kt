@@ -268,6 +268,39 @@ class VehicleDraftTest {
     }
 
     @Test
+    fun recognizesAModelThatLostItsYearMark() {
+        val entry = onix.copy(brand = "Ford", model = "Ka", version = "(5 Portas) 1.0-12V SE M-5")
+        val car = saved.copy(
+            gasolineKmPerLiter = 13.3, ethanolKmPerLiter = 9.3, brand = "FORD",
+            model = "KA (5 Portas) (MY19)", version = "1.0-12V SE M-5 • 2024"
+        )
+
+        assertEquals(entry, findEntry(listOf(entry), car))
+        assertNull(findEntry(listOf(entry), car.copy(gasolineKmPerLiter = 12.0)))
+    }
+
+    @Test
+    fun recognizesAVersionThatWasInTheModelField() {
+        val entry = onix.copy(model = "Novo Onix", version = "1.0MT LT 1.0L - 8V M-6")
+        val car = saved.copy(
+            gasolineKmPerLiter = 16.5, ethanolKmPerLiter = 11.4, model = "1.0MT LT",
+            version = "1.0L - 8V M-6 • 2024"
+        )
+
+        assertEquals(entry, findEntry(listOf(entry), car))
+    }
+
+    @Test
+    fun refusesToChooseBetweenTablesThatOnlyDifferElsewhere() {
+        val car = saved.copy(gasolineKmPerLiter = 13.3, ethanolKmPerLiter = 9.3, version = "1.6 • 2024")
+        val first = onix.copy(version = "1.6")
+        val second = first.copy(gasolineRoad = 12.2)
+
+        assertNull(findEntry(listOf(first, second), car))
+        assertEquals(first, findEntry(listOf(first, first.copy()), car))
+    }
+
+    @Test
     fun fieldsAreValidatedByTheDocumentedRanges() {
         assertNull(consumptionIssue("3"))
         assertEquals(FieldIssue.OUT_OF_RANGE, consumptionIssue("30,1"))

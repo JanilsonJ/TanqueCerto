@@ -11,4 +11,6 @@
     <string name="ds_fuel_letter_premium" translatable="false">A</string>
     <!-- Número mais largo que um campo de meia linha precisa mostrar. -->
     <string name="ds_field_sample" translatable="false">00,00</string>
+    <!-- Só dá altura de texto ao bloco do skeleton. -->
+    <string name="skeleton_placeholder" translatable="false">" "</string>
 </resources>

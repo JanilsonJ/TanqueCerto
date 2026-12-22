@@ -140,6 +140,8 @@ class VehicleFormActivity : AppCompatActivity() {
         )
         val number = step.ordinal + 1
         binding.formHeader.title = title
+        // O leitor de tela lê o título da janela ao abrir.
+        setTitle(title)
         binding.formHeader.step =
             if (draft.only == null) getString(R.string.vehicle_step, number, FormStep.entries.size) else null
         binding.formProgress.isVisible = draft.only == null

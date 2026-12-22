@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_title">Ligar o widget</string>
+
+    <!-- Divulgação exigida pelo Google Play: se o serviço mudar, estes textos mudam junto. -->
+    <string name="onboarding_intro">O widget usa o serviço de acessibilidade do Android (AccessibilityService). É a única permissão especial que ele pede.</string>
+    <string name="onboarding_app_title">Sabe qual app está aberto</string>
+    <string name="onboarding_app_text">Para mostrar o botão só nos apps que você escolheu e nos da rede PostoAki.</string>
+    <string name="onboarding_read_title">Lê a tela quando você toca</string>
+    <string name="onboarding_read_text">O texto da tela aberta nesses apps, só quando você toca no botão flutuante ou em “Ler de novo”, para encontrar os preços.</string>
+    <string name="onboarding_data_title">Nada sai do celular</string>
+    <string name="onboarding_data_text">Os últimos preços lidos ou digitados ficam salvos só aqui, com o horário e o app em que foram obtidos. O restante do texto da tela não é guardado. O app não tem permissão de internet.</string>
+
+    <string name="onboarding_next_title">Na próxima tela</string>
+    <string name="onboarding_step_number">%1$d.</string>
+    <string-array name="onboarding_next_steps">
+        <item>Toque em <b>TanqueCerto</b>. No Samsung, fica em “Aplicativos instalados”.</item>
+        <item>Ligue a chave e confirme.</item>
+        <item>O app volta sozinho.</item>
+    </string-array>
+
+    <string name="onboarding_agree">Concordo, abrir Acessibilidade</string>
+    <string name="onboarding_later">Agora não</string>
+
+    <string name="onboarding_stalled_title">O widget parou</string>
+    <string name="onboarding_stalled_text">A chave está ligada, mas o Android encerrou o serviço. Na próxima tela, desligue e ligue de novo.</string>
+    <string name="onboarding_stalled_action">Concordo, religar o widget</string>
+
+    <string name="onboarding_protection_title">A Proteção Avançada está ligada</string>
+    <string name="onboarding_protection_text">Ela bloqueia o serviço de acessibilidade do TanqueCerto. O widget não funciona enquanto ela estiver ativa.</string>
+    <string name="onboarding_protection_action">Abrir segurança do Android</string>
+
+    <string name="onboarding_restricted_title">Apareceu “Configuração restrita”?</string>
+    <string name="onboarding_restricted_text">O Android pode bloquear essa permissão em apps instalados por arquivo APK. Para liberar:</string>
+    <string-array name="onboarding_restricted_steps">
+        <item>Tente ligar o serviço uma vez e feche o aviso.</item>
+        <item>Abra as informações do app, no botão abaixo.</item>
+        <item>Toque nos três pontos, no alto, e em <b>Permitir configurações restritas</b>.</item>
+        <item>Volte e ligue o widget.</item>
+    </string-array>
+    <string name="onboarding_app_details">Abrir informações do app</string>
+</resources>

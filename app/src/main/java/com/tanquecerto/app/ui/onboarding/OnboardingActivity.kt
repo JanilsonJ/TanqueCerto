@@ -1,11 +1,18 @@
 package com.tanquecerto.app.ui.onboarding
 
-import com.tanquecerto.app.AccessibilityAccess
-import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.os.Build
 import android.os.Bundle
-import android.view.View
+import android.provider.Settings
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.isVisible
+import com.tanquecerto.app.AccessibilityAccess
+import com.tanquecerto.app.R
 import com.tanquecerto.app.data.SettingsStore
+import com.tanquecerto.app.data.Subscription
 import com.tanquecerto.app.databinding.ActivityOnboardingBinding
 import com.tanquecerto.app.ui.common.applySystemInsets
 
@@ -13,52 +20,108 @@ import com.tanquecerto.app.ui.common.applySystemInsets
  * Divulgação do uso de acessibilidade, consentimento e ativação em uma única tela.
  * A política do Google Play exige que a divulgação venha antes de abrir as configurações.
  */
-class OnboardingActivity : Activity() {
+class OnboardingActivity : AppCompatActivity() {
     private lateinit var binding: ActivityOnboardingBinding
     private val settingsStore by lazy { SettingsStore.from(this) }
     private var wentToSettings = false
+    private var subscription: Subscription? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         binding = ActivityOnboardingBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        binding.root.applySystemInsets()
+        setTitle(R.string.onboarding_title)
+        binding.onboardingRoot.applySystemInsets(bottom = false, drawUnderBars = false)
+        binding.onboardingScroll.applySystemInsets(top = false, horizontal = false)
         wentToSettings = savedInstanceState?.getBoolean(KEY_WENT_TO_SETTINGS) == true
 
-        binding.activateButton.setOnClickListener {
-            wentToSettings = true
-            settingsStore.activationRequestedAt = System.currentTimeMillis()
-            AccessibilityAccess.openSystemSettings(this)
-        }
+        ViewCompat.setAccessibilityHeading(binding.nextTitle, true)
+        binding.nextSteps.showSteps(resources.getTextArray(R.array.onboarding_next_steps))
+        binding.onboardingHeader.setOnBackClickListener { finish() }
+        binding.agreeButton.setOnClickListener { openAccessibilitySettings() }
         binding.laterButton.setOnClickListener {
             settingsStore.activationRequestedAt = 0L
             finish()
         }
-        binding.restrictedHelpToggle.setOnClickListener {
-            binding.restrictedHelp.visibility =
-                if (binding.restrictedHelp.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-        }
-        binding.appDetailsButton.setOnClickListener { AccessibilityAccess.openAppDetails(this) }
+        binding.restrictedHelp.setOnClickListener { RestrictedSettingsSheet.show(supportFragmentManager) }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        subscription = AccessibilityAccess.observe(this) { render(returnedFromSettings = false) }
     }
 
     override fun onResume() {
         super.onResume()
-        if (AccessibilityAccess.isEnabled(this)) {
-            finish()
-            return
-        }
-        // Voltou das configurações sem ativar: em APK, a causa provável é a restrição do Android.
-        if (wentToSettings) binding.restrictedHelp.visibility = View.VISIBLE
-        binding.stalledWarning.visibility =
-            if (AccessibilityAccess.isStalled(this)) View.VISIBLE else View.GONE
-        binding.advancedProtectionWarning.visibility =
-            if (AccessibilityAccess.isAdvancedProtectionOn(this)) View.VISIBLE else View.GONE
+        val returned = wentToSettings
+        wentToSettings = false
+        render(returned)
+    }
+
+    override fun onStop() {
+        subscription?.cancel()
+        subscription = null
+        super.onStop()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putBoolean(KEY_WENT_TO_SETTINGS, wentToSettings)
         super.onSaveInstanceState(outState)
+    }
+
+    private fun render(returnedFromSettings: Boolean) {
+        val state = onboardingState(
+            status = AccessibilityAccess.status(this),
+            advancedProtection = AccessibilityAccess.isAdvancedProtectionOn(this),
+            returnedFromSettings = returnedFromSettings,
+            sdk = Build.VERSION.SDK_INT
+        )
+        when (state) {
+            OnboardingState.Done -> finish()
+            is OnboardingState.Asking -> show(state)
+        }
+    }
+
+    private fun show(state: OnboardingState.Asking) {
+        if (state.advancedProtection) {
+            binding.protectionNotice.show(
+                getString(R.string.onboarding_protection_title),
+                getString(R.string.onboarding_protection_text),
+                getString(R.string.onboarding_protection_action),
+                ::openSecuritySettings
+            )
+        } else {
+            binding.protectionNotice.isVisible = false
+        }
+        // Parado, o botão de consentimento passa para dentro do aviso: continua um só, depois da divulgação.
+        binding.agreeButton.isVisible = !state.stalled
+        if (state.stalled) {
+            binding.stalledNotice.show(
+                getString(R.string.onboarding_stalled_title),
+                getString(R.string.onboarding_stalled_text),
+                getString(R.string.onboarding_stalled_action),
+                ::openAccessibilitySettings
+            )
+        } else {
+            binding.stalledNotice.isVisible = false
+        }
+        if (state.offerRestrictedHelp) RestrictedSettingsSheet.show(supportFragmentManager)
+    }
+
+    /** O horário faz o serviço trazer a pessoa de volta ao conectar. */
+    private fun openAccessibilitySettings() {
+        wentToSettings = true
+        settingsStore.activationRequestedAt = System.currentTimeMillis()
+        AccessibilityAccess.openSystemSettings(this)
+    }
+
+    private fun openSecuritySettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
+        } catch (error: ActivityNotFoundException) {
+            startActivity(Intent(Settings.ACTION_SETTINGS))
+        }
     }
 
     private companion object {

@@ -85,12 +85,12 @@ Regras e dados, sem mudar o visual. Detalhes em [dominio-e-dados.md](dominio-e-d
 
 [telas.md](telas.md#configurações).
 
-- [ ] Configurações, Apps com skeleton, aditivada, banco, Sobre e diagnóstico escondido.
-- [ ] Ativação, configuração restrita, serviço parado e Proteção Avançada.
-- [ ] Revisão de TalkBack, fonte, contraste e paisagem em **todas** as telas.
-- [ ] Remoção de tudo que ficou sem uso.
-- [ ] `README.md`, `CLAUDE.md`, `AGENTS.md`, `docs/overlay-maintenance.md` e `docs/inmetro-pbev-data.md` descrevendo o app novo.
-- [ ] `versionCode` 2 e `versionName` "2.0", após o usuário confirmar.
+- [x] Configurações, Apps com skeleton, aditivada, banco, Sobre e diagnóstico escondido.
+- [x] Ativação, configuração restrita, serviço parado e Proteção Avançada.
+- [x] Revisão de TalkBack, fonte, contraste e paisagem em **todas** as telas.
+- [x] Remoção de tudo que ficou sem uso.
+- [x] `README.md`, `CLAUDE.md`, `AGENTS.md`, `docs/overlay-maintenance.md` e `docs/inmetro-pbev-data.md` descrevendo o app novo.
+- [x] `versionCode` 2 e `versionName` "2.0", após o usuário confirmar.
 
 **Pronto quando:** o texto da permissão, a tela de ativação, o README e o comportamento do serviço dizem a mesma coisa; a lista de [itens que devem ter desaparecido](arquitetura.md#o-que-deve-ter-desaparecido-ao-final) está vazia no código; o lint não tem aviso novo.
 
