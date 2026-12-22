@@ -26,5 +26,6 @@
     <string name="verdict_missing_diesel_consumption">Falta o consumo do diesel</string>
     <string name="verdict_no_prices">Não há preços aqui</string>
     <string name="verdict_read_failed">Não consegui ler esta tela</string>
+    <string name="only_other_fuels">Os preços encontrados são de outros combustíveis.</string>
     <string name="error_price_range">Informe um preço entre %1$s e %2$s.</string>
 </resources>

@@ -13,6 +13,7 @@ import com.tanquecerto.app.domain.PricePerLiter
 import com.tanquecerto.app.domain.PriceQuote
 import com.tanquecerto.app.domain.ScreenReading
 import com.tanquecerto.app.domain.Vehicle
+import com.tanquecerto.app.domain.engineOrFlex
 import com.tanquecerto.app.overlay.CardEvent
 import com.tanquecerto.app.overlay.CardSession
 import com.tanquecerto.app.overlay.FuelWidgetView
@@ -68,7 +69,7 @@ private fun addSample(container: ViewGroup, reading: ScreenReading?, cars: List<
 
     view.listener = object : FuelWidgetView.Listener {
         override fun onEvent(event: CardEvent) {
-            session = session.reduce(event)
+            session = session.reduce(event, carInUse.engineOrFlex)
             draw()
         }
 

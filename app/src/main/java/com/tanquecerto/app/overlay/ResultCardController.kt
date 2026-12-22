@@ -15,6 +15,7 @@ import com.tanquecerto.app.data.LastReadingStore
 import com.tanquecerto.app.data.SettingsStore
 import com.tanquecerto.app.data.VehicleStore
 import com.tanquecerto.app.domain.ScreenReading
+import com.tanquecerto.app.domain.engineOrFlex
 
 /** A janela do cartão: onde fica, quando aceita foco, quando fecha sozinha e com que tema. */
 internal class ResultCardController(
@@ -160,13 +161,13 @@ internal class ResultCardController(
 
     private fun apply(event: CardEvent) {
         val current = session ?: return
-        session = current.reduce(event)
+        session = current.reduce(event, vehicles.getSelectedVehicle().engineOrFlex)
         rememberPrices()
         render()
     }
 
     private fun rememberPrices() {
-        val prices = session?.pricesToRemember ?: return
+        val prices = session?.pricesToRemember(vehicles.getSelectedVehicle().engineOrFlex) ?: return
         if (prices == remembered) return
         remembered = prices
         lastReading.save(LastReading(prices.prices, System.currentTimeMillis(), appPackage, prices.source))

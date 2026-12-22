@@ -1,6 +1,7 @@
 package com.tanquecerto.app.overlay
 
 import com.tanquecerto.app.data.ReadingSource
+import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelPrices
 import org.junit.Assert.assertEquals
@@ -35,7 +36,7 @@ class CardSessionTest {
         )
         assertNull(corrected.correction)
         assertEquals(prices(Fuel.ETHANOL to 4_199, Fuel.REGULAR to 6_190, Fuel.PREMIUM to 6_390), corrected.prices)
-        assertEquals(ReadingSource.TYPED, corrected.pricesToRemember?.source)
+        assertEquals(ReadingSource.TYPED, corrected.pricesToRemember(EngineType.FLEX)?.source)
     }
 
     @Test
@@ -51,7 +52,7 @@ class CardSessionTest {
     fun comparingWithoutChangesKeepsTheReading() {
         val same = read.after(CardEvent.CorrectionStarted(), CardEvent.PricesSubmitted)
         assertEquals(read, same)
-        assertEquals(ReadingSource.SCREEN, same.pricesToRemember?.source)
+        assertEquals(ReadingSource.SCREEN, same.pricesToRemember(EngineType.FLEX)?.source)
     }
 
     @Test
@@ -102,7 +103,7 @@ class CardSessionTest {
             CardEvent.PricesSubmitted
         )
         assertEquals(WidgetState.NoPrices(readFailed = false), cleared.state())
-        assertNull(cleared.pricesToRemember)
+        assertNull(cleared.pricesToRemember(EngineType.FLEX))
     }
 
     @Test
@@ -110,7 +111,7 @@ class CardSessionTest {
         val promo = CardSession(reading(Fuel.ETHANOL to listOf(quote(3_970, 3_670))))
         val filled = promo.after(typed(Fuel.REGULAR, "5,77"), CardEvent.PricesSubmitted)
         assertEquals(prices(Fuel.ETHANOL to 3_670, Fuel.REGULAR to 5_770), filled.prices)
-        assertEquals(ReadingSource.TYPED, filled.pricesToRemember?.source)
+        assertEquals(ReadingSource.TYPED, filled.pricesToRemember(EngineType.FLEX)?.source)
         assertEquals(Complement.Promo(false), (filled.state() as WidgetState.Winner).complement)
     }
 
@@ -131,7 +132,7 @@ class CardSessionTest {
         val both = corrected.after(
             CardEvent.CorrectionStarted(), typed(Fuel.ETHANOL, "3,80"), CardEvent.PricesSubmitted
         )
-        assertFalse(both.hasPromo)
+        assertFalse(both.hasPromo(EngineType.FLEX))
     }
 
     @Test
@@ -153,7 +154,7 @@ class CardSessionTest {
         val cleared = read.after(
             CardEvent.CorrectionStarted(), typed(Fuel.REGULAR, ""), CardEvent.PricesSubmitted
         )
-        assertTrue((cleared.state() as WidgetState.MissingPrice).knownWasTyped)
+        assertTrue((cleared.state() as WidgetState.MissingPrice).known!!.typed)
         val filled = cleared.after(typed(Fuel.REGULAR, "6,49"), CardEvent.PricesSubmitted)
         assertEquals(price(6_490), filled.prices[Fuel.REGULAR])
     }
@@ -163,11 +164,70 @@ class CardSessionTest {
         val several = CardSession(
             reading(Fuel.ETHANOL to listOf(quote(4_090), quote(4_490)), Fuel.REGULAR to listOf(quote(6_190)))
         )
-        assertNull(several.pricesToRemember)
+        assertNull(several.pricesToRemember(EngineType.FLEX))
         assertEquals(
             RememberedPrices(prices(Fuel.ETHANOL to 4_090, Fuel.REGULAR to 6_190), ReadingSource.SCREEN),
-            several.after(CardEvent.PriceOptionsConfirmed).pricesToRemember
+            several.after(CardEvent.PriceOptionsConfirmed).pricesToRemember(EngineType.FLEX)
         )
+    }
+
+    @Test
+    fun correctionOnlyShowsAndChangesTheFuelsOfTheEngine() {
+        val all = session(ethanol = 4_090, regular = 6_190, diesel = 5_990)
+        val opened = all.after(CardEvent.CorrectionStarted(), engine = EngineType.GASOLINE)
+        assertEquals(mapOf(Fuel.REGULAR to "6,19"), opened.correction!!.texts)
+
+        val corrected = opened.after(
+            typed(Fuel.REGULAR, ""), typed(Fuel.PREMIUM, "6,49"), CardEvent.PricesSubmitted,
+            engine = EngineType.GASOLINE
+        )
+        assertEquals(
+            prices(Fuel.ETHANOL to 4_090, Fuel.PREMIUM to 6_490, Fuel.DIESEL to 5_990), corrected.prices
+        )
+    }
+
+    @Test
+    fun theMissingFieldDependsOnTheEngine() {
+        val onlyDiesel = session(diesel = 5_990)
+        assertEquals(Fuel.ETHANOL, onlyDiesel.missingField(EngineType.FLEX))
+        assertEquals(Fuel.REGULAR, onlyDiesel.missingField(EngineType.GASOLINE))
+        assertNull(onlyDiesel.missingField(EngineType.DIESEL))
+        assertEquals(Fuel.DIESEL, read.missingField(EngineType.DIESEL))
+        assertNull(session(premium = 6_390).missingField(EngineType.GASOLINE))
+    }
+
+    @Test
+    fun bothMissingPricesAreFilledOneAtATime() {
+        val withEthanol = session(diesel = 5_990).after(typed(Fuel.ETHANOL, "4,09"), CardEvent.PricesSubmitted)
+        assertEquals(Fuel.REGULAR, withEthanol.missingField(EngineType.FLEX))
+        val complete = withEthanol.after(typed(Fuel.REGULAR, "6,19"), CardEvent.PricesSubmitted)
+        assertEquals(
+            prices(Fuel.ETHANOL to 4_090, Fuel.REGULAR to 6_190, Fuel.DIESEL to 5_990), complete.prices
+        )
+    }
+
+    /** Os de outro motor ficam para o próximo carro, menos o que ninguém escolheu. */
+    @Test
+    fun remembersOtherEnginesPricesButNeverGuessesBetweenTwo() {
+        val clear = session(ethanol = 4_090, regular = 6_190, dieselS10 = 6_090)
+        assertEquals(clear.prices, clear.pricesToRemember(EngineType.FLEX)?.prices)
+
+        val doubtful = CardSession(
+            reading(
+                Fuel.ETHANOL to listOf(quote(4_090)),
+                Fuel.REGULAR to listOf(quote(6_190)),
+                Fuel.DIESEL to listOf(quote(5_990), quote(5_790))
+            )
+        )
+        assertEquals(
+            prices(Fuel.ETHANOL to 4_090, Fuel.REGULAR to 6_190),
+            doubtful.pricesToRemember(EngineType.FLEX)?.prices
+        )
+        assertFalse(doubtful.asksWhichPrice(EngineType.FLEX))
+        // Confirmar os do flex não responde pelos do diesel, se o carro for trocado.
+        val confirmed = doubtful.after(CardEvent.PriceOptionsConfirmed)
+        assertTrue(confirmed.asksWhichPrice(EngineType.DIESEL))
+        assertNull(confirmed.pricesToRemember(EngineType.DIESEL))
     }
 
     @Test

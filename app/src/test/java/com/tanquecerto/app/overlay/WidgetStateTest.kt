@@ -1,7 +1,10 @@
 package com.tanquecerto.app.overlay
 
+import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelType
+import com.tanquecerto.app.domain.Vehicle
+import com.tanquecerto.app.domain.engineOrFlex
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -68,7 +71,7 @@ class WidgetStateTest {
                 Fuel.REGULAR to listOf(quote(5_770))
             )
         )
-        assertFalse(repeated.asksWhichPrice)
+        assertFalse(repeated.asksWhichPrice(EngineType.FLEX))
         assertTrue(repeated.state() is WidgetState.Winner)
     }
 
@@ -92,7 +95,7 @@ class WidgetStateTest {
     @Test
     fun missingEthanol() {
         assertEquals(
-            WidgetState.MissingPrice(Fuel.ETHANOL, Fuel.REGULAR, price(6_190), false, PriceForm()),
+            WidgetState.MissingPrice(Fuel.ETHANOL, KnownPrice(Fuel.REGULAR, price(6_190), typed = false), ONIX, PriceForm()),
             session(regular = 6_190, premium = 6_390).state()
         )
     }
@@ -100,9 +103,32 @@ class WidgetStateTest {
     @Test
     fun missingBothGasolines() {
         assertEquals(
-            WidgetState.MissingPrice(Fuel.REGULAR, Fuel.ETHANOL, price(4_090), false, PriceForm()),
+            WidgetState.MissingPrice(Fuel.REGULAR, KnownPrice(Fuel.ETHANOL, price(4_090), typed = false), ONIX, PriceForm()),
             session(ethanol = 4_090).state()
         )
+    }
+
+    @Test
+    fun pricesOfOtherEnginesLeaveTheUsefulOneMissing() {
+        val onlyDiesel = session(diesel = 5_990)
+        val flex = onlyDiesel.state() as WidgetState.MissingPrice
+        assertEquals(WidgetState.MissingPrice(Fuel.ETHANOL, known = null, car = ONIX, form = PriceForm()), flex)
+        assertTrue(flex.offersCarSwitch)
+        assertFalse((onlyDiesel.state(car = null) as WidgetState.MissingPrice).offersCarSwitch)
+        assertFalse((session(ethanol = 4_090).state() as WidgetState.MissingPrice).offersCarSwitch)
+
+        val diesel = session(ethanol = 4_090, regular = 6_190).state(car = HILUX) as WidgetState.MissingPrice
+        assertEquals(Fuel.DIESEL to null, diesel.field to diesel.known)
+    }
+
+    @Test
+    fun correctionHasOneFieldPerFuelOfTheEngine() {
+        fun fields(car: Vehicle?) = (session(4_090, 6_190)
+            .after(CardEvent.CorrectionStarted(), engine = car.engineOrFlex).state(car) as WidgetState.Correcting).fuels
+
+        assertEquals(listOf(Fuel.ETHANOL, Fuel.REGULAR, Fuel.PREMIUM), fields(null))
+        assertEquals(listOf(Fuel.REGULAR, Fuel.PREMIUM), fields(BIZ))
+        assertEquals(listOf(Fuel.DIESEL, Fuel.DIESEL_S10), fields(HILUX))
     }
 
     @Test

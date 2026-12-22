@@ -1,13 +1,14 @@
 package com.tanquecerto.app.overlay
 
 import com.tanquecerto.app.data.ReadingSource
+import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelPrices
-import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.NumberInput
 import com.tanquecerto.app.domain.PricePerLiter
 import com.tanquecerto.app.domain.PriceQuote
 import com.tanquecerto.app.domain.ScreenReading
+import com.tanquecerto.app.domain.basicFuel
 import com.tanquecerto.app.ui.common.Formatters
 
 /**
@@ -17,7 +18,8 @@ import com.tanquecerto.app.ui.common.Formatters
 data class PriceForm(
     val texts: Map<Fuel, String> = emptyMap(),
     val invalid: Set<Fuel> = emptySet(),
-    val focus: Fuel = Fuel.ETHANOL,
+    /** `null` é o primeiro campo. */
+    val focus: Fuel? = null,
     val attempt: Int = 0
 ) {
     fun text(fuel: Fuel): String = texts[fuel].orEmpty()
@@ -37,7 +39,7 @@ sealed interface CardEvent {
     data object PromoToggled : CardEvent
 
     /** O lápis, "Digitar" (ambos no primeiro campo) ou o toque em um combustível. */
-    data class CorrectionStarted(val focus: Fuel = Fuel.ETHANOL) : CardEvent
+    data class CorrectionStarted(val focus: Fuel? = null) : CardEvent
 
     data class FieldFocused(val fuel: Fuel) : CardEvent
 
@@ -57,12 +59,16 @@ sealed interface CardEvent {
 /**
  * Uma leitura e tudo que a pessoa escolheu depois dela. Ler de novo é criar outra sessão, o que
  * descarta correção e escolhas. Imutável: cada toque passa por [reduce].
+ *
+ * Guarda os preços de todos os combustíveis da tela, mas só pergunta e só edita os do motor em uso.
+ * O motor vem de fora a cada chamada porque o carro pode ser trocado com o cartão aberto.
  */
 data class CardSession(
     /** `null` quando a tela não pôde ser lida. */
     val reading: ScreenReading?,
     private val picks: Map<Fuel, Int> = emptyMap(),
-    private val picksConfirmed: Boolean = false,
+    /** Combustíveis em que a pessoa já disse qual dos preços vale. */
+    private val confirmed: Set<Fuel> = emptySet(),
     val usingNormalPrice: Boolean = false,
     /** Preços corrigidos, digitados ou que faltavam, por cima da leitura. */
     private val typed: Map<Fuel, PricePerLiter> = emptyMap(),
@@ -84,9 +90,11 @@ data class CardSession(
         options(fuel).getOrNull(chosenIndex(fuel))?.let { fuel to it }
     }.toMap()
 
-    /** Há preços diferentes para o mesmo combustível e a pessoa ainda não escolheu. */
-    val asksWhichPrice: Boolean
-        get() = !hasTypedPrices && !picksConfirmed && Fuel.entries.any { options(it).size > 1 }
+    private fun isAmbiguous(fuel: Fuel): Boolean =
+        options(fuel).size > 1 && fuel !in confirmed && fuel !in typed && fuel !in removed
+
+    /** Há preços diferentes para o mesmo combustível do motor e a pessoa ainda não escolheu. */
+    fun asksWhichPrice(engine: EngineType): Boolean = engine.fuels.any(::isAmbiguous)
 
     val prices: FuelPrices
         get() = FuelPrices(
@@ -95,56 +103,55 @@ data class CardSession(
             } - removed + typed
         )
 
-    /** Algum preço que ainda vem da leitura tem promocional. */
-    val hasPromo: Boolean
-        get() = chosenQuotes().any { (fuel, quote) ->
-            quote.promoPrice != null && fuel !in typed && fuel !in removed
-        }
+    /** Algum preço do motor que ainda vem da leitura tem promocional. */
+    fun hasPromo(engine: EngineType): Boolean = chosenQuotes().any { (fuel, quote) ->
+        fuel in engine.fuels && quote.promoPrice != null && fuel !in typed && fuel !in removed
+    }
 
     /** A pessoa mexeu em algum preço. */
     val hasTypedPrices: Boolean get() = typed.isNotEmpty() || removed.isNotEmpty()
 
-    /** `null` enquanto não há o que guardar, inclusive antes da escolha entre vários preços. */
-    val pricesToRemember: RememberedPrices?
-        get() {
-            val current = prices
-            if (current.isEmpty || asksWhichPrice) return null
-            val source = if (hasTypedPrices) ReadingSource.TYPED else ReadingSource.SCREEN
-            return RememberedPrices(current, source)
-        }
+    /**
+     * `null` enquanto não há o que guardar, inclusive antes da escolha entre vários preços. Os de
+     * outros motores vão junto, para o próximo carro; menos os que ninguém escolheu, porque guardar
+     * um deles seria adivinhar.
+     */
+    fun pricesToRemember(engine: EngineType): RememberedPrices? {
+        if (asksWhichPrice(engine)) return null
+        val known = FuelPrices(prices.byFuel.filterKeys { !isAmbiguous(it) })
+        if (known.isEmpty) return null
+        val source = if (hasTypedPrices) ReadingSource.TYPED else ReadingSource.SCREEN
+        return RememberedPrices(known, source)
+    }
 
     /** O voltar do sistema desfaz um passo dentro do cartão; sem isso, fecha o cartão. */
     val canGoBack: Boolean get() = correction != null || choosingCar
 
-    /** O campo oferecido quando falta um dos dois tipos; `null` quando há os dois ou nenhum. */
-    val missingField: Fuel?
-        get() {
-            val types = prices.byFuel.keys.map { it.type }.toSet()
-            return when {
-                types.size != 1 -> null
-                FuelType.ETHANOL !in types -> Fuel.ETHANOL
-                else -> Fuel.REGULAR
-            }
-        }
+    /** O campo oferecido quando falta o preço de um tipo que o motor usa; `null` quando há todos. */
+    fun missingField(engine: EngineType): Fuel? {
+        val known = prices.byFuel.keys.map { it.type }.toSet()
+        return engine.fuelTypes.firstOrNull { it !in known }?.basicFuel
+    }
 
-    fun reduce(event: CardEvent): CardSession = when (event) {
+    fun reduce(event: CardEvent, engine: EngineType): CardSession = when (event) {
         is CardEvent.PriceOptionChosen -> copy(picks = picks + (event.fuel to event.index))
-        CardEvent.PriceOptionsConfirmed -> copy(picksConfirmed = true)
+        CardEvent.PriceOptionsConfirmed -> copy(confirmed = confirmed + engine.fuels)
         CardEvent.PromoToggled -> copy(usingNormalPrice = !usingNormalPrice)
-        is CardEvent.CorrectionStarted -> copy(correction = correctionFor(event.focus))
+        is CardEvent.CorrectionStarted -> copy(correction = correctionFor(event.focus, engine))
         is CardEvent.FieldFocused -> editForm { it.copy(focus = event.fuel) }
         is CardEvent.FieldLeft -> editForm { form ->
             if (isWrong(form.text(event.fuel))) form.copy(invalid = form.invalid + event.fuel) else form
         }
         is CardEvent.FieldChanged -> editForm { form -> changed(form, event.fuel, event.text) }
-        CardEvent.PricesSubmitted -> if (correction != null) applyCorrection(correction) else addMissing()
+        CardEvent.PricesSubmitted -> 
+            if (correction != null) applyCorrection(correction, engine) else addMissing(engine)
         CardEvent.CarPickerOpened -> copy(choosingCar = true)
         CardEvent.Back -> if (correction != null) copy(correction = null) else copy(choosingCar = false)
     }
 
-    private fun correctionFor(focus: Fuel): PriceForm {
+    private fun correctionFor(focus: Fuel?, engine: EngineType): PriceForm {
         val current = prices
-        val texts = Fuel.entries.mapNotNull { fuel ->
+        val texts = engine.fuels.mapNotNull { fuel ->
             current[fuel]?.let { fuel to Formatters.priceValue(it) }
         }.toMap()
         return PriceForm(texts, focus = focus)
@@ -163,10 +170,11 @@ data class CardSession(
         )
     }
 
-    private fun applyCorrection(form: PriceForm): CardSession {
-        val invalid = Fuel.entries.filter { isWrong(form.text(it)) }
+    private fun applyCorrection(form: PriceForm, engine: EngineType): CardSession {
+        val invalid = engine.fuels.filter { isWrong(form.text(it)) }
         if (invalid.isNotEmpty()) return copy(correction = form.refused(invalid))
-        val entered = Fuel.entries.associateWith { NumberInput.parsePrice(form.text(it)) }
+        // Só os campos do motor estão na tela: o preço dos outros combustíveis não é apagado.
+        val entered = engine.fuels.associateWith { NumberInput.parsePrice(form.text(it)) }
         // Só o que mudou passa a ser digitado; o resto continua lido, com o promocional que tiver.
         val changed = entered.filter { (fuel, price) -> price != prices[fuel] }
         if (changed.isEmpty()) return copy(correction = null)
@@ -174,13 +182,15 @@ data class CardSession(
         return copy(
             typed = typed - changed.keys + written,
             removed = removed - changed.keys + (changed.keys - written.keys),
+            // Quem corrigiu viu todos os campos: não há mais o que perguntar.
+            confirmed = confirmed + engine.fuels,
             correction = null,
             missingForm = PriceForm()
         )
     }
 
-    private fun addMissing(): CardSession {
-        val fuel = missingField ?: return this
+    private fun addMissing(engine: EngineType): CardSession {
+        val fuel = missingField(engine) ?: return this
         val price = NumberInput.parsePrice(missingForm.text(fuel))
             ?: return copy(missingForm = missingForm.refused(listOf(fuel)))
         return copy(typed = typed + (fuel to price), removed = removed - fuel, missingForm = PriceForm())

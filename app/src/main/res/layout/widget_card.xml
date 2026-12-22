@@ -149,23 +149,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/widget_gap"
-        app:columnGap="@dimen/widget_gap">
-
-        <com.tanquecerto.app.overlay.PriceColumn
-            android:id="@+id/widgetEthanol"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
-        <com.tanquecerto.app.overlay.PriceColumn
-            android:id="@+id/widgetRegular"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
-        <com.tanquecerto.app.overlay.PriceColumn
-            android:id="@+id/widgetPremium"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-    </com.tanquecerto.app.ui.common.EqualColumnsLayout>
+        app:columnGap="@dimen/widget_gap" />
 
     <LinearLayout
         android:id="@+id/widgetMissing"

@@ -9,7 +9,7 @@
     <string name="widget_tie_difference">Muda só %1$s por tanque</string>
     <string name="widget_estimate_ethanol">Estimativa: está a %1$s do preço da gasolina</string>
     <string name="widget_estimate_gasoline">Estimativa: o etanol está a %1$s do preço da gasolina</string>
-    <string name="widget_no_prices_text">Abra a página do posto que mostra etanol e gasolina.</string>
+    <string name="widget_no_prices_text">Abra a página do posto que mostra os preços.</string>
     <string name="widget_several_prices">Qual preço você vai pagar?</string>
 
     <!-- Preço que já se conhece, quando falta o outro tipo -->

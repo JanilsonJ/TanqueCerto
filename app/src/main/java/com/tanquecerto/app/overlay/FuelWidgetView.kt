@@ -154,7 +154,7 @@ class FuelWidgetView @JvmOverloads constructor(
                 )
                 renderResult(state.car, state.ranking, highlightBest = true, state.complement)
             }
-            is WidgetState.Correcting -> renderCorrection(state.form, (previous as? WidgetState.Correcting)?.form)
+            is WidgetState.Correcting -> renderCorrection(state, (previous as? WidgetState.Correcting)?.form)
             is WidgetState.ChoosingCar -> renderCars(state)
         }
         rendering = false
@@ -195,7 +195,8 @@ class FuelWidgetView @JvmOverloads constructor(
             when (state) {
                 is WidgetState.NoPrices -> listOf(widgetNoPrices)
                 is WidgetState.SeveralPrices -> listOf(widgetChoices, widgetPrimary)
-                is WidgetState.MissingPrice -> listOf(widgetMissing)
+                is WidgetState.MissingPrice ->
+                    listOfNotNull(widgetCarRow.takeIf { state.offersCarSwitch }, widgetMissing)
                 is WidgetState.NoCar ->
                     listOfNotNull(widgetComplement.takeIf { state.promo != null }, widgetPrimary)
                 is WidgetState.MissingConsumption -> listOf(widgetCarRow, widgetPrimary)
@@ -242,14 +243,20 @@ class FuelWidgetView @JvmOverloads constructor(
     }
 
     private fun renderMissingPrice(state: WidgetState.MissingPrice, previous: WidgetState.MissingPrice?) {
-        val known = if (state.knownWasTyped) R.string.widget_known_typed else R.string.widget_known_read
-        header(
-            text(state.field.type.missingPriceTitle),
-            text(known, text(state.knownFuel.shortName), Formatters.price(state.knownPrice))
-        )
+        header(text(state.field.type.missingPriceTitle), knownPriceText(state.known))
+        if (state.offersCarSwitch) state.car?.let(::renderCar)
         binding.widgetMissingLabel.setText(state.field.fullName)
         binding.widgetMissingLabel.labelFor = binding.widgetMissingField.editText.id
         fields.showMissing(state.field, state.form, previous?.takeIf { it.field == state.field }?.form)
+    }
+
+    private fun knownPriceText(known: KnownPrice?): String {
+        if (known == null) return text(R.string.only_other_fuels)
+        return text(
+            if (known.typed) R.string.widget_known_typed else R.string.widget_known_read,
+            text(known.fuel.shortName),
+            Formatters.price(known.price)
+        )
     }
 
     private fun renderNoCar(state: WidgetState.NoCar) {
@@ -311,9 +318,9 @@ class FuelWidgetView @JvmOverloads constructor(
         }
     }
 
-    private fun renderCorrection(form: PriceForm, previous: PriceForm?) {
+    private fun renderCorrection(state: WidgetState.Correcting, previous: PriceForm?) {
         header(text(R.string.widget_correct_title), text(R.string.widget_correct_text).takeUnless { compact })
-        fields.showCorrection(form, previous)
+        fields.showCorrection(state.fuels, state.form, previous)
         if (!compact) primary(R.string.widget_compare, null) { send(CardEvent.PricesSubmitted) }
     }
 

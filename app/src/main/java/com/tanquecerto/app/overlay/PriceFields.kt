@@ -1,6 +1,9 @@
 package com.tanquecerto.app.overlay
 
 import android.view.HapticFeedbackConstants
+import android.view.ViewGroup
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import androidx.core.widget.doAfterTextChanged
@@ -21,28 +24,34 @@ internal class PriceFields(
     private val missingFuel: () -> Fuel?,
     private val send: (CardEvent) -> Unit
 ) {
-    private val columns = mapOf(
-        Fuel.ETHANOL to binding.widgetEthanol,
-        Fuel.REGULAR to binding.widgetRegular,
-        Fuel.PREMIUM to binding.widgetPremium
-    )
+    private val container = binding.widgetCorrection
+    private var columns: Map<Fuel, PriceColumn> = emptyMap()
     private val missing = binding.widgetMissingField
 
     init {
-        columns.forEach { (fuel, column) ->
-            column.setFuel(fuel)
-            watch(column.field) { fuel }
-        }
         watch(missing, missingFuel)
-        columns.getValue(Fuel.ETHANOL).field.editText.imeOptions = EditorInfo.IME_ACTION_NEXT or KEEP_CARD_VISIBLE
-        columns.getValue(Fuel.REGULAR).field.editText.imeOptions = EditorInfo.IME_ACTION_NEXT or KEEP_CARD_VISIBLE
-        submitOnDone(columns.getValue(Fuel.PREMIUM).field.editText)
         submitOnDone(missing.editText)
     }
 
-    fun showCorrection(form: PriceForm, previous: PriceForm?) {
+    fun showCorrection(fuels: List<Fuel>, form: PriceForm, previous: PriceForm?) {
+        // Recriar a cada desenho tiraria o foco do campo: só quando os combustíveis são outros.
+        if (columns.keys.toList() != fuels) createColumns(fuels)
         columns.forEach { (fuel, column) -> bind(column.field, fuel, form) }
-        focusIfNeeded(columns.getValue(form.focus).field, form, previous)
+        val target = columns[form.focus] ?: columns.values.first()
+        focusIfNeeded(target.field, form, previous)
+    }
+
+    private fun createColumns(fuels: List<Fuel>) {
+        container.removeAllViews()
+        columns = fuels.associateWith { fuel ->
+            PriceColumn(container.context).also {
+                it.setFuel(fuel)
+                watch(it.field) { fuel }
+                it.field.editText.imeOptions = EditorInfo.IME_ACTION_NEXT or KEEP_CARD_VISIBLE
+                container.addView(it, ViewGroup.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            }
+        }
+        submitOnDone(columns.values.last().field.editText)
     }
 
     fun showMissing(fuel: Fuel, form: PriceForm, previous: PriceForm?) {

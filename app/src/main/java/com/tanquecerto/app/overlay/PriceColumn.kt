@@ -11,7 +11,7 @@ import com.tanquecerto.app.ui.common.RequiredWidth
 import com.tanquecerto.app.ui.common.fullName
 import com.tanquecerto.app.ui.common.shortName
 
-/** Letra e nome curto em cima do campo, para os três preços da correção caberem lado a lado. */
+/** Letra e nome curto em cima do campo, para os preços da correção caberem lado a lado. */
 class PriceColumn @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null

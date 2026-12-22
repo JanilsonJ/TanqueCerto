@@ -1,6 +1,7 @@
 package com.tanquecerto.app.overlay
 
 import com.tanquecerto.app.domain.Comparison
+import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelComparator
 import com.tanquecerto.app.domain.FuelCost
@@ -8,6 +9,7 @@ import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.PricePerLiter
 import com.tanquecerto.app.domain.PriceQuote
 import com.tanquecerto.app.domain.Vehicle
+import com.tanquecerto.app.domain.engineOrFlex
 
 /** A linha extra do resultado. Só uma por vez. */
 sealed interface Complement {
@@ -20,6 +22,9 @@ sealed interface Complement {
 
 data class PriceChoice(val fuel: Fuel, val options: List<PriceQuote>, val selected: Int)
 
+/** O preço que já se tem quando falta o do outro tipo. */
+data class KnownPrice(val fuel: Fuel, val price: PricePerLiter, val typed: Boolean)
+
 /** O que o cartão mostra. Sem texto: quem escolhe as palavras é a view. */
 sealed interface WidgetState {
     data class NoPrices(val readFailed: Boolean) : WidgetState
@@ -29,9 +34,9 @@ sealed interface WidgetState {
     data class MissingPrice(
         /** Combustível do campo oferecido. */
         val field: Fuel,
-        val knownFuel: Fuel,
-        val knownPrice: PricePerLiter,
-        val knownWasTyped: Boolean,
+        /** `null` quando nenhum preço lido serve ao motor. */
+        val known: KnownPrice?,
+        val car: Vehicle?,
         val form: PriceForm
     ) : WidgetState
 
@@ -54,10 +59,14 @@ sealed interface WidgetState {
         val complement: Complement?
     ) : WidgetState
 
-    data class Correcting(val form: PriceForm) : WidgetState
+    /** [fuels] são os campos, na ordem da tela: os combustíveis do motor em uso. */
+    data class Correcting(val fuels: List<Fuel>, val form: PriceForm) : WidgetState
 
     data class ChoosingCar(val cars: List<Vehicle>, val selectedId: String) : WidgetState
 }
+
+/** Com preços só de outros combustíveis, o cartão diz qual é o carro e deixa trocar. */
+val WidgetState.MissingPrice.offersCarSwitch: Boolean get() = known == null && car != null
 
 /** Só estes estados precisam da janela focável. */
 val WidgetState.hasTextField: Boolean
@@ -76,17 +85,19 @@ fun widgetState(
     carInUse: Vehicle?,
     premiumWarningTolerance: Double?
 ): WidgetState {
-    session.correction?.let { return WidgetState.Correcting(it) }
+    val engine = carInUse.engineOrFlex
+    session.correction?.let { return WidgetState.Correcting(engine.fuels, it) }
     if (session.choosingCar && carInUse != null) return WidgetState.ChoosingCar(cars, carInUse.id)
 
     val prices = session.prices
     if (prices.isEmpty) {
         return WidgetState.NoPrices(readFailed = session.reading == null && !session.hasTypedPrices)
     }
-    if (session.asksWhichPrice) return severalPrices(session)
+    if (session.asksWhichPrice(engine)) return severalPrices(session, engine)
+    val promo = if (session.hasPromo(engine)) Complement.Promo(session.usingNormalPrice) else null
 
     fun complement(comparison: Comparison): Complement? {
-        session.promo()?.let { return it }
+        if (promo != null) return promo
         if (prices[Fuel.REGULAR] == null) return Complement.NoRegular
         val tolerance = premiumWarningTolerance ?: return null
         return FuelComparator.premiumSurcharge(prices, comparison, tolerance)
@@ -95,19 +106,16 @@ fun widgetState(
 
     return when (val comparison = FuelComparator.compare(prices, carInUse)) {
         Comparison.NoPrices -> error("Preços vazios já foram tratados")
-        is Comparison.MissingPrice -> {
-            val field = checkNotNull(session.missingField) { "Falta um tipo sem campo para ele" }
+        is Comparison.MissingPrice -> WidgetState.MissingPrice(
+            field = checkNotNull(session.missingField(engine)) { "Falta um tipo sem campo para ele" },
             // Entre as gasolinas, a comum é a citada.
-            val known = Fuel.entries.first { prices[it] != null }
-            WidgetState.MissingPrice(
-                field = field,
-                knownFuel = known,
-                knownPrice = prices.byFuel.getValue(known),
-                knownWasTyped = session.hasTypedPrices,
-                form = session.missingForm
-            )
-        }
-        is Comparison.Estimate -> WidgetState.NoCar(comparison.likely, comparison.ratio, session.promo())
+            known = engine.fuels.firstNotNullOfOrNull { fuel ->
+                prices[fuel]?.let { KnownPrice(fuel, it, session.hasTypedPrices) }
+            },
+            car = carInUse,
+            form = session.missingForm
+        )
+        is Comparison.Estimate -> WidgetState.NoCar(comparison.likely, comparison.ratio, promo)
         is Comparison.MissingConsumption ->
             WidgetState.MissingConsumption(checkNotNull(carInUse), comparison.missing)
         is Comparison.Tie -> WidgetState.Tie(
@@ -119,10 +127,8 @@ fun widgetState(
     }
 }
 
-private fun CardSession.promo() = if (hasPromo) Complement.Promo(usingNormalPrice) else null
-
-private fun severalPrices(session: CardSession) = WidgetState.SeveralPrices(
-    Fuel.entries.mapNotNull { fuel ->
+private fun severalPrices(session: CardSession, engine: EngineType) = WidgetState.SeveralPrices(
+    engine.fuels.mapNotNull { fuel ->
         val options = session.options(fuel)
         if (options.isEmpty()) null else PriceChoice(fuel, options, session.chosenIndex(fuel))
     }
