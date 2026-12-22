@@ -12,7 +12,7 @@
     android:paddingHorizontal="12dp"
     android:paddingVertical="10dp">
 
-    <com.tanquecerto.app.ui.home.CarThumbnailView
+    <com.tanquecerto.app.ui.common.CarThumbnailView
         android:id="@+id/itemCarThumb"
         android:layout_width="42dp"
         android:layout_height="34dp" />

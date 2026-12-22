@@ -1,6 +1,5 @@
 package com.tanquecerto.app.ui.garage
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -8,7 +7,7 @@ import android.view.ViewGroup
 import android.widget.ScrollView
 import androidx.core.view.isVisible
 import com.tanquecerto.app.R
-import com.tanquecerto.app.VehicleFormActivity
+import com.tanquecerto.app.ui.vehicle.VehicleFormActivity
 import com.tanquecerto.app.data.Subscription
 import com.tanquecerto.app.data.VehicleStore
 import com.tanquecerto.app.databinding.FragmentGarageBinding
@@ -68,7 +67,7 @@ class GarageFragment : LegacyTabFragment() {
         super.onDestroyView()
     }
 
-    private fun openForm() = startActivity(Intent(requireContext(), VehicleFormActivity::class.java))
+    private fun openForm() = startActivity(VehicleFormActivity.intent(requireContext()))
 
     private fun render() {
         val views = binding ?: return

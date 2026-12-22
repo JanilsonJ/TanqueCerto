@@ -1,6 +1,5 @@
 package com.tanquecerto.app.ui.home
 
-import android.content.Intent
 import android.graphics.Rect
 import android.os.Bundle
 import android.view.HapticFeedbackConstants
@@ -15,7 +14,7 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.FragmentManager
 import com.tanquecerto.app.R
-import com.tanquecerto.app.VehicleFormActivity
+import com.tanquecerto.app.ui.vehicle.VehicleFormActivity
 import com.tanquecerto.app.data.LastReading
 import com.tanquecerto.app.data.LastReadingStore
 import com.tanquecerto.app.data.ReadingSource
@@ -187,7 +186,7 @@ class CompareSheet : AppSheetFragment() {
     }
 
     private fun registerCar() {
-        startActivity(Intent(requireContext(), VehicleFormActivity::class.java))
+        startActivity(VehicleFormActivity.intent(requireContext()))
         dismiss()
     }
 

@@ -1,6 +1,5 @@
 package com.tanquecerto.app.ui.home
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -9,7 +8,7 @@ import androidx.core.os.bundleOf
 import androidx.core.view.isInvisible
 import androidx.fragment.app.FragmentManager
 import com.tanquecerto.app.R
-import com.tanquecerto.app.VehicleFormActivity
+import com.tanquecerto.app.ui.vehicle.VehicleFormActivity
 import com.tanquecerto.app.data.VehicleStore
 import com.tanquecerto.app.databinding.ItemHomeCarBinding
 import com.tanquecerto.app.databinding.SheetHomeSwitchCarBinding
@@ -46,7 +45,7 @@ class SwitchCarSheet : AppSheetFragment() {
             binding.carOptions.addView(row.root)
         }
         binding.carAdd.setOnClickListener {
-            startActivity(Intent(requireContext(), VehicleFormActivity::class.java))
+            startActivity(VehicleFormActivity.intent(requireContext()))
             dismiss()
         }
         return binding.root

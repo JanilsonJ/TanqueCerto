@@ -1,14 +1,13 @@
 package com.tanquecerto.app.ui.garage
 
 import android.app.Dialog
-import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import com.tanquecerto.app.R
-import com.tanquecerto.app.VehicleFormActivity
+import com.tanquecerto.app.ui.vehicle.VehicleFormActivity
 import com.tanquecerto.app.data.VehicleStore
 
 /** Ações de um carro. A falha ao excluir é devolvida em [RESULT_DELETE_FAILED]. */
@@ -32,8 +31,7 @@ class VehicleOptionsDialog : DialogFragment() {
                 when (actions[which]) {
                     Action.SELECT -> store.select(id)
                     Action.EDIT -> startActivity(
-                        Intent(requireContext(), VehicleFormActivity::class.java)
-                            .putExtra(VehicleFormActivity.EXTRA_ID, id)
+                        VehicleFormActivity.intent(requireContext(), id)
                     )
                     Action.DELETE -> if (!store.delete(id)) {
                         parentFragmentManager.setFragmentResult(RESULT_DELETE_FAILED, Bundle.EMPTY)

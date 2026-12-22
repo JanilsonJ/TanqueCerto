@@ -1,6 +1,7 @@
-package com.tanquecerto.app
+package com.tanquecerto.app.ui.vehicle
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -15,6 +16,7 @@ import android.widget.AutoCompleteTextView
 import android.widget.Filter
 import android.widget.Toast
 import androidx.core.view.WindowCompat
+import com.tanquecerto.app.R
 import com.google.android.material.textfield.TextInputLayout
 import com.tanquecerto.app.data.PhotoDraft
 import com.tanquecerto.app.data.VehicleImages
@@ -503,7 +505,18 @@ class VehicleFormActivity : Activity() {
     }
 
     companion object {
-        const val EXTRA_ID = "vehicle_id"
+        private const val EXTRA_STEP = "step"
+
+        /**
+         * Sem [vehicleId], cadastra um carro novo. Com ele, edita; [step] abre direto na parte que
+         * a pessoa quer mudar.
+         */
+        fun intent(context: Context, vehicleId: String? = null, step: FormStep? = null): Intent =
+            Intent(context, VehicleFormActivity::class.java)
+                .putExtra(EXTRA_ID, vehicleId)
+                .putExtra(EXTRA_STEP, step?.name)
+
+        private const val EXTRA_ID = "vehicle_id"
         private const val REQUEST_IMAGE = 1001
         private const val NO_VERSION = -1
         private const val SUGGESTED_NAME_LENGTH = 30

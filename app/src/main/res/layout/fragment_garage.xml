@@ -79,7 +79,7 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <com.tanquecerto.app.ui.home.CarThumbnailView
+                    <com.tanquecerto.app.ui.common.CarThumbnailView
                         android:id="@+id/vehicleImage"
                         android:layout_width="104dp"
                         android:layout_height="78dp" />

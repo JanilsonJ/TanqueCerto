@@ -65,7 +65,7 @@
                 android:paddingHorizontal="@dimen/block_spacing"
                 android:paddingVertical="@dimen/home_row_padding">
 
-                <com.tanquecerto.app.ui.home.CarThumbnailView
+                <com.tanquecerto.app.ui.common.CarThumbnailView
                     android:id="@+id/carThumb"
                     android:layout_width="@dimen/home_thumb_width"
                     android:layout_height="@dimen/home_thumb_height"

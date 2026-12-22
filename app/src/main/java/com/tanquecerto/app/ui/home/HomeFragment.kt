@@ -1,6 +1,5 @@
 package com.tanquecerto.app.ui.home
 
-import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.LayoutInflater
@@ -16,7 +15,7 @@ import com.google.android.material.color.MaterialColors
 import com.google.android.material.snackbar.Snackbar
 import com.tanquecerto.app.AccessibilityAccess
 import com.tanquecerto.app.R
-import com.tanquecerto.app.VehicleFormActivity
+import com.tanquecerto.app.ui.vehicle.VehicleFormActivity
 import com.tanquecerto.app.WidgetStatus
 import com.tanquecerto.app.data.LastReadingStore
 import com.tanquecerto.app.data.ReadingSource
@@ -192,8 +191,7 @@ class HomeFragment : Fragment(), TabScreen {
     }
 
     private fun openVehicleForm(id: String?) {
-        val intent = Intent(requireContext(), VehicleFormActivity::class.java)
-        id?.let { intent.putExtra(VehicleFormActivity.EXTRA_ID, it) }
+        val intent = VehicleFormActivity.intent(requireContext(), id)
         startActivity(intent)
     }
 

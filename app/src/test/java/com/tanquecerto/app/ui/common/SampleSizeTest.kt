@@ -1,4 +1,4 @@
-package com.tanquecerto.app.ui.home
+package com.tanquecerto.app.ui.common
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

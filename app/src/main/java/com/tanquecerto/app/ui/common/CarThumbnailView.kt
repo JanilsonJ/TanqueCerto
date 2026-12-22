@@ -1,4 +1,4 @@
-package com.tanquecerto.app.ui.home
+package com.tanquecerto.app.ui.common
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -11,7 +11,6 @@ import androidx.appcompat.widget.AppCompatImageView
 import androidx.core.graphics.drawable.toDrawable
 import com.tanquecerto.app.R
 import com.tanquecerto.app.domain.Vehicle
-import com.tanquecerto.app.ui.common.CarDrawable
 import java.util.concurrent.Executors
 
 /**
