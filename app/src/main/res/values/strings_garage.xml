@@ -1,30 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="garage_add_car">Cadastrar outro carro</string>
+    <string name="garage_add_vehicle">Cadastrar outro veículo</string>
     <string name="garage_in_use">Em uso no widget</string>
     <string name="garage_km_per_liter">%1$s km/L</string>
     <string name="garage_consumption_unknown">Não informado</string>
     <string name="garage_consumption_spoken">%1$s, %2$s quilômetros por litro</string>
     <string name="garage_consumption_spoken_unknown">%1$s, consumo não informado</string>
     <string name="garage_cutoff">Etanol compensa até %1$s do preço da gasolina.</string>
-    <string name="garage_others">Outros carros</string>
+    <string name="garage_others">Outros veículos</string>
     <string name="garage_row_ethanol">%1$s etanol</string>
     <string name="garage_row_gasoline">%1$s gasolina</string>
     <string name="garage_row_diesel">%1$s diesel</string>
     <string name="garage_row_none">Consumo não informado</string>
+    <string name="garage_row_motorcycle">Moto, %1$s</string>
+    <string name="garage_row_motorcycle_none">Moto, consumo não informado</string>
+    <!-- "Moto flex", "Carro a diesel": no lugar da ficha de quem foi informado à mão. -->
+    <string name="garage_kind_flex">%1$s flex</string>
+    <string name="garage_kind_gasoline">%1$s a gasolina</string>
+    <string name="garage_kind_diesel">%1$s a diesel</string>
     <string name="garage_use">Usar</string>
     <string name="garage_use_spoken">Usar %1$s</string>
     <string name="garage_options_spoken">Opções de %1$s</string>
 
     <string name="garage_empty_title">Sua garagem está vazia</string>
-    <string name="garage_empty_text">O consumo do seu carro é o que diz se o etanol compensa. Cadastre em menos de um minuto.</string>
-    <string name="garage_empty_search">Buscar meu carro</string>
+    <string name="garage_empty_text">O consumo do seu veículo é o que diz se o etanol compensa. Cadastre em menos de um minuto.</string>
+    <string name="garage_empty_add">Cadastrar carro ou moto</string>
     <string name="garage_empty_manual">Informar o consumo à mão</string>
 
     <string name="garage_option_use">Usar no widget</string>
     <string name="garage_option_consumption">Editar consumo e tanque</string>
     <string name="garage_option_appearance">Mudar nome e aparência</string>
     <string name="garage_option_delete">Excluir carro</string>
+    <string name="garage_option_delete_motorcycle">Excluir moto</string>
 
     <string name="garage_delete_title">Excluir %1$s?</string>
     <string name="garage_delete_text">O cadastro e a foto, se houver, serão apagados do celular. Isso não pode ser desfeito.</string>
@@ -32,5 +39,5 @@
     <string name="garage_delete_keep">Manter</string>
     <string name="garage_delete_confirm">Excluir</string>
     <string name="garage_delete_failed">Não foi possível gravar a exclusão. Libere espaço no celular e tente de novo.</string>
-    <string name="garage_deleted">Carro excluído</string>
+    <string name="garage_deleted">Cadastro excluído</string>
 </resources>

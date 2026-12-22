@@ -7,13 +7,15 @@ import android.view.ViewGroup
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.FragmentManager
+import com.tanquecerto.app.R
 import com.tanquecerto.app.data.VehicleStore
 import com.tanquecerto.app.databinding.GarageOptionsSheetBinding
 import com.tanquecerto.app.ui.common.AppSheetFragment
+import com.tanquecerto.app.ui.common.choose
 
 enum class GarageOption { USE, EDIT_CONSUMPTION, EDIT_APPEARANCE, DELETE }
 
-/** Ações de um carro. A escolha volta em [RESULT], para a Garagem executar. */
+/** Ações de um veículo. A escolha volta em [RESULT], para a Garagem executar. */
 class GarageOptionsSheet : AppSheetFragment() {
 
     private val id: String by lazy { requireNotNull(requireArguments().getString(KEY_ID)) }
@@ -24,6 +26,11 @@ class GarageOptionsSheet : AppSheetFragment() {
 
     override fun createContent(inflater: LayoutInflater, parent: ViewGroup, state: Bundle?): View {
         val binding = GarageOptionsSheetBinding.inflate(inflater, parent, false)
+        car?.let {
+            binding.optionDelete.setText(
+                it.body.kind.choose(R.string.garage_option_delete, R.string.garage_option_delete_motorcycle)
+            )
+        }
         binding.optionUse.isVisible = store.getSelectedVehicle()?.id != id
         mapOf(
             binding.optionUse to GarageOption.USE,

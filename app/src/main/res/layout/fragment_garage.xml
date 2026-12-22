@@ -22,7 +22,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:headerActionIcon="@drawable/ic_plus"
-                app:headerActionLabel="@string/garage_add_car"
+                app:headerActionLabel="@string/garage_add_vehicle"
                 app:headerTitle="@string/tab_garage" />
 
             <!-- Ocupa o resto da tela, para o estado vazio ficar no meio. -->
@@ -39,8 +39,8 @@
                     android:id="@+id/emptyGarage"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:emptyAction="@string/garage_empty_search"
-                    app:emptyActionIcon="@drawable/ic_search"
+                    app:emptyAction="@string/garage_empty_add"
+                    app:emptyActionIcon="@drawable/ic_plus"
                     app:emptyIllustration="@drawable/garage_ill_empty"
                     app:emptySecondaryAction="@string/garage_empty_manual"
                     app:emptyText="@string/garage_empty_text"

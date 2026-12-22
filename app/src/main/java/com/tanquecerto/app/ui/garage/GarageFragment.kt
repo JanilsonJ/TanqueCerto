@@ -21,22 +21,26 @@ import com.tanquecerto.app.databinding.GarageConsumptionBinding
 import com.tanquecerto.app.databinding.GarageFeaturedBinding
 import com.tanquecerto.app.databinding.GarageRowBinding
 import com.tanquecerto.app.domain.CarCutoff
+import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.Vehicle
+import com.tanquecerto.app.domain.VehicleKind
 import com.tanquecerto.app.domain.basicFuel
 import com.tanquecerto.app.ui.common.AppSnackbar
 import com.tanquecerto.app.ui.common.CarSwitchUndo
 import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.applySystemInsets
+import com.tanquecerto.app.ui.common.choose
 import com.tanquecerto.app.ui.common.fullName
 import com.tanquecerto.app.ui.common.missingConsumptionTitle
+import com.tanquecerto.app.ui.common.nameRes
 import com.tanquecerto.app.ui.main.ScrollMemory
 import com.tanquecerto.app.ui.main.TabScreen
 import com.tanquecerto.app.ui.main.applyTabInsets
 import com.tanquecerto.app.ui.vehicle.FormStep
 import com.tanquecerto.app.ui.vehicle.VehicleFormActivity
 
-/** Garagem: o carro em uso em destaque, os outros carros e as ações de cada um. */
+/** Garagem: o veículo em uso em destaque, os outros e as ações de cada um. */
 class GarageFragment : Fragment(), TabScreen {
     private var binding: FragmentGarageBinding? = null
     private var rendered: GarageState? = null
@@ -170,8 +174,7 @@ class GarageFragment : Fragment(), TabScreen {
         val car = featured.vehicle
         views.cover.show(car)
         views.name.text = car.name
-        views.description.isVisible = featured.description != null
-        views.description.text = featured.description
+        views.description.text = featured.description ?: kindAndEngine(car)
         views.more.contentDescription = getString(R.string.garage_options_spoken, car.name)
         views.more.setOnClickListener { GarageOptionsSheet.show(childFragmentManager, car.id) }
         views.consumptions.removeAllViews()
@@ -190,6 +193,16 @@ class GarageFragment : Fragment(), TabScreen {
         views.cutoff.isVisible = cutoff !is CarCutoff.SingleFuel
         views.fillConsumption.isVisible = cutoff is CarCutoff.Missing
         views.fillConsumption.setOnClickListener { openForm(car.id, FormStep.CONSUMPTION) }
+    }
+
+    /** "Moto flex", "Carro a diesel". */
+    private fun kindAndEngine(car: Vehicle): String {
+        val text = when (car.engine) {
+            EngineType.FLEX -> R.string.garage_kind_flex
+            EngineType.GASOLINE -> R.string.garage_kind_gasoline
+            EngineType.DIESEL -> R.string.garage_kind_diesel
+        }
+        return getString(text, getString(car.body.kind.nameRes))
     }
 
     private fun renderConsumption(views: GarageConsumptionBinding, type: FuelType, kmPerLiter: Double?) {
@@ -253,6 +266,13 @@ class GarageFragment : Fragment(), TabScreen {
             }
             car.kmPerLiter(type)?.let { getString(text, Formatters.consumption(it)) }
         }
-        return if (known.isEmpty()) getString(R.string.garage_row_none) else known.joinToString(", ")
+        val kind = car.body.kind
+        if (known.isEmpty()) return getString(kind.choose(R.string.garage_row_none, R.string.garage_row_motorcycle_none))
+        val values = known.joinToString(", ")
+        // O desenho já mostra o tipo, menos quando há foto e para quem usa leitor de tela.
+        return when (kind) {
+            VehicleKind.CAR -> values
+            VehicleKind.MOTORCYCLE -> getString(R.string.garage_row_motorcycle, values)
+        }
     }
 }
