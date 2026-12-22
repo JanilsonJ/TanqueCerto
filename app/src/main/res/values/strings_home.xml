@@ -29,7 +29,7 @@
     <string name="home_fill_consumption">Informar o consumo</string>
 
     <!-- Estimativa sem carro -->
-    <string name="home_estimate_label">Estimativa pela regra dos 70%</string>
+    <string name="home_estimate_label">Estimativa pela regra dos %1$s</string>
     <string name="home_estimate_ethanol_text">Ele está a %1$s do preço da gasolina. Com o seu carro, a conta sai em reais por km.</string>
     <string name="home_estimate_gasoline_text">O etanol está a %1$s do preço da gasolina. Com o seu carro, a conta sai em reais por km.</string>
     <string name="home_register_car">Cadastrar meu carro</string>

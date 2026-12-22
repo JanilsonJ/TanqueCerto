@@ -23,8 +23,17 @@ data class Vehicle(
     /** `null` quando o carro usa o desenho. */
     val photoPath: String? = null
 ) {
+    /** O consumo salvo, como a pessoa o vê. Para contas, use [pumpKmPerLiter]. */
     fun kmPerLiter(type: FuelType): Double? = when (type) {
         FuelType.ETHANOL -> ethanolKmPerLiter
         FuelType.GASOLINE -> gasolineKmPerLiter
     }?.takeIf { it > 0 }
+
+    /**
+     * O consumo esperado com o combustível do posto. Só o da gasolina vinda da tabela ([usage]
+     * preenchido) é corrigido: o digitado foi a pessoa que escolheu.
+     */
+    fun pumpKmPerLiter(type: FuelType): Double? = kmPerLiter(type)?.let {
+        if (type == FuelType.GASOLINE && usage != null) it * FuelRules.PUMP_GASOLINE_YIELD else it
+    }
 }

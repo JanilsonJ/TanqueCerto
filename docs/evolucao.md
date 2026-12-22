@@ -1,10 +1,10 @@
 # Evolução do TanqueCerto: lista de tarefas
 
-Plano do que vem depois da versão 2.0, feito em 22/12/2026 a partir das ideias do usuário, da leitura do código e de pesquisa externa. Nada daqui está implementado.
+Plano do que vem depois da versão 2.0, feito em 22/12/2026 a partir das ideias do usuário, da leitura do código e de pesquisa externa. O que é implementado sai da lista.
 
 O app é um projeto de estudo, sem plano de publicação na Play Store. Publicar continua possível no futuro, e por isso há tarefas baratas agora que evitam problema depois.
 
-**Como usar:** marcar o item no mesmo commit que o implementa. Cada fase termina com `testDebugUnitTest`, `lintDebug` e `assembleDebug` passando e com conferência no aparelho. Tamanhos: P (pequeno), M (médio), G (grande).
+**Como usar:** retirar o item no mesmo commit que o implementa. Cada fase termina com `testDebugUnitTest`, `lintDebug` e `assembleDebug` passando e com conferência no aparelho. Tamanhos: P (pequeno), M (médio), G (grande).
 
 ## Regras que continuam valendo
 
@@ -19,25 +19,16 @@ O app é um projeto de estudo, sem plano de publicação na Play Store. Publicar
 - [ ] **D1.** Manter o app sem internet. *Recomendação: sim.*
 - [ ] **D2.** Criar uma quarta aba, "Gastos". *Recomendação: só na fase 3; até lá, a viagem abre pelo Início.*
 - [ ] **D3.** Usar Room no histórico. *Recomendação: sim, pelo volume de dados e pelo aprendizado. Hoje o projeto não usa banco, e os testes rodam sem Robolectric: a regra precisa ficar fora do banco para continuar testável.*
-- [ ] **D4.** Corrigir também a estimativa sem carro, hoje fixa em 70%. *Recomendação: decidir junto com a tarefa 0.1.*
 
 ## Fase 0: respostas corretas
 
-O consumo do catálogo é medido com gasolina de 22% de etanol. Desde 01/08/2026 a comum e a aditivada têm 32% e rendem menos, então o app hoje favorece a gasolina. A perda estimada é de 3,7%, calculada pela diferença de energia entre as misturas; não é medição.
+A correção da gasolina pela mistura atual já foi feita; a regra está em [redesign/dominio-e-dados.md](redesign/dominio-e-dados.md#mistura-da-gasolina).
 
-- [ ] **0.1 Corrigir o consumo da gasolina pela mistura atual** (P)
-  - [ ] Confirmar o poder calorífico usado no cálculo e registrar a fonte.
-  - [ ] Confirmar se as edições antigas da tabela também usam 22%. Só a de 2026 foi conferida.
-  - [ ] Deixar o percentual da mistura em um lugar só, fácil de trocar. A regra dura 180 dias, até o fim de janeiro de 2027, e pode ser prorrogada uma vez.
-  - [ ] Aplicar no cálculo, sem reescrever o consumo salvo.
-  - [ ] Aplicar só ao consumo vindo da tabela, nunca ao digitado. Atenção aos carros antigos sem tipo de uso salvo, cuja origem é incerta.
-  - [ ] Decidir o caso da gasolina premium, que continua com 25%: o leitor a trata igual à aditivada.
-  - [ ] Teste com o Onix de `dominio-e-dados.md`: o corte passa de 69,9% para cerca de 72,6%, e o limite do etanol, com gasolina a R$ 6,19, de R$ 4,32 para cerca de R$ 4,49.
 - [ ] **0.2 "Como calculei"** (P): gaveta aberta pelo resultado, com consumo usado e sua origem, mistura da gasolina e data dos preços.
 - [ ] **0.3 Testes automáticos a cada envio ao Git** (P): rodar testes, lint e build.
-- [ ] **0.4 Terminar as conferências no aparelho** (M): lista em [redesign/etapas.md](redesign/etapas.md#resultado-em-22122026), incluindo as decisões de produto abertas ali.
+- [ ] **0.4 Terminar as conferências no aparelho** (M): lista em [redesign/etapas.md](redesign/etapas.md#resultado-em-22122026), incluindo as decisões de produto abertas ali. Conferir também o corte de um carro da tabela e a estimativa sem carro, agora com a mistura de 32%.
 
-**Pronto quando:** o exemplo do Onix passa nos testes, consumo digitado não muda e a tela explica de onde veio a conta.
+**Pronto quando:** a tela explica de onde veio a conta.
 
 ## Fase 1: viagem e gasto estimado
 

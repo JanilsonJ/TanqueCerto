@@ -100,7 +100,9 @@ class ConsumptionStepFragment : StepFragment() {
         views.ratioWarning.isVisible =
             ethanol != null && gasoline != null && ConsumptionCheck.isUnusual(ethanol, gasoline)
 
-        val car = Vehicle(draft.id, "", gasoline, ethanol)
+        // O mesmo tipo de uso que o salvamento vai gravar: é ele que diz se o consumo é da tabela.
+        val usage = if (gasoline != null && ethanol != null) draft.fill?.usageFor(gasoline, ethanol) else null
+        val car = Vehicle(draft.id, "", gasoline, ethanol, usage = usage)
         val cutoff = FuelComparator.ethanolCutoff(car)
         val typed = draft.isTyped(form.original)
         views.card.isVisible = typed || cutoff != null

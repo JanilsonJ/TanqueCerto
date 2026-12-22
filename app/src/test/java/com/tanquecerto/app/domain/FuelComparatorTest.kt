@@ -53,6 +53,29 @@ class FuelComparatorTest {
     }
 
     @Test
+    fun tableGasolineIsCorrectedForThePumpBlend() {
+        val fromTable = onix.copy(usage = UsageProfile.CITY)
+
+        assertEquals(0.967, FuelRules.PUMP_GASOLINE_YIELD, 0.0005)
+        assertEquals(0.723, FuelComparator.ethanolCutoff(fromTable)!!, 0.0005)
+        assertEquals(PricePerLiter(4470), FuelComparator.maxEthanolPrice(fromTable, PricePerLiter(6190)))
+        // Entre o limite antigo (4,32) e o novo, o etanol passa a vencer.
+        val pumpPrices = prices(ethanol = 4400, regular = 6190)
+        assertEquals(Fuel.REGULAR, winner(pumpPrices, onix).ranking.first().fuel)
+        assertEquals(Fuel.ETHANOL, winner(pumpPrices, fromTable).ranking.first().fuel)
+    }
+
+    @Test
+    fun onlyTheTableGasolineIsCorrected() {
+        val fromTable = onix.copy(usage = UsageProfile.ROAD)
+
+        assertEquals(13.3, onix.pumpKmPerLiter(FuelType.GASOLINE)!!, 0.0)
+        assertEquals(9.3, fromTable.pumpKmPerLiter(FuelType.ETHANOL)!!, 0.0)
+        assertEquals(13.3, fromTable.kmPerLiter(FuelType.GASOLINE)!!, 0.0)
+        assertEquals(12.86, fromTable.pumpKmPerLiter(FuelType.GASOLINE)!!, 0.005)
+    }
+
+    @Test
     fun adversaryIsTheCheapestOfTheOtherType() {
         val result = winner(prices(ethanol = 5000, regular = 6000, premium = 6100), round)
 
@@ -96,12 +119,13 @@ class FuelComparatorTest {
     @Test
     fun withoutCarTheRuleOfThumbGivesAnEstimate() {
         val below = FuelComparator.compare(prices(ethanol = 4090, regular = 6190), null) as Comparison.Estimate
-        val atLimit = FuelComparator.compare(prices(ethanol = 4200, regular = 6000), null) as Comparison.Estimate
-        val justBelow = FuelComparator.compare(prices(ethanol = 4199, regular = 6000), null) as Comparison.Estimate
+        // 6,00 x 0,7239 = 4,3435
+        val above = FuelComparator.compare(prices(ethanol = 4344, regular = 6000), null) as Comparison.Estimate
+        val justBelow = FuelComparator.compare(prices(ethanol = 4343, regular = 6000), null) as Comparison.Estimate
 
         assertEquals(FuelType.ETHANOL, below.likely)
         assertEquals(0.66074, below.ratio, 0.000005)
-        assertEquals(FuelType.GASOLINE, atLimit.likely)
+        assertEquals(FuelType.GASOLINE, above.likely)
         assertEquals(FuelType.ETHANOL, justBelow.likely)
     }
 

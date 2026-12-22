@@ -71,6 +71,17 @@ Onix: 13,3 gasolina, 9,3 etanol, tanque de 44 L. Preços: etanol 4,09, comum 6,1
 
 Resultado: etanol, economia de R$ 10,49 por tanque contra a comum. Corte: 69,9%. Com a gasolina a 6,19, o etanol vale até 4,32. Este exemplo é um teste obrigatório.
 
+Os números acima valem para consumo digitado. Vindo da tabela, o da gasolina é corrigido pela mistura vendida nos postos: o corte do mesmo Onix passa a 72,3% e o etanol vale até 4,47. Sem carro, a regra é de 72%.
+
+### Mistura da gasolina
+
+O Inmetro mede o consumo com gasolina de 22% de etanol (declarado na tabela de 2026; as de 2022 a 2025 não trazem a informação no texto). Desde 01/08/2026 a comum e a aditivada têm 32% (Resolução CNPE nº 9/2026: 180 dias, até o fim de janeiro de 2027, prorrogável uma vez). Em 22/12/2026 não havia decisão sobre prorrogar. Se o percentual mudar, ajustar `PUMP_ETHANOL_SHARE` em `FuelRules`.
+
+- Perda estimada de 3,3%, pela energia por litro. Não é medição. Fonte: [BEN 2026](https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-975/topico-850/BEN2026.pdf), tabela VIII.9.
+- Só o consumo com tipo de uso salvo (vindo da tabela) é corrigido. O digitado não muda, e o consumo salvo nunca é reescrito.
+- Carro salvo antes da 2.0 não tem tipo de uso e fica sem correção até a pessoa escolher Cidade, Misto ou Estrada na edição.
+- A premium tem 25%, mas recebe a mesma correção, porque o leitor não a distingue da aditivada.
+
 ## Leitor de preços
 
 `ScreenParser` recebe a lista de textos **na ordem da tela** e devolve `ScreenReading`.

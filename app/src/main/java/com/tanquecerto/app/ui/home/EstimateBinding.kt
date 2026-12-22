@@ -3,6 +3,7 @@ package com.tanquecerto.app.ui.home
 import com.tanquecerto.app.R
 import com.tanquecerto.app.databinding.HomeEstimateBinding
 import com.tanquecerto.app.domain.Comparison
+import com.tanquecerto.app.domain.FuelRules
 import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.ui.common.Formatters
 
@@ -12,6 +13,10 @@ internal fun HomeEstimateBinding.show(estimate: Comparison.Estimate) {
         FuelType.ETHANOL -> R.string.verdict_estimate_ethanol to R.string.home_estimate_ethanol_text
         FuelType.GASOLINE -> R.string.verdict_estimate_gasoline to R.string.home_estimate_gasoline_text
     }
+    estimateLabel.text = root.context.getString(
+        R.string.home_estimate_label,
+        Formatters.estimateRatio(FuelRules.ETHANOL_RULE_OF_THUMB)
+    )
     estimateTitle.setText(title)
     estimateText.text = root.context.getString(text, Formatters.estimateRatio(estimate.ratio))
 }

@@ -5,7 +5,7 @@ import java.math.RoundingMode
 import kotlin.math.roundToInt
 
 /**
- * Compara os combustíveis pelo custo por km. As decisões nos limites (empate, ordem, 70%) usam
+ * Compara os combustíveis pelo custo por km. As decisões nos limites (empate, ordem, regra sem carro) usam
  * [BigDecimal]: em `Double`, 4,20/7 e 6,00/10 não são iguais.
  */
 object FuelComparator {
@@ -36,7 +36,7 @@ object FuelComparator {
         if (vehicle == null) return estimate(prices)
 
         val options = prices.byFuel.map { (fuel, price) ->
-            val kmPerLiter = vehicle.kmPerLiter(fuel.type)
+            val kmPerLiter = vehicle.pumpKmPerLiter(fuel.type)
                 ?: return Comparison.MissingConsumption(fuel.type)
             Option(fuel, price, kmPerLiter)
         }.sortedWith(Comparator<Option> { a, b -> a.compareCost(b) }.thenBy { it.fuel })
@@ -56,17 +56,17 @@ object FuelComparator {
         }
     }
 
-    /** Consumo no etanol dividido pelo consumo na gasolina. */
+    /** Consumo no etanol dividido pelo consumo na gasolina do posto. */
     fun ethanolCutoff(vehicle: Vehicle): Double? {
-        val ethanol = vehicle.kmPerLiter(FuelType.ETHANOL) ?: return null
-        val gasoline = vehicle.kmPerLiter(FuelType.GASOLINE) ?: return null
+        val ethanol = vehicle.pumpKmPerLiter(FuelType.ETHANOL) ?: return null
+        val gasoline = vehicle.pumpKmPerLiter(FuelType.GASOLINE) ?: return null
         return ethanol / gasoline
     }
 
     /** "Vale até": arredonda para baixo ao centavo, porque é um limite. */
     fun maxEthanolPrice(vehicle: Vehicle, gasoline: PricePerLiter): PricePerLiter? {
-        val ethanolKm = vehicle.kmPerLiter(FuelType.ETHANOL) ?: return null
-        val gasolineKm = vehicle.kmPerLiter(FuelType.GASOLINE) ?: return null
+        val ethanolKm = vehicle.pumpKmPerLiter(FuelType.ETHANOL) ?: return null
+        val gasolineKm = vehicle.pumpKmPerLiter(FuelType.GASOLINE) ?: return null
         val cents = (gasoline.thousandths.toBigDecimal() * BigDecimal.valueOf(ethanolKm)).divide(
             BigDecimal.valueOf(gasolineKm) * THOUSANDTHS_PER_CENT.toBigDecimal(), 0, RoundingMode.DOWN
         )
