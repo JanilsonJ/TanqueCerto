@@ -138,9 +138,7 @@ Galaxy S24+ (SM-S926B), Android 17, navegação por gestos, versão 2.0 instalad
 
 **Falta conferir:**
 
-- Nada é lido sem toque (com o registro detalhado ligado).
-- Ativação, "Banco não abre", "Comparar outros preços", tolerância da aditivada, edição de carro, cadastro à mão e foto do celular.
-- Widget deitado (o app do posto testado não gira), animações desligadas, navegação por três botões, recentes e tela bloqueada.
+- Foto escolhida do celular.
 
 **Depende do usuário:**
 
@@ -158,6 +156,18 @@ Galaxy S24+ (SM-S926B), Android 17, navegação por gestos, versão 2.0 instalad
 - Com fonte grande, o cartão cresce e pode cobrir os preços.
 
 **Limites conhecidos do leitor:** layout em colunas, preço antes do nome do combustível, formato "8.45" e texto de cupom dividido.
+
+### Conferência em 22/12/2026, à tarde
+
+Mesmo aparelho, com o "Como calculei" e o consumo de cidade e estrada instalados por cima.
+
+**Conferido:** os dois carros receberam cidade e estrada pelo catálogo; corte do Argo com a mistura de 32%; nada lido sem toque, inclusive com rolagem e com o cartão parado; leitura no botão e em "Ler de novo"; ativação desligando e religando; "Banco não abre"; abertura de "Comparar outros preços"; aviso da aditivada; cadastro à mão e exclusão; abertura da edição; tela sem preços; animações desligadas; navegação por três botões; botão ausente na tela inicial, nos recentes e na tela bloqueada.
+
+**Conferido em seguida:** edição de carro da tabela salva e desfeita; preços digitados pelo Início, com empate; estimativa sem carro e o "Como calculei" dela; widget deitado, usando as Configurações do Android como app monitorado (o do posto não gira).
+
+**Visto, sem correção:** com o widget deitado e o teclado aberto, a base dos campos de preço fica cortada. Os valores continuam legíveis.
+
+**Visto:** logo após uma reinstalação pelo cabo, o serviço pode ficar preso e o app mostrar "Parou". Desligar e ligar a permissão resolve.
 
 ## Riscos
 

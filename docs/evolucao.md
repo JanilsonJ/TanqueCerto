@@ -24,7 +24,7 @@ O app é um projeto de estudo, sem plano de publicação na Play Store. Publicar
 
 A correção da gasolina pela mistura atual já foi feita; a regra está em [redesign/dominio-e-dados.md](redesign/dominio-e-dados.md#mistura-da-gasolina).
 
-- [ ] **0.4 Terminar as conferências no aparelho** (M): lista em [redesign/etapas.md](redesign/etapas.md#resultado-em-22122026), incluindo as decisões de produto abertas ali. Conferir também o corte de um carro da tabela e a estimativa sem carro, agora com a mistura de 32%.
+- [ ] **0.4 Terminar as conferências no aparelho** (P): o que falta está em [redesign/etapas.md](redesign/etapas.md#conferência-em-22122026-à-tarde), com as decisões de produto abertas.
 
 ## Fase 1: viagem e gasto estimado
 
