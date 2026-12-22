@@ -1,11 +1,12 @@
 package com.tanquecerto.app.domain
 
+import com.tanquecerto.app.domain.reading.ScreenText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ScreenParserTest {
-    private fun parse(vararg lines: String) = ScreenParser.parse(lines.toList()).quotes
+    private fun parse(vararg lines: String) = ScreenParser.parse(lines.map(::ScreenText)).quotes
 
     @Test
     fun qualifierAfterDieselDoesNotBecomeGasoline() {
@@ -95,7 +96,7 @@ class ScreenParserTest {
         PriceQuote(PricePerLiter(regular), promo?.let(::PricePerLiter))
 
     private fun assertNothingRead(vararg lines: String) {
-        val reading = ScreenParser.parse(lines.toList())
+        val reading = ScreenParser.parse(lines.map(::ScreenText))
         assertTrue("Lido de ${lines.toList()}: ${reading.quotes}", reading.quotes.values.all { it.isEmpty() })
     }
 
