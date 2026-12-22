@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-TanqueCerto is a native Android app written in Kotlin. App code lives in `app/src/main/java/com/tanquecerto/app/`: `FuelCalculatorAccessibilityService.kt` handles accessibility events and app presence; `overlay/` holds the floating button, result card and screen reading; `ui/` holds the screens (`main`, `home`, `garage`, `settings`, `vehicle`, `apps`, `onboarding`, `about`) and shared components (`common`); `domain/` and `data/` hold rules and persistence. Android resources are under `app/src/main/res/`. The manifest is `app/src/main/AndroidManifest.xml`. Gradle configuration is in the root and `app/` Kotlin DSL files. JVM tests live in `app/src/test/java/com/tanquecerto/app/`.
+TanqueCerto is a native Android app written in Kotlin. App code lives in `app/src/main/java/com/tanquecerto/app/`: `FuelCalculatorAccessibilityService.kt` handles accessibility events and app presence; `overlay/` holds the floating button, result card and screen reading; `ui/` holds the screens (`main`, `home`, `garage`, `settings`, `vehicle`, `trip`, `apps`, `onboarding`, `about`) and shared components (`common`); `domain/` and `data/` hold rules and persistence. Android resources are under `app/src/main/res/`. The manifest is `app/src/main/AndroidManifest.xml`. Gradle configuration is in the root and `app/` Kotlin DSL files. JVM tests live in `app/src/test/java/com/tanquecerto/app/`.
 
 ## Build, Test, and Development Commands
 

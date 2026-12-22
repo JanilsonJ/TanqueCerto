@@ -514,6 +514,13 @@
                     android:layout_height="wrap_content"
                     app:rowTitle="@string/budget_open"
                     app:rowTrailing="arrow" />
+                <com.tanquecerto.app.ui.common.ListRowView
+                    android:id="@+id/monthlyRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowTitle="@string/monthly_title"
+                    app:rowTrailing="arrow" />
+
 
                 <com.tanquecerto.app.ui.common.ListRowView
                     android:id="@+id/tripRow"

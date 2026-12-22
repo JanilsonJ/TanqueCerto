@@ -28,12 +28,6 @@ A correção da gasolina pela mistura atual já foi feita; a regra está em [red
 
 - [ ] **0.1 Conferir a mistura da gasolina até 28/01/2027** (P): os 32% de etanol são temporários (CNPE nº 9/2026, 180 dias desde 01/08/2026, uma prorrogação possível). Até 22/12/2026 não achamos prorrogação publicada; sem ela, a mistura volta a 30%. Ajustar `FuelRules.PUMP_ETHANOL_SHARE`, os testes e os documentos. A diferença no rendimento é de cerca de 0,7%.
 
-## Fase 1: viagem e gasto estimado
-
-- [ ] **1.7 Gasto mensal estimado** (P): km por semana ou mês, gasto, intervalo entre abastecimentos e diferença entre etanol e gasolina.
-
-**Pronto quando:** dá para calcular uma viagem e enviar a divisão sem digitar de novo o que o app já sabe.
-
 ## Fase 2: mais veículos e dados protegidos
 
 Vem antes do histórico para que ele já nasça com todos os tipos de veículo e com backup.

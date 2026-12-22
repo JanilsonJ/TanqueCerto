@@ -24,7 +24,7 @@ The import above covers build/install commands, code style, commit format and pr
 
 The app is TanqueCerto (`com.tanquecerto.app`), formerly FuelFloat. Two legacy names must stay: the `FuelCalculatorAccessibilityService` class (Android stores the activation by that name) and the `fuel_float_preferences` file (renaming it loses the saved vehicles). UI text is Brazilian Portuguese. It is a single module with view binding: no Compose, ViewModel, DI, coroutines or database. Background work uses executors plus `runOnUiThread`.
 
-`ui/main/MainActivity` hosts three fragments (`ui/home`, `ui/garage`, `ui/settings`), created once and switched with show/hide. The vehicle form (`ui/vehicle`), monitored apps (`ui/apps`), activation (`ui/onboarding`) and About (`ui/about`) are separate activities. Each screen builds an immutable state with a pure, tested function and draws it in one place. Shared components live in `ui/common`; the floating button and result card live in `overlay/`.
+`ui/main/MainActivity` hosts three fragments (`ui/home`, `ui/garage`, `ui/settings`), created once and switched with show/hide. The vehicle form (`ui/vehicle`), monitored apps (`ui/apps`), activation (`ui/onboarding`), the trip calculator (`ui/trip`) and About (`ui/about`) are separate activities. Each screen builds an immutable state with a pure, tested function and draws it in one place. Shared components live in `ui/common`; the floating button and result card live in `overlay/`.
 
 The manifest keeps an `activity-alias` named `.MainActivity` as the launcher entry so that existing home screen shortcuts survive; do not remove or rename it.
 

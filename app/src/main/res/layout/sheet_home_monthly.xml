@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <com.tanquecerto.app.ui.common.SegmentedControl
+        android:id="@+id/monthlyPeriod"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <com.tanquecerto.app.ui.common.FieldView
+        android:id="@+id/monthlyDistance"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/block_spacing"
+        android:imeOptions="actionDone"
+        android:inputType="numberDecimal"
+        android:maxLength="7"
+        app:fieldLabel="@string/monthly_distance"
+        app:fieldSuffix="@string/monthly_distance_suffix" />
+
+    <LinearLayout
+        android:id="@+id/monthlyRows"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/block_spacing"
+        android:divider="@drawable/bg_ds_divider"
+        android:orientation="vertical"
+        android:showDividers="middle" />
+
+    <TextView
+        android:id="@+id/monthlySaving"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/block_spacing"
+        android:accessibilityLiveRegion="polite"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+        android:textColor="?attr/colorOnSurface" />
+
+    <TextView
+        android:id="@+id/monthlyNote"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/block_spacing"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+        android:textColor="?attr/colorOnSurfaceVariant" />
+</LinearLayout>

@@ -175,6 +175,7 @@ class HomeFragment : Fragment(), TabScreen {
         views.resultCompare.setOnClickListener { compare() }
         views.resultHow.setOnClickListener { HowSheet.show(childFragmentManager) }
         views.budgetRow.setOnClickListener { BudgetSheet.show(childFragmentManager) }
+        views.monthlyRow.setOnClickListener { MonthlySheet.show(childFragmentManager) }
         views.tripRow.setOnClickListener { startActivity(TripActivity.intent(requireContext())) }
         views.resultPrimary.setOnClickListener {
             val body = rendered?.body as? HomeBody.Comparing ?: return@setOnClickListener
@@ -262,6 +263,7 @@ class HomeFragment : Fragment(), TabScreen {
     private fun renderCalculations(views: FragmentHomeBinding, state: HomeState) {
         views.calcCard.isVisible = state.car != null
         views.budgetRow.isVisible = state.body is HomeBody.Comparing
+        views.monthlyRow.isVisible = state.body is HomeBody.Comparing
     }
 
     private fun renderStalled(views: FragmentHomeBinding, stalled: Boolean) {
