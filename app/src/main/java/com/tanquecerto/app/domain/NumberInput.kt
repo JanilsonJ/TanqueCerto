@@ -16,6 +16,8 @@ object NumberInput {
     val PRICE_RANGE: ClosedRange<PricePerLiter> = PricePerLiter(1_000)..PricePerLiter(15_000)
     val CONSUMPTION_RANGE: ClosedRange<Double> = 3.0..30.0
     val TANK_RANGE: IntRange = 5..250
+    val AMOUNT_RANGE: ClosedRange<Double> = 1.0..10_000.0
+    private val amountFormat = Regex("\\d+([.,]\\d{0,2})?")
 
     // Até três casas: o preço é guardado em milésimos, e uma quarta casa seria perdida em silêncio.
     private val priceFormat = Regex("\\d+([.,]\\d{0,3})?")
@@ -30,6 +32,10 @@ object NumberInput {
 
     fun parseConsumption(text: String): Double? =
         parseDecimal(text, consumptionFormat)?.toDouble()?.takeIf { it in CONSUMPTION_RANGE }
+
+    /** Quanto a pessoa vai gastar, em reais. */
+    fun parseAmount(text: String): Double? =
+        parseDecimal(text, amountFormat)?.toDouble()?.takeIf { it in AMOUNT_RANGE }
 
     fun parseTank(text: String): TankInput {
         val trimmed = text.trim()

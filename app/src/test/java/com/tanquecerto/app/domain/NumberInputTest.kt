@@ -33,6 +33,16 @@ class NumberInputTest {
     }
 
     @Test
+    fun amountAcceptsCommaOrDotWithinRange() {
+        assertEquals(100.0, NumberInput.parseAmount("100")!!, 0.0)
+        assertEquals(50.5, NumberInput.parseAmount("50,50")!!, 0.0)
+        assertEquals(10_000.0, NumberInput.parseAmount("10000.00")!!, 0.0)
+        for (text in listOf("", "0", "0,99", "10001", "1.000", "abc")) {
+            assertNull(text, NumberInput.parseAmount(text))
+        }
+    }
+
+    @Test
     fun tankDistinguishesEmptyFromInvalid() {
         assertEquals(TankInput.Empty, NumberInput.parseTank("  "))
         assertEquals(TankInput.Liters(5), NumberInput.parseTank("5"))

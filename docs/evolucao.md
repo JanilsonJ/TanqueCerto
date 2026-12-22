@@ -24,13 +24,15 @@ O app é um projeto de estudo, sem plano de publicação na Play Store. Publicar
 
 A correção da gasolina pela mistura atual já foi feita; a regra está em [redesign/dominio-e-dados.md](redesign/dominio-e-dados.md#mistura-da-gasolina).
 
+- [ ] **0.1 Conferir a mistura da gasolina até 28/01/2027** (P): os 32% de etanol são temporários (CNPE nº 9/2026, 180 dias desde 01/08/2026, uma prorrogação possível). Até 22/12/2026 não achamos prorrogação publicada; sem ela, a mistura volta a 30%. Ajustar `FuelRules.PUMP_ETHANOL_SHARE`, os testes e os documentos. A diferença no rendimento é de cerca de 0,7%.
+
 ## Fase 1: viagem e gasto estimado
 
-- [ ] **1.2 "Com R$ 100, rodo quanto?"** (P): valor editável, resultado em km e litros para cada combustível.
 - [ ] **1.3 Calculadora de viagem** (M)
-  - [ ] Distância digitada, ida e volta, carro, combustível e preço (vem da última leitura).
+  - [ ] Distância digitada, ida e volta, carro, combustível e preço (vem da última leitura, com a data à vista e editável, porque pode ser antigo ou de outro posto).
+  - [ ] Consumo de estrada por padrão, com opção de usar o de cidade; pedir o valor quando faltar.
   - [ ] Pedágio e estacionamento opcionais.
-  - [ ] Total, litros e número estimado de abastecimentos.
+  - [ ] Total, litros e número estimado de abastecimentos. Dizer na tela que a conta supõe saída de tanque cheio e, sem tanque informado, usa 50 litros.
 - [ ] **1.4 Dividir entre as pessoas** (P): escolher se o motorista paga; a soma das partes precisa bater com o total, sem perder centavos.
 - [ ] **1.5 Copiar e compartilhar o resumo** (P): texto pronto, pela tela de compartilhamento do Android.
 - [ ] **1.6 Comparar carros da garagem** (P): na mesma viagem, do mais barato ao mais caro.
@@ -46,13 +48,15 @@ Vem antes do histórico para que ele já nasça com todos os tipos de veículo e
   - [ ] Motos, com cadastro à mão: a tabela do Inmetro só traz veículos leves.
   - [ ] Rever os limites: 30 km/L recusa uma moto econômica (uma CG 160 faz cerca de 41), e o tanque mínimo de 5 litros pode barrar motos pequenas.
   - [ ] Desenho próprio para moto.
-- [ ] **2.2 Carros só a gasolina e a diesel** (M): cadastro com um consumo só. Sem comparação etanol × gasolina; valem viagem, gasto e histórico.
+- [ ] **2.2 Carros só a gasolina** (M): cadastro com um consumo só. Sem comparação etanol × gasolina; valem viagem, gasto e histórico.
 - [ ] **2.3 Exportar e importar** (M)
   - [ ] Um formato JSON com número de versão, para backup completo e para compartilhar um carro.
   - [ ] Avisar que a foto não vai no carro compartilhado.
   - [ ] Validar tudo ao importar, criar identificador novo e nunca sobrescrever um carro sem perguntar.
   - [ ] Testar o envio e a abertura pelo WhatsApp.
 - [ ] **2.4 Chave de assinatura própria** (P): o projeto só usa a de desenvolvimento. Trocar de chave exige desinstalar, o que apaga os dados: fazer **depois** de 2.3, exportando antes. Guardar a chave fora do repositório e com cópia.
+  - [ ] Já, sem esperar as outras tarefas: copiar o `debug.keystore` atual para fora do computador. Sem ele não dá para atualizar o app instalado sem apagar os dados.
+- [ ] **2.5 Carros a diesel** (G): o app só conhece etanol e gasolina, e o leitor descarta o diesel. Decidir se o preço é só digitado ou se o leitor e o que é guardado mudam.
 
 **Pronto quando:** exportar, desinstalar, instalar e importar devolve os mesmos carros e ajustes.
 
@@ -62,7 +66,7 @@ Vem antes do histórico para que ele já nasça com todos os tipos de veículo e
 - [ ] **3.2 Botão "Abasteci"** (M): no cartão do widget e no Início, com preço, combustível e carro preenchidos. A pessoa informa litros ou valor; km é opcional.
 - [ ] **3.3 Registro manual, edição e exclusão** (M)
 - [ ] **3.4 Lista e totais por mês** (M): depende de D2.
-- [ ] **3.5 Consumo real** (M): calculado entre dois tanques cheios do mesmo combustível. Tanque misturado fica fora da conta. Oferecer o valor para o carro, sem trocar sozinho.
+- [ ] **3.5 Consumo real** (M): calculado entre dois tanques cheios do mesmo combustível. Tanque misturado fica fora da conta. Oferecer o valor para o carro, sem trocar sozinho. Como o km é opcional e um abastecimento pode ficar sem registro: permitir marcar "faltou registro" e descartar consumos absurdos.
 - [ ] **3.6 "Esse preço está bom?"** (M): guardar as leituras anteriores e comparar com a média. O app não identifica o posto: a média é por app. Exige ajustar o texto de privacidade, que hoje fala só nos últimos preços.
 - [ ] **3.7 Cashback por litro** (P): campo digitado, para comparar o preço líquido. O leitor continua ignorando textos de desconto.
 
@@ -106,6 +110,7 @@ Vem antes do histórico para que ele já nasça com todos os tipos de veículo e
 
 - [Tabela PBEV 2026](https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular/mascara-pbev-2026_19_jan-rev01.pdf): gasolina de referência com 22% de etanol.
 - [ANP, gasolina com 32% de etanol](https://www.gov.br/anp/pt-br/canais_atendimento/imprensa/noticias-comunicados/e32-gasolina-com-32-de-etanol-passa-a-valer-temporariamente-a-partir-de-amanha-1-8): vigência, prazo e gasolina premium.
+- [E32 sem decisão sobre prorrogação](https://clickpetroleoegas.com.br/gasolina-com-32-de-etanol-vence-no-fim-de-janeiro-e-governo-precisa-decidir-se-prorroga-a-mistura-ctl01): matéria de imprensa. Conferir no Diário Oficial.
 - [AutoPapo, manuais que pedem gasolina](https://autopapo.com.br/noticia/alternar-combustivel-motor-flex/): matéria de março de 2025 que cita os manuais. Conferir no manual do carro.
 - [Webmotors, consumo da CG 160](https://www.webmotors.com.br/wm1/motos/compensa-rodar-moto-etanol-flex/): teste da revista, não dado oficial.
 - [ML Kit, leitura de texto](https://developers.google.com/ml-kit/vision/text-recognition/android) e [remoção da permissão de internet](https://github.com/Harkfosho/hindsight/pull/8): a segunda é relato de outro projeto, não orientação do Google.

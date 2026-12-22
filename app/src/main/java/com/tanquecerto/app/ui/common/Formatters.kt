@@ -52,6 +52,12 @@ object Formatters {
         return number(exact, exact.scale().coerceAtLeast(MIN_CONSUMPTION_DECIMALS))
     }
 
+    /** "24,4 L". */
+    fun liters(liters: Double): String = number(BigDecimal.valueOf(liters), 1) + " L"
+
+    /** "244 km", sem casas: é uma estimativa. */
+    fun distance(km: Double): String = number(BigDecimal.valueOf(km), 0) + " km"
+
     private fun percent(ratio: Double): BigDecimal = BigDecimal.valueOf(ratio).movePointRight(2)
 
     private fun number(value: BigDecimal, decimals: Int): String =

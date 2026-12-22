@@ -173,6 +173,7 @@ class HomeFragment : Fragment(), TabScreen {
         views.cutoffFix.setOnClickListener { openVehicleForm(rendered?.car?.id, FormStep.CONSUMPTION) }
         views.resultCompare.setOnClickListener { compare() }
         views.resultHow.setOnClickListener { HowSheet.show(childFragmentManager) }
+        views.resultBudget.setOnClickListener { BudgetSheet.show(childFragmentManager) }
         views.resultPrimary.setOnClickListener {
             val body = rendered?.body as? HomeBody.Comparing ?: return@setOnClickListener
             when (body.comparison) {
@@ -312,6 +313,8 @@ class HomeFragment : Fragment(), TabScreen {
         views.resultCompare.isVisible = comparison !is Comparison.MissingPrice
         views.resultHow.isVisible = comparison is Comparison.Winner || comparison is Comparison.Tie ||
             comparison is Comparison.Estimate
+        // Sem carro não há km para mostrar.
+        views.resultBudget.isVisible = rendered?.car != null
         views.fuelRows.removeAllViews()
 
         when (comparison) {
