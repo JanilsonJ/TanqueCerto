@@ -1,58 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
     <TextView
+        android:id="@+id/compareHint"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/compare_hint"
         android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
-        android:textColor="?attr/colorOnSurfaceVariant" />
+        android:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="@string/compare_hint" />
 
-    <com.tanquecerto.app.ui.common.FieldView
-        android:id="@+id/compareEthanol"
+    <LinearLayout
+        android:id="@+id/compareFields"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/block_spacing"
-        android:imeOptions="actionNext"
-        android:inputType="numberDecimal"
-        android:maxLength="6"
-        app:fieldFuel="ethanol"
-        app:fieldHint="@string/compare_price_hint"
-        app:fieldLabel="@string/fuel_ethanol"
-        app:fieldPrefix="@string/compare_price_prefix"
-        app:fieldSuffix="@string/compare_price_suffix" />
-
-    <com.tanquecerto.app.ui.common.FieldView
-        android:id="@+id/compareRegular"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/block_spacing"
-        android:imeOptions="actionNext"
-        android:inputType="numberDecimal"
-        android:maxLength="6"
-        app:fieldFuel="regular"
-        app:fieldHint="@string/compare_price_hint"
-        app:fieldLabel="@string/fuel_regular"
-        app:fieldPrefix="@string/compare_price_prefix"
-        app:fieldSuffix="@string/compare_price_suffix" />
-
-    <com.tanquecerto.app.ui.common.FieldView
-        android:id="@+id/comparePremium"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/block_spacing"
-        android:imeOptions="actionDone"
-        android:inputType="numberDecimal"
-        android:maxLength="6"
-        app:fieldFuel="premium"
-        app:fieldHint="@string/compare_price_hint"
-        app:fieldLabel="@string/compare_premium_label"
-        app:fieldPrefix="@string/compare_price_prefix"
-        app:fieldSuffix="@string/compare_price_suffix" />
+        android:orientation="vertical" />
 
     <include
         android:id="@+id/compareEstimate"
@@ -67,6 +32,5 @@
         style="@style/Widget.TanqueCerto.Button"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/card_padding"
-        android:text="@string/compare_submit" />
+        android:layout_marginTop="@dimen/card_padding" />
 </LinearLayout>

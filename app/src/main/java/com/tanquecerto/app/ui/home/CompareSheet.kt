@@ -14,20 +14,25 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.FragmentManager
 import com.tanquecerto.app.R
-import com.tanquecerto.app.ui.vehicle.VehicleFormActivity
 import com.tanquecerto.app.data.LastReading
 import com.tanquecerto.app.data.LastReadingStore
 import com.tanquecerto.app.data.ReadingSource
 import com.tanquecerto.app.data.VehicleStore
+import com.tanquecerto.app.databinding.ItemHomeCompareFieldBinding
 import com.tanquecerto.app.databinding.SheetHomeCompareBinding
 import com.tanquecerto.app.domain.Comparison
+import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelComparator
 import com.tanquecerto.app.domain.FuelPrices
+import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.NumberInput
+import com.tanquecerto.app.domain.engineOrFlex
 import com.tanquecerto.app.ui.common.AppSheetFragment
 import com.tanquecerto.app.ui.common.FieldView
 import com.tanquecerto.app.ui.common.Formatters
+import com.tanquecerto.app.ui.common.fullName
+import com.tanquecerto.app.ui.vehicle.VehicleFormActivity
 
 /**
  * Preços digitados. Vale como última leitura; sem carro, a estimativa aparece aqui mesmo. O que foi
@@ -38,28 +43,70 @@ class CompareSheet : AppSheetFragment() {
     private var estimateShown = false
     private var firstOpen = false
 
+    /** O motor do carro em uso ao abrir; os campos são os combustíveis dele. */
+    private var engine = EngineType.FLEX
+    private var fields: Map<Fuel, FieldView> = emptyMap()
+
     override fun sheetTitle(): CharSequence = getString(R.string.compare_title)
 
     override fun createContent(inflater: LayoutInflater, parent: ViewGroup, state: Bundle?): View {
         val views = SheetHomeCompareBinding.inflate(inflater, parent, false)
         binding = views
+        val car = VehicleStore.from(requireContext()).getSelectedVehicle()
+        engine = car.engineOrFlex
+        fields = createFields(inflater, views)
+        views.compareHint.setText(
+            if (comparesTypes) R.string.compare_hint else R.string.compare_hint_single_fuel
+        )
+        views.compareSubmit.setText(submitLabel)
         firstOpen = state == null
-        estimateShown = state?.getBoolean(KEY_ESTIMATE) == true
+        // A estimativa é de quem não tem carro; um pode ter sido cadastrado com a tela fora da memória.
+        estimateShown = car == null && state?.getBoolean(KEY_ESTIMATE) == true
         if (state == null) {
             val last = LastReadingStore.from(requireContext()).get()?.prices
-            fields(views).forEach { (fuel, field) ->
+            fields.forEach { (fuel, field) ->
                 field.text = last?.get(fuel)?.let(Formatters::priceValue).orEmpty()
             }
         }
         return views.root
     }
 
+    /** Falso quando o motor usa um tipo só: aí não há melhor opção, há um custo. */
+    private val comparesTypes: Boolean get() = engine.fuelTypes.size > 1
+
+    private val submitLabel: Int
+        get() = if (comparesTypes) R.string.compare_submit else R.string.compare_submit_single_fuel
+
+    private fun createFields(inflater: LayoutInflater, views: SheetHomeCompareBinding): Map<Fuel, FieldView> {
+        val created = engine.fuels.associateWith { fuel ->
+            ItemHomeCompareFieldBinding.inflate(inflater, views.compareFields, false).root.also {
+                it.id = fieldId(fuel)
+                it.fuel = fuel
+                it.label = getString(
+                    // Só ao lado do etanol a aditivada é um extra; sem ele, qualquer uma das duas basta.
+                    if (comparesTypes && fuel == Fuel.PREMIUM) R.string.compare_premium_label else fuel.fullName
+                )
+                views.compareFields.addView(it)
+            }
+        }
+        created.values.last().editText.imeOptions = EditorInfo.IME_ACTION_DONE
+        return created
+    }
+
+    private fun fieldId(fuel: Fuel): Int = when (fuel) {
+        Fuel.ETHANOL -> R.id.compareEthanol
+        Fuel.REGULAR -> R.id.compareRegular
+        Fuel.PREMIUM -> R.id.comparePremium
+        Fuel.DIESEL -> R.id.compareDiesel
+        Fuel.DIESEL_S10 -> R.id.compareDieselS10
+    }
+
     // Só depois de restaurar: senão a restauração do texto contaria como digitação.
     override fun onViewStateRestored(savedInstanceState: Bundle?) {
         super.onViewStateRestored(savedInstanceState)
         val views = binding ?: return
-        fields(views).forEach { (fuel, field) -> watch(views, fuel, field) }
-        views.comparePremium.editText.setOnEditorActionListener { _, action, _ ->
+        fields.forEach { (fuel, field) -> watch(views, fuel, field) }
+        fields.values.last().editText.setOnEditorActionListener { _, action, _ ->
             val done = action == EditorInfo.IME_ACTION_DONE
             // "Concluído" faz a ação principal, que muda quando a estimativa está na tela.
             if (done) views.compareSubmit.performClick()
@@ -68,19 +115,14 @@ class CompareSheet : AppSheetFragment() {
         views.compareSubmit.setOnClickListener {
             if (estimateShown) registerCar() else submit(views)
         }
-        if (estimateShown) form(views).prices()?.let { showEstimate(views, it) }
+        if (estimateShown) form().prices()?.let { showEstimate(views, it) }
     }
 
     override fun onStart() {
         super.onStart()
         if (!firstOpen) return
         firstOpen = false
-        val views = binding ?: return
-        val target = when {
-            views.compareEthanol.text.isEmpty() -> views.compareEthanol
-            views.compareRegular.text.isEmpty() && views.comparePremium.text.isEmpty() -> views.compareRegular
-            else -> return
-        }
+        val target = fields[form().errors().keys.firstOrNull()] ?: return
         target.editText.requestFocus()
         @Suppress("DEPRECATION")
         dialog?.window?.setSoftInputMode(
@@ -96,23 +138,18 @@ class CompareSheet : AppSheetFragment() {
 
     override fun onDestroyView() {
         binding = null
+        fields = emptyMap()
         super.onDestroyView()
     }
 
-    private fun fields(views: SheetHomeCompareBinding): Map<Fuel, FieldView> = mapOf(
-        Fuel.ETHANOL to views.compareEthanol,
-        Fuel.REGULAR to views.compareRegular,
-        Fuel.PREMIUM to views.comparePremium
-    )
-
-    private fun form(views: SheetHomeCompareBinding) = CompareForm(fields(views).mapValues { it.value.text })
+    private fun form() = CompareForm(fields.mapValues { it.value.text }, engine)
 
     private fun watch(views: SheetHomeCompareBinding, fuel: Fuel, field: FieldView) {
         field.editText.doAfterTextChanged {
             if (estimateShown) hideEstimate(views)
             // Depois do primeiro erro, a mensagem some assim que o valor fica certo.
-            val errors = form(views).errors()
-            fields(views).forEach { (other, view) ->
+            val errors = form().errors()
+            fields.forEach { (other, view) ->
                 if (view.error != null) view.error = errors[other]?.let(::message)
             }
         }
@@ -120,14 +157,19 @@ class CompareSheet : AppSheetFragment() {
         val border = field.editText.onFocusChangeListener
         field.editText.setOnFocusChangeListener { view, focused ->
             border?.onFocusChange(view, focused)
-            if (!focused) form(views).formatError(fuel)?.let { field.error = message(it) }
+            if (!focused) form().formatError(fuel)?.let { field.error = message(it) }
         }
     }
 
     private fun message(error: PriceError): String = when (error) {
-        PriceError.MISSING_ETHANOL -> getString(R.string.compare_error_ethanol)
-        PriceError.MISSING_GASOLINE -> getString(R.string.compare_error_gasoline)
-        PriceError.OUT_OF_RANGE -> getString(
+        is PriceError.Missing -> getString(
+            when (error.type) {
+                FuelType.ETHANOL -> R.string.compare_error_ethanol
+                FuelType.GASOLINE -> R.string.compare_error_gasoline
+                FuelType.DIESEL -> R.string.compare_error_diesel
+            }
+        )
+        PriceError.OutOfRange -> getString(
             R.string.error_price_range,
             Formatters.price(NumberInput.PRICE_RANGE.start),
             Formatters.price(NumberInput.PRICE_RANGE.endInclusive)
@@ -135,10 +177,10 @@ class CompareSheet : AppSheetFragment() {
     }
 
     private fun submit(views: SheetHomeCompareBinding) {
-        val form = form(views)
+        val form = form()
         val prices = form.prices()
         if (prices == null) {
-            showErrors(views, form.errors())
+            showErrors(form.errors())
             return
         }
         LastReadingStore.from(requireContext())
@@ -150,8 +192,7 @@ class CompareSheet : AppSheetFragment() {
         }
     }
 
-    private fun showErrors(views: SheetHomeCompareBinding, errors: Map<Fuel, PriceError>) {
-        val fields = fields(views)
+    private fun showErrors(errors: Map<Fuel, PriceError>) {
         fields.forEach { (fuel, field) -> field.error = errors[fuel]?.let(::message) }
         val first = fields.entries.firstOrNull { it.key in errors }?.value ?: return
         first.editText.requestFocus()
@@ -181,7 +222,7 @@ class CompareSheet : AppSheetFragment() {
     private fun hideEstimate(views: SheetHomeCompareBinding) {
         estimateShown = false
         views.compareEstimate.root.isVisible = false
-        views.compareSubmit.setText(R.string.compare_submit)
+        views.compareSubmit.setText(submitLabel)
         views.compareSubmit.icon = null
     }
 

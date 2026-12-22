@@ -20,13 +20,15 @@ import com.tanquecerto.app.databinding.FragmentGarageBinding
 import com.tanquecerto.app.databinding.GarageConsumptionBinding
 import com.tanquecerto.app.databinding.GarageFeaturedBinding
 import com.tanquecerto.app.databinding.GarageRowBinding
-import com.tanquecerto.app.domain.Fuel
+import com.tanquecerto.app.domain.CarCutoff
 import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.Vehicle
+import com.tanquecerto.app.domain.basicFuel
 import com.tanquecerto.app.ui.common.AppSnackbar
 import com.tanquecerto.app.ui.common.CarSwitchUndo
 import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.applySystemInsets
+import com.tanquecerto.app.ui.common.fullName
 import com.tanquecerto.app.ui.common.missingConsumptionTitle
 import com.tanquecerto.app.ui.main.ScrollMemory
 import com.tanquecerto.app.ui.main.TabScreen
@@ -172,22 +174,28 @@ class GarageFragment : Fragment(), TabScreen {
         views.description.text = featured.description
         views.more.contentDescription = getString(R.string.garage_options_spoken, car.name)
         views.more.setOnClickListener { GarageOptionsSheet.show(childFragmentManager, car.id) }
-        renderConsumption(views.ethanol, Fuel.ETHANOL, R.string.fuel_ethanol, car.kmPerLiter(FuelType.ETHANOL))
-        renderConsumption(views.gasoline, Fuel.REGULAR, R.string.fuel_gasoline, car.kmPerLiter(FuelType.GASOLINE))
+        views.consumptions.removeAllViews()
+        car.engine.fuelTypes.forEach { type ->
+            val block = GarageConsumptionBinding.inflate(layoutInflater, views.consumptions, true)
+            renderConsumption(block, type, car.kmPerLiter(type))
+        }
 
         val cutoff = featured.cutoff
         views.cutoff.text = when (cutoff) {
             is CarCutoff.Known -> cutoffText(views.cutoff, cutoff.ratio)
-            is CarCutoff.Missing -> getString(missingTitle(cutoff.types))
+            // O consumo já está logo acima, e não há corte a dizer.
+            is CarCutoff.SingleFuel -> null
+            is CarCutoff.Missing -> getString(missingConsumptionTitle(cutoff.types))
         }
+        views.cutoff.isVisible = cutoff !is CarCutoff.SingleFuel
         views.fillConsumption.isVisible = cutoff is CarCutoff.Missing
         views.fillConsumption.setOnClickListener { openForm(car.id, FormStep.CONSUMPTION) }
     }
 
-    private fun renderConsumption(views: GarageConsumptionBinding, fuel: Fuel, label: Int, kmPerLiter: Double?) {
-        val name = getString(label)
+    private fun renderConsumption(views: GarageConsumptionBinding, type: FuelType, kmPerLiter: Double?) {
+        val name = getString(type.fullName)
         val value = kmPerLiter?.let(Formatters::consumption)
-        views.letter.fuel = fuel
+        views.letter.fuel = type.basicFuel
         views.label.text = name
         views.value.text = value?.let { getString(R.string.garage_km_per_liter, it) }
             ?: getString(R.string.garage_consumption_unknown)
@@ -208,9 +216,6 @@ class GarageFragment : Fragment(), TabScreen {
             }
         }
     }
-
-    private fun missingTitle(types: Set<FuelType>): Int =
-        types.singleOrNull()?.missingConsumptionTitle ?: R.string.garage_missing_consumption
 
     private fun renderOthers(views: FragmentGarageBinding, cars: List<Vehicle>) {
         views.othersTitle.isVisible = cars.isNotEmpty()
@@ -240,13 +245,14 @@ class GarageFragment : Fragment(), TabScreen {
     }
 
     private fun consumptionSummary(car: Vehicle): String {
-        val ethanol = car.kmPerLiter(FuelType.ETHANOL)?.let(Formatters::consumption)
-        val gasoline = car.kmPerLiter(FuelType.GASOLINE)?.let(Formatters::consumption)
-        return when {
-            ethanol != null && gasoline != null -> getString(R.string.garage_row_both, ethanol, gasoline)
-            ethanol != null -> getString(R.string.garage_row_ethanol, ethanol)
-            gasoline != null -> getString(R.string.garage_row_gasoline, gasoline)
-            else -> getString(R.string.garage_row_none)
+        val known = car.engine.fuelTypes.mapNotNull { type ->
+            val text = when (type) {
+                FuelType.ETHANOL -> R.string.garage_row_ethanol
+                FuelType.GASOLINE -> R.string.garage_row_gasoline
+                FuelType.DIESEL -> R.string.garage_row_diesel
+            }
+            car.kmPerLiter(type)?.let { getString(text, Formatters.consumption(it)) }
         }
+        return if (known.isEmpty()) getString(R.string.garage_row_none) else known.joinToString(", ")
     }
 }

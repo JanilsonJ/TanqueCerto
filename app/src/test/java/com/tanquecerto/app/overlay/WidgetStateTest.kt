@@ -230,6 +230,31 @@ class WidgetStateTest {
     }
 
     @Test
+    fun oneFuelTypeShowsTheCostWithoutAWinner() {
+        val all = session(ethanol = 4_090, regular = 6_190, premium = 6_290, diesel = 5_990, dieselS10 = 6_190)
+
+        val biz = all.state(car = BIZ) as WidgetState.SingleFuel
+        assertEquals(listOf(Fuel.REGULAR, Fuel.PREMIUM), biz.ranking.map { it.fuel })
+        assertEquals(Complement.PremiumSurcharge(0.1), biz.complement)
+        assertFalse(biz.hasTextField)
+
+        val hilux = all.state(car = HILUX) as WidgetState.SingleFuel
+        assertEquals(listOf(Fuel.DIESEL, Fuel.DIESEL_S10), hilux.ranking.map { it.fuel })
+        assertEquals(null, hilux.complement)
+
+        // Sem etanol na conta, faltar a comum não é um aviso.
+        assertEquals(null, (session(premium = 6_290).state(car = BIZ) as WidgetState.SingleFuel).complement)
+    }
+
+    @Test
+    fun aPromoOfAnotherEngineIsNotAnnounced() {
+        val reading = CardSession(
+            reading(Fuel.ETHANOL to listOf(quote(4_440, 3_670)), Fuel.REGULAR to listOf(quote(6_190)))
+        )
+        assertEquals(null, (reading.state(car = BIZ) as WidgetState.SingleFuel).complement)
+    }
+
+    @Test
     fun choosingPricesComparesTheChosenOnes() {
         val several = CardSession(
             reading(

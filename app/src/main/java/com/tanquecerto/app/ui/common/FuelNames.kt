@@ -51,3 +51,8 @@ val FuelType.missingConsumptionTitle: Int
         FuelType.GASOLINE -> R.string.verdict_missing_gasoline_consumption
         FuelType.DIESEL -> R.string.verdict_missing_diesel_consumption
     }
+
+/** O que falta informar de um veículo: um tipo, ou o consumo inteiro. */
+@StringRes
+fun missingConsumptionTitle(types: Set<FuelType>): Int =
+    types.singleOrNull()?.missingConsumptionTitle ?: R.string.verdict_missing_consumption

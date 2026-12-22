@@ -24,6 +24,7 @@ import com.tanquecerto.app.data.Subscription
 import com.tanquecerto.app.data.VehicleStore
 import com.tanquecerto.app.databinding.FragmentHomeBinding
 import com.tanquecerto.app.databinding.ItemHomeFuelBinding
+import com.tanquecerto.app.domain.CarCutoff
 import com.tanquecerto.app.domain.Comparison
 import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelCost
@@ -36,6 +37,8 @@ import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.fullName
 import com.tanquecerto.app.ui.common.missingConsumptionTitle
 import com.tanquecerto.app.ui.common.missingPriceTitle
+import com.tanquecerto.app.ui.common.singleFuelNote
+import com.tanquecerto.app.ui.common.singleFuelTitle
 import com.tanquecerto.app.ui.common.ListRowView
 import com.tanquecerto.app.ui.common.applySystemInsets
 import com.tanquecerto.app.ui.main.ScrollMemory
@@ -186,7 +189,7 @@ class HomeFragment : Fragment(), TabScreen {
                 is Comparison.MissingPrice -> compare()
                 is Comparison.MissingConsumption -> openVehicleForm(rendered?.car?.id, FormStep.CONSUMPTION)
                 // Nestes o botão fica escondido.
-                is Comparison.Winner, is Comparison.Tie, Comparison.NoPrices -> Unit
+                is Comparison.Winner, is Comparison.Tie, is Comparison.SingleFuel, Comparison.NoPrices -> Unit
             }
         }
         views.widgetOnButton.setOnClickListener { openOnboarding() }
@@ -264,8 +267,9 @@ class HomeFragment : Fragment(), TabScreen {
     /** Os cálculos precisam do consumo de um carro; "Quanto rodo", também dos preços. */
     private fun renderCalculations(views: FragmentHomeBinding, state: HomeState) {
         views.calcCard.isVisible = state.car != null
-        views.budgetRow.isVisible = state.body is HomeBody.Comparing
-        views.monthlyRow.isVisible = state.body is HomeBody.Comparing
+        val hasPrices = state.body is HomeBody.Comparing && !state.body.prices.isEmpty
+        views.budgetRow.isVisible = hasPrices
+        views.monthlyRow.isVisible = hasPrices
     }
 
     private fun renderStalled(views: FragmentHomeBinding, stalled: Boolean) {
@@ -309,23 +313,30 @@ class HomeFragment : Fragment(), TabScreen {
     }
 
     private fun renderCutoff(views: FragmentHomeBinding, body: HomeBody.NoReading) {
-        views.cutoffCar.text = getString(R.string.home_cutoff_car, body.vehicle.name)
-        views.cutoffText.text = body.cutoff
-            ?.let { getString(R.string.home_cutoff_text, Formatters.cutoff(it)) }
-            ?: body.missing?.let { getString(it.missingConsumptionTitle) }
-        views.cutoffFix.isVisible = body.missing != null
+        views.cutoffCar.text = body.vehicle.name
+        views.cutoffText.text = when (val cutoff = body.cutoff) {
+            is CarCutoff.Known -> getString(R.string.home_cutoff_text, Formatters.cutoff(cutoff.ratio))
+            is CarCutoff.SingleFuel -> getString(
+                R.string.home_single_fuel_consumption,
+                getString(cutoff.type.fullName),
+                Formatters.consumption(cutoff.kmPerLiter)
+            )
+            is CarCutoff.Missing -> getString(missingConsumptionTitle(cutoff.types))
+        }
+        views.cutoffFix.isVisible = body.cutoff is CarCutoff.Missing
     }
 
     private fun renderComparison(views: FragmentHomeBinding, body: HomeBody.Comparing) {
         val comparison = body.comparison
-        views.headline.isVisible = comparison is Comparison.Winner || comparison is Comparison.Tie
+        val hasCosts = comparison is Comparison.Winner || comparison is Comparison.Tie ||
+            comparison is Comparison.SingleFuel
+        views.headline.isVisible = hasCosts
         views.resultEstimate.root.isVisible = comparison is Comparison.Estimate
         views.resultNotice.isVisible =
             comparison is Comparison.MissingPrice || comparison is Comparison.MissingConsumption
         views.resultPrimary.isVisible = false
         views.resultCompare.isVisible = comparison !is Comparison.MissingPrice
-        views.resultHow.isVisible = comparison is Comparison.Winner || comparison is Comparison.Tie ||
-            comparison is Comparison.Estimate
+        views.resultHow.isVisible = hasCosts || comparison is Comparison.Estimate
         views.fuelRows.removeAllViews()
 
         when (comparison) {
@@ -336,8 +347,11 @@ class HomeFragment : Fragment(), TabScreen {
             }
             is Comparison.Tie -> {
                 renderTie(views, comparison)
-                val costs = Formatters.costsPerKm(comparison.ranking.map { it.costPerKm })
-                comparison.ranking.zip(costs).forEach { (cost, text) -> addCostRow(views, cost, text) }
+                addCostRows(views, comparison.ranking)
+            }
+            is Comparison.SingleFuel -> {
+                renderSingleFuel(views, comparison)
+                addCostRows(views, comparison.ranking)
             }
             is Comparison.Estimate -> {
                 views.resultEstimate.show(comparison)
@@ -345,13 +359,15 @@ class HomeFragment : Fragment(), TabScreen {
             }
             is Comparison.MissingPrice -> {
                 views.resultNoticeTitle.setText(comparison.missing.missingPriceTitle)
-                views.resultNoticeText.isVisible = false
+                views.resultNoticeText.isVisible = body.prices.isEmpty
+                views.resultNoticeText.setText(R.string.only_other_fuels)
                 addPriceRows(views, body.prices)
                 showPrimary(views, R.string.home_complete_prices, R.drawable.ic_edit)
             }
             is Comparison.MissingConsumption -> {
                 views.resultNoticeTitle.setText(comparison.missing.missingConsumptionTitle)
                 views.resultNoticeText.isVisible = true
+                views.resultNoticeText.setText(R.string.home_missing_consumption_text)
                 addPriceRows(views, body.prices)
                 showPrimary(views, R.string.home_fill_consumption, R.drawable.ic_edit)
             }
@@ -382,14 +398,27 @@ class HomeFragment : Fragment(), TabScreen {
         views.headlineTitle.text = name
         views.headlineCost.isVisible = true
         views.headlineCostValue.text = cost
+        views.headlineText.isVisible = true
         views.headlineText.text = text
         views.headline.contentDescription = getString(R.string.home_headline_spoken, label, name, cost, text)
     }
 
-    private fun renderTie(views: FragmentHomeBinding, tie: Comparison.Tie) {
-        val label = getString(R.string.verdict_tie)
-        val title = getString(R.string.home_tie_title)
-        val text = getString(R.string.home_tie_text, Formatters.money(tie.differencePerTank))
+    private fun renderTie(views: FragmentHomeBinding, tie: Comparison.Tie) = renderPlainHeadline(
+        views,
+        label = getString(R.string.verdict_tie),
+        title = getString(R.string.home_tie_title),
+        text = getString(R.string.home_tie_text, Formatters.money(tie.differencePerTank))
+    )
+
+    private fun renderSingleFuel(views: FragmentHomeBinding, comparison: Comparison.SingleFuel) = renderPlainHeadline(
+        views,
+        label = getString(R.string.home_single_fuel_label),
+        title = requireContext().singleFuelTitle(comparison.ranking),
+        text = singleFuelNote(comparison.ranking)?.let(::getString)
+    )
+
+    /** Sem a cor do vencedor, porque aqui não há um. */
+    private fun renderPlainHeadline(views: FragmentHomeBinding, label: String, title: String, text: String?) {
         paintHeadline(
             views,
             R.drawable.home_tie_block,
@@ -400,8 +429,9 @@ class HomeFragment : Fragment(), TabScreen {
         views.headlineLabel.text = label
         views.headlineTitle.text = title
         views.headlineCost.isVisible = false
+        views.headlineText.isVisible = text != null
         views.headlineText.text = text
-        views.headline.contentDescription = listOf(label, title, text).joinToString(". ")
+        views.headline.contentDescription = listOfNotNull(label, title, text).joinToString(". ")
     }
 
     private fun paintHeadline(views: FragmentHomeBinding, background: Int, title: Int, label: Int, text: Int) {
@@ -417,6 +447,11 @@ class HomeFragment : Fragment(), TabScreen {
         views.resultPrimary.isVisible = true
         views.resultPrimary.setText(label)
         views.resultPrimary.setIconResource(icon)
+    }
+
+    private fun addCostRows(views: FragmentHomeBinding, ranking: List<FuelCost>) {
+        val costs = Formatters.costsPerKm(ranking.map { it.costPerKm })
+        ranking.zip(costs).forEach { (cost, text) -> addCostRow(views, cost, text) }
     }
 
     private fun addCostRow(views: FragmentHomeBinding, cost: FuelCost, costText: String) {

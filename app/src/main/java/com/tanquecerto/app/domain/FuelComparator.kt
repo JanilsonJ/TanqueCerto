@@ -30,19 +30,24 @@ object FuelComparator {
 
     fun compare(prices: FuelPrices, vehicle: Vehicle?): Comparison {
         if (prices.isEmpty) return Comparison.NoPrices
-        val knownTypes = prices.byFuel.keys.map { it.type }.toSet()
-        vehicle.engineOrFlex.fuelTypes.firstOrNull { it !in knownTypes }
-            ?.let { return Comparison.MissingPrice(it, prices) }
-        if (vehicle == null) return estimate(prices)
+        val engine = vehicle.engineOrFlex
+        val usable = prices.acceptedBy(engine)
+        val knownTypes = usable.byFuel.keys.map { it.type }.toSet()
+        engine.fuelTypes.firstOrNull { it !in knownTypes }
+            ?.let { return Comparison.MissingPrice(it, usable) }
+        if (vehicle == null) return estimate(usable)
 
-        val options = prices.byFuel.map { (fuel, price) ->
+        val options = usable.byFuel.map { (fuel, price) ->
             val kmPerLiter = vehicle.pumpKmPerLiter(fuel.type)
                 ?: return Comparison.MissingConsumption(fuel.type)
             Option(fuel, price, kmPerLiter)
         }.sortedWith(Comparator<Option> { a, b -> a.compareCost(b) }.thenBy { it.fuel })
 
         val winner = options.first()
-        val adversary = options.first { it.fuel.type != winner.fuel.type }
+        val adversary = options.firstOrNull { it.fuel.type != winner.fuel.type }
+            ?: return Comparison.SingleFuel(
+                options.map { FuelCost(it.fuel, it.price, it.costPerKm, extraPerTank = 0.0) }
+            )
         val kmPerTank = vehicle.tankOrDefaultLiters * winner.kmPerLiter
         // Custos exatamente iguais podem diferir no último bit do Double e dar "-0,00".
         fun extraPerTank(option: Option) =
@@ -56,7 +61,7 @@ object FuelComparator {
         }
     }
 
-    /** Consumo no etanol dividido pelo consumo na gasolina do posto. */
+    /** Consumo no etanol dividido pelo da gasolina do posto; `null` quando o motor não usa os dois. */
     fun ethanolCutoff(vehicle: Vehicle): Double? {
         val ethanol = vehicle.pumpKmPerLiter(FuelType.ETHANOL) ?: return null
         val gasoline = vehicle.pumpKmPerLiter(FuelType.GASOLINE) ?: return null
@@ -74,11 +79,18 @@ object FuelComparator {
     }
 
     /**
-     * Quanto a aditivada custa a mais por litro, em reais, quando a comum venceu e a diferença
-     * cabe na [tolerance]. `null` quando não há o que avisar.
+     * Quanto a aditivada custa a mais por litro, em reais, quando a comum é a mais barata de rodar e
+     * a diferença cabe na [tolerance]. Vale também para motor só a gasolina: é justamente entre as
+     * duas que a pessoa escolhe. `null` quando não há o que avisar.
      */
     fun premiumSurcharge(prices: FuelPrices, comparison: Comparison, tolerance: Double): Double? {
-        if (comparison !is Comparison.Winner || comparison.ranking.first().fuel != Fuel.REGULAR) return null
+        val cheapest = when (comparison) {
+            is Comparison.Winner -> comparison.ranking.first().fuel
+            is Comparison.SingleFuel -> comparison.ranking.first().fuel
+            is Comparison.Tie, is Comparison.Estimate, is Comparison.MissingPrice,
+            is Comparison.MissingConsumption, Comparison.NoPrices -> return null
+        }
+        if (cheapest != Fuel.REGULAR) return null
         val regular = prices[Fuel.REGULAR] ?: return null
         val premium = prices[Fuel.PREMIUM] ?: return null
         val difference = premium.thousandths - regular.thousandths

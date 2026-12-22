@@ -156,6 +156,67 @@ class FuelComparatorTest {
         )
     }
 
+    private val everything = FuelPrices(
+        prices(ethanol = 4090, regular = 6190, premium = 6290).byFuel +
+            mapOf(Fuel.DIESEL to PricePerLiter(6200), Fuel.DIESEL_S10 to PricePerLiter(6000))
+    )
+
+    @Test
+    fun gasolineOnlyEngineGetsCostsWithoutAWinner() {
+        val biz = Vehicle("biz", "Biz", EngineType.GASOLINE, Consumption.of(gasoline = 50.0))
+        val result = FuelComparator.compare(everything, biz) as Comparison.SingleFuel
+
+        assertEquals(listOf(Fuel.REGULAR, Fuel.PREMIUM), result.ranking.map { it.fuel })
+        assertEquals(6.19 / 50, result.ranking.first().costPerKm, 1e-9)
+        assertEquals(0.10, FuelComparator.premiumSurcharge(everything, result, 0.15)!!, 1e-9)
+        assertNull(FuelComparator.ethanolCutoff(biz))
+        assertNull(FuelComparator.maxEthanolPrice(biz, PricePerLiter(6190)))
+    }
+
+    @Test
+    fun dieselEngineIgnoresTheOtherFuels() {
+        val hilux = Vehicle("hilux", "Hilux", EngineType.DIESEL, Consumption.of(diesel = 10.0))
+        val result = FuelComparator.compare(everything, hilux) as Comparison.SingleFuel
+
+        assertEquals(listOf(Fuel.DIESEL_S10, Fuel.DIESEL), result.ranking.map { it.fuel })
+        assertEquals(listOf(0.0, 0.0), result.ranking.map { it.extraPerTank })
+        assertNull(FuelComparator.premiumSurcharge(everything, result, 0.15))
+        assertEquals(
+            Comparison.MissingConsumption(FuelType.DIESEL),
+            FuelComparator.compare(everything, hilux.copy(consumption = Consumption()))
+        )
+    }
+
+    @Test
+    fun pricesTheEngineDoesNotAcceptAreNotKnownPrices() {
+        val onlyDiesel = FuelPrices(mapOf(Fuel.DIESEL to PricePerLiter(6200)))
+        val hilux = Vehicle("hilux", "Hilux", EngineType.DIESEL, Consumption.of(diesel = 10.0))
+
+        assertEquals(
+            Comparison.MissingPrice(FuelType.ETHANOL, FuelPrices()), FuelComparator.compare(onlyDiesel, onix)
+        )
+        assertEquals(
+            Comparison.MissingPrice(FuelType.DIESEL, FuelPrices()),
+            FuelComparator.compare(prices(ethanol = 4090, regular = 6190), hilux)
+        )
+        assertEquals(
+            FuelComparator.compare(prices(ethanol = 4090, regular = 6190, premium = 6290), null),
+            FuelComparator.compare(everything, null)
+        )
+    }
+
+    @Test
+    fun cutoffSaysWhatTheEngineAllows() {
+        val hilux = Vehicle("hilux", "Hilux", EngineType.DIESEL, Consumption.of(diesel = 10.0))
+
+        assertEquals(CarCutoff.Known(0.7), carCutoff(round))
+        assertEquals(CarCutoff.SingleFuel(FuelType.DIESEL, 10.0), carCutoff(hilux))
+        assertEquals(
+            CarCutoff.Missing(setOf(FuelType.ETHANOL, FuelType.GASOLINE)),
+            carCutoff(round.copy(consumption = Consumption()))
+        )
+    }
+
     @Test
     fun carWithoutOneConsumptionIsReported() {
         val both = prices(ethanol = 4090, regular = 6190)

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Os campos da gaveta de comparar nascem no código, e o Android só devolve o texto a quem tem id. -->
+<resources>
+    <item name="compareEthanol" type="id" />
+    <item name="compareRegular" type="id" />
+    <item name="comparePremium" type="id" />
+    <item name="compareDiesel" type="id" />
+    <item name="compareDieselS10" type="id" />
+</resources>

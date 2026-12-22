@@ -59,6 +59,13 @@ sealed interface WidgetState {
         val complement: Complement?
     ) : WidgetState
 
+    /** Motor de um tipo só: quanto custa rodar com cada preço, sem vencedor. */
+    data class SingleFuel(
+        val car: Vehicle,
+        val ranking: List<FuelCost>,
+        val complement: Complement?
+    ) : WidgetState
+
     /** [fuels] são os campos, na ordem da tela: os combustíveis do motor em uso. */
     data class Correcting(val fuels: List<Fuel>, val form: PriceForm) : WidgetState
 
@@ -75,7 +82,7 @@ val WidgetState.hasTextField: Boolean
 /**
  * Decide o estado do cartão. O que a pessoa abriu (correção, lista de carros) vem antes; depois vale
  * a tabela de `docs/redesign/widget.md`, na ordem: sem preços, vários preços, preço faltando, sem
- * carro, carro sem consumo, empate e vencedor.
+ * carro, carro sem consumo, motor de um tipo só, empate e vencedor.
  *
  * @param premiumWarningTolerance `null` quando o aviso da aditivada está desligado.
  */
@@ -98,7 +105,8 @@ fun widgetState(
 
     fun complement(comparison: Comparison): Complement? {
         if (promo != null) return promo
-        if (prices[Fuel.REGULAR] == null) return Complement.NoRegular
+        // "Comparado com a aditivada" só faz sentido onde há comparação com o etanol.
+        if (comparison !is Comparison.SingleFuel && prices[Fuel.REGULAR] == null) return Complement.NoRegular
         val tolerance = premiumWarningTolerance ?: return null
         return FuelComparator.premiumSurcharge(prices, comparison, tolerance)
             ?.let(Complement::PremiumSurcharge)
@@ -121,6 +129,8 @@ fun widgetState(
         is Comparison.Tie -> WidgetState.Tie(
             checkNotNull(carInUse), comparison.ranking, comparison.differencePerTank, complement(comparison)
         )
+        is Comparison.SingleFuel ->
+            WidgetState.SingleFuel(checkNotNull(carInUse), comparison.ranking, complement(comparison))
         is Comparison.Winner -> WidgetState.Winner(
             checkNotNull(carInUse), comparison.ranking, comparison.savingsPerTank, complement(comparison)
         )

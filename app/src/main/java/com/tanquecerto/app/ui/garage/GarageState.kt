@@ -1,17 +1,10 @@
 package com.tanquecerto.app.ui.garage
 
 import com.tanquecerto.app.data.catalog.VersionDetails
-import com.tanquecerto.app.domain.FuelComparator
-import com.tanquecerto.app.domain.FuelType
+import com.tanquecerto.app.domain.CarCutoff
 import com.tanquecerto.app.domain.SavedVersion
 import com.tanquecerto.app.domain.Vehicle
-
-/** O corte do carro em destaque: sem os dois consumos não há corte, e [Missing] diz quais faltam. */
-sealed interface CarCutoff {
-    data class Known(val ratio: Double) : CarCutoff
-
-    data class Missing(val types: Set<FuelType>) : CarCutoff
-}
+import com.tanquecerto.app.domain.carCutoff
 
 /** O carro em uso. [description] é a ficha ("Chevrolet Onix 2024, 10MT HB"), nula quando não há. */
 data class FeaturedCar(val vehicle: Vehicle, val description: String?, val cutoff: CarCutoff)
@@ -27,7 +20,7 @@ sealed interface GarageState {
 fun garageState(cars: List<Vehicle>, selectedId: String?): GarageState {
     val selected = cars.firstOrNull { it.id == selectedId } ?: cars.firstOrNull() ?: return GarageState.Empty
     return GarageState.Cars(
-        featured = FeaturedCar(selected, description(selected), cutoff(selected)),
+        featured = FeaturedCar(selected, description(selected), carCutoff(selected)),
         others = cars.filterNot { it.id == selected.id }
     )
 }
@@ -45,7 +38,3 @@ private fun description(car: Vehicle): String? {
     val version = saved?.let { VersionDetails.title(it.label).name } ?: car.version
     return listOf(name, version).filter(String::isNotBlank).joinToString(", ").ifEmpty { null }
 }
-
-private fun cutoff(car: Vehicle): CarCutoff = FuelComparator.ethanolCutoff(car)
-    ?.let(CarCutoff::Known)
-    ?: CarCutoff.Missing(car.engine.fuelTypes.filter { car.kmPerLiter(it) == null }.toSet())

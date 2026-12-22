@@ -21,13 +21,15 @@ sealed interface ConsumptionSource {
     data class Typed(override val type: FuelType, val kmPerLiter: Double) : ConsumptionSource
 }
 
+/** [informed] é falso quando a conta usou o tanque padrão. */
+data class TankUsed(val liters: Int, val informed: Boolean)
+
 sealed interface Explanation {
-    /** [tankInformed] é falso quando a conta usou o tanque padrão. */
+    /** [tank] é nulo quando o resultado não traz valor por tanque. */
     data class ByCar(
         val consumption: List<ConsumptionSource>,
         val costs: List<FuelCost>,
-        val tankLiters: Int,
-        val tankInformed: Boolean,
+        val tank: TankUsed?,
         val tie: Boolean
     ) : Explanation
 
@@ -37,17 +39,19 @@ sealed interface Explanation {
 
 /** `null` quando não houve conta a explicar. */
 fun explain(comparison: Comparison, car: Vehicle?): Explanation? = when (comparison) {
-    is Comparison.Winner -> car?.let { byCar(it, comparison.ranking, tie = false) }
-    is Comparison.Tie -> car?.let { byCar(it, comparison.ranking, tie = true) }
+    is Comparison.Winner -> car?.let { byCar(it, comparison.ranking, tankUsed(it), tie = false) }
+    is Comparison.Tie -> car?.let { byCar(it, comparison.ranking, tankUsed(it), tie = true) }
+    is Comparison.SingleFuel -> car?.let { byCar(it, comparison.ranking, tank = null, tie = false) }
     is Comparison.Estimate -> Explanation.ByRule(comparison.ratio, FuelRules.ETHANOL_RULE_OF_THUMB)
     is Comparison.MissingPrice, is Comparison.MissingConsumption, Comparison.NoPrices -> null
 }
 
-private fun byCar(car: Vehicle, costs: List<FuelCost>, tie: Boolean) = Explanation.ByCar(
+private fun tankUsed(car: Vehicle) = TankUsed(car.tankOrDefaultLiters, informed = car.tankLiters != null)
+
+private fun byCar(car: Vehicle, costs: List<FuelCost>, tank: TankUsed?, tie: Boolean) = Explanation.ByCar(
     consumption = car.engine.fuelTypes.map { source(car, it) },
     costs = costs,
-    tankLiters = car.tankOrDefaultLiters,
-    tankInformed = car.tankLiters != null,
+    tank = tank,
     tie = tie
 )
 

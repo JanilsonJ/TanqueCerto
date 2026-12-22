@@ -330,7 +330,7 @@
                             android:layout_height="wrap_content"
                             android:textAppearance="@style/TextAppearance.TanqueCerto.Caption.Label"
                             android:textColor="?attr/colorOnSurfaceVariant"
-                            tools:text="No Onix 1.0" />
+                            tools:text="Onix 1.0" />
 
                         <TextView
                             android:id="@+id/cutoffText"
@@ -455,9 +455,9 @@
                         android:id="@+id/resultNoticeText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/home_missing_consumption_text"
                         android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        tools:text="@string/home_missing_consumption_text" />
                 </LinearLayout>
 
                 <LinearLayout

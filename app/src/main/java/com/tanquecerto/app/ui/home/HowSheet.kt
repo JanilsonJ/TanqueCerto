@@ -13,9 +13,10 @@ import com.tanquecerto.app.data.LastReading
 import com.tanquecerto.app.data.LastReadingStore
 import com.tanquecerto.app.data.VehicleStore
 import com.tanquecerto.app.databinding.SheetHomeHowSectionBinding
-import com.tanquecerto.app.domain.Fuel
+import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.FuelComparator
 import com.tanquecerto.app.domain.FuelRules
+import com.tanquecerto.app.domain.engineOrFlex
 import com.tanquecerto.app.ui.common.AppSheetFragment
 import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.fullName
@@ -36,12 +37,12 @@ class HowSheet : AppSheetFragment() {
             dismissAllowingStateLoss()
             return content
         }
-        section(inflater, content, R.string.how_prices, pricesText(reading))
+        section(inflater, content, R.string.how_prices, pricesText(reading, car.engineOrFlex))
         when (explanation) {
             is Explanation.ByCar -> {
                 section(inflater, content, R.string.how_consumption, consumptionText(explanation))
                 section(inflater, content, R.string.how_math, mathText(explanation))
-                section(inflater, content, R.string.how_tank, tankText(explanation))
+                explanation.tank?.let { section(inflater, content, R.string.how_tank, tankText(it)) }
             }
             is Explanation.ByRule -> section(
                 inflater,
@@ -65,9 +66,9 @@ class HowSheet : AppSheetFragment() {
         views.howText.text = text
     }
 
-    private fun pricesText(reading: LastReading): String {
+    private fun pricesText(reading: LastReading, engine: EngineType): String {
         val context = requireContext()
-        val prices = Fuel.entries.mapNotNull { fuel ->
+        val prices = engine.fuels.mapNotNull { fuel ->
             reading.prices[fuel]?.let {
                 getString(R.string.how_price_line, getString(fuel.fullName), Formatters.price(it))
             }
@@ -116,9 +117,9 @@ class HowSheet : AppSheetFragment() {
         return (listOf(getString(R.string.how_formula)) + lines + tie).joinToString("\n")
     }
 
-    private fun tankText(explanation: Explanation.ByCar): String = getString(
-        if (explanation.tankInformed) R.string.how_tank_informed else R.string.how_tank_default,
-        explanation.tankLiters
+    private fun tankText(tank: TankUsed): String = getString(
+        if (tank.informed) R.string.how_tank_informed else R.string.how_tank_default,
+        tank.liters
     )
 
     private fun percent(share: Double): String = "${(share * HUNDRED).roundToInt()}%"

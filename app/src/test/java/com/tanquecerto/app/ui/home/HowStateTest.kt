@@ -21,6 +21,18 @@ class HowStateTest {
 
     private fun explanation(car: Vehicle?) = explain(FuelComparator.compare(prices, car), car)
 
+    /** Sem vencedor não há valor por tanque, então o tanque não entra na explicação. */
+    @Test
+    fun oneFuelTypeIsExplainedWithoutTheTank() {
+        val gasoline = typed.copy(engine = EngineType.GASOLINE)
+
+        val result = explanation(gasoline) as Explanation.ByCar
+
+        assertEquals(listOf(ConsumptionSource.Typed(FuelType.GASOLINE, 13.0)), result.consumption)
+        assertEquals(listOf(Fuel.REGULAR), result.costs.map { it.fuel })
+        assertNull(result.tank)
+    }
+
     @Test
     fun typedConsumptionIsUsedAsIsWithDefaultTank() {
         val result = explanation(typed) as Explanation.ByCar
@@ -29,8 +41,7 @@ class HowStateTest {
             listOf(ConsumptionSource.Typed(FuelType.ETHANOL, 9.0), ConsumptionSource.Typed(FuelType.GASOLINE, 13.0)),
             result.consumption
         )
-        assertEquals(VehicleKind.CAR.defaultTankLiters, result.tankLiters)
-        assertEquals(false, result.tankInformed)
+        assertEquals(TankUsed(VehicleKind.CAR.defaultTankLiters, informed = false), result.tank)
     }
 
     @Test
@@ -44,8 +55,7 @@ class HowStateTest {
             ),
             result.consumption
         )
-        assertEquals(44, result.tankLiters)
-        assertEquals(true, result.tankInformed)
+        assertEquals(TankUsed(44, informed = true), result.tank)
     }
 
     @Test

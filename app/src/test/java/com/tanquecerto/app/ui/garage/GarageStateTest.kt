@@ -1,5 +1,6 @@
 package com.tanquecerto.app.ui.garage
 
+import com.tanquecerto.app.domain.CarCutoff
 import com.tanquecerto.app.domain.Consumption
 import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.FuelType
@@ -62,6 +63,17 @@ class GarageStateTest {
         val cutoff = cars(onix).featured.cutoff as CarCutoff.Known
 
         assertEquals(9.3 / 13.3, cutoff.ratio, 1e-9)
+    }
+
+    @Test
+    fun aVehicleOfOneFuelHasNoCutoff() {
+        val biz = Vehicle("biz", "Biz", EngineType.GASOLINE, Consumption.of(gasoline = 50.0))
+
+        assertEquals(CarCutoff.SingleFuel(FuelType.GASOLINE, 50.0), cars(biz).featured.cutoff)
+        assertEquals(
+            CarCutoff.Missing(setOf(FuelType.GASOLINE)),
+            cars(biz.copy(consumption = Consumption())).featured.cutoff
+        )
     }
 
     @Test

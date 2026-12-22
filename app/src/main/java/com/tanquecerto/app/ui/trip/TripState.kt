@@ -92,7 +92,8 @@ fun suggestedFuel(prices: FuelPrices?, car: Vehicle): Fuel {
     val recommended = when (comparison) {
         is Comparison.Winner -> comparison.ranking.first().fuel
         is Comparison.Tie -> comparison.ranking.first().fuel
-        is Comparison.Estimate, is Comparison.MissingPrice, is Comparison.MissingConsumption,
+        // De um tipo só não há recomendação: entre dois diesel, o app não escolhe.
+        is Comparison.SingleFuel, is Comparison.Estimate, is Comparison.MissingPrice, is Comparison.MissingConsumption,
         Comparison.NoPrices, null -> null
     }
     if (recommended != null) return recommended

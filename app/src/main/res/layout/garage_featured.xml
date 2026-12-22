@@ -62,26 +62,20 @@
     </LinearLayout>
 
     <com.tanquecerto.app.ui.common.EqualColumnsLayout
+        android:id="@+id/consumptions"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/block_spacing"
         android:paddingHorizontal="@dimen/screen_margin"
-        app:columnGap="@dimen/ds_field_gap">
-
-        <include
-            android:id="@+id/ethanol"
-            layout="@layout/garage_consumption" />
-
-        <include
-            android:id="@+id/gasoline"
-            layout="@layout/garage_consumption" />
-    </com.tanquecerto.app.ui.common.EqualColumnsLayout>
+        android:paddingBottom="@dimen/screen_margin"
+        app:columnGap="@dimen/ds_field_gap" />
 
     <TextView
         android:id="@+id/cutoff"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:padding="@dimen/screen_margin"
+        android:paddingHorizontal="@dimen/screen_margin"
+        android:paddingBottom="@dimen/screen_margin"
         android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
         android:textColor="?attr/colorOnSurfaceVariant"
         tools:text="Etanol compensa até 69,9% do preço da gasolina." />

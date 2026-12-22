@@ -3,11 +3,13 @@ package com.tanquecerto.app.ui.home
 import com.tanquecerto.app.WidgetStatus
 import com.tanquecerto.app.data.LastReading
 import com.tanquecerto.app.data.ReadingSource
+import com.tanquecerto.app.domain.CarCutoff
 import com.tanquecerto.app.domain.Comparison
 import com.tanquecerto.app.domain.FuelComparator
 import com.tanquecerto.app.domain.FuelPrices
-import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.Vehicle
+import com.tanquecerto.app.domain.carCutoff
+import com.tanquecerto.app.domain.engineOrFlex
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -30,9 +32,10 @@ sealed interface HomeBody {
     /** Sem carro e sem leitura. */
     data class FirstUse(val widgetOn: Boolean) : HomeBody
 
-    /** Com carro e sem leitura. Sem os dois consumos não há corte: [missing] diz qual falta. */
-    data class NoReading(val vehicle: Vehicle, val cutoff: Double?, val missing: FuelType?) : HomeBody
+    /** Com carro e sem leitura. */
+    data class NoReading(val vehicle: Vehicle, val cutoff: CarCutoff) : HomeBody
 
+    /** [prices] são só os que servem ao motor; a leitura pode não ter nenhum. */
     data class Comparing(val comparison: Comparison, val prices: FuelPrices) : HomeBody
 }
 
@@ -69,8 +72,11 @@ data class HomeInput(
 fun homeState(input: HomeInput): HomeState {
     val reading = input.reading?.takeUnless { it.prices.isEmpty }
     val body = when {
-        reading != null -> HomeBody.Comparing(FuelComparator.compare(reading.prices, input.car), reading.prices)
-        input.car != null -> noReading(input.car)
+        reading != null -> HomeBody.Comparing(
+            FuelComparator.compare(reading.prices, input.car),
+            reading.prices.acceptedBy(input.car.engineOrFlex)
+        )
+        input.car != null -> HomeBody.NoReading(input.car, carCutoff(input.car))
         else -> HomeBody.FirstUse(widgetOn = input.widget == WidgetStatus.ON)
     }
     val widget = when {
@@ -93,12 +99,6 @@ fun homeState(input: HomeInput): HomeState {
         widget = widget
     )
 }
-
-private fun noReading(car: Vehicle): HomeBody.NoReading = HomeBody.NoReading(
-    vehicle = car,
-    cutoff = FuelComparator.ethanolCutoff(car),
-    missing = car.engine.fuelTypes.firstOrNull { car.kmPerLiter(it) == null }
-)
 
 fun readingMoment(readAtMillis: Long, nowMillis: Long, zone: ZoneId): ReadingMoment {
     val read = Instant.ofEpochMilli(readAtMillis).atZone(zone)

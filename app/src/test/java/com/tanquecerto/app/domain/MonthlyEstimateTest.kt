@@ -32,6 +32,20 @@ class MonthlyEstimateTest {
     }
 
     @Test
+    fun oneFuelTypeUsesItsOwnTankAndGivesNoSavingBetweenTypes() {
+        val biz = Vehicle(
+            "2", "Biz", EngineType.GASOLINE, Consumption.of(gasoline = 50.0), body = VehicleBody.SCOOTER
+        )
+        val fuels = MonthlyEstimate.fuels(1_000.0, prices, biz)
+
+        assertEquals(listOf(Fuel.REGULAR, Fuel.PREMIUM), fuels.map { it.fuel })
+        assertEquals(12_000L, fuels[0].cents)
+        // 12 L x 50 km/L a cada 1.000 km por mês: 18 dias, e não os 75 de um tanque de carro.
+        assertEquals(18, fuels[0].refuelEveryDays)
+        assertNull(MonthlyEstimate.saving(fuels))
+    }
+
+    @Test
     fun fuelWithoutConsumptionGoesLastAndGivesNoSaving() {
         val fuels = MonthlyEstimate.fuels(1_000.0, prices, car.withKmPerLiter(FuelType.ETHANOL, null))
 

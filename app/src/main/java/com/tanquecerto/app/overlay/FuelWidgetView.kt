@@ -35,6 +35,8 @@ import com.tanquecerto.app.ui.common.fullName
 import com.tanquecerto.app.ui.common.missingConsumptionTitle
 import com.tanquecerto.app.ui.common.missingPriceTitle
 import com.tanquecerto.app.ui.common.shortName
+import com.tanquecerto.app.ui.common.singleFuelNote
+import com.tanquecerto.app.ui.common.singleFuelTitle
 import com.google.android.material.R as MaterialR
 
 /**
@@ -125,7 +127,8 @@ class FuelWidgetView @JvmOverloads constructor(
         this.state = state
         rendering = true
         showSectionsOf(state)
-        binding.widgetReadAgain.isVisible = state is WidgetState.Winner || state is WidgetState.Tie
+        binding.widgetReadAgain.isVisible =
+            state is WidgetState.Winner || state is WidgetState.Tie || state is WidgetState.SingleFuel
         binding.widgetHeaderCompare.isVisible = compact && state is WidgetState.Correcting
         binding.widgetClose.contentDescription =
             context.getString(if (isOverlaidStep(state)) R.string.ds_back else R.string.ds_close)
@@ -153,6 +156,10 @@ class FuelWidgetView @JvmOverloads constructor(
                     )
                 )
                 renderResult(state.car, state.ranking, highlightBest = true, state.complement)
+            }
+            is WidgetState.SingleFuel -> {
+                header(context.singleFuelTitle(state.ranking), singleFuelNote(state.ranking)?.let { text(it) })
+                renderResult(state.car, state.ranking, highlightBest = false, state.complement)
             }
             is WidgetState.Correcting -> renderCorrection(state, (previous as? WidgetState.Correcting)?.form)
             is WidgetState.ChoosingCar -> renderCars(state)
@@ -202,6 +209,7 @@ class FuelWidgetView @JvmOverloads constructor(
                 is WidgetState.MissingConsumption -> listOf(widgetCarRow, widgetPrimary)
                 is WidgetState.Tie -> resultSections(state.complement)
                 is WidgetState.Winner -> resultSections(state.complement)
+                is WidgetState.SingleFuel -> resultSections(state.complement)
                 is WidgetState.Correcting -> listOfNotNull(widgetCorrection, widgetPrimary.takeUnless { compact })
                 // Com um carro só, a lista vem com o atalho de cadastrar outro.
                 is WidgetState.ChoosingCar ->

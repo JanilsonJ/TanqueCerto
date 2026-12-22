@@ -3,6 +3,7 @@ package com.tanquecerto.app.ui.home
 import com.tanquecerto.app.WidgetStatus
 import com.tanquecerto.app.data.LastReading
 import com.tanquecerto.app.data.ReadingSource
+import com.tanquecerto.app.domain.CarCutoff
 import com.tanquecerto.app.domain.Comparison
 import com.tanquecerto.app.domain.Consumption
 import com.tanquecerto.app.domain.EngineType
@@ -85,16 +86,34 @@ class HomeStateTest {
     fun aCarWithoutReadingShowsItsCutoff() {
         val body = state().body as HomeBody.NoReading
 
-        assertEquals(9.3 / 13.3, body.cutoff!!, 1e-9)
-        assertNull(body.missing)
+        assertEquals(9.3 / 13.3, (body.cutoff as CarCutoff.Known).ratio, 1e-9)
     }
 
     @Test
     fun aCarWithoutOneConsumptionSaysWhichIsMissing() {
         val body = state(car = onix.withKmPerLiter(FuelType.ETHANOL, null)).body as HomeBody.NoReading
 
-        assertNull(body.cutoff)
-        assertEquals(FuelType.ETHANOL, body.missing)
+        assertEquals(CarCutoff.Missing(setOf(FuelType.ETHANOL)), body.cutoff)
+    }
+
+    @Test
+    fun aVehicleOfOneFuelShowsItsConsumptionAndCost() {
+        val hilux = Vehicle("hilux", "Hilux", EngineType.DIESEL, Consumption.of(diesel = 10.0))
+        val empty = state(car = hilux).body as HomeBody.NoReading
+        assertEquals(CarCutoff.SingleFuel(FuelType.DIESEL, 10.0), empty.cutoff)
+
+        val everything = reading(Fuel.ETHANOL to 4090, Fuel.REGULAR to 6190, Fuel.DIESEL_S10 to 6000)
+        val body = state(car = hilux, reading = everything).body as HomeBody.Comparing
+        assertEquals(listOf(Fuel.DIESEL_S10), (body.comparison as Comparison.SingleFuel).ranking.map { it.fuel })
+        assertEquals(setOf(Fuel.DIESEL_S10), body.prices.byFuel.keys)
+    }
+
+    @Test
+    fun aReadingOfOtherEnginesLeavesNoUsefulPrice() {
+        val body = state(reading = reading(Fuel.DIESEL to 5990)).body as HomeBody.Comparing
+
+        assertEquals(Comparison.MissingPrice(FuelType.ETHANOL, FuelPrices()), body.comparison)
+        assertTrue(body.prices.isEmpty)
     }
 
     @Test

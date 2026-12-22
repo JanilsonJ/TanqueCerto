@@ -7,11 +7,10 @@
     <string name="garage_consumption_spoken">%1$s, %2$s quilômetros por litro</string>
     <string name="garage_consumption_spoken_unknown">%1$s, consumo não informado</string>
     <string name="garage_cutoff">Etanol compensa até %1$s do preço da gasolina.</string>
-    <string name="garage_missing_consumption">Falta o consumo deste carro</string>
     <string name="garage_others">Outros carros</string>
-    <string name="garage_row_both">%1$s etanol, %2$s gasolina</string>
     <string name="garage_row_ethanol">%1$s etanol</string>
     <string name="garage_row_gasoline">%1$s gasolina</string>
+    <string name="garage_row_diesel">%1$s diesel</string>
     <string name="garage_row_none">Consumo não informado</string>
     <string name="garage_use">Usar</string>
     <string name="garage_use_spoken">Usar %1$s</string>
@@ -29,7 +28,7 @@
 
     <string name="garage_delete_title">Excluir %1$s?</string>
     <string name="garage_delete_text">O cadastro e a foto, se houver, serão apagados do celular. Isso não pode ser desfeito.</string>
-    <string name="garage_delete_substitute">O %1$s passa a ser o carro em uso.</string>
+    <string name="garage_delete_substitute">%1$s passa a ser o carro em uso.</string>
     <string name="garage_delete_keep">Manter</string>
     <string name="garage_delete_confirm">Excluir</string>
     <string name="garage_delete_failed">Não foi possível gravar a exclusão. Libere espaço no celular e tente de novo.</string>

@@ -129,6 +129,12 @@ class TripStateTest {
         assertEquals(Fuel.PREMIUM, suggestedFuel(prices(Fuel.PREMIUM to 6_000), manual))
         assertEquals(Fuel.ETHANOL, suggestedFuel(prices(Fuel.ETHANOL to 3_000), manual))
         assertEquals(Fuel.REGULAR, suggestedFuel(null, manual))
+
+        // Entre dois diesel, o mais barato não é recomendação: vale a ordem do motor.
+        val hilux = Vehicle("2", "Hilux", EngineType.DIESEL, Consumption.of(diesel = 10.0))
+        val both = prices(Fuel.REGULAR to 6_000, Fuel.DIESEL to 6_100, Fuel.DIESEL_S10 to 6_000)
+        assertEquals(Fuel.DIESEL, suggestedFuel(both, hilux))
+        assertEquals(Fuel.DIESEL_S10, suggestedFuel(prices(Fuel.DIESEL_S10 to 6_000), hilux))
     }
 
     @Test

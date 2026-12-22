@@ -16,11 +16,16 @@
 
     <!-- Widget: veredito e erros -->
     <string name="verdict_tie">Dá quase na mesma</string>
+    <string name="verdict_single_fuel">%1$s: %2$s por km</string>
+    <string name="verdict_single_fuel_range">%1$s: de %2$s a %3$s por km</string>
+    <string name="single_fuel_note_gasoline">A conta usa o mesmo consumo para as duas gasolinas.</string>
+    <string name="single_fuel_note_diesel">Muitos motores exigem o S10. Siga o manual.</string>
     <string name="verdict_estimate_ethanol">Etanol tende a compensar</string>
     <string name="verdict_estimate_gasoline">Gasolina tende a compensar</string>
     <string name="verdict_missing_ethanol_price">Falta o preço do etanol</string>
     <string name="verdict_missing_gasoline_price">Falta o preço da gasolina</string>
     <string name="verdict_missing_diesel_price">Falta o preço do diesel</string>
+    <string name="verdict_missing_consumption">Falta informar o consumo</string>
     <string name="verdict_missing_ethanol_consumption">Falta o consumo do etanol</string>
     <string name="verdict_missing_gasoline_consumption">Falta o consumo da gasolina</string>
     <string name="verdict_missing_diesel_consumption">Falta o consumo do diesel</string>

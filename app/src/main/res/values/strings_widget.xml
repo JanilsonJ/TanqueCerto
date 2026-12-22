@@ -17,7 +17,7 @@
     <string name="widget_known_typed">%1$s: %2$s o litro, digitado</string>
 
     <!-- Carro e combustíveis -->
-    <string name="widget_cost_per_km_car">Custo por km no ^1</string>
+    <string name="widget_cost_per_km_car">Custo por km: ^1</string>
     <string name="widget_per_liter">litro a %1$s</string>
     <string name="widget_block_spoken_best">%1$s, %2$s, %3$s por km, %4$s o litro</string>
     <string name="widget_option_spoken">%1$s, %2$s</string>

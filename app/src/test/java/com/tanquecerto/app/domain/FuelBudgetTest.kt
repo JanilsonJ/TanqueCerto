@@ -31,6 +31,22 @@ class FuelBudgetTest {
     }
 
     @Test
+    fun onlyTheFuelsOfTheEngineAreListed() {
+        val withDiesel = FuelPrices(prices.byFuel + (Fuel.DIESEL to PricePerLiter(5_000)))
+        val hilux = Vehicle("2", "Hilux", EngineType.DIESEL, Consumption.of(diesel = 10.0))
+        val biz = Vehicle("3", "Biz", EngineType.GASOLINE, Consumption.of(gasoline = 50.0))
+
+        val diesel = FuelBudget.ranges(100.0, withDiesel, hilux).single()
+        assertEquals(Fuel.DIESEL, diesel.fuel)
+        assertEquals(200.0, diesel.km!!, DELTA)
+        assertEquals(listOf(Fuel.REGULAR), FuelBudget.ranges(100.0, withDiesel, biz).map { it.fuel })
+        assertEquals(
+            setOf(Fuel.ETHANOL, Fuel.REGULAR),
+            FuelBudget.ranges(100.0, withDiesel, car(gasoline = 13.0, ethanol = 9.0)).map { it.fuel }.toSet()
+        )
+    }
+
+    @Test
     fun tableGasolineUsesThePumpBlend() {
         val regular = FuelBudget.ranges(100.0, prices, car(13.0, 9.0, UsageProfile.CITY)).first { it.fuel == Fuel.REGULAR }
 
