@@ -30,7 +30,6 @@ A correção da gasolina pela mistura atual já foi feita; a regra está em [red
 
 ## Fase 1: viagem e gasto estimado
 
-- [ ] **1.5 Copiar e compartilhar o resumo** (P): texto pronto, pela tela de compartilhamento do Android.
 - [ ] **1.6 Comparar carros da garagem** (P): na mesma viagem, do mais barato ao mais caro.
 - [ ] **1.7 Gasto mensal estimado** (P): km por semana ou mês, gasto, intervalo entre abastecimentos e diferença entre etanol e gasolina.
 

@@ -1,7 +1,10 @@
 package com.tanquecerto.app.ui.trip
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.widget.LinearLayout
 import androidx.appcompat.app.AppCompatActivity
@@ -22,6 +25,7 @@ import com.tanquecerto.app.domain.FuelComparator
 import com.tanquecerto.app.domain.NumberInput
 import com.tanquecerto.app.domain.TripCost
 import com.tanquecerto.app.domain.Vehicle
+import com.tanquecerto.app.ui.common.AppSnackbar
 import com.tanquecerto.app.ui.common.FieldView
 import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.applySystemInsets
@@ -49,6 +53,9 @@ class TripActivity : AppCompatActivity() {
     // Evita que preencher o campo pelo código conte como digitação no meio de uma pintura.
     private var rendering = false
 
+    /** O que está pintado, para o resumo dizer o mesmo que a tela. */
+    private var shown: TripState? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -67,6 +74,8 @@ class TripActivity : AppCompatActivity() {
         restore(savedInstanceState)
         setUpSelectors()
         binding.tripCar.setOnClickListener { SwitchCarSheet.show(supportFragmentManager) }
+        binding.tripShareButton.setOnClickListener { share() }
+        binding.tripCopyButton.setOnClickListener { copy() }
     }
 
     // Os campos só recebem o texto salvo depois do onCreate: só então se ouve a digitação.
@@ -196,6 +205,7 @@ class TripActivity : AppCompatActivity() {
                 driverPays = binding.tripDriverPays.isChecked
             )
         )
+        shown = state
         binding.tripCar.title = car.name
         renderPriceOrigin()
         renderConsumption(state.carKmPerLiter)
@@ -247,19 +257,18 @@ class TripActivity : AppCompatActivity() {
         binding.tripTotal.text = Formatters.cents(cost.totalCents)
         val lines = binding.tripLines
         lines.removeAllViews()
-        addLine(lines, getString(R.string.trip_line_distance), Formatters.distance(cost.totalKm))
-        addLine(
-            lines,
-            getString(R.string.trip_line_fuel, Formatters.liters(cost.liters)),
-            Formatters.cents(cost.fuelCents)
-        )
-        if (cost.tollCents > 0) {
-            addLine(lines, getString(R.string.trip_line_toll), Formatters.cents(cost.tollCents))
-        }
-        if (cost.parkingCents > 0) {
-            addLine(lines, getString(R.string.trip_line_parking), Formatters.cents(cost.parkingCents))
-        }
+        costLines(cost).forEach { (label, value) -> addLine(lines, label, value) }
         binding.tripRefuels.text = refuelsText(cost)
+    }
+
+    private fun costLines(cost: TripCost): List<Pair<String, String>> = buildList {
+        add(getString(R.string.trip_line_distance) to Formatters.distance(cost.totalKm))
+        val fuelLabel = getString(R.string.trip_line_fuel, Formatters.liters(cost.liters))
+        add(fuelLabel to Formatters.cents(cost.fuelCents))
+        if (cost.tollCents > 0) add(getString(R.string.trip_line_toll) to Formatters.cents(cost.tollCents))
+        if (cost.parkingCents > 0) {
+            add(getString(R.string.trip_line_parking) to Formatters.cents(cost.parkingCents))
+        }
     }
 
     private fun refuelsText(cost: TripCost): String = listOfNotNull(
@@ -293,6 +302,42 @@ class TripActivity : AppCompatActivity() {
             getString(R.string.trip_split_sentence, shares),
             getString(R.string.trip_driver_free).takeIf { !binding.tripDriverPays.isChecked }
         ).joinToString(" ")
+    }
+
+    /** O que se manda para quem vai dividir; nulo sem total na tela. */
+    private fun summary(): String? {
+        val state = shown ?: return null
+        val cost = state.cost ?: return null
+        val price = NumberInput.parsePrice(binding.tripPrice.text) ?: return null
+        val fuelName = when (fuel) {
+            Fuel.ETHANOL -> R.string.fuel_ethanol
+            Fuel.REGULAR -> R.string.fuel_regular
+            Fuel.PREMIUM -> R.string.fuel_premium
+        }
+        return buildList {
+            add(getString(R.string.trip_summary_total, Formatters.cents(cost.totalCents)))
+            costLines(cost).forEach { (label, value) ->
+                add(getString(R.string.trip_summary_line, label, value))
+            }
+            add(getString(R.string.trip_summary_price, getString(fuelName), Formatters.price(price)))
+            state.split?.let { add(splitText(it)) }
+        }.joinToString("\n")
+    }
+
+    private fun share() {
+        val text = summary() ?: return
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+        startActivity(Intent.createChooser(send, getString(R.string.trip_share)))
+    }
+
+    private fun copy() {
+        val text = summary() ?: return
+        getSystemService(ClipboardManager::class.java)
+            .setPrimaryClip(ClipData.newPlainText(getString(R.string.trip_title), text))
+        // A partir do Android 13 o próprio sistema avisa que copiou.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            AppSnackbar.show(binding.tripRoot, getString(R.string.trip_copied))
+        }
     }
 
     private fun addLine(parent: LinearLayout, label: String, value: String) {

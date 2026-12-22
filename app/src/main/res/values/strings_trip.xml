@@ -39,4 +39,10 @@
     <string name="trip_split_uneven">%1$s e %2$s</string>
     <string name="trip_split_sentence">%1$s.</string>
     <string name="trip_driver_free">O motorista não paga.</string>
+    <string name="trip_share">Compartilhar resumo</string>
+    <string name="trip_copy">Copiar resumo</string>
+    <string name="trip_copied">Resumo copiado.</string>
+    <string name="trip_summary_total">Viagem de carro, total estimado: %1$s</string>
+    <string name="trip_summary_line">%1$s: %2$s</string>
+    <string name="trip_summary_price">%1$s a %2$s o litro.</string>
 </resources>

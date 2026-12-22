@@ -249,6 +249,21 @@
                         android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
                         android:textColor="?attr/colorOnSurface"
                         tools:text="3 pessoas pagam R$ 49,40." />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/tripShareButton"
+                        style="@style/Widget.TanqueCerto.Button"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/card_padding"
+                        android:text="@string/trip_share" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/tripCopyButton"
+                        style="@style/Widget.TanqueCerto.Button.Text"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/trip_copy" />
                 </LinearLayout>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
