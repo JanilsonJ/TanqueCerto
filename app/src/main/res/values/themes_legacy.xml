@@ -13,7 +13,7 @@
         <item name="colorSurfaceContainerHigh">@color/legacy_surfaceContainerHigh</item>
         <item name="colorOnSurface">@color/legacy_textPrimary</item>
         <item name="colorOnSurfaceVariant">@color/legacy_textSecondary</item>
-        <item name="colorOutline">@color/legacy_outlineVariant</item>
+        <item name="colorOutline">@color/legacy_outline</item>
         <item name="colorOutlineVariant">@color/legacy_outlineVariant</item>
         <item name="android:textColorPrimary">@color/legacy_textPrimary</item>
         <item name="android:textColorSecondary">@color/legacy_textSecondary</item>
@@ -78,13 +78,6 @@
         <item name="android:textColor">@color/legacy_primary</item>
         <item name="android:textSize">13sp</item>
         <item name="android:textStyle">bold</item>
-    </style>
-    <style name="SettingsBadge" parent="SettingsValue">
-        <item name="android:background">@drawable/bg_status_pill_warning</item>
-        <item name="android:paddingHorizontal">9dp</item>
-        <item name="android:paddingVertical">4dp</item>
-        <item name="android:textColor">@color/legacy_error</item>
-        <item name="android:textSize">11sp</item>
     </style>
     <style name="SettingsDivider">
         <item name="android:layout_width">match_parent</item>

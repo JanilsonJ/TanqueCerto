@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Estimativa pela regra dos 70%, no Início e na gaveta de comparar. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:accessibilityLiveRegion="polite"
+    android:background="@drawable/home_estimate_block"
+    android:orientation="vertical"
+    android:padding="@dimen/home_block_padding"
+    android:screenReaderFocusable="true"
+    tools:targetApi="28">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/home_estimate_label"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Caption.Label"
+        android:textColor="?attr/colorOnPrimaryContainer" />
+
+    <TextView
+        android:id="@+id/estimateTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+        android:textColor="?attr/colorOnPrimaryContainer"
+        tools:text="Etanol tende a compensar" />
+
+    <TextView
+        android:id="@+id/estimateText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
+        android:textColor="?attr/colorOnPrimaryContainer"
+        tools:text="Ele está a 66% do preço da gasolina." />
+</LinearLayout>

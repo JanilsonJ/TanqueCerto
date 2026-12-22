@@ -24,7 +24,6 @@ class OnboardingActivity : Activity() {
         setContentView(binding.root)
         binding.root.applySystemInsets()
         wentToSettings = savedInstanceState?.getBoolean(KEY_WENT_TO_SETTINGS) == true
-        settingsStore.onboardingShown = true
 
         binding.activateButton.setOnClickListener {
             wentToSettings = true

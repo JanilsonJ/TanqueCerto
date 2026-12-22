@@ -38,6 +38,14 @@
         android:layout_marginTop="@dimen/ds_empty_action_gap" />
 
     <com.google.android.material.button.MaterialButton
+        android:id="@+id/emptySoftAction"
+        style="@style/Widget.TanqueCerto.Button.Secondary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/ds_empty_action_gap"
+        android:visibility="gone" />
+
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/emptySecondaryAction"
         style="@style/Widget.TanqueCerto.Button.Text"
         android:layout_width="match_parent"

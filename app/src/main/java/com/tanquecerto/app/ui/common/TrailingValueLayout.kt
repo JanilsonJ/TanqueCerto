@@ -4,12 +4,15 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
+import androidx.core.content.withStyledAttributes
 import androidx.core.view.isGone
 import com.tanquecerto.app.R
 
 /**
  * Dois filhos: o principal e o da direita (valor ou etiqueta). Quando os dois não cabem lado a lado,
- * o da direita desce para a linha de baixo.
+ * o da direita desce para a linha de baixo. Atributos: `app:besideShare`, `app:droppedAtEnd` e
+ * `app:keepWords` (desce também quando ao lado alguma palavra do principal seria partida).
  */
 class TrailingValueLayout @JvmOverloads constructor(
     context: Context,
@@ -18,6 +21,17 @@ class TrailingValueLayout @JvmOverloads constructor(
 
     private val gap = resources.getDimensionPixelSize(R.dimen.ds_row_gap)
     private var beside = true
+    private var besideShare = LayoutFit.SHORT_END_FRACTION
+    private var droppedAtEnd = false
+    private var keepWords = false
+
+    init {
+        context.withStyledAttributes(attrs, R.styleable.TrailingValueLayout) {
+            besideShare = getFloat(R.styleable.TrailingValueLayout_besideShare, besideShare)
+            droppedAtEnd = getBoolean(R.styleable.TrailingValueLayout_droppedAtEnd, false)
+            keepWords = getBoolean(R.styleable.TrailingValueLayout_keepWords, false)
+        }
+    }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val main = getChildAt(MAIN)
@@ -34,7 +48,8 @@ class TrailingValueLayout @JvmOverloads constructor(
             main.measure(unspecified, unspecified)
             val mainNatural = main.measuredWidth
             end.measure(bounded, unspecified)
-            beside = LayoutFit.fitsBeside(width, mainNatural, end.measuredWidth, gap)
+            beside = LayoutFit.fitsBeside(width, mainNatural, end.measuredWidth, gap, besideShare) &&
+                (!keepWords || longestWord(main) <= width - gap - end.measuredWidth)
             val mainWidth = if (beside) (width - gap - end.measuredWidth).coerceAtLeast(0) else width
             main.measure(MeasureSpec.makeMeasureSpec(mainWidth, MeasureSpec.EXACTLY), unspecified)
             height = if (beside) {
@@ -58,8 +73,15 @@ class TrailingValueLayout @JvmOverloads constructor(
         if (beside) {
             place(end, if (rtl) 0 else width - end.measuredWidth, (height - end.measuredHeight) / 2)
         } else {
-            place(end, if (rtl) width - end.measuredWidth else 0, main.measuredHeight)
+            place(end, if (rtl != droppedAtEnd) width - end.measuredWidth else 0, main.measuredHeight)
         }
+    }
+
+    private fun longestWord(view: View): Float = when (view) {
+        is TextView -> view.text.split(' ', '\n').maxOf(view.paint::measureText) +
+            view.paddingLeft + view.paddingRight
+        is ViewGroup -> (0 until view.childCount).maxOfOrNull { longestWord(view.getChildAt(it)) } ?: 0f
+        else -> 0f
     }
 
     private fun place(child: View, left: Int, top: Int) {

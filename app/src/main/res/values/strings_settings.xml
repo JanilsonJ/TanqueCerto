@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_section_widget">Widget</string>
+    <string name="settings_bank_hint">Alguns apps de banco bloqueiam o acesso enquanto o widget está ligado. Desligue antes de usá-los; para religar, é preciso passar de novo pela tela de Acessibilidade.</string>
+    <string name="settings_manage_apps">Gerenciar aplicativos</string>
+    <string name="settings_section_rules">Regras de cálculo</string>
+    <string name="settings_premium_invalid">Informe um valor entre 0 e 5 reais por litro.</string>
+    <string name="settings_section_behavior">Comportamento do widget</string>
+    <string name="settings_side_title">Posição inicial na tela</string>
+    <string name="settings_side_subtitle">Onde o botão flutuante se apoia</string>
+    <string name="settings_collapse_title">Recolher automaticamente</string>
+    <string name="settings_collapse_subtitle">Minimizar após 15 segundos sem uso</string>
+    <string name="settings_diagnostics_title">Diagnóstico de leitura</string>
+    <string name="settings_diagnostics_subtitle">Registro detalhado no Logcat, para testes</string>
+    <string name="settings_section_about">Dados e sobre</string>
+    <string name="settings_catalog_title">Base de dados Inmetro (PBEV)</string>
+    <string name="settings_catalog_subtitle">Tabela oficial de consumo</string>
+    <string name="settings_about_title">Sobre o TanqueCerto</string>
+    <string name="settings_about_subtitle">Código aberto, projeto pessoal</string>
+    <string name="settings_version">TanqueCerto %1$s. Desenvolvido por Janilson Júnior.</string>
+    <string name="action_save">Salvar</string>
+    <string name="action_cancel">Cancelar</string>
+</resources>

@@ -15,7 +15,7 @@ import com.tanquecerto.app.R
  */
 object AppSnackbar {
     private const val PLAIN_MILLIS = 4_000
-    private const val ACTION_MILLIS = 8_000
+    const val ACTION_MILLIS = 8_000
 
     /** @param above view que o aviso não pode cobrir, como a barra flutuante. */
     fun show(host: View, message: CharSequence, above: View? = null): Snackbar =
@@ -26,8 +26,9 @@ object AppSnackbar {
         message: CharSequence,
         actionLabel: CharSequence,
         above: View? = null,
+        millis: Int = ACTION_MILLIS,
         onAction: () -> Unit
-    ): Snackbar = build(host, message, ACTION_MILLIS, above)
+    ): Snackbar = build(host, message, millis, above)
         .setAction(actionLabel) { onAction() }
         .also { it.show() }
 

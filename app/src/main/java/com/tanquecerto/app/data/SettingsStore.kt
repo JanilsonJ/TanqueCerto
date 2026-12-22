@@ -36,10 +36,6 @@ class SettingsStore(private val preferences: SharedPreferences) {
         get() = preferences.getBoolean(KEY_DETAILED_LOGGING, false)
         set(value) = edit { putBoolean(KEY_DETAILED_LOGGING, value) }
 
-    var onboardingShown: Boolean
-        get() = preferences.getBoolean(KEY_ONBOARDING_SHOWN, false)
-        set(value) = edit { putBoolean(KEY_ONBOARDING_SHOWN, value) }
-
     /** Momento em que o usuário saiu para as configurações para ativar o widget; 0 se não há pedido. */
     var activationRequestedAt: Long
         get() = preferences.getLong(KEY_ACTIVATION_REQUESTED_AT, 0L)
@@ -97,7 +93,6 @@ class SettingsStore(private val preferences: SharedPreferences) {
         private const val KEY_WIDGET_HEIGHT = "widget_height_fraction"
         private const val KEY_AUTO_COLLAPSE = "auto_collapse"
         private const val KEY_DETAILED_LOGGING = "detailed_logging"
-        private const val KEY_ONBOARDING_SHOWN = "onboarding_shown"
         private const val KEY_ACTIVATION_REQUESTED_AT = "activation_requested_at"
         private const val KEY_THEME = "theme"
 

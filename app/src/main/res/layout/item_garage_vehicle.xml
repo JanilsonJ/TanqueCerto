@@ -12,22 +12,10 @@
     android:paddingHorizontal="12dp"
     android:paddingVertical="10dp">
 
-    <FrameLayout
+    <com.tanquecerto.app.ui.home.CarThumbnailView
+        android:id="@+id/itemCarThumb"
         android:layout_width="42dp"
-        android:layout_height="34dp"
-        android:background="@drawable/car_image_placeholder"
-        android:clipToOutline="true">
-
-        <ImageView
-            android:id="@+id/itemCarThumb"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:contentDescription="Miniatura do veículo"
-            android:padding="5dp"
-            android:scaleType="centerInside"
-            android:src="@drawable/ic_directions_car"
-            app:tint="@color/legacy_textSecondary" />
-    </FrameLayout>
+        android:layout_height="34dp" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -40,8 +28,6 @@
             android:id="@+id/itemCarName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
             android:textColor="@color/legacy_textPrimary"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -51,10 +37,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:ellipsize="end"
-            android:maxLines="1"
             android:textColor="@color/legacy_textSecondary"
-            android:textSize="12sp" />
+            android:textSize="13sp" />
     </LinearLayout>
 
     <ImageView
@@ -62,17 +46,17 @@
         android:layout_width="22dp"
         android:layout_height="22dp"
         android:layout_marginStart="6dp"
-        android:contentDescription="Veículo ativo"
+        android:contentDescription="@string/garage_active_badge"
         android:src="@drawable/ic_check_circle"
         android:visibility="gone" />
 
     <ImageButton
         android:id="@+id/itemMoreButton"
-        android:layout_width="36dp"
-        android:layout_height="36dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:layout_marginStart="2dp"
         android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="Opções do veículo"
-        android:padding="6dp"
+        android:contentDescription="@string/garage_options"
+        android:padding="12dp"
         android:src="@drawable/ic_more_vert" />
 </LinearLayout>

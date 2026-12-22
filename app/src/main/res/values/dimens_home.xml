@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="home_mark">36dp</dimen>
+    <dimen name="home_thumb_width">42dp</dimen>
+    <dimen name="home_thumb_height">30dp</dimen>
+    <dimen name="home_sheet_thumb_width">60dp</dimen>
+    <dimen name="home_sheet_thumb_height">42dp</dimen>
+    <dimen name="home_photo_radius">8dp</dimen>
+    <dimen name="home_card_inset">12dp</dimen>
+    <dimen name="home_block_padding">18dp</dimen>
+    <dimen name="home_block_radius">16dp</dimen>
+    <dimen name="home_fuel_letter">36dp</dimen>
+    <dimen name="home_row_padding">6dp</dimen>
+    <dimen name="home_step_badge">34dp</dimen>
+    <dimen name="home_outline">1.5dp</dimen>
+    <dimen name="home_outline_selected">2dp</dimen>
+    <dimen name="home_bottom_space">8dp</dimen>
+    <dimen name="home_street_height">78dp</dimen>
+    <dimen name="home_street_line">4dp</dimen>
+    <dimen name="home_street_line_bottom">8dp</dimen>
+    <dimen name="home_street_car_margin">33dp</dimen>
+    <dimen name="home_street_car_bottom">18dp</dimen>
+    <dimen name="home_street_sign_margin">26dp</dimen>
+    <dimen name="home_street_sign_bottom">12dp</dimen>
+</resources>

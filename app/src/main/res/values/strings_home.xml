@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Seletor de carro -->
+    <string name="home_usage_city">Uso na cidade</string>
+    <string name="home_usage_mixed">Uso misto</string>
+    <string name="home_usage_road">Uso na estrada</string>
+    <string name="home_usage_manual">Consumo informado por você</string>
+    <string name="home_switch_car_action">trocar de carro</string>
+
+    <!-- Resultado -->
+    <string name="home_best_option">Melhor opção</string>
+    <string name="home_per_km">por km rodado</string>
+    <string name="home_savings">Você economiza %1$s por tanque em relação %2$s.</string>
+    <string name="home_against_regular">à gasolina comum</string>
+    <string name="home_against_premium">à gasolina aditivada</string>
+    <string name="home_against_ethanol">ao etanol</string>
+    <string name="home_tie_title">Etanol ou gasolina</string>
+    <string name="home_tie_text">A diferença é de só %1$s por tanque. Escolha o que preferir.</string>
+    <string name="home_price_per_liter">%1$s o litro</string>
+    <string name="home_cost_per_km">%1$s/km</string>
+    <string name="home_extra_per_tank">+ %1$s/tanque</string>
+    <string name="home_row_spoken_price">%1$s, %2$s o litro</string>
+    <string name="home_row_spoken_cost">%1$s, %2$s o litro, %3$s por km</string>
+    <string name="home_row_spoken_extra">%1$s, %2$s o litro, %3$s por km, %4$s a mais por tanque</string>
+    <string name="home_headline_spoken">%1$s: %2$s, %3$s por km rodado. %4$s</string>
+    <string name="home_compare_other">Comparar outros preços</string>
+    <string name="home_complete_prices">Completar preços</string>
+    <string name="home_missing_consumption_text">Com ele, a comparação sai em reais por km.</string>
+    <string name="home_fill_consumption">Informar o consumo</string>
+
+    <!-- Estimativa sem carro -->
+    <string name="home_estimate_label">Estimativa pela regra dos 70%</string>
+    <string name="home_estimate_ethanol_text">Ele está a %1$s do preço da gasolina. Com o seu carro, a conta sai em reais por km.</string>
+    <string name="home_estimate_gasoline_text">O etanol está a %1$s do preço da gasolina. Com o seu carro, a conta sai em reais por km.</string>
+    <string name="home_register_car">Cadastrar meu carro</string>
+
+    <!-- Origem dos preços -->
+    <string name="home_origin_read">Preços lidos %1$s.</string>
+    <string name="home_origin_read_app">Preços lidos %1$s, no app %2$s.</string>
+    <string name="home_origin_typed">Preços digitados %1$s.</string>
+    <string name="home_moment_today">hoje, às %1$s</string>
+    <string name="home_moment_yesterday">ontem, às %1$s</string>
+    <string name="home_moment_date">em %1$s</string>
+
+    <!-- Sem leitura -->
+    <string name="home_no_reading_title">Nenhum preço lido ainda</string>
+    <string name="home_no_reading_text">Abra o app do posto e toque no botão flutuante. A comparação também aparece aqui.</string>
+    <string name="home_compare_by_hand">Comparar preços à mão</string>
+    <string name="home_cutoff_car">No %1$s</string>
+    <string name="home_cutoff_text">Etanol compensa até %1$s do preço da gasolina</string>
+
+    <!-- Widget -->
+    <string name="widget_row_on">Widget ligado</string>
+    <string name="widget_row_off">Widget desligado</string>
+    <string name="widget_row_off_hint">Ligue para comparar no app do posto</string>
+    <string name="widget_row_stalled_hint">Parou. Toque para religar.</string>
+    <string name="widget_turn_on">Ligar o widget</string>
+    <string name="widget_apps_none">Nenhum app escolhido ainda</string>
+    <string name="widget_apps_one">Aparece em %1$s</string>
+    <plurals name="widget_apps_more">
+        <item quantity="one">Aparece em %1$s e mais %2$d</item>
+        <item quantity="other">Aparece em %1$s e mais %2$d</item>
+    </plurals>
+    <string name="home_stalled_title">O widget parou</string>
+    <string name="home_stalled_text">A chave está ligada, mas o Android encerrou o serviço. Desligue e ligue de novo.</string>
+    <string name="home_stalled_action">Religar o widget</string>
+    <string name="widget_off_title">Desligar o widget?</string>
+    <string name="widget_off_text">Para religar, o Android exige passar de novo pela tela de Acessibilidade.</string>
+    <string name="widget_off_confirm">Desligar o widget</string>
+    <string name="widget_off_keep">Manter ligado</string>
+
+    <!-- Primeiro uso -->
+    <string name="home_first_title">Etanol ou gasolina? Veja o custo por km.</string>
+    <string name="home_first_text">Faltam dois passos para ver a resposta direto no app do posto.</string>
+    <string name="home_step_car_title">Cadastre seu carro</string>
+    <string name="home_step_car_text">Busque pelo modelo. O consumo já vem da tabela do Inmetro.</string>
+    <string name="home_step_widget_title">Ligue o widget</string>
+    <string name="home_step_widget_text">O botão aparece sozinho no app do posto.</string>
+    <string name="home_step_spoken">Passo %1$d</string>
+    <string name="home_step_spoken_done">Passo %1$d, concluído</string>
+    <string name="home_only_compare">Só quero comparar preços</string>
+
+    <!-- Comparar à mão -->
+    <string name="compare_title">Comparar preços</string>
+    <string name="compare_hint">Digite os preços do posto. Dois já bastam.</string>
+    <string name="compare_premium_label">Gasolina aditivada (opcional)</string>
+    <string name="compare_price_prefix" translatable="false">R$</string>
+    <string name="compare_price_suffix" translatable="false">/L</string>
+    <string name="compare_price_hint" translatable="false">0,00</string>
+    <string name="compare_submit">Ver a melhor opção</string>
+    <string name="compare_error_ethanol">Informe o preço do etanol.</string>
+    <string name="compare_error_gasoline">Informe o preço de ao menos uma gasolina.</string>
+
+    <!-- Trocar de carro -->
+    <string name="switch_car_title">Qual carro vai abastecer?</string>
+    <string name="switch_car_city">Cidade</string>
+    <string name="switch_car_mixed">Misto</string>
+    <string name="switch_car_road">Estrada</string>
+    <string name="switch_car_tank">%1$s, tanque de %2$d L</string>
+    <string name="switch_car_add">Cadastrar outro carro</string>
+    <string name="switch_car_done">%1$s agora está em uso</string>
+    <string name="action_undo">Desfazer</string>
+</resources>

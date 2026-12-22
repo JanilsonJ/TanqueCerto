@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placa de preços com uma lupa. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="92dp"
+    android:viewportWidth="96"
+    android:viewportHeight="92">
+    <path
+        android:fillColor="?attr/colorPrimaryContainer"
+        android:pathData="M14,8a8,8 0,0 1,8,-8h50a8,8 0,0 1,8,8v72h-66z" />
+    <path
+        android:fillColor="?attr/colorSurface"
+        android:pathData="M22,10h50v14h-50zM22,30h50v14h-50zM22,50h50v14h-50z" />
+    <path
+        android:fillColor="?attr/colorOnSurfaceVariant"
+        android:pathData="M27,15h16v4h-16zM27,35h16v4h-16zM27,55h16v4h-16z" />
+    <path
+        android:fillColor="?attr/colorOutlineVariant"
+        android:pathData="M52,15h14v4h-14zM52,35h14v4h-14zM52,55h14v4h-14zM0,86h96v4h-96z" />
+    <path
+        android:fillColor="?attr/colorSurface"
+        android:pathData="M54,62a16,16 0,1 0,32 0a16,16 0,1 0,-32 0z"
+        android:strokeColor="?attr/colorPrimary"
+        android:strokeWidth="6" />
+    <path
+        android:pathData="M82,74l10,10"
+        android:strokeColor="?attr/colorPrimary"
+        android:strokeLineCap="round"
+        android:strokeWidth="7" />
+</vector>

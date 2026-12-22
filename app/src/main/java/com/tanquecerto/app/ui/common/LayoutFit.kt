@@ -3,7 +3,7 @@ package com.tanquecerto.app.ui.common
 /** Contas de encaixe usadas pelos layouts que se reorganizam com fonte grande ou tela estreita. */
 object LayoutFit {
     /** O valor ao lado nunca é rebaixado se ocupar até esta fração da largura. */
-    private const val SHORT_END_FRACTION = 0.4f
+    const val SHORT_END_FRACTION = 0.4f
 
     /** Largura de cada uma das [count] colunas iguais. */
     fun columnWidth(available: Int, count: Int, gap: Int): Int =
@@ -19,6 +19,11 @@ object LayoutFit {
      * Verdadeiro se o conteúdo da direita fica ao lado do principal: cabem os dois sem quebra, ou o
      * da direita é curto e sobra espaço para o principal quebrar em linhas.
      */
-    fun fitsBeside(available: Int, mainWidth: Int, endWidth: Int, gap: Int): Boolean =
-        mainWidth + gap + endWidth <= available || endWidth <= available * SHORT_END_FRACTION
+    fun fitsBeside(
+        available: Int,
+        mainWidth: Int,
+        endWidth: Int,
+        gap: Int,
+        shortShare: Float = SHORT_END_FRACTION
+    ): Boolean = mainWidth + gap + endWidth <= available || endWidth <= available * shortShare
 }

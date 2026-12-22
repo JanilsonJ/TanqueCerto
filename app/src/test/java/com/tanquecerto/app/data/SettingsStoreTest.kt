@@ -16,7 +16,6 @@ class SettingsStoreTest {
         assertTrue(store.premiumWarningEnabled)
         assertTrue(store.autoCollapse)
         assertFalse(store.detailedLogging)
-        assertFalse(store.onboardingShown)
         assertEquals(0L, store.activationRequestedAt)
         assertEquals(AppTheme.SYSTEM, store.theme)
         assertEquals(ButtonPosition(ButtonSide.RIGHT, null), store.buttonPosition)
@@ -40,7 +39,6 @@ class SettingsStoreTest {
         assertEquals(ButtonPosition(ButtonSide.LEFT, null), store.buttonPosition)
         assertFalse(store.autoCollapse)
         assertTrue(store.detailedLogging)
-        assertTrue(store.onboardingShown)
         assertEquals(123L, store.activationRequestedAt)
     }
 
@@ -50,14 +48,12 @@ class SettingsStoreTest {
         store.premiumWarningEnabled = false
         store.autoCollapse = false
         store.detailedLogging = true
-        store.onboardingShown = true
         store.activationRequestedAt = 99L
         store.theme = AppTheme.DARK
 
         assertEquals(0.2f, preferences.getFloat("premium_gasoline_tolerance", 0f), 0f)
         assertFalse(preferences.getBoolean("auto_collapse", true))
         assertTrue(preferences.getBoolean("detailed_logging", false))
-        assertTrue(preferences.getBoolean("onboarding_shown", false))
         assertEquals(99L, preferences.getLong("activation_requested_at", 0L))
         val reopened = SettingsStore(preferences)
         assertFalse(reopened.premiumWarningEnabled)

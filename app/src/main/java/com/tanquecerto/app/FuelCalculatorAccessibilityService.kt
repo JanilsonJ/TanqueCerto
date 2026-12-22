@@ -29,6 +29,7 @@ import com.tanquecerto.app.data.LastReadingStore
 import com.tanquecerto.app.data.ReadingSource
 import com.tanquecerto.app.data.SettingsStore
 import com.tanquecerto.app.data.VehicleStore
+import com.tanquecerto.app.ui.main.MainActivity
 import com.tanquecerto.app.domain.Comparison
 import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelComparator
@@ -67,6 +68,7 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
         connected = this
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         targetPackages = selectedTargetPackages()
+        AccessibilityAccess.notifyServiceChanged()
         returnToAppAfterActivation()
     }
 
@@ -79,7 +81,12 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
         runCatching {
             startActivity(
                 Intent(this, MainActivity::class.java)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    // SINGLE_TOP: sem ele o CLEAR_TOP recria a tela e a aba e a rolagem se perdem.
+                    .addFlags(
+                        Intent.FLAG_ACTIVITY_NEW_TASK or
+                            Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                            Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    )
             )
         }.onFailure { Log.e(LOG_TAG, "Falha ao voltar para o app", it) }
     }
@@ -109,11 +116,13 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         connected = null
+        AccessibilityAccess.notifyServiceChanged()
         return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
         connected = null
+        AccessibilityAccess.notifyServiceChanged()
         handler.removeCallbacksAndMessages(null)
         hideResultCard()
         hideFloatingButton()
@@ -647,6 +656,7 @@ class FuelCalculatorAccessibilityService : AccessibilityService() {
             val service = connected ?: return false
             connected = null
             service.disableSelf()
+            AccessibilityAccess.notifyServiceChanged()
             return true
         }
 

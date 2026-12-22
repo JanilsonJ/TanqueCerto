@@ -1,0 +1,37 @@
+package com.tanquecerto.app.ui.settings
+
+import android.content.Intent
+import androidx.appcompat.content.res.AppCompatResources
+import androidx.fragment.app.Fragment
+import com.tanquecerto.app.OnboardingActivity
+import com.tanquecerto.app.R
+import com.tanquecerto.app.WidgetStatus
+import com.tanquecerto.app.ui.common.ListRowView
+
+/**
+ * A chave do widget. Ela só mostra o estado real: tocar não a move. Desligar passa pela gaveta de
+ * explicação e ligar, pela ativação; quem muda a chave é a observação do serviço.
+ */
+fun Fragment.bindWidgetSwitch(row: ListRowView) {
+    row.onCheckedChange = { wantsOn ->
+        row.isChecked = !wantsOn
+        if (wantsOn) openOnboarding() else WidgetOffSheet.show(childFragmentManager)
+    }
+}
+
+fun Fragment.openOnboarding() = startActivity(Intent(requireContext(), OnboardingActivity::class.java))
+
+/** Título, apoio, ícone e posição da chave. [apps] nulo ainda está carregando. */
+fun ListRowView.renderWidgetStatus(status: WidgetStatus, apps: List<String>?) {
+    title = context.getString(
+        if (status == WidgetStatus.ON) R.string.widget_row_on else R.string.widget_row_off
+    )
+    subtitle = when (status) {
+        WidgetStatus.ON -> apps?.let { MonitoredApps.summary(context, it) }
+        WidgetStatus.OFF -> context.getString(R.string.widget_row_off_hint)
+        WidgetStatus.STALLED -> context.getString(R.string.widget_row_stalled_hint)
+    }
+    isChecked = status == WidgetStatus.ON
+    val icon = if (status == WidgetStatus.ON) R.drawable.home_widget_on else R.drawable.home_widget_off
+    setIcon(AppCompatResources.getDrawable(context, icon), tinted = false)
+}

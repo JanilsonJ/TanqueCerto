@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="garage_active_label">VEÍCULO ATIVO</string>
+    <string name="garage_active_badge">Ativo para o widget</string>
+    <string name="garage_add_first">Cadastrar meu primeiro veículo</string>
+    <string name="garage_add_short">+ Adicionar</string>
+    <string name="garage_add">+ Adicionar veículo</string>
+    <string name="garage_empty_title">Sua garagem começa aqui</string>
+    <string name="garage_empty_subtitle">Cadastre um veículo para comparar combustíveis</string>
+    <string name="garage_list_title">Meus veículos</string>
+    <string name="garage_list_title_count">Meus veículos (%1$d)</string>
+    <string name="garage_options">Opções do veículo</string>
+</resources>

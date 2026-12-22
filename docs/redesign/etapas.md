@@ -34,7 +34,7 @@ Regras e dados, sem mudar o visual. Detalhes em [dominio-e-dados.md](dominio-e-d
 [design-system.md](design-system.md) e [ux.md](ux.md).
 
 - [x] Cores, temas claro e escuro, tipografia Figtree, medidas e estilos.
-- [ ] Ícones convertidos de `tokens.json`; ícone do app com camada monocromática; tela de abertura.
+- [x] Ícones convertidos de `tokens.json`; ícone do app com camada monocromática; tela de abertura.
 - [x] Componentes: botões, campo, seletor, chave, linha, gaveta, cabeçalho, etiqueta, aviso, aviso passageiro, estado vazio, skeleton, letra do combustível.
 - [x] `CarDrawable` com as 48 combinações, miniatura e cena.
 - [x] `Formatters` e tratamento único de insets.
@@ -46,11 +46,11 @@ Regras e dados, sem mudar o visual. Detalhes em [dominio-e-dados.md](dominio-e-d
 
 [telas.md](telas.md#início).
 
-- [ ] `MainActivity` com três fragments e `FloatingTabBar`.
-- [ ] Início com todos os estados: primeiro uso, sem leitura, sem carro com leitura, desligado, parado, empate, um só combustível, normal.
-- [ ] Gavetas de comparar à mão e de trocar de carro.
-- [ ] Chave do widget com o estado real, sem `postDelayed`.
-- [ ] Garagem e Configurações entram como fragments com o conteúdo atual, até as etapas 4 e 6. É o único provisório permitido, e deve funcionar por completo.
+- [x] `MainActivity` com três fragments e `FloatingTabBar`.
+- [x] Início com todos os estados: primeiro uso, sem leitura, sem carro com leitura, desligado, parado, empate, um só combustível, normal.
+- [x] Gavetas de comparar à mão e de trocar de carro.
+- [x] Chave do widget com o estado real, sem `postDelayed`.
+- [x] Garagem e Configurações entram como fragments com o conteúdo atual, até as etapas 4 e 6. É o único provisório permitido, e deve funcionar por completo.
 
 **Pronto quando:** girar, voltar, trocar de aba e matar o processo não perdem nada; a barra não cobre o último item com gestos nem com três botões; some com o teclado; cabe em 360 dp com fonte em 200%.
 

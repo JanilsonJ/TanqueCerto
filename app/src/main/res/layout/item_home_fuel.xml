@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="@dimen/home_row_padding"
+    android:paddingVertical="@dimen/ds_row_padding_vertical"
+    android:screenReaderFocusable="true"
+    tools:targetApi="28">
+
+    <com.tanquecerto.app.ui.common.FuelLetterView
+        android:id="@+id/fuelLetter"
+        android:layout_width="@dimen/home_fuel_letter"
+        android:layout_height="@dimen/home_fuel_letter"
+        android:layout_marginEnd="@dimen/ds_row_gap"
+        android:importantForAccessibility="no" />
+
+    <com.tanquecerto.app.ui.common.TrailingValueLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        app:besideShare="0.5"
+        app:droppedAtEnd="true">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:importantForAccessibility="noHideDescendants"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/fuelName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="Gasolina comum" />
+
+            <TextView
+                android:id="@+id/fuelPrice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="R$ 6,19 o litro" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/fuelCost"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:importantForAccessibility="noHideDescendants"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/fuelCostPerKm"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="R$ 0,47/km" />
+
+            <TextView
+                android:id="@+id/fuelExtra"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="+ R$ 10,49/tanque" />
+        </LinearLayout>
+    </com.tanquecerto.app.ui.common.TrailingValueLayout>
+</LinearLayout>

@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tela provisória no tema antigo, até ser redesenhada. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/legacy_background">
+
+    <ScrollView
+        android:id="@+id/settingsScroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <com.tanquecerto.app.ui.main.ContentColumn
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingHorizontal="18dp"
+            android:paddingTop="14dp">
+
+            <TextView
+                android:id="@+id/screenTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:text="@string/tab_settings"
+                android:textColor="@color/legacy_textPrimary"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            app:cardBackgroundColor="@color/legacy_surfaceContainer"
+            app:cardCornerRadius="16dp"
+            app:strokeColor="@color/legacy_outlineVariant"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingVertical="8dp">
+
+                <TextView
+                    style="@style/SettingsSectionTitle"
+                    android:paddingHorizontal="14dp"
+                    android:text="@string/settings_section_widget" />
+
+                <com.tanquecerto.app.ui.common.ListRowView
+                    android:id="@+id/widgetRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="14dp"
+                    android:text="@string/settings_bank_hint"
+                    android:textColor="@color/legacy_textSecondary"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/monitoredApps"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:paddingHorizontal="14dp"
+                    android:textColor="@color/legacy_textPrimary"
+                    android:textSize="14sp"
+                    tools:text="Aparece em Rede Avenida" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/selectAppsButton"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="14dp"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/settings_manage_apps"
+                    android:textColor="@color/legacy_textPrimary"
+                    app:cornerRadius="12dp"
+                    app:strokeColor="@color/legacy_outlineVariant" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            app:cardBackgroundColor="@color/legacy_surfaceContainer"
+            app:cardCornerRadius="16dp"
+            app:strokeColor="@color/legacy_outlineVariant"
+            app:strokeWidth="1dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="14dp" android:paddingVertical="8dp">
+                <TextView style="@style/SettingsSectionTitle" android:text="@string/settings_section_rules" />
+                <LinearLayout android:id="@+id/toleranceRow" style="@style/SettingsRow">
+                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="16dp" android:importantForAccessibility="no" android:src="@drawable/ic_local_fuel" app:tint="@color/legacy_primary" />
+                    <com.tanquecerto.app.ui.common.TrailingValueLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" app:besideShare="0.5" app:keepWords="true">
+                    <LinearLayout style="@style/SettingsRowText">
+                        <TextView style="@style/SettingsItemTitle" android:text="@string/settings_premium_title" />
+                        <TextView style="@style/SettingsItemSubtitle" android:text="@string/settings_premium_subtitle" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/toleranceValue" style="@style/SettingsValue" />
+                    </com.tanquecerto.app.ui.common.TrailingValueLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            app:cardBackgroundColor="@color/legacy_surfaceContainer"
+            app:cardCornerRadius="16dp"
+            app:strokeColor="@color/legacy_outlineVariant"
+            app:strokeWidth="1dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="14dp" android:paddingVertical="8dp">
+                <TextView style="@style/SettingsSectionTitle" android:text="@string/settings_section_behavior" />
+                <LinearLayout android:id="@+id/positionRow" style="@style/SettingsRow" android:paddingBottom="8dp">
+                    <View android:layout_width="20dp" android:layout_height="20dp" android:layout_marginStart="2dp" android:layout_marginEnd="18dp" android:background="@drawable/bg_settings_outline_icon" />
+                    <com.tanquecerto.app.ui.common.TrailingValueLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" app:besideShare="0.5" app:keepWords="true">
+                    <LinearLayout style="@style/SettingsRowText">
+                        <TextView style="@style/SettingsItemTitle" android:text="@string/settings_side_title" />
+                        <TextView style="@style/SettingsItemSubtitle" android:text="@string/settings_side_subtitle" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                        <TextView android:id="@+id/positionValue" style="@style/SettingsValue" tools:text="Lateral Direita" />
+                        <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_marginStart="4dp" android:importantForAccessibility="no" android:src="@drawable/ic_arrow_back" android:rotation="180" app:tint="@color/legacy_textSecondary" />
+                    </LinearLayout>
+                    </com.tanquecerto.app.ui.common.TrailingValueLayout>
+                </LinearLayout>
+                <View style="@style/SettingsDivider" />
+                <LinearLayout style="@style/SettingsSwitchRow">
+                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="16dp" android:importantForAccessibility="no" android:src="@drawable/ic_settings_timer" app:tint="@color/legacy_primary" />
+                    <com.tanquecerto.app.ui.common.TrailingValueLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" app:droppedAtEnd="true" app:keepWords="true">
+                    <LinearLayout style="@style/SettingsRowText">
+                        <TextView style="@style/SettingsItemTitle" android:text="@string/settings_collapse_title" />
+                        <TextView style="@style/SettingsItemSubtitle" android:text="@string/settings_collapse_subtitle" />
+                    </LinearLayout>
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/autoCollapseSwitch"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/settings_collapse_title"
+                        android:saveEnabled="false" />
+                    </com.tanquecerto.app.ui.common.TrailingValueLayout>
+                </LinearLayout>
+                <View style="@style/SettingsDivider" />
+                <LinearLayout style="@style/SettingsSwitchRow">
+                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="16dp" android:importantForAccessibility="no" android:src="@drawable/ic_settings_bug" app:tint="@color/legacy_primary" />
+                    <com.tanquecerto.app.ui.common.TrailingValueLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" app:droppedAtEnd="true" app:keepWords="true">
+                    <LinearLayout style="@style/SettingsRowText">
+                        <TextView style="@style/SettingsItemTitle" android:text="@string/settings_diagnostics_title" />
+                        <TextView style="@style/SettingsItemSubtitle" android:text="@string/settings_diagnostics_subtitle" />
+                    </LinearLayout>
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/diagnosticsSwitch"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/settings_diagnostics_title"
+                        android:saveEnabled="false" />
+                    </com.tanquecerto.app.ui.common.TrailingValueLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            app:cardBackgroundColor="@color/legacy_surfaceContainer"
+            app:cardCornerRadius="16dp"
+            app:strokeColor="@color/legacy_outlineVariant"
+            app:strokeWidth="1dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="14dp" android:paddingVertical="8dp">
+                <TextView style="@style/SettingsSectionTitle" android:text="@string/settings_section_about" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="68dp" android:gravity="center_vertical" android:orientation="horizontal">
+                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="16dp" android:importantForAccessibility="no" android:src="@drawable/ic_settings_database" app:tint="@color/legacy_primary" />
+                    <LinearLayout style="@style/SettingsRowText">
+                        <TextView style="@style/SettingsItemTitle" android:text="@string/settings_catalog_title" />
+                        <TextView style="@style/SettingsItemSubtitle" android:text="@string/settings_catalog_subtitle" />
+                    </LinearLayout>
+                </LinearLayout>
+                <View style="@style/SettingsDivider" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="68dp" android:gravity="center_vertical" android:orientation="horizontal">
+                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="16dp" android:importantForAccessibility="no" android:src="@drawable/ic_help_outline" app:tint="@color/legacy_primary" />
+                    <LinearLayout style="@style/SettingsRowText">
+                        <TextView style="@style/SettingsItemTitle" android:text="@string/settings_about_title" />
+                        <TextView style="@style/SettingsItemSubtitle" android:text="@string/settings_about_subtitle" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <TextView
+            android:id="@+id/appVersion"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:textColor="@color/legacy_textSecondary"
+            android:textSize="13sp"
+            tools:text="TanqueCerto 1.0" />
+        </com.tanquecerto.app.ui.main.ContentColumn>
+    </ScrollView>
+</FrameLayout>

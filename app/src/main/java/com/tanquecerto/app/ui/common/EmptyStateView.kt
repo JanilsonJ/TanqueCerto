@@ -10,6 +10,7 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.withStyledAttributes
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
+import com.google.android.material.button.MaterialButton
 import com.tanquecerto.app.R
 import com.tanquecerto.app.databinding.ViewEmptyStateBinding
 
@@ -18,7 +19,7 @@ import com.tanquecerto.app.databinding.ViewEmptyStateBinding
  * quando houver, uma saída discreta. A ilustração é decorativa.
  *
  * Atributos: `app:emptyIllustration`, `app:emptyTitle`, `app:emptyText`, `app:emptyAction`,
- * `app:emptyActionIcon` e `app:emptySecondaryAction`.
+ * `app:emptyActionIcon`, `app:emptyActionSoft` e `app:emptySecondaryAction`.
  */
 class EmptyStateView @JvmOverloads constructor(
     context: Context,
@@ -26,6 +27,7 @@ class EmptyStateView @JvmOverloads constructor(
 ) : LinearLayout(context, attrs) {
 
     private val binding: ViewEmptyStateBinding
+    private val action: MaterialButton
 
     init {
         orientation = VERTICAL
@@ -35,14 +37,20 @@ class EmptyStateView @JvmOverloads constructor(
         val padding = resources.getDimensionPixelSize(R.dimen.screen_margin)
         setPadding(padding, padding, padding, padding)
         ViewCompat.setAccessibilityHeading(binding.emptyTitle, true)
+        val values = context.obtainStyledAttributes(attrs, R.styleable.EmptyStateView)
+        val soft = values.getBoolean(R.styleable.EmptyStateView_emptyActionSoft, false)
+        values.recycle()
+        action = if (soft) binding.emptySoftAction else binding.emptyAction
+        binding.emptyAction.isVisible = !soft
+        binding.emptySoftAction.isVisible = soft
         context.withStyledAttributes(attrs, R.styleable.EmptyStateView) {
             setIllustration(drawable(getResourceId(R.styleable.EmptyStateView_emptyIllustration, 0)))
             setContent(
                 getText(R.styleable.EmptyStateView_emptyTitle) ?: "",
                 getText(R.styleable.EmptyStateView_emptyText) ?: ""
             )
-            binding.emptyAction.text = getText(R.styleable.EmptyStateView_emptyAction)
-            binding.emptyAction.icon = drawable(getResourceId(R.styleable.EmptyStateView_emptyActionIcon, 0))
+            action.text = getText(R.styleable.EmptyStateView_emptyAction)
+            action.icon = drawable(getResourceId(R.styleable.EmptyStateView_emptyActionIcon, 0))
             setSecondaryLabel(getText(R.styleable.EmptyStateView_emptySecondaryAction))
         }
     }
@@ -58,12 +66,12 @@ class EmptyStateView @JvmOverloads constructor(
     }
 
     fun setAction(label: CharSequence, onClick: () -> Unit) {
-        binding.emptyAction.text = label
+        action.text = label
         setOnActionClickListener(onClick)
     }
 
     fun setOnActionClickListener(listener: () -> Unit) {
-        binding.emptyAction.setOnClickListener { listener() }
+        action.setOnClickListener { listener() }
     }
 
     /** Nulo esconde a saída discreta. */

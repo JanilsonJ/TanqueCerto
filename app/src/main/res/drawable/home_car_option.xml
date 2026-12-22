@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="?attr/colorControlHighlight">
+    <item>
+        <selector>
+            <item android:state_selected="true">
+                <shape>
+                    <corners android:radius="@dimen/home_block_radius" />
+                    <solid android:color="?attr/colorPrimaryContainer" />
+                    <stroke android:width="@dimen/home_outline_selected" android:color="?attr/colorPrimary" />
+                </shape>
+            </item>
+            <item>
+                <shape>
+                    <corners android:radius="@dimen/home_block_radius" />
+                    <solid android:color="@android:color/transparent" />
+                    <stroke android:width="@dimen/home_outline" android:color="?attr/colorOutlineVariant" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+    <item android:id="@android:id/mask">
+        <shape>
+            <corners android:radius="@dimen/home_block_radius" />
+            <solid android:color="@android:color/white" />
+        </shape>
+    </item>
+</ripple>

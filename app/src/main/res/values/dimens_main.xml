@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="tab_bar_height">68dp</dimen>
+    <dimen name="tab_bar_radius">34dp</dimen>
+    <dimen name="tab_bar_margin">20dp</dimen>
+    <dimen name="tab_bar_padding">6dp</dimen>
+    <dimen name="tab_bar_elevation">8dp</dimen>
+    <dimen name="tab_bar_fade_height">116dp</dimen>
+    <!-- Altura da barra, a margem dela e mais 20 dp de folga; a área do sistema vem dos insets. -->
+    <dimen name="tab_bar_content_space">108dp</dimen>
+    <dimen name="tab_height">56dp</dimen>
+    <dimen name="tab_padding">12dp</dimen>
+    <dimen name="tab_icon">24dp</dimen>
+    <dimen name="launch_mark">96dp</dimen>
+</resources>

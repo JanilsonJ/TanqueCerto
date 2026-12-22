@@ -7,6 +7,14 @@
         <attr name="segmentOptions" format="reference" />
         <attr name="selectedSegment" format="integer" />
     </declare-styleable>
+    <declare-styleable name="TrailingValueLayout">
+        <!-- Fração da largura até a qual o valor fica ao lado, com o principal quebrando em linhas. -->
+        <attr name="besideShare" format="float" />
+        <!-- Ao descer, o valor continua alinhado à direita. -->
+        <attr name="droppedAtEnd" format="boolean" />
+        <!-- Desce o valor antes de partir uma palavra do principal. -->
+        <attr name="keepWords" format="boolean" />
+    </declare-styleable>
     <declare-styleable name="BusyButton">
         <attr name="busyText" format="string" />
     </declare-styleable>
@@ -67,6 +75,8 @@
         <attr name="emptyAction" format="string" />
         <attr name="emptyActionIcon" format="reference" />
         <attr name="emptySecondaryAction" format="string" />
+        <!-- Ação principal com o peso de secundária, quando a tela já tem outra principal. -->
+        <attr name="emptyActionSoft" format="boolean" />
     </declare-styleable>
     <declare-styleable name="SkeletonView">
         <attr name="boneRadius" format="dimension" />

@@ -1,0 +1,167 @@
+package com.tanquecerto.app.ui.home
+
+import com.tanquecerto.app.WidgetStatus
+import com.tanquecerto.app.data.LastReading
+import com.tanquecerto.app.data.ReadingSource
+import com.tanquecerto.app.domain.Comparison
+import com.tanquecerto.app.domain.Fuel
+import com.tanquecerto.app.domain.FuelPrices
+import com.tanquecerto.app.domain.FuelType
+import com.tanquecerto.app.domain.PricePerLiter
+import com.tanquecerto.app.domain.Vehicle
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
+
+class HomeStateTest {
+    private val zone = ZoneId.of("America/Sao_Paulo")
+    private val now = millis(2026, 12, 22, 9, 0)
+    private val onix = Vehicle("onix", "Onix 1.0", 13.3, 9.3, tankLiters = 44)
+
+    private fun millis(year: Int, month: Int, day: Int, hour: Int, minute: Int): Long =
+        LocalDateTime.of(year, month, day, hour, minute).atZone(zone).toInstant().toEpochMilli()
+
+    private fun reading(
+        vararg prices: Pair<Fuel, Int>,
+        source: ReadingSource = ReadingSource.SCREEN,
+        at: Long = millis(2026, 12, 22, 8, 42)
+    ) = LastReading(
+        FuelPrices(prices.associate { it.first to PricePerLiter(it.second) }),
+        at,
+        "br.rede".takeIf { source == ReadingSource.SCREEN },
+        source
+    )
+
+    private fun example(source: ReadingSource = ReadingSource.SCREEN) =
+        reading(Fuel.ETHANOL to 4090, Fuel.REGULAR to 6190, Fuel.PREMIUM to 6390, source = source)
+
+    private fun state(
+        car: Vehicle? = onix,
+        reading: LastReading? = null,
+        widget: WidgetStatus = WidgetStatus.ON,
+        apps: List<String>? = listOf("Rede Avenida"),
+        appName: String? = "Rede Avenida"
+    ) = homeState(HomeInput(car, reading, widget, apps, appName, now, zone))
+
+    @Test
+    fun firstUseShowsTheStepsAndNothingElse() {
+        val state = state(car = null, widget = WidgetStatus.OFF)
+
+        assertEquals(HomeBody.FirstUse(widgetOn = false), state.body)
+        assertEquals(WidgetCard.Hidden, state.widget)
+        assertNull(state.car)
+        assertNull(state.origin)
+        assertFalse(state.stalled)
+    }
+
+    @Test
+    fun firstUseMarksTheWidgetStepOnlyWhenTheServiceRuns() {
+        assertEquals(HomeBody.FirstUse(widgetOn = true), state(car = null).body)
+
+        val stalled = state(car = null, widget = WidgetStatus.STALLED)
+        assertEquals(HomeBody.FirstUse(widgetOn = false), stalled.body)
+        assertTrue(stalled.stalled)
+    }
+
+    @Test
+    fun withoutCarAReadingBecomesTheEstimate() {
+        val state = state(car = null, reading = example(), widget = WidgetStatus.OFF)
+
+        val comparison = (state.body as HomeBody.Comparing).comparison as Comparison.Estimate
+        assertEquals(FuelType.ETHANOL, comparison.likely)
+        assertEquals(WidgetCard.Off, state.widget)
+    }
+
+    @Test
+    fun aCarWithoutReadingShowsItsCutoff() {
+        val body = state().body as HomeBody.NoReading
+
+        assertEquals(9.3 / 13.3, body.cutoff!!, 1e-9)
+        assertNull(body.missing)
+    }
+
+    @Test
+    fun aCarWithoutOneConsumptionSaysWhichIsMissing() {
+        val body = state(car = onix.copy(ethanolKmPerLiter = null)).body as HomeBody.NoReading
+
+        assertNull(body.cutoff)
+        assertEquals(FuelType.ETHANOL, body.missing)
+    }
+
+    @Test
+    fun comparingCarriesTheTypedResult() {
+        val winner = (state(reading = example()).body as HomeBody.Comparing).comparison as Comparison.Winner
+
+        assertEquals(Fuel.ETHANOL, winner.ranking.first().fuel)
+        assertEquals(10.49, winner.savingsPerTank, 0.005)
+    }
+
+    @Test
+    fun tieSingleFuelTypeAndMissingConsumptionAreTheirOwnBodies() {
+        val tie = reading(Fuel.ETHANOL to 4330, Fuel.REGULAR to 6190)
+        assertTrue((state(reading = tie).body as HomeBody.Comparing).comparison is Comparison.Tie)
+
+        val alone = reading(Fuel.ETHANOL to 4090)
+        val missing = (state(reading = alone).body as HomeBody.Comparing).comparison as Comparison.MissingPrice
+        assertEquals(FuelType.GASOLINE, missing.missing)
+
+        val noConsumption = state(car = onix.copy(gasolineKmPerLiter = null), reading = example())
+        assertEquals(
+            Comparison.MissingConsumption(FuelType.GASOLINE),
+            (noConsumption.body as HomeBody.Comparing).comparison
+        )
+    }
+
+    @Test
+    fun theWidgetCardFollowsTheRealServiceState() {
+        assertEquals(WidgetCard.On(listOf("Rede Avenida")), state().widget)
+        assertEquals(WidgetCard.On(null), state(apps = null).widget)
+        assertEquals(WidgetCard.Off, state(widget = WidgetStatus.OFF).widget)
+        val stalled = state(widget = WidgetStatus.STALLED)
+        assertEquals(WidgetCard.Hidden, stalled.widget)
+        assertTrue(stalled.stalled)
+    }
+
+    @Test
+    fun theOriginNamesTheAppOnlyForPricesReadFromTheScreen() {
+        assertEquals("Rede Avenida", state(reading = example()).origin?.appName)
+        assertNull(state(reading = example(), appName = null).origin?.appName)
+
+        val typed = state(reading = example(ReadingSource.TYPED)).origin!!
+        assertEquals(ReadingSource.TYPED, typed.source)
+        assertNull(typed.appName)
+    }
+
+    @Test
+    fun theDateIsRelativeUntilYesterday() {
+        fun moment(at: Long) = readingMoment(at, now, zone)
+
+        assertEquals(ReadingMoment.Today(LocalTime.of(8, 42)), moment(millis(2026, 12, 22, 8, 42)))
+        assertEquals(ReadingMoment.Yesterday(LocalTime.of(18, 10)), moment(millis(2026, 12, 21, 18, 10)))
+        // Menos de 24 horas atrás, mas já é outro dia.
+        assertEquals(ReadingMoment.Yesterday(LocalTime.of(23, 59)), moment(millis(2026, 12, 21, 23, 59)))
+        assertEquals(
+            ReadingMoment.OnDate(LocalDate.of(2026, 12, 20), showYear = false),
+            moment(millis(2026, 12, 20, 9, 0))
+        )
+        assertEquals(
+            ReadingMoment.OnDate(LocalDate.of(2025, 12, 20), showYear = true),
+            moment(millis(2025, 12, 20, 9, 0))
+        )
+    }
+
+    @Test
+    fun formatsClockAndDate() {
+        assertEquals("8h42", clockText(LocalTime.of(8, 42)))
+        assertEquals("18h05", clockText(LocalTime.of(18, 5)))
+        assertEquals("0h00", clockText(LocalTime.MIDNIGHT))
+        assertEquals("05/01", dateText(ReadingMoment.OnDate(LocalDate.of(2026, 1, 5), showYear = false)))
+        assertEquals("20/12/2025", dateText(ReadingMoment.OnDate(LocalDate.of(2025, 12, 20), showYear = true)))
+    }
+}

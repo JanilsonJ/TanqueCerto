@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Anel de foco da aba, arredondado como o bloco da aba atual. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <layer-list>
+            <item>
+                <shape>
+                    <corners android:radius="@dimen/tab_height" />
+                    <stroke android:width="@dimen/ds_focus_stroke" android:color="?attr/colorOnSurface" />
+                </shape>
+            </item>
+            <item
+                android:bottom="@dimen/ds_focus_stroke"
+                android:left="@dimen/ds_focus_stroke"
+                android:right="@dimen/ds_focus_stroke"
+                android:top="@dimen/ds_focus_stroke">
+                <shape>
+                    <corners android:radius="@dimen/tab_height" />
+                    <stroke android:width="@dimen/ds_focus_gap" android:color="?attr/colorSurface" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+    <item android:drawable="@android:color/transparent" />
+</selector>

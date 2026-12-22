@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tamanhos em sp, nada abaixo de 13. No Android 8, sem textFontWeight, o negrito usa o peso 700. Dinheiro usa algarismos de largura igual. -->
+<!-- Tamanhos em sp, nada abaixo de 13. No Android 8, sem textFontWeight, o negrito usa o peso 700. Dinheiro usa algarismos de largura igual.
+     A altura de linha vai nos dois atributos: o android:lineHeight herdado do Material vence o sem prefixo. -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="TextAppearance.TanqueCerto" parent="TextAppearance.Material3.BodyMedium" />
 
@@ -11,6 +12,7 @@
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">0</item>
         <item name="lineHeight">41sp</item>
+        <item name="android:lineHeight" tools:targetApi="28">41sp</item>
         <item name="android:fontFeatureSettings">tnum</item>
     </style>
     <style name="TextAppearance.TanqueCerto.Title" parent="TextAppearance.Material3.BodyMedium">
@@ -21,6 +23,7 @@
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">0</item>
         <item name="lineHeight">34sp</item>
+        <item name="android:lineHeight" tools:targetApi="28">34sp</item>
     </style>
     <style name="TextAppearance.TanqueCerto.CardTitle" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:textSize">25sp</item>
@@ -30,6 +33,7 @@
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">0</item>
         <item name="lineHeight">30sp</item>
+        <item name="android:lineHeight" tools:targetApi="28">30sp</item>
     </style>
     <style name="TextAppearance.TanqueCerto.WidgetTitle" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:textSize">22sp</item>
@@ -39,6 +43,7 @@
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">0</item>
         <item name="lineHeight">26sp</item>
+        <item name="android:lineHeight" tools:targetApi="28">26sp</item>
     </style>
     <style name="TextAppearance.TanqueCerto.Heading" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:textSize">21sp</item>
@@ -48,6 +53,7 @@
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">0</item>
         <item name="lineHeight">25sp</item>
+        <item name="android:lineHeight" tools:targetApi="28">25sp</item>
     </style>
     <style name="TextAppearance.TanqueCerto.ScreenTitle" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:textSize">20sp</item>
@@ -57,6 +63,7 @@
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">0</item>
         <item name="lineHeight">24sp</item>
+        <item name="android:lineHeight" tools:targetApi="28">24sp</item>
     </style>
     <style name="TextAppearance.TanqueCerto.Price" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:textSize">20sp</item>
@@ -66,6 +73,7 @@
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">0</item>
         <item name="lineHeight">24sp</item>
+        <item name="android:lineHeight" tools:targetApi="28">24sp</item>
         <item name="android:fontFeatureSettings">tnum</item>
     </style>
     <style name="TextAppearance.TanqueCerto.Input" parent="TextAppearance.Material3.BodyMedium">
@@ -76,6 +84,7 @@
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">0</item>
         <item name="lineHeight">20sp</item>
+        <item name="android:lineHeight" tools:targetApi="28">20sp</item>
         <item name="android:fontFeatureSettings">tnum</item>
     </style>
     <style name="TextAppearance.TanqueCerto.Body" parent="TextAppearance.Material3.BodyMedium">
@@ -86,6 +95,7 @@
         <item name="android:textStyle">normal</item>
         <item name="android:letterSpacing">0</item>
         <item name="lineHeight">22sp</item>
+        <item name="android:lineHeight" tools:targetApi="28">22sp</item>
     </style>
     <style name="TextAppearance.TanqueCerto.Support" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:textSize">15sp</item>
@@ -95,6 +105,7 @@
         <item name="android:textStyle">normal</item>
         <item name="android:letterSpacing">0</item>
         <item name="lineHeight">21sp</item>
+        <item name="android:lineHeight" tools:targetApi="28">21sp</item>
     </style>
     <style name="TextAppearance.TanqueCerto.Caption" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:textSize">14sp</item>
@@ -104,6 +115,7 @@
         <item name="android:textStyle">normal</item>
         <item name="android:letterSpacing">0</item>
         <item name="lineHeight">20sp</item>
+        <item name="android:lineHeight" tools:targetApi="28">20sp</item>
     </style>
     <style name="TextAppearance.TanqueCerto.Small" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:textSize">13sp</item>
@@ -113,6 +125,7 @@
         <item name="android:textStyle">normal</item>
         <item name="android:letterSpacing">0</item>
         <item name="lineHeight">18sp</item>
+        <item name="android:lineHeight" tools:targetApi="28">18sp</item>
     </style>
     <style name="TextAppearance.TanqueCerto.Body.Item" parent="TextAppearance.TanqueCerto.Body">
         <item name="android:textSize">16sp</item>
@@ -122,6 +135,7 @@
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">0</item>
         <item name="lineHeight">22sp</item>
+        <item name="android:lineHeight" tools:targetApi="28">22sp</item>
     </style>
     <style name="TextAppearance.TanqueCerto.Caption.Label" parent="TextAppearance.TanqueCerto.Caption">
         <item name="android:textSize">14sp</item>
@@ -131,6 +145,7 @@
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">0</item>
         <item name="lineHeight">20sp</item>
+        <item name="android:lineHeight" tools:targetApi="28">20sp</item>
     </style>
     <style name="TextAppearance.TanqueCerto.Small.Tag" parent="TextAppearance.TanqueCerto.Small">
         <item name="android:textSize">13sp</item>
@@ -140,5 +155,6 @@
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">0</item>
         <item name="lineHeight">18sp</item>
+        <item name="android:lineHeight" tools:targetApi="28">18sp</item>
     </style>
 </resources>

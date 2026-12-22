@@ -11,9 +11,45 @@ import android.os.Bundle
 import android.provider.Settings
 import android.security.advancedprotection.AdvancedProtectionManager
 import android.view.accessibility.AccessibilityManager
+import com.tanquecerto.app.data.Subscription
+
+/** O widget de fato: ligado, desligado, ou com a chave ligada e o serviço encerrado pelo Android. */
+enum class WidgetStatus { ON, OFF, STALLED }
 
 /** Estado e atalhos da única permissão especial do app: o serviço de acessibilidade. */
 object AccessibilityAccess {
+    private val observers = mutableSetOf<Runnable>()
+
+    fun status(context: Context): WidgetStatus = widgetStatus(isEnabled(context), isSwitchedOn(context))
+
+    /** A decisão, sem Android: chave ligada sem o serviço rodando é o estado "parado". */
+    internal fun widgetStatus(running: Boolean, switchedOn: Boolean): WidgetStatus = when {
+        running -> WidgetStatus.ON
+        switchedOn -> WidgetStatus.STALLED
+        else -> WidgetStatus.OFF
+    }
+
+    /**
+     * Avisa na thread principal quando o estado pode ter mudado. O ouvinte do Android só fala do
+     * estado geral da acessibilidade (não dispara se outro serviço estiver ligado), por isso o
+     * próprio serviço também avisa, por [notifyServiceChanged]. Cancelar libera o ouvinte.
+     */
+    fun observe(context: Context, listener: () -> Unit): Subscription {
+        val manager = context.applicationContext
+            .getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
+        val observer = Runnable { listener() }
+        val system = AccessibilityManager.AccessibilityStateChangeListener { observer.run() }
+        observers += observer
+        manager.addAccessibilityStateChangeListener(system)
+        return Subscription {
+            observers -= observer
+            manager.removeAccessibilityStateChangeListener(system)
+        }
+    }
+
+    /** Chamado pelo serviço, na thread principal, ao conectar e ao desconectar. */
+    fun notifyServiceChanged() = observers.toList().forEach(Runnable::run)
+
     fun isEnabled(context: Context): Boolean {
         val manager = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
         val target = component(context)
@@ -27,8 +63,9 @@ object AccessibilityAccess {
      * A chave está ligada nas configurações, mas o Android não está rodando o serviço. Acontece,
      * por exemplo, após uma reinstalação; desligar e ligar resolve.
      */
-    fun isStalled(context: Context): Boolean {
-        if (isEnabled(context)) return false
+    fun isStalled(context: Context): Boolean = status(context) == WidgetStatus.STALLED
+
+    private fun isSwitchedOn(context: Context): Boolean {
         val target = component(context)
         return Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
             .orEmpty()

@@ -1,0 +1,526 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground">
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/homeScroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <com.tanquecerto.app.ui.main.ContentColumn
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/screen_margin">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/ds_header_height"
+                android:orientation="horizontal"
+                android:paddingVertical="@dimen/ds_header_padding_vertical">
+
+                <ImageView
+                    android:layout_width="@dimen/home_mark"
+                    android:layout_height="@dimen/home_mark"
+                    android:layout_marginEnd="@dimen/ds_field_gap"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_brand_mark" />
+
+                <TextView
+                    android:id="@+id/appTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/app_name"
+                    android:textAppearance="@style/TextAppearance.TanqueCerto.CardTitle"
+                    android:textColor="?attr/colorOnSurface" />
+            </LinearLayout>
+
+            <com.tanquecerto.app.ui.common.NoticeView
+                android:id="@+id/stalledNotice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/block_spacing"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/carSelector"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/block_spacing"
+                android:background="@drawable/home_selector"
+                android:defaultFocusHighlightEnabled="false"
+                android:foreground="@drawable/bg_ds_focus_control"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/touch_target"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/block_spacing"
+                android:paddingVertical="@dimen/home_row_padding">
+
+                <com.tanquecerto.app.ui.home.CarThumbnailView
+                    android:id="@+id/carThumb"
+                    android:layout_width="@dimen/home_thumb_width"
+                    android:layout_height="@dimen/home_thumb_height"
+                    android:layout_marginEnd="@dimen/block_spacing" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/carName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+                        android:textColor="?attr/colorOnSurface"
+                        tools:text="Onix 1.0" />
+
+                    <TextView
+                        android:id="@+id/carSupport"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        tools:text="Uso na cidade" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:layout_width="@dimen/ds_icon"
+                    android:layout_height="@dimen/ds_icon"
+                    android:layout_marginStart="@dimen/block_spacing"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_chevron_down"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+
+            <!-- Primeiro uso -->
+            <LinearLayout
+                android:id="@+id/firstUse"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/hero"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/block_spacing"
+                    android:background="@drawable/home_hero"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/firstTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="@dimen/card_padding"
+                        android:paddingTop="@dimen/card_padding"
+                        android:text="@string/home_first_title"
+                        android:textAppearance="@style/TextAppearance.TanqueCerto.CardTitle"
+                        android:textColor="?attr/colorOnWinner" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="@dimen/card_padding"
+                        android:paddingTop="@dimen/ds_empty_text_gap"
+                        android:paddingBottom="@dimen/block_spacing"
+                        android:text="@string/home_first_text"
+                        android:textAppearance="@style/TextAppearance.TanqueCerto.Body"
+                        android:textColor="?attr/colorOnWinnerSoft" />
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/home_street_height"
+                        android:background="@drawable/home_street">
+
+                        <ImageView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="bottom|start"
+                            android:layout_marginStart="@dimen/home_street_car_margin"
+                            android:layout_marginBottom="@dimen/home_street_car_bottom"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/home_ill_car" />
+
+                        <ImageView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="bottom|end"
+                            android:layout_marginEnd="@dimen/home_street_sign_margin"
+                            android:layout_marginBottom="@dimen/home_street_sign_bottom"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/home_ill_sign" />
+                    </FrameLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/block_spacing"
+                    android:background="@drawable/bg_ds_card"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/screen_margin">
+
+                    <TextView
+                        android:layout_width="@dimen/home_step_badge"
+                        android:layout_height="@dimen/home_step_badge"
+                        android:layout_marginEnd="@dimen/ds_row_gap"
+                        android:background="@drawable/home_badge_active"
+                        android:gravity="center"
+                        android:importantForAccessibility="no"
+                        android:text="1"
+                        android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+                        android:textColor="?attr/colorOnPrimary"
+                        tools:ignore="HardcodedText" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/stepCarTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_step_car_title"
+                            android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+                            android:textColor="?attr/colorOnSurface" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_step_car_text"
+                            android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/stepCarButton"
+                            style="@style/Widget.TanqueCerto.Button"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/block_spacing"
+                            android:text="@string/home_register_car"
+                            app:icon="@drawable/ic_plus" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/stepWidget"
+                    android:baselineAligned="false"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/block_spacing"
+                    android:background="@drawable/home_step_pending"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/screen_margin"
+                    android:screenReaderFocusable="true"
+                    tools:targetApi="28">
+
+                    <FrameLayout
+                        android:id="@+id/stepWidgetBadge"
+                        android:layout_width="@dimen/home_step_badge"
+                        android:layout_height="@dimen/home_step_badge"
+                        android:layout_marginEnd="@dimen/ds_row_gap">
+
+                        <TextView
+                            android:id="@+id/stepWidgetNumber"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:importantForAccessibility="no"
+                            android:text="2"
+                            android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            tools:ignore="HardcodedText" />
+
+                        <androidx.appcompat.widget.AppCompatImageView
+                            android:id="@+id/stepWidgetCheck"
+                            android:layout_width="@dimen/ds_icon_small"
+                            android:layout_height="@dimen/ds_icon_small"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_check"
+                            android:visibility="gone"
+                            app:tint="?attr/colorOnPrimary" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_step_widget_title"
+                            android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+                            android:textColor="?attr/colorOnSurface" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_step_widget_text"
+                            android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/onlyCompareButton"
+                    style="@style/Widget.TanqueCerto.Button.Text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/block_spacing"
+                    android:text="@string/home_only_compare" />
+            </LinearLayout>
+
+            <!-- Sem leitura -->
+            <LinearLayout
+                android:id="@+id/noReading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <com.tanquecerto.app.ui.common.EmptyStateView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:id="@+id/noReadingState"
+                    android:layout_marginTop="@dimen/block_spacing"
+                    android:background="@drawable/bg_ds_card"
+                    app:emptyAction="@string/home_compare_by_hand"
+                    app:emptyActionIcon="@drawable/ic_edit"
+                    app:emptyActionSoft="true"
+                    app:emptyIllustration="@drawable/home_ill_reading"
+                    app:emptyText="@string/home_no_reading_text"
+                    app:emptyTitle="@string/home_no_reading_title" />
+
+                <LinearLayout
+                    android:id="@+id/cutoffCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/block_spacing"
+                    android:background="@drawable/bg_ds_card"
+                    android:orientation="vertical"
+                    android:padding="@dimen/card_padding">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:screenReaderFocusable="true"
+                        tools:targetApi="28">
+
+                        <TextView
+                            android:id="@+id/cutoffCar"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.TanqueCerto.Caption.Label"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            tools:text="No Onix 1.0" />
+
+                        <TextView
+                            android:id="@+id/cutoffText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.TanqueCerto.ScreenTitle"
+                            android:textColor="?attr/colorOnSurface"
+                            tools:text="Etanol compensa até 69,9% do preço da gasolina" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/cutoffFix"
+                        style="@style/Widget.TanqueCerto.Button.Secondary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/block_spacing"
+                        android:minHeight="@dimen/ds_button_height_compact"
+                        android:text="@string/home_fill_consumption" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Comparação da última leitura -->
+            <LinearLayout
+                android:id="@+id/resultCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/block_spacing"
+                android:background="@drawable/bg_ds_card"
+                android:orientation="vertical"
+                android:padding="@dimen/home_card_inset"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/headline"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
+                    android:orientation="vertical"
+                    android:padding="@dimen/home_block_padding"
+                    android:screenReaderFocusable="true"
+                    tools:targetApi="28">
+
+                    <TextView
+                        android:id="@+id/headlineLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:importantForAccessibility="no"
+                        android:textAppearance="@style/TextAppearance.TanqueCerto.Caption.Label"
+                        tools:text="Melhor opção" />
+
+                    <com.tanquecerto.app.ui.common.TrailingValueLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:droppedAtEnd="true">
+
+                        <TextView
+                            android:id="@+id/headlineTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:importantForAccessibility="no"
+                            android:textAppearance="@style/TextAppearance.TanqueCerto.CardTitle"
+                            tools:text="Etanol" />
+
+                        <LinearLayout
+                            android:id="@+id/headlineCost"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="end"
+                            android:importantForAccessibility="noHideDescendants"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/headlineCostValue"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="@style/TextAppearance.TanqueCerto.Display"
+                                android:textColor="?attr/colorOnWinner"
+                                tools:text="R$ 0,44" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/home_per_km"
+                                android:textAppearance="@style/TextAppearance.TanqueCerto.Caption.Label"
+                                android:textColor="?attr/colorOnWinnerSoft" />
+                        </LinearLayout>
+                    </com.tanquecerto.app.ui.common.TrailingValueLayout>
+
+                    <TextView
+                        android:id="@+id/headlineText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ds_empty_text_gap"
+                        android:importantForAccessibility="no"
+                        android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+                        tools:text="Você economiza R$ 10,49 por tanque em relação à gasolina comum." />
+                </LinearLayout>
+
+                <include
+                    android:id="@+id/resultEstimate"
+                    layout="@layout/home_estimate" />
+
+                <LinearLayout
+                    android:id="@+id/resultNotice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
+                    android:orientation="vertical"
+                    android:padding="@dimen/home_row_padding"
+                    android:screenReaderFocusable="true"
+                    tools:targetApi="28">
+
+                    <TextView
+                        android:id="@+id/resultNoticeTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+                        android:textColor="?attr/colorOnSurface"
+                        tools:text="Falta o preço da gasolina" />
+
+                    <TextView
+                        android:id="@+id/resultNoticeText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/home_missing_consumption_text"
+                        android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/fuelRows"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:divider="@drawable/bg_ds_divider"
+                    android:orientation="vertical"
+                    android:showDividers="middle" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/resultPrimary"
+                    style="@style/Widget.TanqueCerto.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/block_spacing" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/resultCompare"
+                    style="@style/Widget.TanqueCerto.Button.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/block_spacing"
+                    android:text="@string/home_compare_other"
+                    app:icon="@drawable/ic_edit" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/origin"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/block_spacing"
+                android:paddingHorizontal="@dimen/ds_field_error_gap"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="Preços lidos hoje, às 8h42, no app Rede Avenida." />
+
+            <LinearLayout
+                android:id="@+id/widgetCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/block_spacing"
+                android:background="@drawable/bg_ds_card"
+                android:orientation="vertical">
+
+                <com.tanquecerto.app.ui.common.ListRowView
+                    android:id="@+id/widgetRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/widgetOnButton"
+                    style="@style/Widget.TanqueCerto.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/screen_margin"
+                    android:layout_marginBottom="@dimen/screen_margin"
+                    android:text="@string/widget_turn_on" />
+            </LinearLayout>
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/home_bottom_space" />
+        </com.tanquecerto.app.ui.main.ContentColumn>
+    </androidx.core.widget.NestedScrollView>
+</FrameLayout>

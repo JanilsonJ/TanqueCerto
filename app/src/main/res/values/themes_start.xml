@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.TanqueCerto.Starting">
+        <item name="android:windowBackground">@drawable/ds_launch_background</item>
+    </style>
+</resources>
