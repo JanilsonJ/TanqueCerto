@@ -5,7 +5,11 @@ Tudo aqui é Kotlin puro, testado em JVM, sem `android.*`. É a etapa 1: corrige
 ## Modelo
 
 ```kotlin
-enum class Fuel { ETHANOL, REGULAR, PREMIUM }          // Diesel e GNV são reconhecidos e descartados
+enum class FuelType { ETHANOL, GASOLINE, DIESEL }
+
+enum class Fuel(val type: FuelType) { ETHANOL, REGULAR, PREMIUM, DIESEL, DIESEL_S10 }   // DIESEL é o comum, S500
+
+enum class EngineType(val fuelTypes: List<FuelType>) { FLEX, GASOLINE, DIESEL }   // fuels: os combustíveis, na ordem da tela
 
 @JvmInline value class PricePerLiter(val thousandths: Int)   // 4,09 → 4090; 4,199 → 4199
 
@@ -16,6 +20,8 @@ data class ScreenReading(val quotes: Map<Fuel, List<PriceQuote>>)   // vazio = n
 data class FuelPrices(val byFuel: Map<Fuel, PricePerLiter>)         // um preço por combustível, já escolhido
 ```
 
+O leitor de tela ainda descarta diesel e GNV. Os preços de diesel só entram digitados, até o leitor passar a aceitá-los.
+
 O preço em milésimos inteiros permite comparar e deduplicar sem erro de ponto flutuante. A divisão pelo consumo usa `Double`.
 
 `FuelRecommendation(fuel: String, message: String)` **deixa de existir**. Hoje o serviço e os testes comparam textos como `"ETANOL COMPENSA"`. O resultado passa a ser um tipo, e cada tela escolhe as palavras:
@@ -24,13 +30,13 @@ O preço em milésimos inteiros permite comparar e deduplicar sem erro de ponto 
 sealed interface Comparison {
     data class Winner(val ranking: List<FuelCost>, val savingsPerTank: Double, val against: Fuel) : Comparison
     data class Tie(val ranking: List<FuelCost>, val differencePerTank: Double) : Comparison
+    data class SingleFuel(val ranking: List<FuelCost>) : Comparison                    // motor de um tipo só
     data class Estimate(val likely: FuelType, val ratio: Double) : Comparison          // sem carro
-    data class MissingPrice(val missing: FuelType, val known: FuelPrices) : Comparison
+    data class MissingPrice(val missing: FuelType, val known: FuelPrices) : Comparison // known: só o que serve ao motor
     data class MissingConsumption(val missing: FuelType) : Comparison
     data object NoPrices : Comparison
 }
 data class FuelCost(val fuel: Fuel, val price: PricePerLiter, val costPerKm: Double, val extraPerTank: Double)
-enum class FuelType { ETHANOL, GASOLINE }
 ```
 
 Os nomes podem melhorar durante a implementação. O que não muda: resultado tipado, `when` exaustivo e nenhuma frase de tela no domínio.
@@ -38,6 +44,9 @@ Os nomes podem melhorar durante a implementação. O que não muda: resultado ti
 ## Cálculo
 
 - **Custo por km** = preço do litro ÷ km/L daquele combustível no carro. As duas gasolinas usam o mesmo consumo.
+- **Preços aceitos:** só os do motor do veículo. Os outros são ignorados, e a tela diz quando não sobra nenhum. Sem carro, vale a conta de um flex.
+- **Motor de um tipo só:** não há vencedor, empate nem valor por tanque. A tela mostra o custo por km de cada preço. O app **nunca** indica o diesel comum no lugar do S10, nem o contrário: muitos motores exigem o S10.
+- **Aviso da aditivada:** vale no flex quando a comum vence, e em motor só a gasolina quando a comum é a mais barata, porque é entre as duas que a pessoa escolhe.
 - **Ordem:** do menor custo para o maior. Igualdade exata: etanol, comum, aditivada.
 - **Vencedor:** o menor custo por km. A tolerância da aditivada **não** altera o vencedor.
 - **Adversário:** o mais barato do **outro tipo** (etanol × gasolina).
@@ -45,10 +54,17 @@ Os nomes podem melhorar durante a implementação. O que não muda: resultado ti
 - **Extra por tanque** de cada linha = a mesma conta, daquele combustível contra o vencedor.
 - **Empate:** adversário ÷ vencedor − 1 **menor que 0,01**.
 - **Sem carro:** etanol ÷ gasolina. Menor que 0,70, "etanol tende a compensar"; senão, gasolina. Usa a comum; sem ela, a aditivada. Sempre chamado de estimativa, nunca em reais por km.
-- **Corte do carro:** consumo no etanol ÷ consumo na gasolina.
+- **Corte do carro:** consumo no etanol ÷ consumo na gasolina. Só existe em flex.
 - **Uso misto:** média aritmética de cidade e estrada.
 
-Constantes com nome, em um lugar só: `TIE_THRESHOLD = 0.01`, `ETHANOL_RULE_OF_THUMB = 0.70`, `DEFAULT_TANK_LITERS = 50`, `DEFAULT_PREMIUM_TOLERANCE = 0.15`.
+Constantes com nome, em um lugar só: `TIE_THRESHOLD = 0.01`, `ETHANOL_RULE_OF_THUMB = 0.70`, `DEFAULT_PREMIUM_TOLERANCE = 0.15`. O tanque padrão e as faixas aceitas dependem do tipo de veículo e ficam em `VehicleKind`:
+
+| Tipo | Consumo aceito | Tanque aceito | Tanque padrão |
+| --- | --- | --- | --- |
+| Carro | 3 a 30 km/L | 5 a 250 L | 50 L |
+| Moto | 8 a 80 km/L | 3 a 40 L | 12 L |
+
+As faixas só barram erro de digitação. As fontes das de moto estão no comentário de `VehicleBody.kt`; vieram de resultados de busca, não da ficha do fabricante.
 
 ### Formatação
 
@@ -135,21 +151,26 @@ listOf("1.7 km")
 
 Esperado no posto 1: etanol 4,44 com promocional 3,67; aditivada 6,84 com promocional 5,77; sem comum; diesel fora. O leitor atual acerta os promocionais desses dois casos só porque fica com o último preço.
 
-## Carro
+## Veículo
 
 ```kotlin
 data class Vehicle(
     val id: String, val name: String,
-    val gasolineKmPerLiter: Double?, val ethanolKmPerLiter: Double?,
+    val engine: EngineType,
+    val consumption: Consumption,    // km/L por FuelType; o que falta fica ausente
     val brand: String, val model: String, val version: String,
     val tankLiters: Int?,            // null = não informado
     val usage: UsageProfile?,        // CITY, MIXED, ROAD; null = informado à mão
-    val body: CarBody, val color: CarColor,
-    val photoPath: String?           // null = usar o desenho
+    val body: VehicleBody, val color: CarColor,
+    val photoPath: String?,          // null = usar o desenho
+    val city: Consumption?, val road: Consumption?,
+    val gasolineReminderKm: Int?     // km entre tanques de gasolina pedidos pelo manual
 )
 ```
 
-Saem `imageUrl` (link antigo), `dieselKmPerLiter`, `acceptsEthanol` e `category` como texto livre. **Seus lugares no arquivo continuam reservados.**
+O tipo (`VehicleKind`: carro ou moto) sai da carroceria, para não existir moto com carroceria de carro. `withMeasuredConsumption` troca o consumo de um tipo pelo medido: o veículo deixa de seguir a tabela, e o consumo do outro tipo é gravado já corrigido pela mistura, para o resultado dele não mudar.
+
+Saem `imageUrl` (link antigo), `acceptsEthanol` e `category` como texto livre. **Seus lugares no arquivo continuam reservados.**
 
 ### Armazenamento
 
@@ -158,15 +179,20 @@ Saem `imageUrl` (link antigo), `dieselKmPerLiter`, `acceptsEthanol` e `category`
 | Índice | Campo | Observação |
 | --- | --- | --- |
 | 0 a 3 | id, nome, gasolina, etanol | Sem mudança |
-| 4 | diesel | Reservado, grava vazio |
+| 4 | diesel | Consumo no diesel. Ignorado quando o motor não é a diesel: linhas antigas podem trazer um |
 | 5 | aceita etanol | Reservado, grava `true`. A versão atual exige um booleano aqui |
 | 6 a 8 | marca, modelo, versão | Sem mudança |
 | 9 | link da imagem | Reservado, grava vazio. Valor antigo é ignorado |
-| 10 | carroceria | Era a categoria. Grava `hatch`, `sedan`, `suv`, `picape`, `perua`, `minivan` |
+| 10 | carroceria | Era a categoria. Grava `hatch`, `sedan`, `suv`, `picape`, `perua`, `minivan`, `street`, `scooter`, `trail` |
 | 11 | foto | Sem mudança |
 | **12** | tanque | Novo |
 | **13** | tipo de uso | Novo: `city`, `mixed`, `road` |
 | **14** | cor | Novo |
+| 15 e 16 | cidade: gasolina, etanol | Da tabela |
+| 17 e 18 | estrada: gasolina, etanol | Da tabela ou digitado |
+| 19 | motor | `flex`, `gasoline`, `diesel`. Ausente ou vazio: flex. Desconhecido: linha ilegível, preservada |
+| 20 | lembrete de gasolina | Em km. Vazio: sem lembrete |
+| 21 e 22 | cidade e estrada: diesel | |
 
 A leitura atual descarta a linha se `parts.size !in 6..12`. **Subir o limite na mesma alteração que grava os campos novos**, ou os carros somem. Aceitar qualquer tamanho a partir de 6 e ignorar o excedente.
 
@@ -178,7 +204,7 @@ Migração na leitura, sem etapa separada:
 | `Hatch`, `Sedan`, `SUV`, `Picape` | O equivalente |
 | `Utilitário` | Minivan |
 | Campo de tanque **ausente** | Valor de `default_tank_capacity`, o ajuste global antigo |
-| Campo de tanque **presente e vazio** | Não informado: usa 50 no cálculo |
+| Campo de tanque **presente e vazio** | Não informado: usa o padrão do tipo de veículo no cálculo |
 | Cor ausente | Vermelho |
 | Uso ausente | Não informado |
 | `acceptsEthanol = false` | Consumo de etanol tratado como ausente |
@@ -189,7 +215,7 @@ Outras correções:
 - **Linha ilegível não pode ser apagada.** Hoje ela é ignorada na leitura e some na próxima gravação. Preservar a linha original ao regravar e registrar a falha.
 - `getSelectedVehicle()` grava dentro de uma leitura. A escolha do substituto acontece ao excluir.
 - Excluir apaga também o arquivo da foto. Foto trocada ou removida é apagada só **depois** de gravar o carro.
-- Codificar e decodificar ficam em `VehicleCodec`, puro, com testes de linhas de 6, 11, 12 e 15 campos.
+- Codificar e decodificar ficam em `VehicleCodec`, puro, com testes de linhas de todos os tamanhos já gravados.
 
 Voltar para a versão antiga depois de atualizar faz os carros sumirem lá, porque ela recusa mais de 12 campos. O Android não permite esse retorno em instalação normal, mas vale para testes.
 
@@ -237,7 +263,7 @@ Os dois arquivos de preferências, `fuel_float_preferences` e `tanquecerto_setti
 | --- | --- | --- |
 | Preços | Texto da tela, lido no toque, ou digitado | Depende do app do posto |
 | Consumo | Inmetro ou digitado | Medida de laboratório; o real varia |
-| Tanque | Digitado, ou 50 | O Inmetro não informa |
+| Tanque | Digitado, ou o padrão: 50 L no carro, 12 L na moto | O Inmetro não informa |
 | Economia por tanque | Calculada | Estimativa, pelos dois itens acima |
 | Carroceria e cor | Escolha da pessoa | Começa em hatch vermelho |
 | Nome do app do posto | `PackageManager` | É o nome da rede, não "PostoAki" |
