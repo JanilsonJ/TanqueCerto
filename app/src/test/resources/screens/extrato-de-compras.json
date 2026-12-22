@@ -1,0 +1,25 @@
+{
+  "origem": "sintetica",
+  "descricao": "Inspirada em layout real de app de posto. Extrato: o valor ao lado do combustível é o que foi pago, e alguns cabem na faixa do preço por litro. Não lê.",
+  "textos": [
+    { "texto": "aaa 9999", "caixa": [242, 1134, 413, 1164] },
+    { "texto": "+ R$ 99,99", "caixa": [802, 1136, 949, 1162] },
+    { "texto": "Diesel S10", "caixa": [219, 1254, 359, 1282] },
+    { "texto": "R$ 99,99", "caixa": [851, 1254, 971, 1282] },
+    { "texto": "Créditos gerados", "caixa": [219, 1306, 416, 1330] },
+    { "texto": "+ R$ 9,99", "caixa": [857, 1306, 971, 1330] },
+    { "texto": "Etanol", "caixa": [219, 1397, 303, 1425] },
+    { "texto": "R$ 99,99", "caixa": [851, 1397, 971, 1425] },
+    { "texto": "Créditos gerados", "caixa": [219, 1449, 416, 1473] },
+    { "texto": "+ R$ 9,99", "caixa": [857, 1449, 971, 1473] },
+    { "texto": "Gasolina Comum", "caixa": [219, 1540, 415, 1568] },
+    { "texto": "R$ 5,19", "caixa": [851, 1540, 971, 1568] },
+    { "texto": "Créditos gerados", "caixa": [219, 1592, 416, 1616] },
+    { "texto": "+ R$ 9,99", "caixa": [857, 1592, 971, 1616] },
+    { "texto": "Etanol", "caixa": [219, 1969, 303, 1997] },
+    { "texto": "R$ 4,78", "caixa": [851, 1969, 971, 1997] },
+    { "texto": "Créditos gerados", "caixa": [219, 2021, 416, 2045] },
+    { "texto": "+ R$ 9,99", "caixa": [857, 2021, 971, 2045] }
+  ],
+  "esperado": {}
+}

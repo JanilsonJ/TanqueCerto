@@ -1,0 +1,33 @@
+{
+  "origem": "sintetica",
+  "descricao": "Inspirada em layout real de app de posto. Abreviação e preço na mesma etiqueta, uma fila por posto.",
+  "textos": [
+    { "texto": "aaa", "caixa": [14, 980, 288, 1040] },
+    { "texto": "9999.9 km", "caixa": [52, 1210, 222, 1240] },
+    { "texto": "aaa aaa...aaa aaa", "caixa": [246, 1256, 930, 1292] },
+    { "texto": "aaa aaa aaa 99 aaa", "caixa": [246, 1308, 907, 1338] },
+    { "texto": "GAS 5,26", "caixa": [81, 1405, 222, 1435] },
+    { "texto": "ETA 4,28", "caixa": [259, 1405, 394, 1435] },
+    { "texto": "GAS ADT 5,56", "caixa": [433, 1405, 645, 1435] },
+    { "texto": "há 9 meses", "caixa": [783, 1407, 947, 1433] },
+    { "texto": "9999.9 km", "caixa": [52, 1499, 222, 1529] },
+    { "texto": "aaa aaa...aaa aaa", "caixa": [246, 1545, 930, 1581] },
+    { "texto": "aaa aaa aaa 99 aaa", "caixa": [246, 1597, 907, 1627] },
+    { "texto": "GAS 5,30", "caixa": [81, 1694, 222, 1724] },
+    { "texto": "ETA 4,35", "caixa": [259, 1694, 394, 1724] },
+    { "texto": "GAS ADT 5,60", "caixa": [433, 1694, 645, 1724] },
+    { "texto": "há 9 meses", "caixa": [783, 1696, 947, 1722] },
+    { "texto": "9999.9 km", "caixa": [52, 1816, 222, 1846] },
+    { "texto": "aaa aaa...aaa aaa", "caixa": [246, 1862, 930, 1898] },
+    { "texto": "aaa aaa aaa 99 aaa", "caixa": [246, 1914, 907, 1944] },
+    { "texto": "GAS 5,27", "caixa": [81, 2011, 222, 2041] },
+    { "texto": "ETA 4,08", "caixa": [259, 2011, 394, 2041] },
+    { "texto": "GAS ADT 5,27", "caixa": [433, 2011, 645, 2041] },
+    { "texto": "há 9 meses", "caixa": [783, 2013, 947, 2039] }
+  ],
+  "esperado": {
+    "ETHANOL": [{ "normal": "4,28" }, { "normal": "4,35" }, { "normal": "4,08" }],
+    "REGULAR": [{ "normal": "5,26" }, { "normal": "5,30" }, { "normal": "5,27" }],
+    "PREMIUM": [{ "normal": "5,56" }, { "normal": "5,60" }, { "normal": "5,27" }]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "origem": "sintetica",
+  "descricao": "Inspirada em layout real de app de posto. Cashback por forma de pagamento, com o nome do combustível em cima. O valor não é o preço do litro.",
+  "textos": [
+    { "texto": "aaa aaa", "caixa": [212, 1028, 462, 1060] },
+    { "texto": "Seu Saldo", "caixa": [257, 1182, 407, 1212] },
+    { "texto": "R$ 99,99", "caixa": [257, 1240, 497, 1288] },
+    { "texto": "aaa de Cashback", "caixa": [212, 1412, 541, 1442] },
+    { "texto": "Etanol", "caixa": [257, 1532, 349, 1562] },
+    { "texto": "Débito ou Dinheiro", "caixa": [287, 1634, 485, 1656] },
+    { "texto": "R$ 0,00", "caixa": [613, 1634, 700, 1656] },
+    { "texto": "Crédito", "caixa": [287, 1666, 364, 1688] },
+    { "texto": "R$ 0,00", "caixa": [613, 1666, 700, 1688] },
+    { "texto": "aaa", "caixa": [212, 1836, 390, 1868] }
+  ],
+  "esperado": {}
+}

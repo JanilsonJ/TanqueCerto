@@ -1,0 +1,42 @@
+{
+  "origem": "sintetica",
+  "descricao": "Inspirada em layout real de app de posto. Preço em cima e, embaixo dele, a unidade e o combustível. O combustível também aparece no título da busca.",
+  "textos": [
+    { "texto": "aaa preço", "caixa": [208, 946, 316, 968] },
+    { "texto": "aaa de aaa", "caixa": [367, 946, 488, 968] },
+    { "texto": "aaa agora", "caixa": [537, 946, 649, 968] },
+    { "texto": "aaa", "caixa": [200, 994, 323, 1008] },
+    { "texto": "aaa de aaa", "caixa": [200, 1032, 481, 1070] },
+    { "texto": "99 aaa · Gasolina comum", "caixa": [200, 1086, 569, 1112] },
+    { "texto": "Distância", "caixa": [220, 1154, 306, 1176] },
+    { "texto": "Preço", "caixa": [359, 1154, 413, 1176] },
+    { "texto": "aaa", "caixa": [466, 1154, 511, 1176] },
+    { "texto": "aaa", "caixa": [564, 1154, 628, 1176] },
+    { "texto": "R$", "caixa": [274, 1248, 299, 1266] },
+    { "texto": "6,57", "caixa": [305, 1232, 376, 1266] },
+    { "texto": "/L · Gasolina", "caixa": [274, 1274, 400, 1296] },
+    { "texto": "aaa aaa de aaa aaa", "caixa": [274, 1316, 856, 1348] },
+    { "texto": "aaa · 99:99 – 99:99", "caixa": [274, 1364, 525, 1388] },
+    { "texto": "9 m · há 9 dias", "caixa": [274, 1404, 430, 1426] },
+    { "texto": "aaa preço", "caixa": [274, 1491, 398, 1515] },
+    { "texto": "R$", "caixa": [274, 1535, 299, 1553] },
+    { "texto": "6,47", "caixa": [305, 1519, 376, 1553] },
+    { "texto": "/L · Gasolina", "caixa": [274, 1561, 400, 1583] },
+    { "texto": "aaa aaa de aaa aaa", "caixa": [274, 1603, 856, 1635] },
+    { "texto": "aaa · 99:99 – 99:99", "caixa": [274, 1651, 525, 1675] },
+    { "texto": "9 m · há 9 dias", "caixa": [274, 1691, 430, 1713] },
+    { "texto": "aaa preço", "caixa": [274, 1778, 398, 1802] },
+    { "texto": "R$", "caixa": [274, 1822, 299, 1840] },
+    { "texto": "6,29", "caixa": [305, 1806, 376, 1840] },
+    { "texto": "/L · Gasolina", "caixa": [274, 1848, 400, 1870] },
+    { "texto": "aaa aaa de aaa aaa", "caixa": [274, 1890, 856, 1922] },
+    { "texto": "aaa · 99:99 – 99:99", "caixa": [274, 1938, 525, 1962] },
+    { "texto": "9 m · há 9 dias", "caixa": [274, 1978, 430, 2000] },
+    { "texto": "aaa", "caixa": [312, 2366, 354, 2384] },
+    { "texto": "aaa", "caixa": [557, 2366, 628, 2384] },
+    { "texto": "aaa", "caixa": [832, 2366, 872, 2384] }
+  ],
+  "esperado": {
+    "REGULAR": [{ "normal": "6,57" }, { "normal": "6,47" }, { "normal": "6,29" }]
+  }
+}

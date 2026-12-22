@@ -1,0 +1,18 @@
+{
+  "origem": "sintetica",
+  "descricao": "Inspirada em layout real de app de posto. G, D e E antes de cada preço, em vários postos. Uma letra não basta para saber o combustível: não lê.",
+  "textos": [
+    { "texto": "aaa aaa...", "caixa": [158, 204, 486, 240] },
+    { "texto": "R$9,999.99", "caixa": [160, 280, 766, 370] },
+    { "texto": "De aaa aaa aaa", "caixa": [158, 406, 848, 444] },
+    { "texto": "aaa aaa", "caixa": [256, 708, 566, 744] },
+    { "texto": "aaa. aaa de aaa 99", "caixa": [256, 758, 656, 790] },
+    { "texto": "G", "caixa": [944, 690, 972, 722] },
+    { "texto": "R$ 3,999", "caixa": [985, 690, 1159, 722] },
+    { "texto": "D", "caixa": [944, 740, 972, 772] },
+    { "texto": "R$ 4,499", "caixa": [985, 740, 1160, 772] },
+    { "texto": "E", "caixa": [944, 792, 966, 824] },
+    { "texto": "R$ 2,499", "caixa": [979, 792, 1154, 824] }
+  ],
+  "esperado": {}
+}

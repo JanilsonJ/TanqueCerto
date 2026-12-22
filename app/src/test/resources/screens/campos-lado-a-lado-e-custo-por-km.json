@@ -1,0 +1,29 @@
+{
+  "origem": "sintetica",
+  "descricao": "Inspirada em layout real de app de posto. Comparador com o rótulo em cima de cada campo, custo por km no texto e, embaixo, uma simulação de viagem.",
+  "textos": [
+    { "texto": "aaa aaa", "caixa": [62, 236, 473, 298] },
+    { "texto": "Etanol ou gasolina?", "caixa": [193, 444, 640, 486] },
+    { "texto": "Gasolina", "caixa": [172, 518, 318, 548] },
+    { "texto": "R$ 6,38", "caixa": [172, 584, 339, 626] },
+    { "texto": "Etanol", "caixa": [668, 518, 773, 548] },
+    { "texto": "R$ 4,29", "caixa": [668, 584, 835, 626] },
+    { "texto": "aaa aaa Etanol", "caixa": [160, 780, 829, 832] },
+    { "texto": "Economia de 9,9%. Por km: gasolina R$ 9,99, etanol R$ 9,99.", "caixa": [160, 868, 912, 946] },
+    { "texto": "O etanol aaa 99% da gasolina. No seu aaa, aaa aaa aaa de 99%.", "caixa": [196, 1040, 1030, 1118] },
+    { "texto": "Custo da aaa · Gasolina", "caixa": [193, 1288, 818, 1326] },
+    { "texto": "Distância", "caixa": [172, 1362, 328, 1392] },
+    { "texto": "999", "caixa": [172, 1428, 260, 1468] },
+    { "texto": "km", "caixa": [541, 1428, 611, 1468] },
+    { "texto": "aaa", "caixa": [761, 1362, 897, 1392] },
+    { "texto": "9", "caixa": [761, 1428, 780, 1468] },
+    { "texto": "Preço por L", "caixa": [172, 1534, 366, 1564] },
+    { "texto": "R$ 6,38", "caixa": [172, 1600, 339, 1640] },
+    { "texto": "R$ 999,99", "caixa": [113, 1750, 434, 1808] },
+    { "texto": "99,9 L de aaa", "caixa": [113, 1836, 474, 1866] }
+  ],
+  "esperado": {
+    "ETHANOL": [{ "normal": "4,29" }],
+    "REGULAR": [{ "normal": "6,38" }]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "origem": "sintetica",
+  "descricao": "Tabela com os combustíveis nas colunas e um posto por linha.",
+  "textos": [
+    { "texto": "Etanol", "caixa": [300, 200, 400, 230] },
+    { "texto": "Gasolina", "caixa": [480, 200, 620, 230] },
+    { "texto": "Aditivada", "caixa": [700, 200, 850, 230] },
+    { "texto": "aaa aaa", "caixa": [20, 280, 200, 310] },
+    { "texto": "4,09", "caixa": [310, 280, 390, 310] },
+    { "texto": "5,99", "caixa": [500, 280, 580, 310] },
+    { "texto": "6,19", "caixa": [720, 280, 800, 310] },
+    { "texto": "aaa aaa", "caixa": [20, 360, 200, 390] },
+    { "texto": "3,99", "caixa": [310, 360, 390, 390] },
+    { "texto": "5,89", "caixa": [500, 360, 580, 390] },
+    { "texto": "6,09", "caixa": [720, 360, 800, 390] }
+  ],
+  "esperado": {
+    "ETHANOL": [{ "normal": "4,09" }, { "normal": "3,99" }],
+    "REGULAR": [{ "normal": "5,99" }, { "normal": "5,89" }],
+    "PREMIUM": [{ "normal": "6,19" }, { "normal": "6,09" }]
+  }
+}

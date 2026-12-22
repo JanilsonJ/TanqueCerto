@@ -1,0 +1,35 @@
+{
+  "origem": "sintetica",
+  "descricao": "Inspirada em layout real de app de posto. Colunas cortadas nas bordas, com nome, preço e desconto por litro, e um simulador embaixo.",
+  "textos": [
+    { "texto": "aaa aaa", "caixa": [32, 528, 454, 580] },
+    { "texto": "aaa. aaa aaa aaa 99", "caixa": [32, 596, 488, 634] },
+    { "texto": "aaa aaa", "caixa": [32, 648, 300, 684] },
+    { "texto": "99:99 às 99:99", "caixa": [320, 648, 616, 684] },
+    { "texto": "aaa o aaa aaa", "caixa": [312, 782, 930, 820] },
+    { "texto": "G. Aditivada", "caixa": [32, 928, 240, 966] },
+    { "texto": "R$ 4,999", "caixa": [32, 996, 216, 1040] },
+    { "texto": "R$ 0,000", "caixa": [40, 1072, 190, 1106] },
+    { "texto": "Etanol", "caixa": [381, 928, 510, 966] },
+    { "texto": "R$ 2,499", "caixa": [346, 996, 545, 1040] },
+    { "texto": "R$ 0,000", "caixa": [371, 1072, 519, 1106] },
+    { "texto": "Diesel S10", "caixa": [668, 928, 882, 966] },
+    { "texto": "R$ 4,499", "caixa": [675, 996, 875, 1040] },
+    { "texto": "R$ 0,000", "caixa": [701, 1072, 849, 1106] },
+    { "texto": "Diesel S500", "caixa": [982, 928, 1210, 966] },
+    { "texto": "R$ 3,499", "caixa": [1006, 996, 1205, 1040] },
+    { "texto": "R$ 0,000", "caixa": [1031, 1072, 1179, 1106] },
+    { "texto": "Valor abastecido", "caixa": [180, 1238, 524, 1276] },
+    { "texto": "R$9.999,99", "caixa": [207, 1310, 495, 1360] },
+    { "texto": "Litros abastecido", "caixa": [712, 1238, 1070, 1276] },
+    { "texto": "99,999", "caixa": [796, 1310, 986, 1360] },
+    { "texto": "+R$99,99", "caixa": [200, 1490, 389, 1528] },
+    { "texto": "+R$99,99", "caixa": [515, 1490, 704, 1528] },
+    { "texto": "+R$999,99", "caixa": [830, 1490, 1039, 1528] },
+    { "texto": "aaa R$ 99,999 em desconto.", "caixa": [288, 1618, 954, 1658] }
+  ],
+  "esperado": {
+    "ETHANOL": [{ "normal": "2,499" }],
+    "PREMIUM": [{ "normal": "4,999" }]
+  }
+}

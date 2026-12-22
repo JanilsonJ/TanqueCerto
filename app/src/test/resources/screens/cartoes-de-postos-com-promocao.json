@@ -1,0 +1,31 @@
+{
+  "origem": "sintetica",
+  "descricao": "Inspirada em layout real de app de posto. Um cartão por posto, com os combustíveis lado a lado, abreviados e com \"Promo\".",
+  "textos": [
+    { "texto": "aaa aaa + descontos!", "caixa": [190, 1226, 632, 1262] },
+    { "texto": "aaa cupom", "caixa": [685, 1226, 912, 1262] },
+    { "texto": "aaa aaa", "caixa": [290, 1355, 430, 1390] },
+    { "texto": "aaa da aaa (aaa...", "caixa": [290, 1412, 712, 1450] },
+    { "texto": "9.9 km", "caixa": [847, 1390, 959, 1424] },
+    { "texto": "Comum Promo", "caixa": [88, 1574, 374, 1608] },
+    { "texto": "R$5,65", "caixa": [88, 1624, 220, 1672] },
+    { "texto": "Etanol Promo", "caixa": [475, 1574, 742, 1608] },
+    { "texto": "R$3,39", "caixa": [475, 1624, 670, 1672] },
+    { "texto": "D. S10", "caixa": [844, 1574, 955, 1608] },
+    { "texto": "R$6,95", "caixa": [844, 1624, 1043, 1672] },
+    { "texto": "aaa aaa", "caixa": [290, 1855, 430, 1890] },
+    { "texto": "aaa aaa 999 aaa", "caixa": [290, 1912, 712, 1950] },
+    { "texto": "9.9 km", "caixa": [847, 1890, 959, 1924] },
+    { "texto": "Comum Promo", "caixa": [88, 2074, 374, 2108] },
+    { "texto": "R$5,65", "caixa": [88, 2124, 220, 2172] },
+    { "texto": "Etanol Promo", "caixa": [475, 2074, 742, 2108] },
+    { "texto": "R$3,49", "caixa": [475, 2124, 670, 2172] },
+    { "texto": "G. Adi. Promo", "caixa": [844, 2074, 1100, 2108] },
+    { "texto": "R$5,88", "caixa": [844, 2124, 1043, 2172] }
+  ],
+  "esperado": {
+    "ETHANOL": [{ "normal": "3,39" }, { "normal": "3,49" }],
+    "REGULAR": [{ "normal": "5,65" }],
+    "PREMIUM": [{ "normal": "5,88" }]
+  }
+}

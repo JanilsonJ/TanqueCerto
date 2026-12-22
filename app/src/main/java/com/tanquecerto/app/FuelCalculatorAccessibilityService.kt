@@ -23,6 +23,7 @@ import com.tanquecerto.app.overlay.AppWindows
 import com.tanquecerto.app.overlay.FloatingButtonController
 import com.tanquecerto.app.overlay.Presence
 import com.tanquecerto.app.overlay.ResultCardController
+import com.tanquecerto.app.overlay.createScreenSampler
 import com.tanquecerto.app.overlay.frontApp
 import com.tanquecerto.app.overlay.startForm
 import com.tanquecerto.app.ui.common.Formatters
@@ -46,6 +47,7 @@ class FuelCalculatorAccessibilityService : AccessibilityService(), ResultCardCon
     private val settings by lazy { SettingsStore.from(this) }
     private val vehicles by lazy { VehicleStore.from(this) }
     private val preferences by lazy { getSharedPreferences(PREFERENCES, MODE_PRIVATE) }
+    private val sampler by lazy { createScreenSampler(this) }
     private val appWindows = AppWindows()
     private var widget: Widget? = null
     private var presence = Presence()
@@ -206,9 +208,7 @@ class FuelCalculatorAccessibilityService : AccessibilityService(), ResultCardCon
     private fun readAndShow() {
         val current = widget ?: return
         val target = presence.appPackage ?: return
-        val reading = readScreen(target)
-        if (reading != null && settings.detailedLogging) logPrices(reading)
-        current.card.show(reading, target)
+        current.card.show(readScreen(target), target)
         syncButton()
     }
 
@@ -217,7 +217,14 @@ class FuelCalculatorAccessibilityService : AccessibilityService(), ResultCardCon
         // Só a janela do app monitorado: o cartão também é uma janela e pode ser a ativa.
         val root = appWindows.rootOf(windows, target)
             ?: rootInActiveWindow?.takeIf { it.packageName?.toString() == target }
-        root?.let { ScreenParser.parse(AccessibilityTextReader.read(it)) }
+        root?.let(AccessibilityTextReader::read)?.let { texts ->
+            val reading = ScreenParser.parse(texts)
+            if (settings.detailedLogging) {
+                logPrices(reading)
+                sampler.save(target, texts, reading)
+            }
+            reading
+        }
     } catch (error: RuntimeException) {
         // A árvore é de outro app e pode mudar durante a leitura.
         Log.w(LOG_TAG, "Falha ao ler a tela", error)

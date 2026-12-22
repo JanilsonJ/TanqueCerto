@@ -1,0 +1,16 @@
+{
+  "origem": "sintetica",
+  "descricao": "Inspirada em layout real de app de posto. Litros à esquerda, combustível no meio e o total da compra à direita. Não lê.",
+  "textos": [
+    { "texto": "aaa aaa", "caixa": [487, 716, 747, 746] },
+    { "texto": "aaa aaa", "caixa": [326, 844, 506, 880] },
+    { "texto": "99,9L", "caixa": [369, 966, 427, 990] },
+    { "texto": "Gasolina Comum", "caixa": [443, 964, 649, 992] },
+    { "texto": "R$ 999,99", "caixa": [760, 966, 867, 990] },
+    { "texto": "Cupom de desconto", "caixa": [368, 1064, 611, 1092] },
+    { "texto": "- R$ 99,99", "caixa": [758, 1066, 867, 1090] },
+    { "texto": "Subtotal", "caixa": [368, 1164, 475, 1192] },
+    { "texto": "R$ 99,99", "caixa": [773, 1166, 867, 1190] }
+  ],
+  "esperado": {}
+}
