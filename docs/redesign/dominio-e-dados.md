@@ -100,9 +100,18 @@ O Inmetro mede o consumo com gasolina de 22% de etanol (declarado na tabela de 2
 
 ## Leitor de preços
 
-`ScreenParser` recebe a lista de textos **na ordem da tela** e devolve `ScreenReading`.
+`ScreenParser` recebe os textos na ordem da árvore, com a posição de cada um quando há, e devolve `ScreenReading`. Lê de dois jeitos, pela ordem e pela posição, e compara os dois. Os passos ficam em `domain/reading/`:
 
-### Defeitos do leitor atual
+| Passo | Classe |
+| --- | --- |
+| Juntar o que veio em pedaços ("4," + "09", "Gasolina" + "Aditivada") | `TextJoiner` |
+| Dizer o que é cada texto | `Tokenizer`, com os nomes de combustível em `FuelNames` |
+| Descartar extrato e comprovante | `PurchaseScreen` |
+| Ler pela ordem | `SequenceReader` |
+| Conferir se as posições prestam e ler por elas | `ScreenLayout`, `PositionReader`, `NameMatcher` |
+| Comparar as duas leituras | `ReadingReconciler` |
+
+### Defeitos do leitor da versão 1
 
 | Texto | Resultado hoje | Correto |
 | --- | --- | --- |
@@ -114,31 +123,70 @@ O Inmetro mede o consumo com gasolina de 22% de etanol (declarado na tabela de 2
 | Dois postos na tela | Fica o último de cada combustível | Todos guardados, a pessoa escolhe |
 | Preço normal e promocional | Fica o último | Os dois guardados |
 
-### Regras
+### Regras dos textos e da ordem
 
 1. **Normalizar:** minúsculas, sem acento, espaços simples (inclusive o inseparável).
 2. **Rótulo** define o combustível atual. Ordem de verificação:
 
    | Contém | Combustível |
    | --- | --- |
-   | gnv, gas natural, diesel, arla, querosene | Não suportado: fecha o atual e descarta os preços seguintes |
+   | gnv, gas natural, diesel, s10, s500, biodiesel, arla, querosene | Não suportado: fecha o atual e descarta os preços seguintes |
    | etanol, alcool | Etanol |
-   | aditiv, premium | Aditivada |
+   | aditiv, adit, adi, adt, premium e nomes comerciais | Aditivada |
    | gasolina, comum, regular | Comum |
 
-   Usar limite de palavra onde houver risco de coincidência. "Etanol comum" é etanol; "gasolina C comum" é comum. Etanol aditivado conta como etanol.
+   Usar limite de palavra onde houver risco de coincidência. "Etanol comum" é etanol; "gasolina C comum" é comum. Etanol aditivado conta como etanol. "GAS" e "ETA" só valem se as duas abreviações estiverem na tela; siglas de uma letra ("G", "D", "E") não são lidas.
+
+   O texto precisa **começar** pelo combustível. "Histórico · Gasolina", "Posto de gasolina" e "Etanol ou gasolina?" só falam dele, e o que vem depois não é preço dele.
 3. **Preço aceito:** duas ou três casas, vírgula ou ponto, com ou sem "R$", entre **R$ 1,00 e R$ 15,00**.
 4. **Preço só vale se o texto for de preço.** Tirando rótulo, número e palavras de preço ("R$", "/L", "litro", "por", "de", "a partir de", "normal", "promocional", "no app"), não pode sobrar nada. Assim, "1,25 km", "Total" e "Ganhe R$ 5,00" caem fora.
 5. **Agrupar:** cada aparição de um rótulo abre uma cotação, que aceita **até dois** preços. Outro rótulo, ou um texto que não seja de preço nem rótulo, fecha a cotação depois do primeiro preço. Antes do primeiro, textos como "atualizado hoje" são tolerados.
 6. **Dois preços na cotação:** o maior é o normal, o menor é o promocional. Iguais contam como um.
 7. **Texto duplicado:** o mesmo nó pode trazer `text` e `contentDescription` iguais. Cotações idênticas do mesmo combustível viram uma.
 8. **Repetição de verdade:** duas ou mais cotações diferentes do mesmo combustível levam à escolha no widget.
+9. **Valor que não é por litro.** "Total", "Saldo", "Preço médio", "Distância", "Atualizado às" e textos de desconto levam consigo o valor vizinho. Valor com sinal na frente é crédito ou desconto.
+10. **Hora.** Se os preços da tela usam vírgula, "8.45" solto é hora. Sem outra pista ele é lido como preço, porque é assim que o app conferido escreve.
+11. **Valores incompatíveis.** Dois preços na mesma cotação, o menor entre 40% e 70% do maior: não dá para saber qual vale, e nenhum é lido. Abaixo de 40%, o menor é um desconto. O mesmo combustível variando mais que isso na tela inteira derruba a leitura toda. O mesmo vale se todo etanol lido custa mais que toda gasolina.
+12. **Extrato.** Combustível ao lado de valor acima de R$ 15,00, ou textos como "Créditos gerados" e "Sua compra": são valores pagos, e nada é lido.
+13. **Nome depois do preço.** Preço logo antes do primeiro rótulo e nenhum depois do último, ou só o de outro texto: a ordem daria a cada um o preço do seguinte, e não lê nada.
 
 Lista de postos com preços soltos, sem rótulo de combustível, não gera nada. Melhor dizer "Não há preços aqui" do que adivinhar.
 
+### Leitura pela posição
+
+Cada preço procura o nome na própria linha, à esquerda ou à direita, e só então na coluna, acima ou abaixo. O nome é o **primeiro texto sem outro no meio, seja combustível ou não**: em "Gasolina 5,99  Café 4,50", o 4,50 é do café. "R$", "há 7 dias" e outros preços são transparentes. Toda distância é medida em alturas de texto, nunca em pixels.
+
+**Antes ou depois?** Um preço entre dois nomes não diz de quem é; o conjunto diz. Os preços e nomes ligados entre si formam um grupo, e vale a única direção que dá nome a todo preço **e** preço a todo rótulo do grupo, sem deixar um preço bem mais perto do rótulo do outro lado. Grupos que provam direções opostas na mesma tela não provam nada. Se todos provam a mesma, ela também diz de quem são os preços de outros produtos. Se as duas direções servem, ou nenhuma, o preço fica em dúvida: só é lido se a ordem da árvore apontar para o rótulo claramente mais perto (1,5 vez).
+
+**Rótulos lado a lado** valem ou caem juntos. É o que separa um cabeçalho de tabela de uma fila de filtros sobre uma lista de preços soltos. Na tabela, cada preço da linha precisa cair na coluna de um combustível diferente, e o etanol precisa ser mais barato que a gasolina.
+
+**Quantas cotações?** Preços sem nome na linha, até dois, são o normal e o promocional. Com um texto à esquerda de cada linha, ou mais de duas linhas, cada uma é uma oferta, e a pessoa escolhe.
+
+**Quando a posição não vale.** Depois de rolar, as posições já vieram desatualizadas; fora da tela, vêm vazias.
+
+- Texto com caixa vazia ou invertida fica sem posição, e só a ordem fala dele.
+- Dois textos sem relação no mesmo lugar: há posição velha ou outra tela por baixo, e a tela inteira é lida pela ordem.
+- Repetições não contam: o nó com `text` e `contentDescription`, o texto repetido no pai e a descrição de um cartão inteiro.
+
+**Quando as duas leituras discordam:**
+
+| Situação | Resultado |
+| --- | --- |
+| Concordam, ou só uma opina | Vale o que foi lido |
+| A posição dá a outro texto o preço que a ordem deu ao combustível | Descartado |
+| Preços diferentes para o mesmo rótulo, e só a posição explica a tela (todo preço tem dono, todo rótulo tem preço) | Vale a posição |
+| Preços diferentes, e a ordem também explica a tela, ou nenhuma explica | Os dois viram opções, e a pessoa escolhe. O que só uma das leituras viu é descartado |
+
+**Limites conhecidos**
+
+- Combustíveis nas linhas e **postos** nas colunas: os dois primeiros preços passam por normal e promocional.
+- Tela com barra fixa por cima da lista cai na leitura pela ordem.
+- Combustível **sem preço** logo antes de outro produto com o preço em cima do nome ("Etanol", "6,50", "Café"): sem outra linha que mostre a direção, o 6,50 é lido como do etanol, porque um nome seguido do preço e de um texto qualquer é a disposição mais comum.
+- Um texto desconhecido entre o nome e o preço, na linha ou à mesma distância dos dois, impede a leitura.
+
 ### Textos reais para os testes
 
-Lidos em 22/12/2026 em um app da rede PostoAki, sem dados pessoais:
+As telas completas, reais e sintéticas, ficam em `app/src/test/resources/screens/`; ver [colecao-de-telas.md](../colecao-de-telas.md). Lidos em 22/12/2026 em um app da rede PostoAki, sem dados pessoais:
 
 ```kotlin
 // Posto 1: sem gasolina comum
