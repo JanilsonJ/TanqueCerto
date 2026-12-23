@@ -56,7 +56,7 @@ O canvas navegável está em <https://claude.ai/artifact/SZo5cAUkt8uHq5uSeeuHbh>
 
 ## Decisões tomadas
 
-- Navegação com três abas: Início, Garagem e Configurações, em barra flutuante.
+- Navegação com quatro abas: Início, Gastos, Garagem e Configurações, em barra flutuante.
 - A vantagem aparece em **R$ por km** e em **R$ por tanque**.
 - O carro é representado por um **desenho** (6 carrocerias × 8 cores; padrão hatch vermelho) ou por **uma foto escolhida no celular**. Nada de imagem por link.
 - O widget é um cartão baixo, sempre no alto da tela, porque os apps de posto mostram os preços embaixo.

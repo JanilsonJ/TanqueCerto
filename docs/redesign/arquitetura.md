@@ -42,7 +42,7 @@ Os testes seguem a mesma árvore. Um arquivo que cresça além de umas 300 linha
 
 ## Telas e estado
 
-- `MainActivity` hospeda três fragments, criados uma vez e alternados com `show`/`hide`, para manter rolagem e estado. A aba atual vai no `savedInstanceState`.
+- `MainActivity` hospeda quatro fragments, criados uma vez e alternados com `show`/`hide`, para manter rolagem e estado. A aba atual vai no `savedInstanceState`.
 - As telas passam de `Activity` para `AppCompatActivity`: necessário para fragments, tema claro/escuro e o seletor de fotos.
 - O cadastro é uma `VehicleFormActivity` com um fragment por passo e um `VehicleDraft` serializável, salvo no `savedInstanceState`.
 - Cada tela transforma dados em um **estado imutável** (`HomeState`, `GarageState`) por função pura e testável, e uma só função desenha esse estado. Nada de decidir regra dentro de `setText`.

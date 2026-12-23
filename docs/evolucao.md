@@ -36,11 +36,9 @@ Motos, carros só a gasolina e carros a diesel já foram feitos.
 
 ## Fase 3: histórico
 
-- [ ] **3.1 Armazenamento dos abastecimentos** (M): data, carro, combustível, preço, litros, valor, km e tanque cheio. Incluir no backup de 2.3.
+A aba Gastos, com registro, lista, totais, resumo do mês e consumo real, já foi feita.
+
 - [ ] **3.2 Botão "Abasteci"** (M): no cartão do widget e no Início, com preço, combustível e carro preenchidos. A pessoa informa litros ou valor; km é opcional.
-- [ ] **3.3 Registro manual, edição e exclusão** (M)
-- [ ] **3.4 Lista e totais por mês** (M): depende de D2.
-- [ ] **3.5 Consumo real** (M): calculado entre dois tanques cheios do mesmo combustível. Tanque misturado fica fora da conta. Oferecer o valor para o carro, sem trocar sozinho. Como o km é opcional e um abastecimento pode ficar sem registro: permitir marcar "faltou registro" e descartar consumos absurdos.
 - [ ] **3.6 "Esse preço está bom?"** (M): guardar as leituras anteriores e comparar com a média. O app não identifica o posto: a média é por app. Exige ajustar o texto de privacidade, que hoje fala só nos últimos preços.
 - [ ] **3.7 Cashback por litro** (P): campo digitado, para comparar o preço líquido. O leitor continua ignorando textos de desconto.
 
@@ -48,15 +46,13 @@ Motos, carros só a gasolina e carros a diesel já foram feitos.
 
 ## Fase 4: valor no dia a dia
 
-- [ ] **4.1 Resumo do mês** (P): quanto gastou, quanto economizou e a comparação com o mês anterior.
 - [ ] **4.2 Lembrete do manual** (P): alguns manuais pedem um tanque de gasolina a cada 10.000 km (VW TSI, turbo da Stellantis, alguns Chevrolet). A pessoa liga conforme o manual do carro. Não chamar de saúde do motor: o app não tem dado para avaliar isso.
 - [ ] **4.3 "Vale ir até o outro posto?"** (P): economia no abastecimento contra o custo do desvio.
 - [ ] **4.4 "Etanol vale até R$ X" na tela inicial do celular** (M): para decidir olhando a placa do posto.
 
 ## Fase 5: leitor mais forte
 
-- [ ] **5.3 Teste de leitura por print** (M): medir o acerto com prints reais antes de decidir. O ML Kit funciona offline, mas soma cerca de 4 MB por arquitetura e traz a permissão de internet, que teria de ser removida do manifesto final.
-- [ ] **5.4 Enviar print para comparar** (M): só se 5.3 der resultado confiável, sempre com conferência dos preços.
+- [ ] **5.4 Enviar print para comparar** (M): sempre com conferência dos preços. A medição do ML Kit está em [plano-evolucao.md](plano-evolucao.md).
 
 ## O que não fazer
 

@@ -35,7 +35,6 @@
     <dimen name="ds_switch_inset_vertical">4dp</dimen>
     <dimen name="ds_switch_thumb">24dp</dimen>
     <dimen name="ds_switch_thumb_off">18dp</dimen>
-    <dimen name="ds_switch_thumb_off_inset">3dp</dimen>
     <dimen name="ds_switch_check">16dp</dimen>
     <dimen name="ds_switch_border">2dp</dimen>
 

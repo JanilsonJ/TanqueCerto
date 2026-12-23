@@ -163,13 +163,13 @@ Imagem: `Barra-de-Navegacao`.
 | Separação | Sombra e borda de 1 dp `outline` (no escuro, a borda é o que separa) |
 | Fundo | Degradê de 116 dp de `background` até transparente, sem receber toque |
 | Conteúdo | Passa por baixo. Toda lista tem espaço extra embaixo: altura da barra + 20 dp + área do sistema + 20 dp |
-| Onde aparece | Só nas três abas. Some com teclado, no cadastro e nas telas internas |
+| Onde aparece | Só nas quatro abas. Some com teclado, no cadastro e nas telas internas |
 | Rolagem | Não se esconde |
 | Fonte grande | O nome para de crescer em 15 sp, para caber em 360 dp. É a única exceção ao crescimento livre do texto |
 | Tocar na aba atual | Volta a lista ao topo |
 | Leitor de tela | Diz nome, papel de aba, posição e se está selecionada |
 
-O `BottomNavigationView` do Material não entrega largura conforme o nome nem bloco cheio sem forçar o componente. Usar uma `View` própria, `FloatingTabBar`, com três itens fixos.
+O `BottomNavigationView` do Material não entrega largura conforme o nome nem bloco cheio sem forçar o componente. Usar uma `View` própria, `FloatingTabBar`, com quatro itens fixos. Se os nomes não couberem, primeiro diminui o respiro e depois a letra, igual em todos (`TabFit`).
 
 ## Desenhos do carro
 

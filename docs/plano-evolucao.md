@@ -82,16 +82,16 @@ Cada onda termina com revisão independente e correção do que ela confirmar.
 | Parte | Situação |
 | --- | --- |
 | Onda 1: Fundação, Histórico, Leitor | Na `master` |
-| Onda 2: Cadastro | Na `master`; motos, troca de motor e formulário vistos no aparelho |
-| Onda 2: Gastos e Backup | Em andamento nos ramos `wt/gastos` e `wt/backup`, em `D:\Projetos\_tanquecerto_worktrees\`. Não integrar sem revisar |
-| Ondas 3 e 4 | Não começaram |
+| Onda 2: Cadastro e Gastos | Na `master`; vistos no aparelho |
+| Onda 2: Backup | Em andamento no ramo `wt/backup`, em `D:\Projetos\_tanquecerto_worktrees\`. Não integrar sem revisar |
+| Onda 3: tela inicial do celular e leitura por print | Em andamento no ramo `wt/launcher` |
+| Onda 3: Início e cartão; onda 4 | Não começaram |
 
 Para retomar:
 
-- Conferir no aparelho o leitor por posição e o diesel no cartão. O `uiautomator` derruba o serviço por instantes: não usar junto com o cartão.
+- O leitor por posição e o diesel no cartão foram vistos no aparelho. Correções em andamento no ramo `wt/leitor`: lista longa perde os postos visíveis; Podium, a palavra "comprovante" e cartões sem preço fazem perder a tela.
 - A gaveta "Comparar preços" pede o teclado ao abrir, mas ele não aparece no Galaxy Note 10+: o modo é definido depois que a janela já foi mostrada.
 - O lembrete do tanque de gasolina já pode ser ligado no cadastro, mas o aviso só vem na onda 3.
-- `garage_delete_substitute` ainda diz "carro": trocar por "veículo" ao integrar Gastos.
 - **Leitura por print (5.3), medida:** o ML Kit leu certo os dígitos dos preços nas telas nítidas de 17 capturas públicas, em 0,2 a 0,5 s cada, sem internet. Os erros foram em volta do número (`R$` virou `RS`, `/L` virou `/IL`) e em textos cortados. Custo: 7 a 12 MB por arquitetura, e as permissões `INTERNET` e `ACCESS_NETWORK_STATE`, a remover do manifesto. Aprovada para a 5.4, sempre com conferência dos preços. A medição está no ramo `wt/medicao`, sem commit.
 - `CLAUDE.md` ainda diz que o leitor descarta diesel e não cita `domain/reading/`.
-- Falta a revisão independente das ondas 1 e 2.
+- A onda 1 e o Cadastro passaram por revisão independente. Falta a de Gastos e Backup.

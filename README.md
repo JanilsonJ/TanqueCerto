@@ -1,6 +1,8 @@
 # TanqueCerto
 
-Aplicativo Android nativo que compara preços de combustíveis a partir do texto da tela aberta em apps escolhidos. O usuário cadastra o carro (pela tabela PBEV incluída no app ou à mão); ao tocar no botão flutuante, o TanqueCerto lê a tela sob demanda, permite corrigir os preços e mostra qual combustível custa menos por km nesse carro. No Início, também calcula quantos litros e km um valor em reais rende com os últimos preços e estima o custo de uma viagem, com pedágio, estacionamento, número de abastecimentos e divisão entre as pessoas, com resumo para copiar ou compartilhar e a mesma viagem comparada entre os carros da garagem. Também estima o gasto por mês a partir dos km rodados por semana ou mês.
+Aplicativo Android nativo que compara preços de combustíveis a partir do texto da tela aberta em apps escolhidos. O usuário cadastra o carro ou a moto (pela tabela PBEV incluída no app ou à mão); ao tocar no botão flutuante, o TanqueCerto lê a tela sob demanda, permite corrigir os preços e mostra qual combustível custa menos por km nesse veículo. No Início, também calcula quantos litros e km um valor em reais rende com os últimos preços.
+
+Na aba Gastos, registra abastecimentos, resume o mês, mede o consumo real entre dois tanques cheios, estima o custo de uma viagem (pedágio, estacionamento, divisão entre as pessoas e comparação entre os veículos da garagem) e o gasto por mês a partir dos km rodados.
 
 ## Requisitos
 
@@ -43,7 +45,7 @@ O projeto é um único módulo Android, organizado por responsabilidades dentro 
 
 - `FuelCalculatorAccessibilityService`: eventos de acessibilidade, app na frente e ciclo de vida. `AccessibilityAccess`: estado do serviço.
 - `overlay/`: botão flutuante, cartão de resultado e leitura da tela depois do toque.
-- `ui/main/`, `ui/home/`, `ui/garage/`, `ui/settings/`: as três abas. `ui/vehicle/`, `ui/apps/`, `ui/onboarding/`, `ui/about/`: cadastro, apps monitorados, ativação e Sobre.
+- `ui/main/`, `ui/home/`, `ui/expenses/`, `ui/garage/`, `ui/settings/`: as quatro abas. `ui/vehicle/`, `ui/apps/`, `ui/onboarding/`, `ui/about/`: cadastro, apps monitorados, ativação e Sobre.
 - `ui/common/`: componentes, desenho do carro, formatação e insets.
 - `domain/`: modelos, leitor de preços, comparação tipada e validação do que é digitado, sem dependências Android.
 - `data/`: carros (`VehicleStore`, `VehicleCodec`), ajustes, última leitura e fotos. `data/catalog/`: catálogo PBEV incluído em `assets`.

@@ -83,7 +83,7 @@ Sempre a mesma estrutura: ilustração simples, título que diz a situação, um
 | Excluir carro | **Confirma antes**, porque apaga a foto. Depois, "Cadastro excluído" |
 | Desligar o widget | Vale na hora. O texto diz como religar |
 
-- **Desfazer ou confirmar, nunca os dois.** O que dá para reverter usa Desfazer. O que apaga de vez pede confirmação.
+- **Desfazer ou confirmar, nunca os dois.** O que dá para reverter usa Desfazer. O que apaga de vez pede confirmação. A exceção é excluir um abastecimento: confirma, porque o botão fica dentro da edição, e permite desfazer, porque o registro não pode ser refeito de memória.
 - O aviso fica 4 s; com ação, 8 s. Respeitar o tempo ajustado em Acessibilidade do Android (`getRecommendedTimeoutMillis`). Um aviso por vez.
 - Informação importante não pode existir só em aviso passageiro.
 - **Vibração leve** (`performHapticFeedback`) ao soltar o botão flutuante no alvo de ocultar e ao errar um campo no envio. Em mais nenhum lugar.
