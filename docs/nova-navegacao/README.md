@@ -37,7 +37,7 @@ O canvas navegável está em <https://claude.ai/artifact/Vax1DLNsnDRckkh8Pg1Qap>
 - O design system de [`docs/redesign/design-system.md`](../redesign/design-system.md) e as regras de [`ux.md`](../redesign/ux.md), salvo o que [telas.md](telas.md#o-que-muda-nas-regras-atuais) altera.
 - As telas não citadas aqui ficam como estão: cadastro do veículo, registro de abastecimento, viagem, print, apps monitorados, ativação, restauração, Sobre, cartão flutuante e widget da tela inicial.
 
-Onde estes documentos discordarem de `docs/redesign/`, valem estes. A última etapa atualiza os antigos.
+Onde estes documentos discordarem de `docs/redesign/`, valem estes. A última etapa leva o que ainda vale para os documentos definitivos e apaga os dois diretórios.
 
 ## Limites conhecidos
 

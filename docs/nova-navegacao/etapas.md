@@ -2,13 +2,13 @@
 
 Seis etapas, nesta ordem. Cada uma termina com o app compilando, os testes passando e nada sem lugar: função que sai de uma tela entra na outra **no mesmo commit**.
 
-Marcar os itens no commit da etapa. É assim que uma sessão nova sabe onde parou.
+Cada etapa tem dois commits: o do código, com a verificação passando, e o da validação no Android conectado, que marca os itens e leva as correções. É assim que uma sessão nova sabe onde parou.
 
 ## Antes de começar
 
 - [ ] Ler [README.md](README.md), [telas.md](telas.md) e [dados.md](dados.md) inteiros e abrir as imagens de [referencia/](referencia/).
 - [ ] Rodar a base e anotar o resultado: `.\gradlew.bat testDebugUnitTest lintDebug assembleDebug`.
-- [ ] Combinar com o usuário os commits, que vão direto na `master` e sem `Co-Authored-By`, e o uso do aparelho conectado.
+- [ ] Conferir o aparelho com `adb devices`. Commits vão direto na `master`, sem `Co-Authored-By`; push, só a pedido.
 
 ## Etapa 1: barra, menu e Configurações
 
@@ -71,9 +71,25 @@ Tudo de [dados.md](dados.md), ainda sem tela.
 
 - [ ] Revisão em todas as telas mudadas: dois temas, fonte em 200%, paisagem, 320 dp, animações desligadas e rotação.
 - [ ] Busca por sobras: strings, layouts, cores, ícones e classes sem uso. Lint sem aviso novo.
-- [ ] `docs/redesign/` (`telas.md`, `design-system.md`, `ux.md`), `CLAUDE.md`, `AGENTS.md` e `README.md` descrevendo o app novo.
+- [ ] Validação completa no Android conectado, passando por todas as telas novas de uma vez, e não só pelas da última etapa.
+- [ ] `CLAUDE.md`, `AGENTS.md` e `README.md` descrevendo o app novo.
 - [ ] Número da versão, **só com o usuário confirmando**.
-- [ ] Perguntar ao usuário se esta pasta pode ser apagada, já que o conteúdo terá ido para os documentos acima.
+- [ ] [Limpeza dos documentos](#limpeza-dos-documentos), por último e em um commit só dela.
+
+### Limpeza dos documentos
+
+O usuário autorizou apagar o que não for mais necessário. Só depois de todas as etapas validadas no aparelho e sem defeito aberto. **Primeiro levar o que ainda vale, depois apagar:**
+
+| Sai | O que ainda vale, e para onde vai |
+| --- | --- |
+| `docs/nova-navegacao/` | Regras de tela, movimento e histórico, para `docs/design-system.md` (novo, curto) e `CLAUDE.md` |
+| `docs/redesign/` | Cores, componentes e UX em vigor, para `docs/design-system.md`. Regras do leitor, limites conhecidos, cálculo e mistura da gasolina, para `docs/dominio-e-leitor.md` (novo). Estados do cartão, para `docs/overlay-maintenance.md` |
+| `docs/plano-evolucao.md` | A lista "Não conferido", para `docs/evolucao.md`, sem o que já tiver sido conferido |
+
+- **Ficam:** `README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/evolucao.md`, `docs/assinatura.md`, `docs/overlay-maintenance.md`, `docs/inmetro-pbev-data.md` e `docs/colecao-de-telas.md`.
+- Pendência que ainda dependa do usuário vai para `docs/evolucao.md`; não some com a pasta.
+- Corrigir quem aponta para o que saiu: `CLAUDE.md`, `docs/evolucao.md` e os comentários de `ScreenParser.kt`, `WidgetState.kt` e `WidgetStateTest.kt`. Buscar por `docs/redesign`, `nova-navegacao` e `plano-evolucao` no repositório inteiro: não pode sobrar nenhum.
+- Rodar a verificação depois, porque há arquivo de código alterado. O histórico do Git guarda o que foi apagado.
 
 ## Verificação de cada etapa
 
