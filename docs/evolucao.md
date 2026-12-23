@@ -22,13 +22,9 @@ A correção da gasolina pela mistura atual já foi feita; a regra está em [red
 
 ## Fase 2: mais veículos e dados protegidos
 
-Motos, carros só a gasolina e carros a diesel já foram feitos.
+Motos, carros só a gasolina, carros a diesel e exportar, restaurar e compartilhar já foram feitos.
 
-- [ ] **2.3 Exportar e importar** (M)
-  - [ ] Um formato JSON com número de versão, para backup completo e para compartilhar um carro.
-  - [ ] Avisar que a foto não vai no carro compartilhado.
-  - [ ] Validar tudo ao importar, criar identificador novo e nunca sobrescrever um carro sem perguntar.
-  - [ ] Testar o envio e a abertura pelo WhatsApp.
+- [ ] **2.3 Compartilhar um veículo pelo WhatsApp** (P): o envio e a abertura já funcionam pelo gerenciador de arquivos. Falta testar com o WhatsApp, que não está no aparelho de teste e pode tratar o tipo do arquivo de outro jeito.
 - [ ] **2.4 Chave de assinatura própria** (P): o projeto só usa a de desenvolvimento. Trocar de chave exige desinstalar, o que apaga os dados: fazer **depois** de 2.3, exportando antes. Guardar a chave fora do repositório e com cópia.
   - [ ] Já, sem esperar as outras tarefas: copiar o `debug.keystore` atual para fora do computador. Sem ele não dá para atualizar o app instalado sem apagar os dados.
 
@@ -48,11 +44,6 @@ A aba Gastos, com registro, lista, totais, resumo do mês e consumo real, já fo
 
 - [ ] **4.2 Lembrete do manual** (P): alguns manuais pedem um tanque de gasolina a cada 10.000 km (VW TSI, turbo da Stellantis, alguns Chevrolet). A pessoa liga conforme o manual do carro. Não chamar de saúde do motor: o app não tem dado para avaliar isso.
 - [ ] **4.3 "Vale ir até o outro posto?"** (P): economia no abastecimento contra o custo do desvio.
-- [ ] **4.4 "Etanol vale até R$ X" na tela inicial do celular** (M): para decidir olhando a placa do posto.
-
-## Fase 5: leitor mais forte
-
-- [ ] **5.4 Enviar print para comparar** (M): sempre com conferência dos preços. A medição do ML Kit está em [plano-evolucao.md](plano-evolucao.md).
 
 ## O que não fazer
 

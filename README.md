@@ -6,6 +6,8 @@ Na aba Gastos, registra abastecimentos, resume o mês, mede o consumo real entre
 
 Os preços também podem vir de um print, compartilhado de outro app ou escolhido na galeria, sempre conferidos antes de comparar. Na tela inicial do celular, um widget mostra até quanto pagar no etanol com o último preço da gasolina.
 
+Em **Configurações > Backup**, tudo pode ser exportado para um arquivo JSON e restaurado, juntando ou substituindo. Um veículo da garagem pode ser compartilhado sozinho, sem foto e sem abastecimentos. O arquivo não tem senha.
+
 ## Requisitos
 
 - JDK 17
@@ -51,7 +53,7 @@ O projeto é um único módulo Android, organizado por responsabilidades dentro 
 - `ui/screenshot/`: leitura de preços de um print (`domain/ScreenshotParser` conserta os erros do reconhecimento). `launcherwidget/`: widget da tela inicial.
 - `ui/common/`: componentes, desenho do carro, formatação e insets.
 - `domain/`: modelos, leitor de preços, comparação tipada e validação do que é digitado, sem dependências Android.
-- `data/`: carros (`VehicleStore`, `VehicleCodec`), ajustes, última leitura e fotos. `data/catalog/`: catálogo PBEV incluído em `assets`.
+- `data/`: carros (`VehicleStore`, `VehicleCodec`), ajustes, última leitura e fotos. `data/history/`: banco dos abastecimentos e dos preços lidos. `data/backup/`: exportação e restauração. `data/catalog/`: catálogo PBEV incluído em `assets`.
 - `app/src/test`: testes JVM. `app/src/debug`: catálogo de componentes, só na versão de desenvolvimento.
 
 Detalhes de manutenção do widget estão em [docs/overlay-maintenance.md](docs/overlay-maintenance.md), e a origem/formato do catálogo em [docs/inmetro-pbev-data.md](docs/inmetro-pbev-data.md).
