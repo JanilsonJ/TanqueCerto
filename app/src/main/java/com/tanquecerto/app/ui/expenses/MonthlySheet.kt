@@ -1,4 +1,4 @@
-package com.tanquecerto.app.ui.home
+package com.tanquecerto.app.ui.expenses
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -11,8 +11,8 @@ import com.tanquecerto.app.R
 import com.tanquecerto.app.data.LastReading
 import com.tanquecerto.app.data.LastReadingStore
 import com.tanquecerto.app.data.VehicleStore
+import com.tanquecerto.app.databinding.SheetExpensesMonthlyBinding
 import com.tanquecerto.app.databinding.ViewFuelRowBinding
-import com.tanquecerto.app.databinding.SheetHomeMonthlyBinding
 import com.tanquecerto.app.domain.DistancePeriod
 import com.tanquecerto.app.domain.MonthlyEstimate
 import com.tanquecerto.app.domain.MonthlyFuel
@@ -22,10 +22,11 @@ import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.ui.common.AppSheetFragment
 import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.fullName
+import com.tanquecerto.app.ui.home.originText
 
 /** Gasto estimado por mês com os preços da última leitura. Nada é guardado. */
 class MonthlySheet : AppSheetFragment() {
-    private var binding: SheetHomeMonthlyBinding? = null
+    private var binding: SheetExpensesMonthlyBinding? = null
     private var reading: LastReading? = null
     private var car: Vehicle? = null
     private var period = DistancePeriod.WEEK
@@ -33,7 +34,7 @@ class MonthlySheet : AppSheetFragment() {
     override fun sheetTitle(): CharSequence = getString(R.string.monthly_title)
 
     override fun createContent(inflater: LayoutInflater, parent: ViewGroup, state: Bundle?): View {
-        val views = SheetHomeMonthlyBinding.inflate(inflater, parent, false)
+        val views = SheetExpensesMonthlyBinding.inflate(inflater, parent, false)
         binding = views
         reading = LastReadingStore.from(requireContext()).get()
         car = VehicleStore.from(requireContext()).getSelectedVehicle()
@@ -75,7 +76,7 @@ class MonthlySheet : AppSheetFragment() {
         super.onDestroyView()
     }
 
-    private fun render(views: SheetHomeMonthlyBinding, reading: LastReading, car: Vehicle) {
+    private fun render(views: SheetExpensesMonthlyBinding, reading: LastReading, car: Vehicle) {
         val text = views.monthlyDistance.text
         val km = NumberInput.parseDistance(text)
         views.monthlyDistance.error = if (km == null && text.isNotBlank()) {
@@ -93,7 +94,7 @@ class MonthlySheet : AppSheetFragment() {
         if (saving != null) views.monthlySaving.text = savingText(saving)
     }
 
-    private fun addRow(views: SheetHomeMonthlyBinding, fuel: MonthlyFuel) {
+    private fun addRow(views: SheetExpensesMonthlyBinding, fuel: MonthlyFuel) {
         val row = ViewFuelRowBinding.inflate(layoutInflater, views.monthlyRows, false)
         val name = getString(fuel.fuel.fullName)
         val price = getString(R.string.home_price_per_liter, Formatters.price(fuel.price))

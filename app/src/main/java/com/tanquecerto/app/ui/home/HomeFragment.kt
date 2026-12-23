@@ -13,9 +13,6 @@ import androidx.fragment.app.Fragment
 import com.google.android.material.color.MaterialColors
 import com.tanquecerto.app.AccessibilityAccess
 import com.tanquecerto.app.R
-import com.tanquecerto.app.ui.trip.TripActivity
-import com.tanquecerto.app.ui.vehicle.FormStep
-import com.tanquecerto.app.ui.vehicle.VehicleFormActivity
 import com.tanquecerto.app.WidgetStatus
 import com.tanquecerto.app.data.LastReadingStore
 import com.tanquecerto.app.data.ReadingSource
@@ -34,13 +31,13 @@ import com.tanquecerto.app.domain.UsageProfile
 import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.ui.common.CarSwitchUndo
 import com.tanquecerto.app.ui.common.Formatters
+import com.tanquecerto.app.ui.common.ListRowView
+import com.tanquecerto.app.ui.common.applySystemInsets
 import com.tanquecerto.app.ui.common.fullName
 import com.tanquecerto.app.ui.common.missingConsumptionTitle
 import com.tanquecerto.app.ui.common.missingPriceTitle
 import com.tanquecerto.app.ui.common.singleFuelNote
 import com.tanquecerto.app.ui.common.singleFuelTitle
-import com.tanquecerto.app.ui.common.ListRowView
-import com.tanquecerto.app.ui.common.applySystemInsets
 import com.tanquecerto.app.ui.main.ScrollMemory
 import com.tanquecerto.app.ui.main.TabScreen
 import com.tanquecerto.app.ui.main.applyTabInsets
@@ -48,6 +45,8 @@ import com.tanquecerto.app.ui.settings.MonitoredApps
 import com.tanquecerto.app.ui.settings.bindWidgetSwitch
 import com.tanquecerto.app.ui.settings.openOnboarding
 import com.tanquecerto.app.ui.settings.renderWidgetStatus
+import com.tanquecerto.app.ui.vehicle.FormStep
+import com.tanquecerto.app.ui.vehicle.VehicleFormActivity
 import java.time.ZoneId
 import java.util.concurrent.Executors
 
@@ -180,8 +179,6 @@ class HomeFragment : Fragment(), TabScreen {
         views.resultCompare.setOnClickListener { compare() }
         views.resultHow.setOnClickListener { HowSheet.show(childFragmentManager) }
         views.budgetRow.setOnClickListener { BudgetSheet.show(childFragmentManager) }
-        views.monthlyRow.setOnClickListener { MonthlySheet.show(childFragmentManager) }
-        views.tripRow.setOnClickListener { startActivity(TripActivity.intent(requireContext())) }
         views.resultPrimary.setOnClickListener {
             val body = rendered?.body as? HomeBody.Comparing ?: return@setOnClickListener
             when (body.comparison) {
@@ -260,16 +257,14 @@ class HomeFragment : Fragment(), TabScreen {
 
         views.origin.isVisible = state.origin != null
         views.origin.text = state.origin?.let { requireContext().originText(it) }
-        renderCalculations(views, state)
+        renderBudget(views, state)
         renderWidgetCard(views, state.widget)
     }
 
-    /** Os cálculos precisam do consumo de um carro; "Quanto rodo", também dos preços. */
-    private fun renderCalculations(views: FragmentHomeBinding, state: HomeState) {
-        views.calcCard.isVisible = state.car != null
+    /** "Quanto rodo" precisa do consumo de um carro e dos preços. */
+    private fun renderBudget(views: FragmentHomeBinding, state: HomeState) {
         val hasPrices = state.body is HomeBody.Comparing && !state.body.prices.isEmpty
-        views.budgetRow.isVisible = hasPrices
-        views.monthlyRow.isVisible = hasPrices
+        views.budgetCard.isVisible = state.car != null && hasPrices
     }
 
     private fun renderStalled(views: FragmentHomeBinding, stalled: Boolean) {

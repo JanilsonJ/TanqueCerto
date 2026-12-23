@@ -12,13 +12,14 @@ import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import com.tanquecerto.app.R
 import com.tanquecerto.app.databinding.ActivityMainBinding
+import com.tanquecerto.app.ui.expenses.ExpensesFragment
 import com.tanquecerto.app.ui.garage.GarageFragment
 import com.tanquecerto.app.ui.home.HomeFragment
 import com.tanquecerto.app.ui.settings.SettingsFragment
 import com.tanquecerto.app.ui.vehicle.backfillRoutes
 
 /**
- * Hospeda as três abas. Os fragments são criados uma vez e alternados com show/hide, para cada
+ * Hospeda as quatro abas. Os fragments são criados uma vez e alternados com show/hide, para cada
  * aba manter a rolagem e o estado.
  */
 class MainActivity : AppCompatActivity() {
@@ -67,6 +68,7 @@ class MainActivity : AppCompatActivity() {
     private fun fragmentOf(tab: Tab): Fragment =
         supportFragmentManager.findFragmentByTag(tab.name) ?: when (tab) {
             Tab.HOME -> HomeFragment()
+            Tab.EXPENSES -> ExpensesFragment()
             Tab.GARAGE -> GarageFragment()
             Tab.SETTINGS -> SettingsFragment()
         }

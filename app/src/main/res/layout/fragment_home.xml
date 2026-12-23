@@ -503,7 +503,7 @@
                 tools:text="Preços lidos hoje, às 8h42, no app Rede Avenida." />
 
             <com.tanquecerto.app.ui.common.ListCardView
-                android:id="@+id/calcCard"
+                android:id="@+id/budgetCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/block_spacing">
@@ -513,20 +513,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:rowTitle="@string/budget_open"
-                    app:rowTrailing="arrow" />
-                <com.tanquecerto.app.ui.common.ListRowView
-                    android:id="@+id/monthlyRow"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:rowTitle="@string/monthly_title"
-                    app:rowTrailing="arrow" />
-
-
-                <com.tanquecerto.app.ui.common.ListRowView
-                    android:id="@+id/tripRow"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:rowTitle="@string/trip_title"
                     app:rowTrailing="arrow" />
             </com.tanquecerto.app.ui.common.ListCardView>
 

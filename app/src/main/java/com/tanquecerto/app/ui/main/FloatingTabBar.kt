@@ -27,6 +27,7 @@ import kotlin.math.roundToInt
 /** As abas do app, na ordem em que aparecem. */
 enum class Tab(val label: Int, val icon: Int) {
     HOME(R.string.tab_home, R.drawable.ic_home),
+    EXPENSES(R.string.tab_expenses, R.drawable.ic_receipt),
     GARAGE(R.string.tab_garage, R.drawable.ic_garage),
     SETTINGS(R.string.tab_settings, R.drawable.ic_settings)
 }

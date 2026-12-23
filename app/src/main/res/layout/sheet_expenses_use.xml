@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/useText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Body"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="@string/consumption_use_text" />
+
+    <LinearLayout
+        android:id="@+id/useValues"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/block_spacing"
+        android:orientation="vertical" />
+
+    <TextView
+        android:id="@+id/useNote"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/block_spacing"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="@string/consumption_use_leaves_table" />
+
+    <TextView
+        android:id="@+id/useError"
+        style="@style/Widget.TanqueCerto.RefuelError"
+        android:layout_marginTop="@dimen/block_spacing"
+        android:text="@string/consumption_use_failed" />
+
+    <com.tanquecerto.app.ui.common.EqualColumnsLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/card_padding"
+        app:columnGap="@dimen/block_spacing">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/useKeep"
+            style="@style/Widget.TanqueCerto.Button.Secondary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/consumption_use_keep" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/useConfirm"
+            style="@style/Widget.TanqueCerto.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/consumption_use_confirm" />
+    </com.tanquecerto.app.ui.common.EqualColumnsLayout>
+</LinearLayout>

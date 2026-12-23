@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/expensesScroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <com.tanquecerto.app.ui.main.ContentColumn
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <com.tanquecerto.app.ui.common.HeaderView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:headerTitle="@string/tab_expenses" />
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="@dimen/screen_margin">
+
+                <LinearLayout
+                    android:id="@+id/expensesSkeleton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="invisible">
+
+                    <com.tanquecerto.app.ui.common.ListCardView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <com.tanquecerto.app.ui.common.SkeletonRowView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:skeletonCaption="true"
+                            app:skeletonIcon="true"
+                            app:skeletonTitleWidth="@dimen/expenses_bone_long"
+                            app:skeletonTrailing="none" />
+
+                        <com.tanquecerto.app.ui.common.SkeletonRowView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:skeletonCaption="true"
+                            app:skeletonIcon="true"
+                            app:skeletonTitleWidth="@dimen/expenses_bone_medium"
+                            app:skeletonTrailing="none" />
+
+                        <com.tanquecerto.app.ui.common.SkeletonRowView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:skeletonCaption="true"
+                            app:skeletonIcon="true"
+                            app:skeletonTitleWidth="@dimen/expenses_bone_long"
+                            app:skeletonTrailing="none" />
+
+                        <com.tanquecerto.app.ui.common.SkeletonRowView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:skeletonCaption="true"
+                            app:skeletonIcon="true"
+                            app:skeletonTitleWidth="@dimen/expenses_bone_short"
+                            app:skeletonTrailing="none" />
+                    </com.tanquecerto.app.ui.common.ListCardView>
+                </LinearLayout>
+
+                <com.tanquecerto.app.ui.common.EmptyStateView
+                    android:id="@+id/expensesError"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_ds_card"
+                    android:visibility="gone"
+                    app:emptyAction="@string/expenses_retry"
+                    app:emptyActionIcon="@drawable/ic_refresh"
+                    app:emptyActionSoft="true"
+                    app:emptyText="@string/expenses_error_text"
+                    app:emptyTitle="@string/expenses_error_title" />
+
+                <LinearLayout
+                    android:id="@+id/expensesContent"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="invisible">
+
+                    <com.tanquecerto.app.ui.common.EmptyStateView
+                        android:id="@+id/emptyExpenses"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_ds_card"
+                        android:visibility="gone"
+                        app:emptyIllustration="@drawable/expenses_ill_empty"
+                        tools:emptyText="@string/expenses_empty_text"
+                        tools:emptyTitle="@string/expenses_empty_title" />
+
+                    <LinearLayout
+                        android:id="@+id/monthArea"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <com.tanquecerto.app.ui.common.ListCardView
+                            android:id="@+id/carFilterCard"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="@dimen/block_spacing">
+
+                            <com.tanquecerto.app.ui.common.ListRowView
+                                android:id="@+id/carFilter"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                app:rowTitle="@string/expenses_filter"
+                                app:rowTrailing="value"
+                                tools:rowValue="@string/expenses_all_cars" />
+                        </com.tanquecerto.app.ui.common.ListCardView>
+
+                        <include
+                            android:id="@+id/summary"
+                            layout="@layout/expenses_summary" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/addRefuel"
+                            style="@style/Widget.TanqueCerto.Button"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/block_spacing"
+                            android:text="@string/expenses_add"
+                            app:icon="@drawable/ic_plus" />
+
+                        <TextView
+                            android:id="@+id/listTitle"
+                            style="@style/Widget.TanqueCerto.VehicleHeading"
+                            tools:text="3 abastecimentos" />
+
+                        <com.tanquecerto.app.ui.common.ListCardView
+                            android:id="@+id/refuels"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content" />
+
+                        <LinearLayout
+                            android:id="@+id/consumptionArea"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/consumptionTitle"
+                                style="@style/Widget.TanqueCerto.VehicleHeading"
+                                android:text="@string/consumption_title" />
+
+                            <LinearLayout
+                                android:id="@+id/consumptions"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </FrameLayout>
+
+            <!-- Não dependem do histórico: continuam à mão no vazio e na falha. -->
+            <LinearLayout
+                android:id="@+id/tools"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/screen_margin"
+                android:paddingBottom="@dimen/expenses_bottom_space"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/toolsTitle"
+                    style="@style/Widget.TanqueCerto.VehicleHeading"
+                    android:text="@string/expenses_tools" />
+
+                <com.tanquecerto.app.ui.common.ListCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <com.tanquecerto.app.ui.common.ListRowView
+                        android:id="@+id/tripRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:rowSubtitle="@string/expenses_trip_hint"
+                        app:rowTitle="@string/trip_title"
+                        app:rowTrailing="arrow" />
+
+                    <com.tanquecerto.app.ui.common.ListRowView
+                        android:id="@+id/monthlyRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:rowSubtitle="@string/expenses_monthly_hint"
+                        app:rowTitle="@string/monthly_title"
+                        app:rowTrailing="arrow" />
+                </com.tanquecerto.app.ui.common.ListCardView>
+            </LinearLayout>
+        </com.tanquecerto.app.ui.main.ContentColumn>
+    </androidx.core.widget.NestedScrollView>
+</FrameLayout>

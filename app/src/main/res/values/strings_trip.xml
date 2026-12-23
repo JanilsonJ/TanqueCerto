@@ -28,7 +28,7 @@
         <item quantity="other">Cerca de %1$d abastecimentos no caminho, com tanque de %2$d L.</item>
     </plurals>
     <string name="trip_refuels_assumption">A conta supõe saída de tanque cheio.</string>
-    <string name="trip_tank_default">O tanque do carro não foi informado.</string>
+    <string name="trip_tank_default">O tanque do veículo não foi informado.</string>
     <string name="trip_people">Pessoas na viagem, para dividir (opcional)</string>
     <string name="trip_people_error">Informe de %1$d a %2$d pessoas, ou deixe em branco.</string>
     <string name="trip_driver_pays">O motorista também paga</string>
@@ -46,7 +46,7 @@
     <string name="trip_summary_line">%1$s: %2$s</string>
     <string name="trip_summary_price">%1$s a %2$s o litro.</string>
     <string name="trip_cars">Na garagem</string>
-    <string name="trip_cars_caption">A mesma viagem e o mesmo combustível, com o consumo de cada carro.</string>
+    <string name="trip_cars_caption">A mesma viagem e o mesmo combustível, com o consumo de cada veículo.</string>
     <string name="trip_car_in_use">%1$s (em uso)</string>
     <string name="trip_car_no_road">sem consumo de estrada</string>
     <string name="trip_car_no_city">sem consumo de cidade</string>

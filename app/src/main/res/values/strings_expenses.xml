@@ -1,5 +1,96 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Aba -->
+    <string name="expenses_loading">Carregando abastecimentos</string>
+    <string name="expenses_error_title">Não foi possível abrir os abastecimentos</string>
+    <string name="expenses_error_text">Nada foi apagado do celular. Tente de novo; se não funcionar, libere espaço e reabra o app.</string>
+    <string name="expenses_retry">Tentar de novo</string>
+    <string name="expenses_empty_title">Nenhum abastecimento registrado</string>
+    <string name="expenses_empty_text">Registre cada abastecimento para ver o gasto do mês e o consumo real do veículo.</string>
+    <string name="expenses_empty_no_car">Cadastre um veículo para registrar os abastecimentos dele e ver o gasto do mês.</string>
+    <string name="expenses_add">Registrar abastecimento</string>
+    <string name="expenses_filter">Mostrando</string>
+    <string name="expenses_filter_title">Mostrar gastos de</string>
+    <string name="expenses_all_cars">Todos os veículos</string>
+    <string name="expenses_gone_car">Veículo não encontrado</string>
+    <string name="expenses_see_month">Ver %1$s</string>
+
+    <string name="expenses_net">Gasto no mês</string>
+    <string name="expenses_change_none">Sem abastecimento em %1$s para comparar.</string>
+    <string name="expenses_change_percent">%1$s (%2$s)</string>
+    <string name="expenses_more">%1$s a mais que em %2$s.</string>
+    <string name="expenses_less">%1$s a menos que em %2$s.</string>
+    <string name="expenses_same">O mesmo valor de %1$s.</string>
+    <string name="expenses_more_so_far">Até agora, %1$s a mais que em %2$s inteiro.</string>
+    <string name="expenses_less_so_far">Até agora, %1$s a menos que em %2$s inteiro.</string>
+    <string name="expenses_same_so_far">Até agora, o mesmo valor de %1$s inteiro.</string>
+    <string name="expenses_line_paid">Pago na bomba</string>
+    <string name="expenses_line_cashback">Cashback</string>
+    <string name="expenses_line_liters">Litros</string>
+    <string name="expenses_line_km">Distância registrada</string>
+    <string name="expenses_line_savings">Economia estimada</string>
+    <string name="expenses_line_overspent">Gasto a mais estimado</string>
+    <string name="expenses_savings_unknown">Para estimar a economia, informe o preço da outra opção ao registrar.</string>
+    <string name="expenses_savings_all">Estimativa pela escolha do combustível, com o consumo do cadastro.</string>
+    <plurals name="expenses_savings_some">
+        <item quantity="one">Estimativa pela escolha do combustível. Entrou na conta %1$d de %2$d abastecimento.</item>
+        <item quantity="other">Estimativa pela escolha do combustível. Só %1$d de %2$d abastecimentos têm o preço da outra opção.</item>
+    </plurals>
+
+    <plurals name="expenses_refuels">
+        <item quantity="one">%1$d abastecimento</item>
+        <item quantity="other">%1$d abastecimentos</item>
+    </plurals>
+    <string name="expenses_separator" translatable="false">" · "</string>
+    <string name="expenses_row_moment" translatable="false">%1$s, %2$s</string>
+    <string name="expenses_row_liters">%1$s a %2$s</string>
+    <string name="expenses_row_full">tanque cheio</string>
+    <string name="expenses_row_cashback">com cashback</string>
+    <string name="expenses_edit_action">editar</string>
+    <string name="expenses_saved">Abastecimento registrado</string>
+    <string name="expenses_updated">Abastecimento atualizado</string>
+    <string name="expenses_deleted">Abastecimento excluído</string>
+    <string name="expenses_undo_failed">Não foi possível recuperar o abastecimento. Libere espaço no celular e registre de novo.</string>
+
+    <string name="expenses_tools">Calcular</string>
+    <string name="expenses_trip_hint">Combustível, pedágio e divisão da conta</string>
+    <string name="expenses_monthly_hint">Pelo quanto você roda e os últimos preços lidos</string>
+
+    <!-- Consumo real -->
+    <string name="consumption_title">Consumo real, com todos os registros</string>
+    <string name="consumption_empty">Para medir, registre o km e encha o tanque em dois abastecimentos do mesmo combustível, sem deixar nenhum de fora.</string>
+    <plurals name="consumption_stretches">
+        <item quantity="one">Medido em %1$d trecho entre tanques cheios, %2$s.</item>
+        <item quantity="other">Média de %1$d trechos entre tanques cheios, %2$s.</item>
+    </plurals>
+    <string name="consumption_needs_more">Com mais um trecho, dá para usar no cadastro.</string>
+    <string name="consumption_in_use">Já é o consumo do cadastro.</string>
+    <string name="consumption_use">Usar no cadastro</string>
+    <string name="consumption_use_spoken">Usar no cadastro o consumo medido: %1$s</string>
+    <plurals name="consumption_discarded">
+        <item quantity="one">%1$d trecho ficou de fora</item>
+        <item quantity="other">%1$d trechos ficaram de fora</item>
+    </plurals>
+    <string name="consumption_discarded_hint">Ver o motivo</string>
+    <string name="consumption_discarded_title">Trechos fora da conta</string>
+    <string name="consumption_discarded_text">Um trecho vai de um tanque cheio ao seguinte. Estes não servem para medir o consumo.</string>
+    <string name="consumption_discarded_dates">De %1$s a %2$s</string>
+    <string name="consumption_reason_missed">Faltou registrar um abastecimento no meio, então os litros não fecham com os km.</string>
+    <string name="consumption_reason_mixed">Houve mais de um combustível no tanque, e não dá para separar o consumo de cada um.</string>
+    <string name="consumption_reason_odometer">O km do fim não é maior que o do começo. Confira o km dos dois registros.</string>
+    <string name="consumption_reason_range">Daria %1$s km/L, fora do possível para este veículo (de %2$d a %3$d km/L). Confira o km e os litros.</string>
+    <string name="consumption_reason_far">Daria %1$s km/L, longe demais dos %2$s km/L esperados pelo cadastro. Confira o km, os litros e o consumo do cadastro.</string>
+    <string name="consumption_use_title">Usar o consumo medido?</string>
+    <string name="consumption_use_text">O consumo de %1$s com %2$s passa a ser o medido nos seus abastecimentos. As comparações do app usam o novo valor.</string>
+    <string name="consumption_use_current">Hoje no cadastro</string>
+    <string name="consumption_use_new">Medido</string>
+    <string name="consumption_use_leaves_table">O veículo deixa de seguir a tabela do Inmetro e a escolha de cidade ou estrada: o medido já é o seu uso.</string>
+    <string name="consumption_use_adjusted">%1$s passa a mostrar %2$s km/L, já com o desconto do combustível do posto.</string>
+    <string name="consumption_use_keep">Manter o atual</string>
+    <string name="consumption_use_confirm">Usar o medido</string>
+    <string name="consumption_use_failed">Não foi possível salvar o consumo. Libere espaço no celular e tente de novo.</string>
+    <string name="consumption_updated">Consumo de %1$s atualizado</string>
+
     <!-- Formulário -->
     <string name="refuel_new_title">Registrar abastecimento</string>
     <string name="refuel_edit_title">Editar abastecimento</string>
@@ -65,4 +156,19 @@
     <string name="refuel_error_cashback">Informe o cashback em reais por litro, como 0,20.</string>
     <string name="refuel_error_cashback_high">O cashback precisa ser menor que o preço por litro.</string>
 
+    <!-- Gasto por mês -->
+    <string name="monthly_title">Gasto por mês</string>
+    <string name="monthly_per_week">Por semana</string>
+    <string name="monthly_per_month">Por mês</string>
+    <string name="monthly_distance">Quanto você roda</string>
+    <string name="monthly_distance_suffix" translatable="false">km</string>
+    <string name="monthly_distance_error">Informe de 1 a 20.000 km, com até uma casa.</string>
+    <string name="monthly_price_and_liters">%1$s · %2$s</string>
+    <plurals name="monthly_interval">
+        <item quantity="one">um tanque por dia</item>
+        <item quantity="other">um tanque a cada %1$d dias</item>
+    </plurals>
+    <string name="monthly_saving">Por mês, %1$s sai %2$s mais barato que %3$s.</string>
+    <string name="monthly_same_cost">Por mês, %1$s e %2$s saem pelo mesmo valor.</string>
+    <string name="monthly_note">Estimativa com o consumo salvo (%1$s). %2$s</string>
 </resources>
