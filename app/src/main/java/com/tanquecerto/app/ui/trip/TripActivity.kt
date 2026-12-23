@@ -30,6 +30,7 @@ import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.applySystemInsets
 import com.tanquecerto.app.ui.common.consumptionRangeError
 import com.tanquecerto.app.ui.common.fullName
+import com.tanquecerto.app.ui.common.priceRangeError
 import com.tanquecerto.app.ui.common.shortName
 import com.tanquecerto.app.ui.home.SwitchCarSheet
 import com.tanquecerto.app.ui.home.originText
@@ -352,12 +353,6 @@ class TripActivity : AppCompatActivity() {
         line.lineLabel.text = label
         line.lineValue.text = value
     }
-
-    private fun priceRangeError(): String = getString(
-        R.string.error_price_range,
-        Formatters.price(NumberInput.PRICE_RANGE.start),
-        Formatters.price(NumberInput.PRICE_RANGE.endInclusive)
-    )
 
     private fun peopleRangeError(): String = getString(
         R.string.trip_people_error,

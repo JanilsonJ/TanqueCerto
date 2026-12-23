@@ -26,13 +26,13 @@ import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelComparator
 import com.tanquecerto.app.domain.FuelPrices
 import com.tanquecerto.app.domain.FuelType
-import com.tanquecerto.app.domain.NumberInput
 import com.tanquecerto.app.domain.PricePerLiter
 import com.tanquecerto.app.domain.engineOrFlex
 import com.tanquecerto.app.ui.common.AppSheetFragment
 import com.tanquecerto.app.ui.common.FieldView
 import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.fullName
+import com.tanquecerto.app.ui.common.priceRangeError
 import com.tanquecerto.app.ui.vehicle.VehicleFormActivity
 
 /**
@@ -226,11 +226,7 @@ class CompareSheet : AppSheetFragment() {
                 FuelType.DIESEL -> R.string.compare_error_diesel
             }
         )
-        PriceError.OutOfRange -> getString(
-            R.string.error_price_range,
-            Formatters.price(NumberInput.PRICE_RANGE.start),
-            Formatters.price(NumberInput.PRICE_RANGE.endInclusive)
-        )
+        PriceError.OutOfRange -> requireContext().priceRangeError()
     }
 
     private fun submit(views: SheetHomeCompareBinding) {

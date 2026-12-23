@@ -4,13 +4,13 @@ import android.content.Context
 import androidx.annotation.StringRes
 import com.tanquecerto.app.R
 import com.tanquecerto.app.domain.Fuel
-import com.tanquecerto.app.domain.NumberInput
 import com.tanquecerto.app.domain.history.AmountKind
 import com.tanquecerto.app.domain.history.OdometerConflict
 import com.tanquecerto.app.domain.history.Refuel
 import com.tanquecerto.app.domain.history.RefuelAmount
 import com.tanquecerto.app.domain.history.RefuelInput
 import com.tanquecerto.app.ui.common.Formatters
+import com.tanquecerto.app.ui.common.priceRangeError
 import com.tanquecerto.app.ui.home.ReadingMoment
 import com.tanquecerto.app.ui.home.dateText
 import java.time.Instant
@@ -73,11 +73,7 @@ internal fun Context.problemText(problem: RefuelProblem): String = when (problem
     RefuelProblem.MISSING_CAR -> getString(R.string.refuel_error_car)
     RefuelProblem.MISSING_FUEL -> getString(R.string.refuel_error_fuel)
     RefuelProblem.MISSING_PRICE -> getString(R.string.refuel_error_price)
-    RefuelProblem.PRICE_RANGE, RefuelProblem.OTHER_PRICE_RANGE -> getString(
-        R.string.error_price_range,
-        Formatters.price(NumberInput.PRICE_RANGE.start),
-        Formatters.price(NumberInput.PRICE_RANGE.endInclusive)
-    )
+    RefuelProblem.PRICE_RANGE, RefuelProblem.OTHER_PRICE_RANGE -> priceRangeError()
     RefuelProblem.MISSING_TOTAL -> getString(R.string.refuel_error_total_missing)
     RefuelProblem.TOTAL_RANGE -> getString(
         R.string.refuel_error_total,

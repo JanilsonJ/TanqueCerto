@@ -16,7 +16,6 @@ import com.tanquecerto.app.databinding.SheetHomeDetourBinding
 import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelComparator
 import com.tanquecerto.app.domain.FuelCost
-import com.tanquecerto.app.domain.NumberInput
 import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.domain.costs
 import com.tanquecerto.app.domain.history.DetourResult
@@ -24,6 +23,7 @@ import com.tanquecerto.app.domain.history.RefuelInput
 import com.tanquecerto.app.ui.common.AppSheetFragment
 import com.tanquecerto.app.ui.common.FieldView
 import com.tanquecerto.app.ui.common.Formatters
+import com.tanquecerto.app.ui.common.priceRangeError
 import com.tanquecerto.app.ui.common.pumpPriceText
 import com.tanquecerto.app.ui.common.shortName
 import kotlin.math.abs
@@ -116,11 +116,7 @@ class DetourSheet : AppSheetFragment() {
     }
 
     private fun message(field: DetourField): String = when (field) {
-        DetourField.PRICE -> getString(
-            R.string.error_price_range,
-            Formatters.price(NumberInput.PRICE_RANGE.start),
-            Formatters.price(NumberInput.PRICE_RANGE.endInclusive)
-        )
+        DetourField.PRICE -> requireContext().priceRangeError()
         DetourField.DISTANCE -> getString(R.string.monthly_distance_error)
         DetourField.LITERS -> getString(
             R.string.refuel_error_liters,
