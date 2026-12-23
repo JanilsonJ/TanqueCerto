@@ -14,7 +14,6 @@ import com.tanquecerto.app.R
 import com.tanquecerto.app.data.Subscription
 import com.tanquecerto.app.databinding.ActivityImportBinding
 import com.tanquecerto.app.databinding.BackupConflictBinding
-import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.domain.backup.ConflictChoice
 import com.tanquecerto.app.domain.backup.ImportMode
 import com.tanquecerto.app.domain.backup.VehicleConflict
@@ -208,12 +207,14 @@ class ImportActivity : AppCompatActivity() {
         val views = BackupConflictBinding.inflate(layoutInflater, binding.importConflicts, true)
         views.conflictName.text = conflict.stored.name
         ViewCompat.setAccessibilityHeading(views.conflictName, true)
-        val stored = listed(conflict.stored, hasPhoto = conflict.stored.photoPath != null)
-        val incoming = listed(conflict.incoming.vehicle, hasPhoto = conflict.incoming.photo != null)
-        views.conflictStored.text = getString(R.string.backup_conflict_stored, stored)
-        views.conflictIncoming.text = getString(R.string.backup_conflict_incoming, incoming)
-        // Sem isto, dois textos iguais pareceriam um defeito.
-        views.conflictDetails.isVisible = stored == incoming
+        val difference = conflictText(conflict)
+        views.conflictStored.isVisible = difference != null
+        views.conflictIncoming.isVisible = difference != null
+        views.conflictDetails.isVisible = difference == null
+        if (difference != null) {
+            views.conflictStored.text = getString(R.string.backup_conflict_stored, difference.stored)
+            views.conflictIncoming.text = getString(R.string.backup_conflict_incoming, difference.incoming)
+        }
         views.conflictChoice.onSelectionChange = { index ->
             // As opções seguem a ordem do enum.
             choices[conflict.stored.id] = ConflictChoice.entries[index]
@@ -221,9 +222,6 @@ class ImportActivity : AppCompatActivity() {
         }
         return views
     }
-
-    private fun listed(vehicle: Vehicle, hasPhoto: Boolean): String =
-        "${vehicle.name}, ${vehicleSummary(vehicle, hasPhoto)}"
 
     private fun showRefusal(refusal: ImportRefusal) {
         val text = when (refusal) {

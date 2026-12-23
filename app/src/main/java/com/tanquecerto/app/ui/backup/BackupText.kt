@@ -3,11 +3,13 @@ package com.tanquecerto.app.ui.backup
 import android.content.Context
 import com.tanquecerto.app.R
 import com.tanquecerto.app.data.backup.LeftOut
+import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.domain.backup.BackupPlace
 import com.tanquecerto.app.domain.backup.BackupProblem
 import com.tanquecerto.app.domain.backup.BackupSection
 import com.tanquecerto.app.domain.backup.StoredData
+import com.tanquecerto.app.domain.backup.VehicleConflict
 import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.fullName
 import com.tanquecerto.app.ui.common.nameRes
@@ -33,26 +35,63 @@ internal fun backupFileName(today: LocalDate): String =
 
 /** O que distingue um veículo de outro, em uma linha e sem o nome. */
 internal fun Context.vehicleSummary(vehicle: Vehicle, hasPhoto: Boolean): String {
-    val model = listOf(vehicle.brand, vehicle.model, vehicle.version).filter(String::isNotBlank).joinToString(" ")
-    val consumptions = vehicle.engine.fuelTypes.mapNotNull { type ->
-        vehicle.kmPerLiter(type)?.let {
-            getString(R.string.backup_vehicle_consumption, getString(type.fullName).lowercase(), Formatters.consumption(it))
-        }
-    }
+    val consumptions = vehicle.engine.fuelTypes.mapNotNull { consumptionText(vehicle, it) }
     // Com um combustível só, o consumo já diz o motor.
-    val engine = getString(vehicle.engine.nameRes).lowercase()
-        .takeIf { vehicle.engine.fuelTypes.size > 1 || consumptions.isEmpty() }
-    val tank = vehicle.tankLiters?.let { resources.getQuantityString(R.plurals.backup_vehicle_tank, it, it) }
-    val reminder = vehicle.gasolineReminderKm
-        ?.let { resources.getQuantityString(R.plurals.backup_vehicle_reminder, it, it) }
-    val look = if (hasPhoto) {
-        getString(R.string.backup_vehicle_photo)
-    } else {
-        vehicleDescription(this, vehicle.body, vehicle.color).replaceFirstChar(Char::lowercase)
-    }
-    return (listOfNotNull(model.ifEmpty { null }, engine) + consumptions + listOfNotNull(tank, reminder, look))
-        .joinToString(", ")
+    val engine = engineText(vehicle).takeIf { vehicle.engine.fuelTypes.size > 1 || consumptions.isEmpty() }
+    val rest = listOfNotNull(tankText(vehicle), reminderText(vehicle), lookText(vehicle, hasPhoto))
+    return (listOfNotNull(modelText(vehicle), engine) + consumptions + rest).joinToString(", ")
 }
+
+/** O mesmo veículo no app e no arquivo, só com o que muda de um para o outro. */
+internal class ConflictText(val stored: String, val incoming: String)
+
+/** `null` quando a diferença está no que a tela não descreve, como o desenho por trás de uma foto. */
+internal fun Context.conflictText(conflict: VehicleConflict): ConflictText? {
+    val stored = traits(conflict.stored, hasPhoto = conflict.stored.photoPath != null)
+    val incoming = traits(conflict.incoming.vehicle, hasPhoto = conflict.incoming.photo != null)
+    val different = stored.zip(incoming).filter { (own, other) -> own != other }
+    if (different.isEmpty()) return null
+    return ConflictText(
+        different.mapNotNull { it.first }.joinToString(", "),
+        different.mapNotNull { it.second }.joinToString(", ")
+    )
+}
+
+/** Uma característica por posição, a mesma em qualquer veículo. `null`: não existe nesse motor. */
+private fun Context.traits(vehicle: Vehicle, hasPhoto: Boolean): List<String?> = buildList {
+    add(vehicle.name)
+    add(modelText(vehicle) ?: getString(R.string.backup_vehicle_no_model))
+    add(engineText(vehicle))
+    FuelType.entries.forEach { type ->
+        add(
+            if (type !in vehicle.engine.fuelTypes) null
+            else consumptionText(vehicle, type)
+                ?: getString(R.string.backup_vehicle_no_consumption, getString(type.fullName).lowercase())
+        )
+    }
+    add(tankText(vehicle) ?: getString(R.string.backup_vehicle_no_tank))
+    add(reminderText(vehicle) ?: getString(R.string.backup_vehicle_no_reminder))
+    add(lookText(vehicle, hasPhoto))
+}
+
+private fun modelText(vehicle: Vehicle): String? =
+    listOf(vehicle.brand, vehicle.model, vehicle.version).filter(String::isNotBlank).joinToString(" ").ifEmpty { null }
+
+private fun Context.engineText(vehicle: Vehicle): String = getString(vehicle.engine.nameRes).lowercase()
+
+private fun Context.consumptionText(vehicle: Vehicle, type: FuelType): String? = vehicle.kmPerLiter(type)?.let {
+    getString(R.string.backup_vehicle_consumption, getString(type.fullName).lowercase(), Formatters.consumption(it))
+}
+
+private fun Context.tankText(vehicle: Vehicle): String? =
+    vehicle.tankLiters?.let { resources.getQuantityString(R.plurals.backup_vehicle_tank, it, it) }
+
+private fun Context.reminderText(vehicle: Vehicle): String? = vehicle.gasolineReminderKm
+    ?.let { getString(R.string.backup_vehicle_reminder, Formatters.distance(it.toDouble())) }
+
+private fun Context.lookText(vehicle: Vehicle, hasPhoto: Boolean): String =
+    if (hasPhoto) getString(R.string.backup_vehicle_photo)
+    else vehicleDescription(this, vehicle.body, vehicle.color).replaceFirstChar(Char::lowercase)
 
 // O zero tem texto próprio: o plural do português o trataria como singular.
 

@@ -101,10 +101,11 @@
         <item quantity="one">tanque de %1$d litro</item>
         <item quantity="other">tanque de %1$d litros</item>
     </plurals>
-    <plurals name="backup_vehicle_reminder">
-        <item quantity="one">lembrete de gasolina a cada %1$d km</item>
-        <item quantity="other">lembrete de gasolina a cada %1$d km</item>
-    </plurals>
+    <string name="backup_vehicle_reminder">lembrete de gasolina a cada %1$s</string>
+    <string name="backup_vehicle_no_model">sem modelo</string>
+    <string name="backup_vehicle_no_consumption">sem consumo de %1$s</string>
+    <string name="backup_vehicle_no_tank">sem tamanho do tanque</string>
+    <string name="backup_vehicle_no_reminder">sem lembrete de gasolina</string>
     <string name="backup_vehicle_photo">com foto</string>
     <string name="backup_shared_hint">O veículo entra na sua garagem. Os que já estão lá não mudam.</string>
     <string name="backup_shared_confirm">Adicionar à garagem</string>

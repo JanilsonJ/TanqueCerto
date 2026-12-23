@@ -24,7 +24,7 @@
         android:layout_marginTop="@dimen/backup_text_gap"
         android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
         android:textColor="?attr/colorOnSurfaceVariant"
-        tools:text="No app: Onix, flex, etanol 9,3 km/L" />
+        tools:text="No app: Onix, etanol 9,3 km/L" />
 
     <TextView
         android:id="@+id/conflictIncoming"
@@ -33,7 +33,7 @@
         android:layout_marginTop="@dimen/backup_text_gap"
         android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
         android:textColor="?attr/colorOnSurfaceVariant"
-        tools:text="No arquivo: Onix da Bia, flex, etanol 9 km/L" />
+        tools:text="No arquivo: Onix da Bia, etanol 9,0 km/L" />
 
     <TextView
         android:id="@+id/conflictDetails"
