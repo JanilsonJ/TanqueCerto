@@ -2,7 +2,7 @@
 <resources>
     <string name="backup_section">Backup</string>
     <string name="backup_export">Exportar tudo</string>
-    <string name="backup_export_hint">Veículos, abastecimentos e ajustes em um arquivo. Ele não tem senha.</string>
+    <string name="backup_export_hint">Veículos com fotos, abastecimentos, preços guardados, ajustes e apps escolhidos. O arquivo não tem senha.</string>
     <string name="backup_exporting">Exportando…</string>
     <string name="backup_restore">Restaurar</string>
     <string name="backup_restore_hint">De um arquivo exportado ou de um veículo recebido</string>
@@ -73,7 +73,7 @@
         <item>Substituir tudo</item>
     </string-array>
     <string name="backup_merge_hint">O que está no arquivo entra ao lado do que você já tem. Seus ajustes não mudam.</string>
-    <string name="backup_replace_hint">O app fica só com o que está no arquivo, inclusive os ajustes e os apps escolhidos.</string>
+    <string name="backup_replace_hint">O app fica só com o que está no arquivo, inclusive os ajustes e os apps escolhidos. Só a última leitura continua no Início e no widget da tela inicial.</string>
     <string name="backup_into_empty_app">Entra tudo, inclusive os ajustes e os apps escolhidos. Depois, ligue o widget nas Configurações.</string>
     <string name="backup_erased">Será apagado deste celular: %1$s. Isso não pode ser desfeito.</string>
     <string name="backup_merge_confirm">Juntar</string>
