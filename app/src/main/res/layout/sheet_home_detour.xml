@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <com.tanquecerto.app.ui.common.SegmentedControl
+        android:id="@+id/detourFuel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/block_spacing" />
+
+    <TextView
+        android:id="@+id/detourHere"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+        android:textColor="?attr/colorOnSurface"
+        tools:text="Aqui: R$ 4,09 o litro" />
+
+    <com.tanquecerto.app.ui.common.FieldView
+        android:id="@+id/detourPrice"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/block_spacing"
+        android:imeOptions="actionNext"
+        android:inputType="numberDecimal"
+        android:maxLength="6"
+        app:fieldHint="@string/compare_price_hint"
+        app:fieldLabel="@string/detour_price"
+        app:fieldPrefix="@string/compare_price_prefix"
+        app:fieldSuffix="@string/compare_price_suffix" />
+
+    <TextView
+        android:id="@+id/detourCashbackHint"
+        style="@style/Widget.TanqueCerto.VehicleHint"
+        android:text="@string/detour_cashback_hint" />
+
+    <com.tanquecerto.app.ui.common.FieldView
+        android:id="@+id/detourDistance"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/block_spacing"
+        android:imeOptions="actionNext"
+        android:inputType="numberDecimal"
+        android:maxLength="7"
+        app:fieldLabel="@string/detour_distance"
+        app:fieldSuffix="@string/monthly_distance_suffix" />
+
+    <com.tanquecerto.app.ui.common.FieldView
+        android:id="@+id/detourLiters"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/block_spacing"
+        android:imeOptions="actionDone"
+        android:inputType="numberDecimal"
+        android:maxLength="7"
+        app:fieldLabel="@string/detour_liters"
+        app:fieldSuffix="@string/refuel_liters_suffix" />
+
+    <include
+        android:id="@+id/detourResult"
+        layout="@layout/home_estimate"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/card_padding"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/detourNote"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/block_spacing"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+        android:textColor="?attr/colorOnSurfaceVariant" />
+</LinearLayout>

@@ -209,6 +209,7 @@ class HomeFragment : Fragment(), TabScreen {
         views.resultCompare.setOnClickListener { compare() }
         views.resultHow.setOnClickListener { HowSheet.show(childFragmentManager) }
         views.budgetRow.setOnClickListener { BudgetSheet.show(childFragmentManager) }
+        views.detourRow.setOnClickListener { DetourSheet.show(childFragmentManager) }
         views.resultPrimary.setOnClickListener {
             val body = rendered?.body as? HomeBody.Comparing ?: return@setOnClickListener
             when (body.comparison) {
@@ -322,14 +323,15 @@ class HomeFragment : Fragment(), TabScreen {
 
         views.origin.isVisible = state.origin != null
         views.origin.text = state.origin?.let { requireContext().originText(it) }
-        renderBudget(views, state)
+        renderTools(views, state)
         renderWidgetCard(views, state.widget)
     }
 
-    /** "Quanto rodo" precisa do consumo de um carro e dos preços. */
-    private fun renderBudget(views: FragmentHomeBinding, state: HomeState) {
-        val hasPrices = state.body is HomeBody.Comparing && !state.body.prices.isEmpty
-        views.budgetCard.isVisible = state.car != null && hasPrices
+    /** "Quanto rodo" precisa de um carro e dos preços; o desvio, também do consumo. */
+    private fun renderTools(views: FragmentHomeBinding, state: HomeState) {
+        val body = state.body as? HomeBody.Comparing
+        views.toolsCard.isVisible = state.car != null && body != null && !body.prices.isEmpty
+        views.detourRow.isVisible = body != null && body.comparison.costs.isNotEmpty()
     }
 
     private fun renderStalled(views: FragmentHomeBinding, stalled: Boolean) {

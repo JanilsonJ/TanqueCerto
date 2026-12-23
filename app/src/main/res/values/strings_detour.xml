@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="detour_title">Vale ir até o outro posto?</string>
+    <string name="detour_here">Aqui: %1$s</string>
+    <string name="detour_price">Preço do litro no outro posto</string>
+    <string name="detour_cashback_hint">Se lá também houver cashback, digite o preço já com o desconto dele.</string>
+    <string name="detour_distance">Km a mais, contando ida e volta</string>
+    <string name="detour_liters">Quanto vai abastecer</string>
+    <string name="detour_estimate">Saldo estimado</string>
+    <string name="detour_worth">Vale ir: sobram %1$s</string>
+    <string name="detour_even">Dá na mesma</string>
+    <string name="detour_not_worth">Não vale ir: custa %1$s a mais</string>
+    <string name="detour_savings">Economia no abastecimento: %1$s</string>
+    <string name="detour_dearer">O abastecimento lá sai %1$s mais caro</string>
+    <string name="detour_fuel">Combustível gasto no desvio: %1$s</string>
+    <string name="detour_limit">Compensa rodar até %1$s a mais</string>
+    <string name="detour_no_limit">Com estes preços, nenhum desvio compensa</string>
+    <string name="detour_note">Estimativa com o consumo salvo (%1$s), sem contar o tempo nem pedágio. %2$s</string>
+</resources>

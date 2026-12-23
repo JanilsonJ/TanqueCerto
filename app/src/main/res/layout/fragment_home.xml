@@ -512,8 +512,9 @@
                     app:icon="@drawable/ic_edit" />
             </LinearLayout>
 
+            <!-- Contas que partem dos preços do resultado. -->
             <com.tanquecerto.app.ui.common.ListCardView
-                android:id="@+id/budgetCard"
+                android:id="@+id/toolsCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/block_spacing">
@@ -523,6 +524,13 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:rowTitle="@string/budget_open"
+                    app:rowTrailing="arrow" />
+
+                <com.tanquecerto.app.ui.common.ListRowView
+                    android:id="@+id/detourRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:rowTitle="@string/detour_title"
                     app:rowTrailing="arrow" />
             </com.tanquecerto.app.ui.common.ListCardView>
 
