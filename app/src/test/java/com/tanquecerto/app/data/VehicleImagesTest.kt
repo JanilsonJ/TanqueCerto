@@ -45,6 +45,30 @@ class VehicleImagesTest {
         assertTrue(chosen.exists())
     }
 
+    /** Abrir um cadastro no meio de uma restauração limpa as sobras: a foto do backup não é uma delas. */
+    @Test
+    fun stagedPhotoSurvivesTheSweepUntilItIsPublished() {
+        val staged = requireNotNull(images.stage(byteArrayOf(1, 2)))
+        images.sweep("")
+
+        val published = requireNotNull(images.publish(staged))
+
+        assertEquals(File(folder.root, "vehicle_images"), File(published).parentFile)
+        assertEquals(listOf<Byte>(1, 2), File(published).readBytes().toList())
+        assertFalse(File(staged).exists())
+    }
+
+    @Test
+    fun interruptedRestoreIsCleanedWithoutTouchingSavedPhotos() {
+        val saved = file("vehicle_images/salva.jpg")
+        val staged = requireNotNull(images.stage(byteArrayOf(1)))
+
+        images.discardStaged()
+
+        assertFalse(File(staged).exists())
+        assertTrue(saved.exists())
+    }
+
     @Test
     fun keepingAnAlreadySavedPhotoLeavesItWhereItIs() {
         val saved = file("vehicle_images/salva.jpg")

@@ -23,6 +23,9 @@ class VehicleStore(
 
     fun getVehicles(): List<Vehicle> = readRows().mapNotNull { it.vehicle }
 
+    /** Linhas guardadas que esta versão não entende. */
+    fun countUnreadable(): Int = readRows().count { it.vehicle == null }
+
     /** O texto gravado, com as linhas ilegíveis; `null` se não há nada ou não deu para ler. */
     fun storedText(): String? = try {
         preferences.getString(KEY_VEHICLES, null)
@@ -70,6 +73,30 @@ class VehicleStore(
         }
         if (saved) deleteIfUnused(removed.photoPath, remaining)
         saved
+    }
+
+    /**
+     * Traz veículos de um backup, com as fotos já no lugar, em uma gravação só. Devolve `false`, e
+     * nada muda, quando ela falha.
+     *
+     * @param selectedId passa a ser o carro em uso só ao substituir ou se não houver nenhum.
+     * @param replaceAll apaga os que havia, inclusive as linhas ilegíveis. Sem ele, quem já existe com
+     * o mesmo id é trocado no lugar e os outros entram no fim.
+     */
+    fun restore(vehicles: List<Vehicle>, selectedId: String?, replaceAll: Boolean): Boolean = synchronized(writing) {
+        val previous = readRows()
+        val rows = if (replaceAll) vehicles.map(::rowOf) else merged(previous, vehicles)
+        val keepsSelection = !replaceAll && previous.any { it.vehicle != null }
+        val saved = write(rows) { if (!keepsSelection) putString(KEY_SELECTED, selectedId) }
+        if (saved) previous.forEach { deleteIfUnused(it.vehicle?.photoPath, rows) }
+        saved
+    }
+
+    private fun merged(previous: List<Row>, vehicles: List<Vehicle>): List<Row> {
+        val incoming = vehicles.associateBy { it.id }
+        val known = previous.mapNotNull { it.vehicle?.id }.toSet()
+        return previous.map { row -> incoming[row.vehicle?.id]?.let(::rowOf) ?: row } +
+            vehicles.filterNot { it.id in known }.map(::rowOf)
     }
 
     fun select(id: String) {

@@ -27,6 +27,25 @@ enum class RestoreMode {
     MERGE
 }
 
+/** O que o backup usa do histórico. */
+@MainThread
+interface HistoryArchive {
+    fun loadEverything(onResult: (HistoryResult<HistorySnapshot>) -> Unit): Subscription
+
+    /**
+     * Tudo ou nada: se algo falhar, o banco fica como estava. Responde com os ids dos abastecimentos
+     * que não existiam e entraram, para que [deleteRefuels] possa desfazer.
+     */
+    fun restore(
+        refuels: List<Refuel>,
+        priceReadings: List<PriceReading>,
+        mode: RestoreMode,
+        onResult: (HistoryResult<Set<String>>) -> Unit
+    ): Subscription
+
+    fun deleteRefuels(ids: Set<String>, onResult: (HistoryResult<Unit>) -> Unit): Subscription
+}
+
 /**
  * Única porta para o banco do histórico, uma por processo. É chamada na thread principal, responde
  * nela e faz tudo na ordem dos pedidos: quem grava e lê em seguida vê o que gravou.
@@ -40,7 +59,7 @@ class HistoryRepository internal constructor(
     private val tasks: HistoryTasks,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
     private val logUnreadable: (String) -> Unit = { Log.w(LOG_TAG, it) }
-) {
+) : HistoryArchive {
     private val refuelListeners = ChangeListeners()
     private val priceListeners = ChangeListeners()
 
@@ -57,6 +76,11 @@ class HistoryRepository internal constructor(
     /** Apagar o que já não existe conta como feito. */
     fun deleteRefuel(id: String, onResult: (HistoryResult<Unit>) -> Unit): Subscription =
         tasks.submit(onResult, refuelListeners::notifyChanged) { database.refuels().delete(id) }
+
+    override fun deleteRefuels(ids: Set<String>, onResult: (HistoryResult<Unit>) -> Unit): Subscription =
+        tasks.submit(onResult, refuelListeners::notifyChanged) {
+            database.runInTransaction { ids.forEach(database.refuels()::delete) }
+        }
 
     /**
      * Apaga um veículo com os abastecimentos dele. O veículo fica em outro arquivo, então
@@ -119,20 +143,20 @@ class HistoryRepository internal constructor(
     fun deletePriceReadings(onResult: (HistoryResult<Unit>) -> Unit): Subscription =
         tasks.submit(onResult, priceListeners::notifyChanged) { database.priceReadings().deleteAll() }
 
-    fun loadEverything(onResult: (HistoryResult<HistorySnapshot>) -> Unit): Subscription = tasks.submit(onResult) {
-        val refuels = database.refuels().all().decode(RefuelEntity::toDomain)
-        val readings = database.priceReadings().all().decode(PriceReadingEntity::toDomain)
-        HistorySnapshot(readable(refuels), readable(readings), refuels.unreadable + readings.unreadable)
-    }
+    override fun loadEverything(onResult: (HistoryResult<HistorySnapshot>) -> Unit): Subscription =
+        tasks.submit(onResult) {
+            val refuels = database.refuels().all().decode(RefuelEntity::toDomain)
+            val readings = database.priceReadings().all().decode(PriceReadingEntity::toDomain)
+            HistorySnapshot(readable(refuels), readable(readings), refuels.unreadable + readings.unreadable)
+        }
 
-    /** Tudo ou nada: se algo falhar, o banco fica como estava. */
-    fun restore(
+    override fun restore(
         refuels: List<Refuel>,
         priceReadings: List<PriceReading>,
         mode: RestoreMode,
-        onResult: (HistoryResult<Unit>) -> Unit
+        onResult: (HistoryResult<Set<String>>) -> Unit
     ): Subscription = tasks.submit(onResult, ::notifyEverything) {
-        database.runInTransaction {
+        database.runInTransaction<Set<String>> {
             when (mode) {
                 RestoreMode.REPLACE -> {
                     database.refuels().deleteAll()
@@ -140,8 +164,9 @@ class HistoryRepository internal constructor(
                 }
                 RestoreMode.MERGE -> Unit
             }
-            database.refuels().addMissing(refuels.map { it.toEntity() })
+            val rows = database.refuels().addMissing(refuels.map { it.toEntity() })
             database.priceReadings().addMissing(priceReadings.map { it.toEntity(zone()) })
+            refuels.zip(rows).filter { (_, row) -> row != RefuelDao.NOT_INSERTED }.map { (refuel, _) -> refuel.id }.toSet()
         }
     }
 

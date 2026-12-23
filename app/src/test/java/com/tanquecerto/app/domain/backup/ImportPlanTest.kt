@@ -52,6 +52,12 @@ class ImportPlanTest {
     }
 
     @Test
+    fun onlyAnEmptyAppIsReplacedWithoutAsking() {
+        assertEquals(ImportMode.REPLACE, review(stored()).modeFor(ImportMode.MERGE))
+        ImportMode.entries.forEach { assertEquals(it, review(stored(onix)).modeFor(it)) }
+    }
+
+    @Test
     fun replacingTakesTheWholeFile() {
         val plan = review(stored(onix.copy(name = "Outro"))).plan(ImportMode.REPLACE, emptyMap(), newId)
 

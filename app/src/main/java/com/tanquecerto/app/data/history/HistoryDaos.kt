@@ -24,9 +24,9 @@ interface RefuelDao {
     @Upsert
     fun save(refuel: RefuelEntity)
 
-    /** O que já existe fica como está. */
+    /** O que já existe fica como está, e no lugar dele a resposta traz [NOT_INSERTED]. */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    fun addMissing(refuels: List<RefuelEntity>)
+    fun addMissing(refuels: List<RefuelEntity>): List<Long>
 
     @Query("DELETE FROM refuels WHERE id = :id")
     fun delete(id: String)
@@ -36,6 +36,11 @@ interface RefuelDao {
 
     @Query("DELETE FROM refuels")
     fun deleteAll()
+
+    companion object {
+        /** O número de linha que o SQLite informa quando a inclusão foi ignorada. */
+        const val NOT_INSERTED = -1L
+    }
 }
 
 @Dao

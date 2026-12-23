@@ -28,6 +28,10 @@ data class ImportPlan(
     val priceReadings: List<PriceReading>
 )
 
+/** Com o app vazio não há o que juntar: entra tudo do arquivo, inclusive os ajustes. */
+fun ImportReview.Full.modeFor(chosen: ImportMode): ImportMode =
+    if (stored.isEmpty) ImportMode.REPLACE else chosen
+
 /**
  * @param choices pelo id do veículo; sem escolha, fica o do app: nada é trocado sem a pessoa pedir.
  * @param newId um id novo a cada chamada.

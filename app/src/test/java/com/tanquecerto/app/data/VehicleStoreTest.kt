@@ -271,6 +271,63 @@ class VehicleStoreTest {
     }
 
     @Test
+    fun restoringMergesInPlaceAndKeepsTheRest() {
+        val old = folder.newFile("old.jpg")
+        val other = folder.newFile("other.jpg")
+        store.add(car("a", old))
+        store.add(car("b", other))
+        seed(*stored().split('\n').toTypedArray(), broken, selected = "b")
+        var existedWhileSaving = false
+        preferences.beforeCommit = { existedWhileSaving = old.exists() }
+
+        assertTrue(store.restore(listOf(car("c"), car("a").copy(name = "Outro")), "c", replaceAll = false))
+
+        assertEquals(listOf("Outro", "Carro b", "Carro c"), store.getVehicles().map { it.name })
+        assertEquals("b", store.getSelectedVehicle()?.id)
+        assertEquals(broken, stored().split('\n')[2])
+        assertEquals(1, store.countUnreadable())
+        assertTrue(existedWhileSaving)
+        assertFalse(old.exists())
+        assertTrue(other.exists())
+    }
+
+    @Test
+    fun restoringIntoAnEmptyGarageBringsTheSelection() {
+        seed(broken)
+
+        store.restore(listOf(car("a"), car("b")), "b", replaceAll = false)
+
+        assertEquals("b", storedSelection())
+    }
+
+    @Test
+    fun restoringEverythingErasesWhatWasThere() {
+        val old = folder.newFile("old.jpg")
+        store.add(car("a", old))
+        seed(*stored().split('\n').toTypedArray(), broken, selected = "a")
+
+        assertTrue(store.restore(listOf(car("b"), car("c")), "c", replaceAll = true))
+
+        assertEquals(listOf("b", "c"), ids())
+        assertEquals("c", storedSelection())
+        assertEquals(0, store.countUnreadable())
+        assertFalse(old.exists())
+    }
+
+    @Test
+    fun failedRestoreChangesNothing() {
+        val photo = folder.newFile("a.jpg")
+        store.add(car("a", photo))
+        preferences.commitSucceeds = false
+
+        assertFalse(store.restore(listOf(car("b")), "b", replaceAll = true))
+
+        assertEquals(listOf(car("a", photo)), store.getVehicles())
+        assertEquals("a", storedSelection())
+        assertTrue(photo.exists())
+    }
+
+    @Test
     fun observerHearsVehiclesAndSelectionUntilCancelled() {
         var calls = 0
         val subscription = store.observe { calls++ }

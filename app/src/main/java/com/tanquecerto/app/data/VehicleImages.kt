@@ -13,10 +13,12 @@ import android.media.ExifInterface
 import android.net.Uri
 import android.util.Log
 import androidx.core.graphics.createBitmap
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
+import java.io.OutputStream
 import java.net.URLEncoder
 import java.util.UUID
 import kotlin.math.max
@@ -25,8 +27,8 @@ import kotlin.math.min
 /**
  * Fotos dos carros, copiadas para dentro do app.
  *
- * A foto escolhida no cadastro fica em `pending/` até o carro ser salvo. Nenhum carro salvo aponta
- * para lá.
+ * A foto escolhida no cadastro fica em `pending/` até o carro ser salvo, e a que veio de um backup, em
+ * `staged/` até a restauração. Nenhum carro salvo aponta para lá.
  */
 class VehicleImages(
     filesDir: File,
@@ -37,6 +39,9 @@ class VehicleImages(
     private val saved = File(filesDir, DIRECTORY)
     private val pending = File(saved, PENDING)
 
+    /** Fora de `pending`: abrir um cadastro no meio de uma restauração limpa aquela pasta. */
+    private val staged = File(saved, STAGED)
+
     /**
      * Copia a foto escolhida, já em pé e com no máximo [MAX_SIDE_PIXELS] no maior lado. Devolve o
      * caminho pendente, ou `null` se não deu. Fora da thread principal.
@@ -46,31 +51,61 @@ class VehicleImages(
         val name = UUID.randomUUID().toString()
         val partial = File(pending, "$name.tmp")
         val destination = File(pending, "$name.jpg")
-        val written = try {
-            val bitmap = decodeUpright(uri)
-            if (bitmap == null) {
-                false
-            } else {
-                val compressed = FileOutputStream(partial).use {
-                    bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it)
-                }
-                bitmap.recycle()
-                // Só o arquivo inteiro ganha o nome final: nunca fica foto pela metade.
-                compressed && partial.renameTo(destination)
-            }
-        } catch (error: IOException) {
-            Log.w(LOG_TAG, "Falha ao copiar a foto", error)
-            false
-        } catch (error: SecurityException) {
-            Log.w(LOG_TAG, "Sem permissão para ler a foto", error)
-            false
-        } catch (error: OutOfMemoryError) {
-            Log.w(LOG_TAG, "Foto grande demais para a memória", error)
-            false
+        val written = readingPhoto {
+            // Só o arquivo inteiro ganha o nome final: nunca fica foto pela metade.
+            FileOutputStream(partial).use { writeUpright({ openPhoto(uri) }, it) } && partial.renameTo(destination)
         }
-        if (written) return destination.absolutePath
+        if (written == true) return destination.absolutePath
         delete(partial)
         return null
+    }
+
+    /**
+     * A foto de um carro salvo, em JPEG e com no máximo [MAX_SIDE_PIXELS]; `null` se não abrir. Só a que
+     * uma versão antiga guardou de outro jeito é convertida. Fora da thread principal.
+     */
+    fun read(path: String): ByteArray? = readingPhoto {
+        val file = File(path)
+        if (isStandard(boundsOf(file::inputStream))) {
+            file.readBytes()
+        } else {
+            val converted = ByteArrayOutputStream()
+            if (writeUpright(file::inputStream, converted)) converted.toByteArray() else null
+        }
+    }
+
+    /** Se a foto de um backup pode ser guardada como veio. */
+    fun isStandard(photo: ByteArray): Boolean = isStandard(boundsOf(photo::inputStream))
+
+    /**
+     * Guarda a foto de um backup à parte, até [publish]. Devolve o caminho, ou `null` se não gravou.
+     * Fora da thread principal.
+     */
+    fun stage(photo: ByteArray): String? {
+        staged.mkdirs()
+        val file = File(staged, "${UUID.randomUUID()}.jpg")
+        return try {
+            file.writeBytes(photo)
+            file.absolutePath
+        } catch (error: IOException) {
+            logFailure("Não foi possível gravar uma foto do backup: ${error.message}")
+            delete(file)
+            null
+        }
+    }
+
+    /**
+     * Passa a foto do backup para as salvas, ou devolve `null`. Na thread principal e junto da gravação
+     * do carro: até lá nenhum carro aponta para ela, e [sweep] a apagaria.
+     */
+    fun publish(stagedPath: String): String? = move(File(stagedPath), saved)
+
+    /** Desfaz [stage] ou [publish]. Só para fotos que nenhum carro usa. */
+    fun discardRestored(paths: Collection<String>) = paths.forEach { delete(File(it)) }
+
+    /** Apaga o que sobrou de uma restauração interrompida. Só pode rodar sem nenhuma em andamento. */
+    fun discardStaged() {
+        staged.listFiles()?.forEach(::delete)
     }
 
     /**
@@ -129,15 +164,44 @@ class VehicleImages(
         if (!file.delete() && file.exists()) logFailure("Não foi possível apagar uma foto")
     }
 
-    private fun decodeUpright(uri: Uri): Bitmap? {
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        openPhoto(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) } ?: Unit
+    /** `null` também quando [read] falha: foto que não abre não impede o resto. */
+    private fun <T> readingPhoto(read: () -> T?): T? = try {
+        read()
+    } catch (error: IOException) {
+        Log.w(LOG_TAG, "Falha ao ler ou copiar a foto", error)
+        null
+    } catch (error: SecurityException) {
+        Log.w(LOG_TAG, "Sem permissão para ler a foto", error)
+        null
+    } catch (error: OutOfMemoryError) {
+        Log.w(LOG_TAG, "Foto grande demais para a memória", error)
+        null
+    }
+
+    private fun boundsOf(open: () -> InputStream?): BitmapFactory.Options =
+        BitmapFactory.Options().apply {
+            inJustDecodeBounds = true
+            open()?.use { BitmapFactory.decodeStream(it, null, this) }
+        }
+
+    private fun isStandard(bounds: BitmapFactory.Options): Boolean =
+        bounds.outMimeType == JPEG_TYPE && bounds.outWidth in 1..MAX_SIDE_PIXELS && bounds.outHeight in 1..MAX_SIDE_PIXELS
+
+    private fun writeUpright(open: () -> InputStream?, output: OutputStream): Boolean {
+        val bitmap = decodeUpright(open) ?: return false
+        val written = bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, output)
+        bitmap.recycle()
+        return written
+    }
+
+    private fun decodeUpright(open: () -> InputStream?): Bitmap? {
+        val bounds = boundsOf(open)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
         val options = BitmapFactory.Options().apply {
             inSampleSize = photoSampleSize(bounds.outWidth, bounds.outHeight, MAX_SIDE_PIXELS)
         }
-        val decoded = openPhoto(uri)?.use { BitmapFactory.decodeStream(it, null, options) } ?: return null
-        val orientation = openPhoto(uri)?.use {
+        val decoded = open()?.use { BitmapFactory.decodeStream(it, null, options) } ?: return null
+        val orientation = open()?.use {
             ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
         } ?: ExifInterface.ORIENTATION_NORMAL
         return onWhite(transformed(decoded, orientation))
@@ -173,6 +237,8 @@ class VehicleImages(
         const val MAX_SIDE_PIXELS = 1280
         private const val DIRECTORY = "vehicle_images"
         private const val PENDING = "pending"
+        private const val STAGED = "staged"
+        private const val JPEG_TYPE = "image/jpeg"
         private const val JPEG_QUALITY = 85
         private const val LOG_TAG = "TanqueCerto"
 

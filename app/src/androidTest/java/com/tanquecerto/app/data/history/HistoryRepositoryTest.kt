@@ -231,7 +231,7 @@ class HistoryRepositoryTest {
         val new = refuel.copy(id = "novo", atMillis = NOW - 1)
         val newPrice = reading.copy(price = PricePerLiter(4_500), atMillis = NOW + 1)
 
-        answer {
+        val added = answer {
             repository.restore(
                 listOf(refuel.copy(odometerKm = 1), new),
                 listOf(reading, newPrice),
@@ -240,10 +240,21 @@ class HistoryRepositoryTest {
             )
         }
 
+        assertEquals(setOf("novo"), added)
         assertEquals(
             HistorySnapshot(listOf(refuel, new), listOf(reading, newPrice), unreadable = 0),
             answer { repository.loadEverything(it) }
         )
+    }
+
+    /** Desfazer uma restauração não apaga o que já existia. */
+    @Test
+    fun deletesOnlyTheGivenRefuels() {
+        save(refuel, refuel.copy(id = "b"), refuel.copy(id = "c"))
+
+        answer { repository.deleteRefuels(setOf("b", "c", "inexistente"), it) }
+
+        assertEquals(listOf(refuel), refuels())
     }
 
     @Test
