@@ -31,7 +31,11 @@ sealed interface ExportResult {
     /** O arquivo sairia de um jeito que o próprio app recusaria na volta. */
     data class NotRestorable(val problem: BackupProblem) : ExportResult
 
-    data object NotWritten : ExportResult
+    /** O arquivo escolhido não abriu para gravação. */
+    data object NotOpened : ExportResult
+
+    /** @param overOldFile o arquivo já tinha conteúdo, que se perdeu. */
+    data class NotWritten(val overOldFile: Boolean) : ExportResult
 }
 
 sealed interface ExportState {
@@ -70,7 +74,7 @@ class BackupExporter internal constructor(
         history.loadEverything { loaded ->
             when (loaded) {
                 is HistoryResult.Failure -> finish(destination) { ExportResult.HistoryUnavailable }
-                is HistoryResult.Success -> finish(destination) { write(destination, loaded.value) }
+                is HistoryResult.Success -> finish(destination) { export(destination, loaded.value) }
             }
         }
     }
@@ -82,23 +86,42 @@ class BackupExporter internal constructor(
 
     private fun finish(destination: BackupDestination, export: () -> ExportResult) = background.execute {
         val result = export()
-        // Um arquivo vazio ou pela metade em Downloads passaria por backup.
-        if (result !is ExportResult.Success) destination.discard()
+        if (leavesUselessFile(destination, result)) destination.discard()
         main.execute { state = ExportState.Finished(result) }
     }
 
-    private fun write(destination: BackupDestination, snapshot: HistorySnapshot): ExportResult = try {
-        val collected = collector.collect(snapshot)
-        val bytes = BackupEncoder.encode(BackupFile.Full(origin(), collected.content)).toByteArray()
-        // Descobrir na restauração que o arquivo não serve seria tarde demais.
-        when (val check = BackupDecoder.decode(bytes, sharedVehicleId = "")) {
-            is BackupDecoding.Refused -> ExportResult.NotRestorable(check.problem)
-            is BackupDecoding.Success ->
-                if (destination.write(bytes)) ExportResult.Success(collected.leftOut) else ExportResult.NotWritten
+    /**
+     * Um arquivo vazio ou pela metade em Downloads passaria por backup. Já um que tinha conteúdo só é
+     * apagado se a gravação começou e quebrou: antes disso, ele pode ser o único backup da pessoa.
+     */
+    private fun leavesUselessFile(destination: BackupDestination, result: ExportResult): Boolean = when (result) {
+        is ExportResult.Success -> false
+        is ExportResult.NotWritten -> true
+        ExportResult.HistoryUnavailable, is ExportResult.NotRestorable, ExportResult.NotOpened -> destination.isEmpty()
+    }
+
+    /** Só toca em [destination] com o backup inteiro na memória e conferido: gravar corta o que havia. */
+    private fun export(destination: BackupDestination, snapshot: HistorySnapshot): ExportResult {
+        val collected: CollectedBackup
+        val bytes: ByteArray
+        try {
+            collected = collector.collect(snapshot)
+            bytes = BackupEncoder.encode(BackupFile.Full(origin(), collected.content)).toByteArray()
+            // Descobrir na restauração que o arquivo não serve seria tarde demais.
+            when (val check = BackupDecoder.decode(bytes, sharedVehicleId = "")) {
+                is BackupDecoding.Refused -> return ExportResult.NotRestorable(check.problem)
+                is BackupDecoding.Success -> Unit
+            }
+        } catch (error: OutOfMemoryError) {
+            Log.w(LOG_TAG, "Backup grande demais para a memória", error)
+            return ExportResult.NotRestorable(BackupProblem.TooLarge)
         }
-    } catch (error: OutOfMemoryError) {
-        Log.w(LOG_TAG, "Backup grande demais para a memória", error)
-        ExportResult.NotRestorable(BackupProblem.TooLarge)
+        val overOldFile = !destination.isEmpty()
+        return when (destination.write(bytes)) {
+            WriteOutcome.WRITTEN -> ExportResult.Success(collected.leftOut)
+            WriteOutcome.NOT_STARTED -> ExportResult.NotOpened
+            WriteOutcome.BROKEN -> ExportResult.NotWritten(overOldFile)
+        }
     }
 
     companion object {

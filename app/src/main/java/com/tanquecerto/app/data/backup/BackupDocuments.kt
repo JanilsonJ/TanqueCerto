@@ -8,12 +8,28 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
 
-/** Onde o backup vai ser gravado. O arquivo já existe, vazio: quem o cria é o seletor do Android. */
-interface BackupDestination {
-    /** `false` se o que ficou gravado não é igual a [bytes]. */
-    fun write(bytes: ByteArray): Boolean
+enum class WriteOutcome {
+    WRITTEN,
 
-    /** Apaga o arquivo que não serve, quando o outro app permite. */
+    /** O arquivo não abriu para gravação. */
+    NOT_STARTED,
+
+    /** O que havia no arquivo se perdeu, e o que ficou não é o backup. */
+    BROKEN
+}
+
+/**
+ * Onde o backup vai ser gravado. O arquivo já existe: o seletor do Android o cria vazio ou devolve um
+ * antigo, com conteúdo, quando a pessoa escolhe gravar por cima.
+ */
+interface BackupDestination {
+    /** `true` só com certeza: sem conseguir ler, responde que há conteúdo. */
+    fun isEmpty(): Boolean
+
+    /** Corta o que havia antes de gravar: não há como trocar o conteúdo de uma vez só. */
+    fun write(bytes: ByteArray): WriteOutcome
+
+    /** Apaga o arquivo, quando o outro app permite. */
     fun discard()
 }
 
@@ -42,12 +58,21 @@ class BackupDocuments(private val resolver: ContentResolver) {
     }
 
     fun destination(uri: Uri): BackupDestination = object : BackupDestination {
-        /** Lê de volta: a pessoa pode desinstalar o app confiando neste arquivo. */
-        override fun write(bytes: ByteArray): Boolean = guarded("Falha ao gravar o arquivo") {
-            // "wt" corta o que havia: só com "w", um arquivo maior deixaria a sobra no fim.
-            resolver.openOutputStream(uri, "wt")?.use { it.write(bytes) } ?: return@guarded false
-            resolver.openInputStream(uri)?.use { it.readUpTo(bytes.size) }.contentEquals(bytes)
+        override fun isEmpty(): Boolean = guarded("Falha ao ver se o arquivo está vazio") {
+            resolver.openInputStream(uri)?.use { it.read() < 0 }
         } == true
+
+        override fun write(bytes: ByteArray): WriteOutcome {
+            // Só com "w", um arquivo maior deixaria a sobra no fim.
+            val output = guarded("Falha ao abrir o arquivo para gravação") { resolver.openOutputStream(uri, "wt") }
+                ?: return WriteOutcome.NOT_STARTED
+            val intact = guarded("Falha ao gravar o arquivo") {
+                output.use { it.write(bytes) }
+                // Lê de volta: a pessoa pode desinstalar o app confiando neste arquivo.
+                resolver.openInputStream(uri)?.use { it.matches(bytes) }
+            }
+            return if (intact == true) WriteOutcome.WRITTEN else WriteOutcome.BROKEN
+        }
 
         override fun discard() {
             guarded("Falha ao apagar o arquivo que não serve") { DocumentsContract.deleteDocument(resolver, uri) }
@@ -66,6 +91,19 @@ class BackupDocuments(private val resolver: ContentResolver) {
 
     private companion object {
         const val LOG_TAG = "TanqueCerto"
+    }
+}
+
+/** Compara sem guardar: faltar memória com o arquivo já cortado deixaria o backup pela metade. */
+internal fun InputStream.matches(expected: ByteArray): Boolean {
+    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+    var compared = 0
+    while (true) {
+        val count = read(buffer)
+        if (count < 0) return compared == expected.size
+        if (compared + count > expected.size) return false
+        if ((0 until count).any { buffer[it] != expected[compared + it] }) return false
+        compared += count
     }
 }
 

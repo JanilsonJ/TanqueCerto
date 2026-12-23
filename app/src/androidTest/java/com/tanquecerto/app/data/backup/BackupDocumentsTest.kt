@@ -85,9 +85,16 @@ class BackupDocumentsTest {
         val uri = uriOf("a.json", ByteArray(10_000) { 1 })
         val content = "novo".toByteArray()
 
-        assertTrue(documents.destination(uri).write(content))
+        assertFalse(documents.destination(uri).isEmpty())
+        assertEquals(WriteOutcome.WRITTEN, documents.destination(uri).write(content))
 
         assertArrayEquals(content, (documents.read(uri, MAX_BYTES) as BackupDocuments.Reading.Bytes).value)
+    }
+
+    @Test
+    fun onlyAFileWithoutContentIsEmpty() {
+        assertTrue(documents.destination(uriOf("vazio.json", ByteArray(0))).isEmpty())
+        assertFalse(documents.destination(uriOf("sumiu.json")).isEmpty())
     }
 
     @Test
@@ -100,7 +107,8 @@ class BackupDocumentsTest {
             Uri.parse("https://exemplo.com/a.json")
         ).forEach { assertEquals(it.toString(), BackupDocuments.Reading.Unavailable, documents.read(it, MAX_BYTES)) }
         val missing = documents.destination(Uri.parse("content://app.que.nao.existe/a"))
-        assertFalse(missing.write(ByteArray(1)))
+        assertFalse(missing.isEmpty())
+        assertEquals(WriteOutcome.NOT_STARTED, missing.write(ByteArray(1)))
         missing.discard()
     }
 

@@ -50,7 +50,10 @@ class ExportNoticeSheet : AppSheetFragment() {
                 BackupProblem.NotABackup, BackupProblem.NewerVersion, BackupProblem.Damaged ->
                     getString(R.string.backup_failed_check)
             }
-            ExportResult.NotWritten -> getString(R.string.backup_failed_write)
+            ExportResult.NotOpened -> getString(R.string.backup_failed_open)
+            is ExportResult.NotWritten -> getString(
+                if (result.overOldFile) R.string.backup_failed_overwrite else R.string.backup_failed_write
+            )
         }
     }
 }

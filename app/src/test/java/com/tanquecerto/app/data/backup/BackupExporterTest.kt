@@ -18,18 +18,26 @@ import com.tanquecerto.app.domain.backup.simpleRefuel
 import java.util.concurrent.Executor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BackupExporterTest {
-    private class FakeDestination(private val accepts: Boolean = true) : BackupDestination {
-        var written: ByteArray? = null
-        var discarded = false
+    /** [content] é o que a pessoa encontraria no lugar escolhido; `null`, nada. */
+    private class FakeDestination(
+        var content: String? = "",
+        private val outcome: WriteOutcome = WriteOutcome.WRITTEN
+    ) : BackupDestination {
+        override fun isEmpty(): Boolean = content == ""
 
-        override fun write(bytes: ByteArray): Boolean = accepts.also { written = bytes }
+        override fun write(bytes: ByteArray): WriteOutcome = outcome.also {
+            when (outcome) {
+                WriteOutcome.WRITTEN -> content = String(bytes)
+                WriteOutcome.NOT_STARTED -> Unit
+                WriteOutcome.BROKEN -> content = "{"
+            }
+        }
 
         override fun discard() {
-            discarded = true
+            content = null
         }
     }
 
@@ -57,9 +65,9 @@ class BackupExporterTest {
 
         assertEquals(ExportResult.Success(LeftOut()), export(destination))
 
-        val file = (BackupDecoder.decode(requireNotNull(destination.written), "") as BackupDecoding.Success).file
+        val written = requireNotNull(destination.content).toByteArray()
+        val file = (BackupDecoder.decode(written, "") as BackupDecoding.Success).file
         assertEquals(listOf(simpleRefuel), (file as BackupFile.Full).content.refuels)
-        assertEquals(false, destination.discarded)
     }
 
     /** Dois toques, ou a tela recriada no meio, não gravam dois arquivos. */
@@ -73,30 +81,58 @@ class BackupExporterTest {
 
         assertEquals(ExportResult.Success(LeftOut()), export(second))
 
-        assertNull(second.written)
+        assertEquals("", second.content)
         exporter.acknowledge()
         assertEquals(ExportState.Idle, exporter.state)
     }
 
-    @Test
-    fun whateverFailsLeavesNoFileBehind() {
-        val refused = FakeDestination(accepts = false)
-        assertEquals(ExportResult.NotWritten, export(refused))
+    private val unrestorable = ExportResult.NotRestorable(
+        BackupProblem.InvalidValue(BackupPlace(BackupSection.PRICE_READING, 1, "priceThousandths"))
+    )
 
-        val unrestorable = FakeDestination()
+    /** O seletor do Android cria o arquivo vazio, e vazio ele passaria por backup. */
+    @Test
+    fun newFileIsErasedWhateverFails() {
+        val broken = FakeDestination(outcome = WriteOutcome.BROKEN)
+        assertEquals(ExportResult.NotWritten(overOldFile = false), export(broken))
+
+        val closed = FakeDestination(outcome = WriteOutcome.NOT_STARTED)
+        assertEquals(ExportResult.NotOpened, export(closed))
+
+        val refused = FakeDestination()
         history.priceReadings = listOf(reading.copy(price = PricePerLiter(Int.MAX_VALUE)))
-        assertEquals(
-            ExportResult.NotRestorable(
-                BackupProblem.InvalidValue(BackupPlace(BackupSection.PRICE_READING, 1, "priceThousandths"))
-            ),
-            export(unrestorable)
-        )
-        assertNull(unrestorable.written)
+        assertEquals(unrestorable, export(refused))
 
         val unread = FakeDestination()
         history.failsToLoad = true
         assertEquals(ExportResult.HistoryUnavailable, export(unread))
 
-        assertTrue(listOf(refused, unrestorable, unread).all { it.discarded })
+        listOf(broken, closed, refused, unread).forEach { assertNull(it.content) }
+    }
+
+    @Test
+    fun oldBackupSurvivesEveryFailureBeforeWriting() {
+        val closed = FakeDestination("backup antigo", WriteOutcome.NOT_STARTED)
+        assertEquals(ExportResult.NotOpened, export(closed))
+
+        val refused = FakeDestination("backup antigo")
+        history.priceReadings = listOf(reading.copy(price = PricePerLiter(Int.MAX_VALUE)))
+        assertEquals(unrestorable, export(refused))
+
+        val unread = FakeDestination("backup antigo")
+        history.failsToLoad = true
+        assertEquals(ExportResult.HistoryUnavailable, export(unread))
+
+        listOf(closed, refused, unread).forEach { assertEquals("backup antigo", it.content) }
+    }
+
+    /** O antigo já se perdeu ao começar: resta dizer isso e não deixar um pedaço no lugar dele. */
+    @Test
+    fun oldBackupLostInTheMiddleOfTheWritingIsReported() {
+        val old = FakeDestination("backup antigo", WriteOutcome.BROKEN)
+
+        assertEquals(ExportResult.NotWritten(overOldFile = true), export(old))
+
+        assertNull(old.content)
     }
 }

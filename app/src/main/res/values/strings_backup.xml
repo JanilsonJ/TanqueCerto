@@ -24,6 +24,9 @@
     <string name="backup_failed_title">Não foi possível exportar</string>
     <string name="backup_failed_history">Os abastecimentos guardados não abriram. Nenhum dado foi alterado. Tente de novo.</string>
     <string name="backup_failed_write">O arquivo não ficou inteiro. Confira se há espaço livre ou escolha outro lugar.</string>
+    <!-- Sem conseguir ler o arquivo antes, o app não sabe se havia mesmo um backup nele. -->
+    <string name="backup_failed_overwrite">O arquivo não ficou inteiro. Se já havia um backup nele, esse backup se perdeu. Exporte de novo em outro lugar.</string>
+    <string name="backup_failed_open">O arquivo não abriu para gravação. Escolha outro lugar.</string>
     <string name="backup_failed_too_large">Há dados demais para um arquivo só.</string>
     <string name="backup_failed_invalid">O arquivo não poderia ser restaurado depois. O problema está em: %1$s.</string>
     <string name="backup_failed_check">O arquivo não passou na conferência e não foi gravado.</string>
