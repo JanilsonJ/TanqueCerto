@@ -73,9 +73,8 @@ Cada onda termina com revisão independente e correção do que ela confirmar.
 
 ## Fica na lista
 
-- **0.1** depende de ato do governo até o fim de janeiro de 2027.
+- A mistura da gasolina depende de ato do governo até o fim de janeiro de 2027.
 - A cópia da chave de assinatura para fora do computador só o usuário pode fazer.
-- Compartilhar pelo WhatsApp, que não está no aparelho de teste.
 - As tarefas de publicação.
 
 ## Resultado em 23/12/2026

@@ -1,62 +1,13 @@
-# Evolução do TanqueCerto: lista de tarefas
+# Evolução do TanqueCerto
 
-O que falta depois da versão 3.0. O que é implementado sai da lista; como o resto foi decidido está em [plano-evolucao.md](plano-evolucao.md).
+O que falta depois da versão 3.0. Item feito sai da lista.
 
-O app é um projeto de estudo, sem plano de publicação na Play Store. Publicar continua possível no futuro, e por isso há tarefas baratas agora que evitam problema depois.
+- [ ] **Conferir a mistura da gasolina até 28/01/2027.** Os 32% de etanol são temporários; sem prorrogação, voltam a 30%. Se mudar, ajustar `FuelRules.PUMP_ETHANOL_SHARE`, os testes e os [documentos](redesign/dominio-e-dados.md#mistura-da-gasolina).
+- [ ] **Guardar a chave de assinatura e a senha fora do computador.** Sem elas, só dá para atualizar o app desinstalando, o que apaga os dados.
 
-**Como usar:** retirar o item no mesmo commit que o implementa. Cada fase termina com `testDebugUnitTest`, `lintDebug` e `assembleDebug` passando e com conferência no aparelho. Tamanhos: P (pequeno), M (médio), G (grande).
+## Se for publicar na Play Store
 
-## Regras que continuam valendo
-
-- A tela só é lida depois de um toque. Nada de leitura automática para descobrir pagamento.
-- Sem permissão de internet. Nenhuma tarefa das fases 0 a 4 precisa dela.
-- Mudou o que é guardado ou lido: ajustar no mesmo commit a `OnboardingActivity`, a descrição do serviço, o Sobre e o README.
-- Campo novo do carro entra no fim da linha do `VehicleCodec`, com teste de leitura das linhas antigas.
-- Regra pura em `domain/`, com teste JVM. Estimativa é chamada de estimativa na tela.
-
-## Fase 0: respostas corretas
-
-A correção da gasolina pela mistura atual já foi feita; a regra está em [redesign/dominio-e-dados.md](redesign/dominio-e-dados.md#mistura-da-gasolina).
-
-- [ ] **0.1 Conferir a mistura da gasolina até 28/01/2027** (P): os 32% de etanol são temporários (CNPE nº 9/2026, 180 dias desde 01/08/2026, uma prorrogação possível). Até 22/12/2026 não achamos prorrogação publicada; sem ela, a mistura volta a 30%. Ajustar `FuelRules.PUMP_ETHANOL_SHARE`, os testes e os documentos. A diferença no rendimento é de cerca de 0,7%.
-
-## Fase 2: mais veículos e dados protegidos
-
-Motos, carros só a gasolina, carros a diesel, exportar, restaurar, compartilhar e a chave de assinatura própria já foram feitos.
-
-- [ ] **2.3 Compartilhar um veículo pelo WhatsApp** (P): o envio e a abertura já funcionam pelo gerenciador de arquivos. Falta testar com o WhatsApp, que não está no aparelho de teste e pode tratar o tipo do arquivo de outro jeito.
-- [ ] **2.4 Guardar a chave de assinatura fora do computador** (P, só o usuário): ela está em `.android/tanquecerto/`, na pasta do usuário, e em `D:/Projetos/_backup_tanquecerto_2026-12-22/chave_propria/`, com a senha. As duas cópias estão no mesmo computador. Sem a chave, o app instalado só é atualizado desinstalando, o que apaga os dados de quem não exportou.
-
-## Fases 3 e 4: histórico e valor no dia a dia
-
-Tudo já foi feito e visto no aparelho: aba Gastos, "Abasteci" no cartão e no Início, "Esse preço está bom?", cashback, lembrete do manual e "Vale ir até o outro posto?". O que cada tela mostra está em [redesign/telas.md](redesign/telas.md) e [redesign/widget.md](redesign/widget.md).
-
-## O que não fazer
-
-| Ideia | Motivo |
-| --- | --- |
-| Baixar a tabela do Inmetro pelo app | O catálogo ocupa cerca de 47 KB compactado. A fonte é PDF, com endereços irregulares e erros corrigidos à mão. Exigiria internet e servidor. Atualizar junto com o app |
-| Registrar pagamento automaticamente | Exigiria ler a tela sem toque |
-| Diagnóstico de saúde do motor | Preço e litros não revelam o estado do motor. Existe só o lembrete do tanque de gasolina, que a pessoa liga conforme o manual |
-| Mapa de preços, conta na nuvem e rota automática | Exigem internet |
-| Rastreamento por GPS | Permissão invasiva para pouco ganho |
-| Controle completo de manutenção | Drivvo e Fuelio já atendem |
-| Migrar as telas para Compose | Refaz trabalho pronto sem ganho para quem usa |
-| GNV e elétricos | Unidades e contas diferentes. Rever se houver necessidade real |
-
-## Se um dia for publicar
-
-- [ ] Rever as regras na data: as abaixo são de 22/12/2026.
-- [ ] Conta pessoal nova: teste fechado com 12 pessoas por 14 dias.
-- [ ] Declaração e vídeo do uso do serviço de acessibilidade.
-- [ ] Verificação de desenvolvedor, que o Google prevê ampliar em 2027 também para quem instala o APK direto. Instalar por cabo continua livre.
-
-## Fontes
-
-- [Tabela PBEV 2026](https://www.gov.br/inmetro/pt-br/assuntos/regulamentacao/avaliacao-da-conformidade/programa-brasileiro-de-etiquetagem/tabelas-de-eficiencia-energetica/veiculos-automotivos-pbe-veicular/mascara-pbev-2026_19_jan-rev01.pdf): gasolina de referência com 22% de etanol.
-- [ANP, gasolina com 32% de etanol](https://www.gov.br/anp/pt-br/canais_atendimento/imprensa/noticias-comunicados/e32-gasolina-com-32-de-etanol-passa-a-valer-temporariamente-a-partir-de-amanha-1-8): vigência, prazo e gasolina premium.
-- [E32 sem decisão sobre prorrogação](https://clickpetroleoegas.com.br/gasolina-com-32-de-etanol-vence-no-fim-de-janeiro-e-governo-precisa-decidir-se-prorroga-a-mistura-ctl01): matéria de imprensa. Conferir no Diário Oficial.
-- [AutoPapo, manuais que pedem gasolina](https://autopapo.com.br/noticia/alternar-combustivel-motor-flex/): matéria de março de 2025 que cita os manuais. Conferir no manual do carro.
-- [Webmotors, consumo da CG 160](https://www.webmotors.com.br/wm1/motos/compensa-rodar-moto-etanol-flex/): teste da revista, não dado oficial.
-- [ML Kit, leitura de texto](https://developers.google.com/ml-kit/vision/text-recognition/android) e [remoção da permissão de internet](https://github.com/Harkfosho/hindsight/pull/8): a segunda é relato de outro projeto, não orientação do Google.
-- [Teste fechado](https://support.google.com/googleplay/android-developer/answer/14151465), [uso da acessibilidade](https://support.google.com/googleplay/android-developer/answer/10964491?hl=en) e [verificação de desenvolvedor](https://android-developers.googleblog.com/2026/03/android-developer-verification-rolling-out-to-all-developers.html).
+- [ ] Rever as regras vigentes.
+- [ ] Fazer o teste fechado: 12 pessoas por 14 dias, se a conta for pessoal e nova.
+- [ ] Enviar a declaração e o vídeo do uso da acessibilidade.
+- [ ] Fazer a verificação de desenvolvedor.
