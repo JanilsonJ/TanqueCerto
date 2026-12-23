@@ -2,7 +2,7 @@
 
 Este diretório é o contrato para refazer o TanqueCerto inteiro: regras de cálculo, leitura de preços, dados, design system, telas, widget e documentação. Foi escrito para uma sessão nova, sem acesso à conversa que o originou.
 
-**Situação em 22/12/2026:** as seis etapas estão implementadas. A validação no aparelho está incompleta; o que falta está em [etapas.md](etapas.md#resultado-em-22122026). O planejamento partiu do commit `b060f28`.
+**Situação em 23/12/2026:** as seis etapas estão implementadas, na versão 2.0. A 3.0 acrescentou Gastos, motos e motores de um tipo só, backup, print e o widget da tela inicial; as decisões e o que falta conferir estão em [plano-evolucao.md](../plano-evolucao.md#resultado-em-23122026). O planejamento partiu do commit `b060f28`.
 
 ## O que se espera
 
@@ -58,7 +58,7 @@ O canvas navegável está em <https://claude.ai/artifact/SZo5cAUkt8uHq5uSeeuHbh>
 
 - Navegação com quatro abas: Início, Gastos, Garagem e Configurações, em barra flutuante.
 - A vantagem aparece em **R$ por km** e em **R$ por tanque**.
-- O carro é representado por um **desenho** (6 carrocerias × 8 cores; padrão hatch vermelho) ou por **uma foto escolhida no celular**. Nada de imagem por link.
+- O veículo é representado por um **desenho** (6 carrocerias de carro e 3 de moto × 8 cores; padrão hatch vermelho) ou por **uma foto escolhida no celular**. Nada de imagem por link.
 - O widget é um cartão baixo, sempre no alto da tela, porque os apps de posto mostram os preços embaixo.
 - Entre preço normal e promocional, compara-se pelo menor, com aviso e opção de trocar.
 - Tanque e tipo de uso pertencem ao carro, não às configurações.

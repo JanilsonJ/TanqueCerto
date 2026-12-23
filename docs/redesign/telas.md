@@ -1,21 +1,32 @@
 # Telas do app
 
-Cada tela tem uma imagem de mesmo nome em [`referencia/`](referencia/). Os textos entre aspas são os finais. Carros, preços e nomes de app das imagens são **exemplos**: na tela, tudo vem de dado real.
+As telas da versão 2.0 têm uma imagem de mesmo nome em [`referencia/`](referencia/); as da 3.0 (Gastos, abastecimento, viagem, print, backup e widget da tela inicial) não têm. Os textos entre aspas são os finais. Carros, preços e nomes de app das imagens são **exemplos**: na tela, tudo vem de dado real.
 
 ```text
 Barra flutuante
 ├── Início ............ Main
 │   ├── Trocar de carro (gaveta) .... Carro-Trocar
 │   ├── Comparar à mão (gaveta) ..... Comparar-Precos, Comparar-Sem-Carro
+│   ├── Ler de um print
+│   ├── Quanto rodo, Vale ir até o outro posto? (gavetas)
 │   └── Ligar o widget .............. Ativacao, Ativacao-Restrita
+├── Gastos
+│   ├── Registrar ou editar abastecimento
+│   ├── Custo de viagem
+│   └── Gasto por mês (gaveta)
 ├── Garagem ........... Garagem, Garagem-Vazia
 │   ├── Opções do carro (gaveta) .... Carro-Opcoes, Carro-Excluir
+│   ├── Compartilhar veículo (gaveta)
 │   └── Cadastro em 3 passos ........ Carro-Buscar*, Carro-Consumo | Carro-Manual, Carro-Nome-e-Foto
 └── Configurações ..... Configuracoes
     ├── Onde ele aparece ............ Apps
     ├── Aviso da aditivada (gaveta) . Ajuste-Aditivada
+    ├── Apagar preços guardados (gaveta)
+    ├── Exportar tudo, Restaurar .... Conferir arquivo
     ├── Banco não abre (gaveta) ..... Ajuda-Banco
     └── Sobre ....................... Sobre
+
+Fora do app: widget da tela inicial do celular
 ```
 
 ## Início
@@ -89,6 +100,47 @@ Gaveta com o preço de lá, os km a mais (ida e volta) e quanto vai abastecer, q
 
 Gaveta "Qual carro vai abastecer?" com desenho ou foto, nome e "Cidade, tanque de 44 L". O atual tem sinal de certo. Tocar troca e fecha. No fim, "Cadastrar outro carro".
 
+### Ler de um print
+
+Abre pelo Início ou ao compartilhar uma imagem de outro app com "Comparar preços do print". A pessoa **sempre** confere antes de comparar.
+
+- "Confira os preços", com o print e um campo por combustível do motor. Com preço normal e promocional, vem o promocional, e o texto diz isso.
+- O mesmo combustível com preços diferentes: antes, "Qual preço você vai pagar?".
+- Sem preço: "Não encontrei preços", com os campos vazios para digitar. Imagem que não abre: "Escolher outro print" ou "Digitar os preços".
+- Os preços conferidos viram a última leitura e aparecem no Início. Não entram na média do app. A imagem e o texto dela não são guardados.
+
+## Gastos
+
+De cima para baixo:
+
+1. "Registrar abastecimento".
+2. **Filtro** "Mostrando", só quando mais de um veículo tem registro.
+3. **Mês:** "Gasto no mês", já sem o cashback, e a comparação com o mês anterior. As setas só levam a meses com registro. O mês em curso diz "Até agora", porque o anterior entra inteiro. Abaixo, pago na bomba, cashback, litros, distância registrada e economia estimada, ou gasto a mais.
+4. **Economia:** diz quantos abastecimentos entraram na conta. Só entram os que têm o preço da outra opção.
+5. **Abastecimentos do mês.** Tocar edita.
+6. **Consumo real:** por combustível, com quantos trechos foram medidos. "Usar no cadastro" só com dois trechos ou mais, com confirmação. "Trechos fora da conta" diz o motivo de cada um.
+7. **Calcular:** "Custo de viagem", com veículo cadastrado, e "Gasto por mês", que também precisa de um preço que sirva a ele.
+
+**Vazia:** "Nenhum abastecimento registrado", com "Registrar abastecimento" ou, sem veículo, "Cadastrar carro ou moto". **Se o banco não abrir:** "Não foi possível abrir os abastecimentos", "Nada foi apagado do celular" e "Tentar de novo".
+
+### Registrar abastecimento
+
+Por Gastos, abre sem preços; por "Abasteci", no Início e no cartão, já com o veículo, o combustível e os preços da comparação. Tudo que veio preenchido pode ser corrigido.
+
+- Veículo, combustível, preço na bomba e **valor ou litros**: o outro é calculado e mostrado.
+- Opcionais: km no painel, preço da outra opção e cashback por litro.
+- "Enchi o tanque" e "Faltou registrar um antes deste" decidem o que entra no consumo real.
+- Data e hora não aceitam o futuro. Km fora da ordem dos outros registros avisa, mas deixa salvar.
+- Sair com algo preenchido pergunta antes de descartar. Excluir pede confirmação e dá para desfazer.
+
+### Custo de viagem
+
+Distância, ida e volta, combustível, preço, consumo de cidade ou estrada, pedágio e estacionamento. Mostra o total estimado, quantos abastecimentos no caminho e a divisão entre as pessoas, com ou sem o motorista. Compara os veículos da garagem na mesma viagem. O resumo pode ser copiado ou compartilhado. Nada é guardado.
+
+### Gasto por mês
+
+Km por semana ou por mês. Mostra, por combustível, o gasto e de quanto em quanto tempo se enche o tanque, com os últimos preços e o consumo salvo.
+
 ## Ativação do widget
 
 Imagem: `Ativacao`. É a divulgação exigida pelo Google Play: **os textos são compromisso, não decoração**. Se o serviço mudar, mudam juntos.
@@ -119,9 +171,11 @@ Imagem: `Garagem-Vazia`. "Sua garagem está vazia", "O consumo do seu veículo �
 
 ### Opções e exclusão
 
-Gaveta `Carro-Opcoes`: "Usar no widget" (some se já estiver em uso), "Editar consumo e tanque", "Mudar nome e aparência", "Excluir carro" ou "Excluir moto". Cada edição abre **só o passo correspondente**, com "Salvar" no lugar de "Continuar" e sem "2 de 3". Editar não troca o carro em uso.
+Gaveta `Carro-Opcoes`: "Usar no widget" (some se já estiver em uso), "Editar consumo e tanque", "Mudar nome e aparência", "Compartilhar", "Excluir carro" ou "Excluir moto". Cada edição abre **só o passo correspondente**, com "Salvar" no lugar de "Continuar" e sem "2 de 3". Editar não troca o carro em uso.
 
-Gaveta `Carro-Excluir`: "Excluir HB20X 1.6?", "O cadastro e a foto, se houver, serão apagados do celular. Isso não pode ser desfeito.", "Manter" e "Excluir". Se for o carro em uso e houver outros, acrescenta "O Onix 1.0 passa a ser o carro em uso."
+Gaveta `Carro-Excluir`: "Excluir HB20X 1.6?", "O cadastro e a foto, se houver, serão apagados do celular. Isso não pode ser desfeito.", "Manter" e "Excluir". Se for o veículo em uso e houver outros, acrescenta "Onix 1.0 passa a ser o veículo em uso." Os abastecimentos dele são apagados junto, e o texto avisa quando há algum.
+
+**Compartilhar** cria um arquivo com o cadastro e abre a lista de apps do Android. A gaveta diz antes o que vai e que a foto e os abastecimentos não vão. Quem recebe confere e toca em "Adicionar à garagem"; o veículo entra como novo e passa a ser o em uso só se a garagem estiver vazia.
 
 ## Cadastro do carro
 
@@ -176,7 +230,10 @@ Imagens: `Configuracoes`, `Configuracoes-Escuro`. Só o que muda o uso.
 | | Onde ele aparece | Abre `Apps`. Apoio: "Rede Avenida e mais 1" |
 | | Fechar sozinho | Chave. "Após 15 segundos sem toque" |
 | Comparação | Avisar quando a aditivada valer | Gaveta `Ajuste-Aditivada`. Apoio: "Até R$ 0,15 a mais por litro" ou "Não avisar" |
+| | Apagar preços guardados | Gaveta. Apaga os preços lidos da tela, e as médias começam do zero. Veículos, abastecimentos e a última comparação ficam |
 | Aparência | Tema | Seletor: Do sistema, Claro, Escuro. Muda na hora, inclusive no widget |
+| Backup | Exportar tudo | A pessoa escolhe onde gravar. O arquivo é lido de volta e conferido antes de dizer que deu certo |
+| | Restaurar | Escolhe o arquivo e abre a conferência |
 | Ajuda | Banco não abre com o widget? | Gaveta `Ajuda-Banco` |
 | | Sobre, privacidade e dados | Abre `Sobre` |
 
@@ -199,6 +256,28 @@ Imagens: `Apps-Carregando`, `Apps`. Busca, "Apps de combustível" (deduzidos pel
 
 "Alguns bancos bloqueiam o acesso quando há um serviço de acessibilidade ligado. Desligue o widget antes de usar o banco." e "Para religar, o Android exige passar de novo pela tela de Acessibilidade." Ação: "Desligar o widget agora". Com o widget já desligado, o botão some e o texto diz isso.
 
+### Conferir arquivo
+
+Abre por "Restaurar" ou por outro app. **Nada é gravado antes de a pessoa confirmar.** Mostra a data do arquivo, os veículos e quantos abastecimentos e preços ele traz.
+
+- **App vazio:** não pergunta nada. "Restaurar" traz tudo, inclusive ajustes e apps escolhidos.
+- **Juntar** (padrão): o que está no arquivo entra ao lado do que já existe, e os ajustes não mudam.
+- **Substituir tudo:** o app fica só com o que está no arquivo. A tela diz o que será apagado, e o botão é "Apagar e substituir".
+- **Veículo que já está no app com dados diferentes:** aparece só o que difere, no app e no arquivo. Quando também mudam a foto, a aparência, o tipo de uso ou o consumo de cidade e estrada, uma linha avisa. Opções: "Manter o do app" (padrão), "Usar o do arquivo" e "Guardar os dois", que não repete os abastecimentos já existentes.
+- Preços lidos há mais de 180 dias não são restaurados.
+- Arquivo de outro app, de versão mais nova, corrompido, grande demais ou com valor inválido é recusado com o motivo.
+- Depois de restaurar em um app novo, o widget precisa ser ligado de novo na Acessibilidade.
+
 ### Sobre
 
 Marca, versão real (`PackageManager`), Privacidade, O que o widget lê, Tabela do Inmetro (com os anos calculados do catálogo) e licença da fonte Figtree. Sete toques na versão abrem a chave "Registro detalhado de leitura" (`detailedLogging`), com aviso de que é para diagnóstico por cabo.
+
+## Widget da tela inicial
+
+Responde pelo veículo em uso, com o último preço conhecido. É outro widget, sem relação com o botão flutuante, e não lê nada.
+
+- **Flex:** "Etanol vale até R$ 4,19", com o preço da gasolina usado.
+- **Motor de um tipo só:** o custo por km.
+- **Falta algo:** diz o que falta e o que o toque faz: "Toque para cadastrar", "Toque para informar" ou "Toque para digitar".
+- A data do preço é sempre absoluta: ninguém redesenha o widget à meia-noite, e "hoje" viraria mentira.
+- Usa só o preço da bomba, sem cashback.

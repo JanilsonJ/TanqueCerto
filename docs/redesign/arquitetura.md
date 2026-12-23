@@ -1,6 +1,6 @@
 # Arquitetura
 
-Continua um módulo só, Kotlin com XML e view binding. **Sem** Compose, injeção de dependência, corrotinas ou banco de dados: o tamanho do app não justifica o custo de migrar. O que muda é a separação de responsabilidades.
+Continua um módulo só, Kotlin com XML e view binding. **Sem** Compose, injeção de dependência ou corrotinas: o tamanho do app não justifica o custo de migrar. Desde a 3.0 há um banco (Room), só para abastecimentos e preços lidos. O que muda é a separação de responsabilidades.
 
 ## Pacotes
 
@@ -15,7 +15,9 @@ com.tanquecerto.app
 │   └── NumberInput.kt            leitura e faixas de preço, consumo e tanque
 ├── domain/reading/              puro: leitor de preços pela ordem e pela posição
 ├── domain/history/              puro: abastecimento, consumo real, economia, preço bom
+├── domain/backup/               puro: formato do arquivo, conferência e o que gravar
 ├── data/history/                Room; `HistoryRepository` é a única porta
+├── data/backup/                 exportar, restaurar e retomar uma restauração interrompida
 ├── data/
 │   ├── VehicleCodec.kt           puro: linha ↔ carro, com migração
 │   ├── VehicleStore.kt, SettingsStore.kt, LastReadingStore.kt
@@ -24,10 +26,15 @@ com.tanquecerto.app
 ├── ui/
 │   ├── common/                   componentes, Formatters, VehicleDrawable, SkeletonView, insets
 │   ├── main/                     MainActivity e FloatingTabBar
-│   ├── home/, garage/, settings/ um fragment por aba e suas gavetas
+│   ├── home/, expenses/, garage/, settings/ um fragment por aba e suas gavetas
 │   ├── vehicle/                  cadastro em três passos
+│   ├── trip/                     custo de viagem
+│   ├── screenshot/               preços de um print
+│   ├── backup/                   conferência do arquivo e compartilhar veículo
 │   ├── apps/                     seleção de apps
+│   ├── about/
 │   └── onboarding/
+├── launcherwidget/              widget da tela inicial do celular
 └── overlay/
     ├── FloatingButtonController.kt
     ├── ResultCardController.kt
@@ -71,8 +78,10 @@ Os testes seguem a mesma árvore. Um arquivo que cresça além de umas 300 linha
 | `androidx.exifinterface` | **Dispensável:** `android.media.ExifInterface` lê `InputStream` desde a API 24 |
 | `org.json:json` | Só em teste |
 | Fonte Figtree | Arquivo no APK, do repositório oficial do Google Fonts, com a licença OFL |
+| `androidx.room` | Abastecimentos e preços lidos |
+| `com.google.mlkit:text-recognition` | Ler um print, com o modelo dentro do app. Declara internet; o manifesto retira a permissão |
 
-Nenhuma outra biblioteca sem justificar por escrito o que o Android não resolve. Nenhuma que declare `INTERNET`: conferir o manifesto final com `processDebugMainManifest`.
+Nenhuma outra biblioteca sem justificar por escrito o que o Android não resolve. Nenhuma pode levar `INTERNET` ao manifesto final: `checkNoNetworkPermission<Variante>` confere em todo `assemble`.
 
 ## Armadilhas do Android neste projeto
 
@@ -88,8 +97,8 @@ O app mira a API 37. Confirmar na documentação oficial antes de implementar.
 - **Abrir o app pelo serviço.** Exige `FLAG_ACTIVITY_NEW_TASK`. Serviços de acessibilidade têm exceção para abrir telas em segundo plano; testar.
 - **Processo encerrado.** Tudo que a pessoa digitou precisa voltar. Testar com "Não manter atividades" e `adb shell am kill com.tanquecerto.app`.
 - **`force-stop` desliga o serviço** de acessibilidade. Não usar para testar.
-- **`allowBackup="false"`** continua. Desinstalar apaga carros e fotos.
-- **R8 e versão de loja** estão fora do escopo.
+- **`allowBackup="false"`** continua. Desinstalar apaga tudo o que não foi exportado em Configurações.
+- **R8** está fora do escopo. A versão final é assinada com chave própria: [assinatura.md](../assinatura.md).
 
 ## Qualidade do código
 

@@ -1,5 +1,7 @@
 # Etapas de execução
 
+> Registro da versão 2.0. O que a 3.0 acrescentou, o que foi conferido e o que falta estão em [plano-evolucao.md](../plano-evolucao.md#resultado-em-23122026); os limites atuais do leitor, em [dominio-e-dados.md](dominio-e-dados.md).
+
 Seis etapas, nesta ordem. Cada uma termina com o app compilando, os testes passando e nada quebrado para quem usa. Só começar a seguinte com a anterior pronta.
 
 Marcar os itens aqui conforme forem concluídos, no mesmo commit. É assim que uma sessão nova sabe onde parou.

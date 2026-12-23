@@ -320,12 +320,17 @@ Voltar para a versão antiga depois de atualizar faz os carros sumirem lá, porq
 
 | Dado | Onde | Observação |
 | --- | --- | --- |
-| Última leitura: preços, data e hora, pacote do app, origem (lida ou digitada) | `LastReadingStore` | Só preços. Nunca o texto da tela. O nome do app é resolvido na hora de mostrar |
+| Última leitura: preços, cashback, data e hora, pacote do app, origem (tela, digitada ou print) | `LastReadingStore` | Só preços. Nunca o texto da tela. O nome do app é resolvido na hora de mostrar |
 | Posição do botão: lado e altura proporcional | `SettingsStore` | Aproveita `widget_position` na primeira vez |
 | Tema | `SettingsStore` | Sistema, claro, escuro |
 | Avisar da aditivada e valor | `SettingsStore` | `premium_gasoline_tolerance` continua; chave nova só para ligar e desligar |
+| Lembrete de gasolina dispensado, por veículo | `SettingsStore` | Vale até o próximo abastecimento ou até o intervalo mudar. Não vai no backup |
+| Abastecimentos | Banco `tanquecerto_history` | Combustível, preço, cashback, litros, valor, km, tanque cheio e a outra opção com o rendimento do dia |
+| Preços lidos da tela, por app, combustível e dia | Banco `tanquecerto_history` | Até 180 dias. Digitados e de print não entram. Restaurar um backup também apaga os vencidos |
 
-Os dois arquivos de preferências, `fuel_float_preferences` e `tanquecerto_settings`, e as chaves existentes não mudam de nome.
+Os três arquivos de preferências, `fuel_float_preferences`, `tanquecerto_settings` e `tanquecerto_last_reading`, e as chaves existentes não mudam de nome.
+
+O backup leva veículos, fotos, ajustes, apps escolhidos, abastecimentos e preços lidos. A última leitura e o registro detalhado ficam de fora.
 
 ## Catálogo do Inmetro
 

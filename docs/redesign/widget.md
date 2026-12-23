@@ -99,7 +99,7 @@ Imagem: `Botao-Flutuante`.
 
 **Rotação e tela dividida.** `onConfigurationChanged` recalcula posição e largura do que estiver aberto, preservando o estado.
 
-**Leitura.** Continua restrita à janela do app monitorado (`targetAppRoot`), feita só após o toque. Textos vistos no app real: rótulo, preço normal e preço promocional em sequência, com ponto decimal e sem "R$". Parear **pela ordem**, não pela posição: após rolar, as posições vieram desatualizadas.
+**Leitura.** Continua restrita à janela do app monitorado (`targetAppRoot`), feita só após o toque. Textos vistos no app real: rótulo, preço normal e preço promocional em sequência, com ponto decimal e sem "R$". Desde a 3.0 o leitor usa a ordem **e** a posição, e só a ordem quando as posições não servem, porque após rolar elas já vieram desatualizadas. Regras em [dominio-e-dados.md](dominio-e-dados.md#leitura-pela-posição).
 
 **Nós fora da área visível.** A lista de postos continuava na árvore ao abrir um posto. Testar `isVisibleToUser` no aparelho antes de adotar: os preços costumam ficar abaixo da dobra, e o filtro pode escondê-los. Se atrapalhar, não filtrar e ajustar o texto da ativação.
 
