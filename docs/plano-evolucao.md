@@ -82,7 +82,7 @@ Cada onda termina com revisão independente e correção do que ela confirmar.
 
 As quatro ondas estão na `master`, na versão 3.0.
 
-**Conferido no aparelho** (Galaxy Note 10+, Android 12), com telas de posto simuladas e com um app da rede PostoAki:
+**Conferido no aparelho** (Galaxy Note 10+, Android 12), com telas de posto simuladas:
 
 - Exportar, desinstalar, instalar a versão final com a chave própria e importar devolveu veículos, ajustes, apps, abastecimentos e preços idênticos. A versão de desenvolvimento e a final se instalam uma por cima da outra.
 - Cartão, "Abasteci", média de preços, cashback, desvio, lembrete, print, widget da tela inicial, conflito e arquivos recusados na restauração.
@@ -92,4 +92,4 @@ As quatro ondas estão na `master`, na versão 3.0.
 
 - TalkBack, e o app em celular com Android 13 ou mais novo depois da versão 2.0.
 - Queda do app no meio de "Substituir tudo": só há teste automático.
-- App de posto real com vários combustíveis em um texto só. Os limites do leitor estão em [redesign/dominio-e-dados.md](redesign/dominio-e-dados.md).
+- O leitor novo em app de posto real: neste aparelho só havia o simulado. Os limites do leitor estão em [redesign/dominio-e-dados.md](redesign/dominio-e-dados.md).
