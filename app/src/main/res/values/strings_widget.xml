@@ -38,16 +38,16 @@
     <string name="widget_price_of">%1$s, preço do litro</string>
 
     <!-- Carros -->
-    <string name="widget_which_car">Qual carro?</string>
+    <string name="widget_which_car">Qual veículo?</string>
 
     <!-- Ações -->
     <string name="widget_read_again">Ler de novo</string>
     <string name="widget_type">Digitar</string>
     <string name="widget_compare">Comparar</string>
-    <string name="widget_register_car">Cadastrar carro e ver por km</string>
+    <string name="widget_register_car">Cadastrar veículo e ver por km</string>
 
     <!-- Botão flutuante -->
     <string name="widget_button_description">Comparar preços com o TanqueCerto</string>
-    <string name="widget_button_no_car">Nenhum carro cadastrado</string>
+    <string name="widget_button_no_car">Nenhum veículo cadastrado</string>
     <string name="widget_button_hide">Ocultar até sair deste app</string>
 </resources>
