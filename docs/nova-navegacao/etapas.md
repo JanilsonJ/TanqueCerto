@@ -31,14 +31,20 @@ Cada etapa tem dois commits: o do código, com a verificação passando, e o da 
 
 Tudo de [dados.md](dados.md), ainda sem tela.
 
-- [ ] `PriceComparison`, `ReadingSource` no domínio e as contas da tela, com testes.
-- [ ] Banco na versão 2, migração, esquema exportado e teste instrumentado da migração com dados.
-- [ ] Gravação pelas três origens, com a regra de repetição e a de enviar sem mudar nada.
-- [ ] "Apagar preços guardados", ainda em Configurações, limpando as duas tabelas.
-- [ ] Backup: codificar, decodificar, conferir, juntar, substituir e retomar interrompido.
-- [ ] Textos de privacidade. Nesta etapa, dizer que se apaga em Configurações.
+- [x] `PriceComparison`, `ReadingSource` no domínio e as contas da tela, com testes.
+- [x] Banco na versão 2, migração, esquema exportado e teste instrumentado da migração com dados.
+- [x] Gravação pelas três origens, com a regra de repetição e a de enviar sem mudar nada.
+- [x] "Apagar preços guardados", ainda em Configurações, limpando as duas tabelas.
+- [x] Backup: codificar, decodificar, conferir, juntar, substituir e retomar interrompido.
+- [x] Textos de privacidade. Nesta etapa, dizer que se apaga em Configurações.
 
 **Pronto quando:** um banco da 3.0 abre com tudo que tinha; um backup da 3.0 ainda restaura; exportar e restaurar devolve as comparações iguais; cada recusa do decodificador tem teste.
+
+**Validada em 23/12/2026** no SM-N975F (Android 12), por cima do banco 1, sem perder dados. Passaram no aparelho os testes de migração, repositório e ida e volta do backup (29). Visto pela tela e conferido no arquivo exportado: gravação digitada, de print e do cartão flutuante; três leituras iguais em uma linha; reenviar a gaveta sem mudar nada; substituir por um arquivo sem comparações e voltar ao completo, com exportação idêntica; restaurar um backup da 3.0; apagar limpando as duas tabelas. O cartão foi testado com um app de posto falso, e não com um app real.
+
+**Não conferido:** Juntar no aparelho; restauração interrompida; cartão em tela dividida; Android 13 ou mais novo. No mesmo teste, o cartão não achou preços em uma página aberta no Chrome (o leitor não mudou nesta etapa).
+
+**Limites conhecidos:** com o cartão aberto em tela dividida, pôr o cashback e depois digitar outros preços faz o cartão regravar a leitura dele sem o cashback. Corrigir um preço no cartão depois do cashback deixa duas linhas.
 
 ## Etapa 3: Início, Resultado e Histórico
 
