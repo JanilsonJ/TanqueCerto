@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prévia no seletor antes do Android 12, que ainda não sabe mostrar um layout. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="@dimen/launcher_widget_preview_width"
+        android:height="@dimen/launcher_widget_preview_height"
+        android:drawable="@drawable/launcher_widget_bg" />
+    <item
+        android:width="@dimen/launcher_widget_preview_mark"
+        android:height="@dimen/launcher_widget_preview_mark"
+        android:drawable="@drawable/ic_brand_mark"
+        android:gravity="center" />
+</layer-list>

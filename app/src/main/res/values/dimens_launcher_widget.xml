@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="launcher_widget_radius">24dp</dimen>
+    <dimen name="launcher_widget_padding_horizontal">14dp</dimen>
+    <dimen name="launcher_widget_padding_vertical">8dp</dimen>
+    <dimen name="launcher_widget_gap">12dp</dimen>
+    <dimen name="launcher_widget_mark">40dp</dimen>
+
+    <!-- O máximo cresce com a fonte do sistema; o mínimo não, para o texto caber em vez de ser cortado. -->
+    <dimen name="launcher_widget_line_max">15sp</dimen>
+    <dimen name="launcher_widget_line_min">9dp</dimen>
+    <dimen name="launcher_widget_main_max">30sp</dimen>
+    <dimen name="launcher_widget_main_min">11dp</dimen>
+    <dimen name="launcher_widget_text_step">0.5dp</dimen>
+
+    <dimen name="launcher_widget_preview_width">250dp</dimen>
+    <dimen name="launcher_widget_preview_height">64dp</dimen>
+    <dimen name="launcher_widget_preview_mark">44dp</dimen>
+</resources>

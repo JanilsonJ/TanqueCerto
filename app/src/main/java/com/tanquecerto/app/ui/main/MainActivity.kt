@@ -1,5 +1,7 @@
 package com.tanquecerto.app.ui.main
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
@@ -14,6 +16,7 @@ import com.tanquecerto.app.R
 import com.tanquecerto.app.databinding.ActivityMainBinding
 import com.tanquecerto.app.ui.expenses.ExpensesFragment
 import com.tanquecerto.app.ui.garage.GarageFragment
+import com.tanquecerto.app.ui.home.CompareSheet
 import com.tanquecerto.app.ui.home.HomeFragment
 import com.tanquecerto.app.ui.settings.SettingsFragment
 import com.tanquecerto.app.ui.vehicle.backfillRoutes
@@ -43,7 +46,23 @@ class MainActivity : AppCompatActivity() {
         binding.tabBar.onSelect = ::showTab
         binding.tabBar.onReselect = { (fragmentOf(it) as TabScreen).scrollToTop() }
         showTab(saved)
-        if (savedInstanceState == null) backfillRoutes(applicationContext)
+        if (savedInstanceState == null) {
+            backfillRoutes(applicationContext)
+            openRequested(intent)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openRequested(intent)
+    }
+
+    /** Reabrir pelos recentes traz o pedido antigo de volta: esse já foi atendido. */
+    private fun openRequested(intent: Intent) {
+        val replayed = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (replayed || !intent.getBooleanExtra(EXTRA_COMPARE, false)) return
+        showTab(Tab.HOME)
+        CompareSheet.show(fragmentOf(Tab.HOME).childFragmentManager)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -90,7 +109,12 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private companion object {
-        const val KEY_TAB = "tab"
+    companion object {
+        private const val KEY_TAB = "tab"
+        private const val EXTRA_COMPARE = "compare"
+
+        /** Abre o Início já com os campos de preço. */
+        fun compareIntent(context: Context): Intent =
+            Intent(context, MainActivity::class.java).putExtra(EXTRA_COMPARE, true)
     }
 }

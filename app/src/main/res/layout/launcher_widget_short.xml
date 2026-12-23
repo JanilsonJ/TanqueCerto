@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Uma linha de células. O texto encolhe até caber, inclusive com a fonte do sistema no máximo. O exemplo é o da prévia no seletor. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    style="@style/LauncherWidget.Background">
+
+    <ImageView
+        android:id="@+id/launcherWidgetMark"
+        android:layout_width="@dimen/launcher_widget_mark"
+        android:layout_height="@dimen/launcher_widget_mark"
+        android:layout_marginEnd="@dimen/launcher_widget_gap"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_brand_mark" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="noHideDescendants"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/launcherWidgetLabel"
+            style="@style/LauncherWidget.Line"
+            android:layout_weight="3"
+            android:text="@string/launcher_widget_ethanol_limit" />
+
+        <TextView
+            android:id="@+id/launcherWidgetMain"
+            style="@style/LauncherWidget.Main"
+            android:layout_weight="5"
+            android:text="@string/launcher_widget_sample_main" />
+
+        <TextView
+            android:id="@+id/launcherWidgetSupport"
+            style="@style/LauncherWidget.Line"
+            android:layout_weight="3"
+            android:text="@string/launcher_widget_sample_support" />
+    </LinearLayout>
+</LinearLayout>

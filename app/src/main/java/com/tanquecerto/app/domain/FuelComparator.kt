@@ -106,8 +106,7 @@ object FuelComparator {
         return ethanol.reais / gasoline.reais
     }
 
-    private fun referenceGasoline(prices: FuelPrices): PricePerLiter? =
-        prices[Fuel.REGULAR] ?: prices[Fuel.PREMIUM]
+    private fun referenceGasoline(prices: FuelPrices): PricePerLiter? = prices.referenceGasoline?.let(prices::get)
 
     private fun estimate(prices: FuelPrices): Comparison {
         val ethanol = prices.byFuel.getValue(Fuel.ETHANOL)

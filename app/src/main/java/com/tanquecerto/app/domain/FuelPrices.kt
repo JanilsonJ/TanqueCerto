@@ -24,6 +24,9 @@ data class FuelPrices(val byFuel: Map<Fuel, PricePerLiter> = emptyMap()) {
 
     operator fun get(fuel: Fuel): PricePerLiter? = byFuel[fuel]
 
+    /** A gasolina que serve de base para o etanol: a comum ou, sem ela, a aditivada. */
+    val referenceGasoline: Fuel? get() = listOf(Fuel.REGULAR, Fuel.PREMIUM).firstOrNull(byFuel::containsKey)
+
     /** Só os preços que o motor aceita. */
     fun acceptedBy(engine: EngineType) = FuelPrices(byFuel.filterKeys { it in engine.fuels })
 }

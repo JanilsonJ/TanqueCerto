@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launcher_widget_name">Etanol vale até</string>
+    <string name="launcher_widget_description">Até quanto pagar no etanol com o seu carro, pelo último preço da gasolina.</string>
+
+    <string name="launcher_widget_ethanol_limit">Etanol vale até</string>
+    <string name="launcher_widget_gasoline_price">%1$s a %2$s</string>
+    <string name="launcher_widget_cost">%1$s por km</string>
+    <string name="launcher_widget_cost_range">de %1$s a %2$s por km</string>
+    <string name="launcher_widget_liter">Litro a %1$s</string>
+    <string name="launcher_widget_liter_range">Litro de %1$s a %2$s</string>
+
+    <!-- Data sempre com o ano -->
+    <string name="launcher_widget_price_on">%1$s em %2$s</string>
+    <string name="launcher_widget_price_date">Preço de %1$s</string>
+    <string name="launcher_widget_origin_read">Lido em %1$s, às %2$s</string>
+    <string name="launcher_widget_origin_read_app">Lido em %1$s, às %2$s, no app %3$s</string>
+    <string name="launcher_widget_origin_typed">Digitado em %1$s, às %2$s</string>
+
+    <!-- Sem resposta: o que falta e o que o toque faz -->
+    <string name="launcher_widget_no_vehicle">Nenhum carro cadastrado</string>
+    <string name="launcher_widget_tap_to_register">Toque para cadastrar</string>
+    <string name="launcher_widget_tap_to_fill">Toque para informar</string>
+    <string name="launcher_widget_tap_to_type">Toque para digitar</string>
+
+    <!-- Exemplo da prévia no seletor de widgets -->
+    <string name="launcher_widget_sample_main" translatable="false">R$ 4,19</string>
+    <string name="launcher_widget_sample_support">Gasolina comum a R$ 5,99</string>
+</resources>

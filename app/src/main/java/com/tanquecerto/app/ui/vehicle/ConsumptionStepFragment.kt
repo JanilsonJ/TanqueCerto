@@ -211,7 +211,7 @@ class ConsumptionStepFragment : StepFragment() {
 
     private val lastGasolinePrice by lazy {
         val prices = LastReadingStore.from(requireContext()).get()?.prices
-        prices?.get(Fuel.REGULAR) ?: prices?.get(Fuel.PREMIUM)
+        prices?.referenceGasoline?.let(prices::get)
     }
 
     private fun choose(index: Int) {
