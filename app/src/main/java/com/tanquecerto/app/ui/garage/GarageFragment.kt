@@ -28,6 +28,7 @@ import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.domain.VehicleKind
 import com.tanquecerto.app.domain.basicFuel
+import com.tanquecerto.app.ui.backup.ShareVehicleSheet
 import com.tanquecerto.app.ui.common.AppSnackbar
 import com.tanquecerto.app.ui.common.CarSwitchUndo
 import com.tanquecerto.app.ui.common.Formatters
@@ -140,6 +141,7 @@ class GarageFragment : Fragment(), TabScreen {
             GarageOption.USE -> use(id)
             GarageOption.EDIT_CONSUMPTION -> openForm(id, FormStep.CONSUMPTION)
             GarageOption.EDIT_APPEARANCE -> openForm(id, FormStep.APPEARANCE)
+            GarageOption.SHARE -> ShareVehicleSheet.show(childFragmentManager, id)
             GarageOption.DELETE -> confirmDelete(id)
         }
     }

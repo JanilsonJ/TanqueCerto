@@ -47,6 +47,19 @@
         app:iconTint="?attr/colorPrimary" />
 
     <com.google.android.material.button.MaterialButton
+        android:id="@+id/optionShare"
+        style="@style/Widget.TanqueCerto.Button.Text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="start|center_vertical"
+        android:minHeight="@dimen/ds_row_min_height"
+        android:text="@string/backup_share_send"
+        android:textColor="?attr/colorOnSurface"
+        app:icon="@drawable/ic_share"
+        app:iconPadding="@dimen/ds_row_gap"
+        app:iconTint="?attr/colorPrimary" />
+
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/optionDelete"
         style="@style/Widget.TanqueCerto.Button.Text"
         android:layout_width="match_parent"

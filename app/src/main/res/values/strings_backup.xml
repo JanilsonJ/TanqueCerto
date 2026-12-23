@@ -30,6 +30,12 @@
     <string name="backup_failed_check">O arquivo não passou na conferência e não foi gravado.</string>
     <string name="backup_understood">Entendi</string>
 
+    <string name="backup_share_title">Compartilhar %1$s</string>
+    <string name="backup_share_text">Vai um arquivo com o cadastro: nome, modelo, motor, consumo, tanque, lembrete de gasolina e aparência. Quem recebe abre no TanqueCerto.</string>
+    <string name="backup_share_left_out">A foto e os abastecimentos não vão.</string>
+    <string name="backup_share_send">Compartilhar</string>
+    <string name="backup_share_creating">Preparando…</string>
+    <string name="backup_share_failed">Não foi possível criar o arquivo. Libere espaço no celular e tente de novo.</string>
 
     <string name="backup_import_title">Conferir arquivo</string>
     <string name="backup_reading">Lendo o arquivo</string>

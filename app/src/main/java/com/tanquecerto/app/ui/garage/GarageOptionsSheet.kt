@@ -13,7 +13,7 @@ import com.tanquecerto.app.databinding.GarageOptionsSheetBinding
 import com.tanquecerto.app.ui.common.AppSheetFragment
 import com.tanquecerto.app.ui.common.choose
 
-enum class GarageOption { USE, EDIT_CONSUMPTION, EDIT_APPEARANCE, DELETE }
+enum class GarageOption { USE, EDIT_CONSUMPTION, EDIT_APPEARANCE, SHARE, DELETE }
 
 /** Ações de um veículo. A escolha volta em [RESULT], para a Garagem executar. */
 class GarageOptionsSheet : AppSheetFragment() {
@@ -36,6 +36,7 @@ class GarageOptionsSheet : AppSheetFragment() {
             binding.optionUse to GarageOption.USE,
             binding.optionConsumption to GarageOption.EDIT_CONSUMPTION,
             binding.optionAppearance to GarageOption.EDIT_APPEARANCE,
+            binding.optionShare to GarageOption.SHARE,
             binding.optionDelete to GarageOption.DELETE
         ).forEach { (button, option) ->
             button.setOnClickListener {

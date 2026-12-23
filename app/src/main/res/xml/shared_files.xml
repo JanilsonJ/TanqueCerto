@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Só a pasta dos veículos compartilhados sai do app; o nome é o de SharedVehicleFiles. -->
+<paths>
+    <cache-path
+        name="veiculos"
+        path="shared_vehicles/" />
+</paths>
