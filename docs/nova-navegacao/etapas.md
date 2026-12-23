@@ -6,22 +6,26 @@ Cada etapa tem dois commits: o do código, com a verificação passando, e o da 
 
 ## Antes de começar
 
-- [ ] Ler [README.md](README.md), [telas.md](telas.md) e [dados.md](dados.md) inteiros e abrir as imagens de [referencia/](referencia/).
-- [ ] Rodar a base e anotar o resultado: `.\gradlew.bat testDebugUnitTest lintDebug assembleDebug`.
-- [ ] Conferir o aparelho com `adb devices`. Commits vão direto na `master`, sem `Co-Authored-By`; push, só a pedido.
+- [x] Ler [README.md](README.md), [telas.md](telas.md) e [dados.md](dados.md) inteiros e abrir as imagens de [referencia/](referencia/).
+- [x] Rodar a base e anotar o resultado: `.\gradlew.bat testDebugUnitTest lintDebug assembleDebug`.
+- [x] Conferir o aparelho com `adb devices`. Commits vão direto na `master`, sem `Co-Authored-By`; push, só a pedido.
 
 ## Etapa 1: barra, menu e Configurações
 
-- [ ] `Tab` com três abas; `FloatingTabBar` com largura igual, bloco que estica e cor que esmaece; `TabFit` simplificado, com `TabFitTest` refeito.
-- [ ] Troca de conteúdo com opacidade e escala.
-- [ ] `SettingsActivity` hospedando o `SettingsFragment`, que deixa de ser `TabScreen` e de procurar a `tabBar`.
-- [ ] Exportar backup extraído para uma classe usada pelo menu e por Configurações. Só quem está na frente confirma o resultado (`exporter.acknowledge()`).
-- [ ] Botão no cabeçalho das três abas e menu novo.
-- [ ] Garagem: "+" do cabeçalho vira "Adicionar carro ou moto", no fim da lista.
-- [ ] Textos que mandam ir "nas Configurações" ou à "aba" revistos: `strings_backup.xml`, `strings_onboarding.xml`, `strings_about.xml`, `README.md`.
-- [ ] `AppSnackbar` com o texto centralizado.
+- [x] `Tab` com três abas; `FloatingTabBar` com largura igual, bloco que estica e cor que esmaece; `TabFit` simplificado, com `TabFitTest` refeito.
+- [x] Troca de conteúdo com opacidade e escala.
+- [x] `SettingsActivity` hospedando o `SettingsFragment`, que deixa de ser `TabScreen` e de procurar a `tabBar`.
+- [x] Exportar backup extraído para uma classe usada pelo menu e por Configurações. Só quem está na frente confirma o resultado (`exporter.acknowledge()`).
+- [x] Botão no cabeçalho das três abas e menu novo.
+- [x] Garagem: "+" do cabeçalho vira "Adicionar carro ou moto", no fim da lista.
+- [x] Textos que mandam ir "nas Configurações" ou à "aba" revistos: `strings_backup.xml`, `strings_onboarding.xml`, `strings_about.xml`, `README.md`.
+- [x] `AppSnackbar` com o texto centralizado.
 
 **Pronto quando:** os centros das abas estão à mesma distância; o menu sobrevive a girar e a trocar o tema; desligar o widget pelo menu passa pela explicação; exportar funciona pelos dois caminhos e avisa uma vez só; voltar de Configurações cai na aba de origem.
+
+**Validada em 23/12/2026** no SM-N975F (Android 12), por cima da 3.0, sem perder dados. Visto na tela: centros das abas iguais; troca de aba em câmera lenta, sem animação e com toques rápidos; menu girando e trocando de tema; ligar o widget voltando para a tela de origem (Garagem e Configurações); desligar passando pela explicação; exportar pelo menu e por Configurações, com um aviso só; fonte em 200% em 360 dp.
+
+**Não conferido:** TalkBack, 320 dp e janela dividida; aba "SETTINGS" salva por versão antiga (só a leitura do nome tem teste); widget parado; exportação que termina com o menu aberto; widget da tela inicial tocado com o menu aberto. Fica para a etapa 3: com Configurações (ou outra tela) por cima, o toque no widget da tela inicial não volta ao Início já aberto.
 
 ## Etapa 2: histórico de comparações
 
