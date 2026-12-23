@@ -8,6 +8,7 @@ import com.tanquecerto.app.data.VehicleStore
 import com.tanquecerto.app.data.backup.BackupImporter
 import com.tanquecerto.app.data.backup.FakeHistory
 import com.tanquecerto.app.data.backup.OpenedBackup
+import com.tanquecerto.app.data.backup.PendingHistory
 import com.tanquecerto.app.data.history.RestoreMode
 import com.tanquecerto.app.domain.AppTheme
 import com.tanquecerto.app.domain.backup.BackupFile
@@ -50,6 +51,7 @@ class ImportSessionTest {
             VehicleImages(folder.root, logFailure = {}) { null },
             SettingsStore(InMemoryPreferences()),
             MonitoredAppsStore(garage),
+            PendingHistory(folder.root),
             waiting::add,
             direct
         ),

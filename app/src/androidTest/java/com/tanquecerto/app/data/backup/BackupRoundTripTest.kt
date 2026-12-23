@@ -58,7 +58,7 @@ class BackupRoundTripTest {
         val apps = MonitoredAppsStore(garage)
         val settings = SettingsStore(preferences("ajustes"))
         val history = HistoryRepository(database, HistoryTasks(direct, direct) { _, error -> throw AssertionError(error) })
-        val importer = BackupImporter(history, vehicles, images, settings, apps, direct, direct)
+        val importer = BackupImporter(history, vehicles, images, settings, apps, PendingHistory(folder), direct, direct)
 
         private fun preferences(kind: String) = context.getSharedPreferences(fileName(kind), Context.MODE_PRIVATE)
 

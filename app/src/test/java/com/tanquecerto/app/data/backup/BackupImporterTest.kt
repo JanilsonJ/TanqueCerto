@@ -57,8 +57,22 @@ class BackupImporterTest {
     private val old by lazy { motorcycle.copy(id = "velho", name = "Velho", photoPath = oldPhoto.absolutePath) }
 
     private val direct = Executor { it.run() }
-    private val importer by lazy {
-        BackupImporter(history, vehicles, images, settings, monitoredApps, direct, direct)
+    private val pendingFiles by lazy { File(folder.root, "pending_history") }
+    private val importer by lazy { newImporter() }
+
+    private fun newImporter() = BackupImporter(
+        history, vehicles, images, settings, monitoredApps, PendingHistory(folder.root) {}, direct, direct
+    )
+
+    /** O app abre de novo, com só o que estava gravado. */
+    private fun reopen() {
+        history.diesOn = null
+        newImporter().resume()
+    }
+
+    private fun assertNothingIsPending() {
+        assertNull(vehicles.pendingHistory())
+        assertTrue(pendingFiles.listFiles().orEmpty().isEmpty())
     }
 
     @Before
@@ -89,6 +103,7 @@ class BackupImporterTest {
     private fun photos() = directory.walk().filter { it.isFile }.map { it.name }.toSet()
 
     private fun assertNothingWasLost() {
+        assertNothingIsPending()
         assertEquals(listOf(old), vehicles.getVehicles())
         assertEquals("velho", vehicles.getSelectedVehicle()?.id)
         assertArrayEquals(jpeg(filler = 1), oldPhoto.readBytes())
@@ -197,6 +212,72 @@ class BackupImporterTest {
 
             assertNothingWasLost()
         }
+    }
+
+    @Test
+    fun replacementInterruptedBeforeErasingEndsWhenTheAppOpensAgain() {
+        history.diesOn = RestoreMode.REPLACE
+        importer.apply(plan(ImportMode.REPLACE)) { error("O processo morreu") }
+        assertEquals(listOf(oldRefuel) + content.refuels, history.refuels)
+
+        reopen()
+
+        assertEquals(content.refuels, history.refuels)
+        assertEquals(content.priceReadings, history.priceReadings)
+        assertNothingIsPending()
+    }
+
+    @Test
+    fun replacementInterruptedBeforeTheVehiclesErasesNothing() {
+        history.diesOn = RestoreMode.MERGE
+        importer.apply(plan(ImportMode.REPLACE)) { error("O processo morreu") }
+
+        reopen()
+
+        assertEquals(listOf(old), vehicles.getVehicles())
+        assertEquals(listOf(oldRefuel), history.refuels)
+    }
+
+    /** Terminada de qualquer jeito, uma nova abertura não pode apagar o que a pessoa registrou depois. */
+    @Test
+    fun nothingIsErasedAgainAfterTheAnswer() {
+        val later = simpleRefuel.copy(id = "depois")
+        listOf(emptySet(), setOf(RestoreMode.REPLACE)).forEach { failures ->
+            history.failsToRestore.clear()
+            history.failsToRestore += failures
+            apply(plan(ImportMode.REPLACE))
+            assertNothingIsPending()
+            history.refuels += later
+
+            history.failsToRestore.clear()
+            reopen()
+
+            assertTrue(later in history.refuels)
+        }
+    }
+
+    /** Sem saber o que deve ficar, mistura é melhor que perda. */
+    @Test
+    fun interruptedReplacementWithoutItsFileKeepsEverything() {
+        history.diesOn = RestoreMode.REPLACE
+        importer.apply(plan(ImportMode.REPLACE)) { error("O processo morreu") }
+        pendingFiles.listFiles().orEmpty().single().writeText("{")
+
+        reopen()
+
+        assertEquals(listOf(oldRefuel) + content.refuels, history.refuels)
+        assertNothingIsPending()
+    }
+
+    @Test
+    fun pendingHistoryThatCannotBeWrittenChangesNothing() {
+        // Um arquivo no lugar da pasta impede a gravação, como um disco cheio.
+        pendingFiles.writeText("")
+
+        assertEquals(ImportOutcome.FAILED, apply(plan(ImportMode.REPLACE)))
+
+        assertNothingWasLost()
+        assertEquals(listOf(oldReading), history.priceReadings)
     }
 
     @Test

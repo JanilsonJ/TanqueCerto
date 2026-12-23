@@ -19,6 +19,9 @@ internal class FakeHistory(
     /** Os modos em que [restore] falha, sem mudar nada. */
     val failsToRestore = mutableSetOf<RestoreMode>()
 
+    /** O modo em que o processo morre: nada é gravado e ninguém responde. */
+    var diesOn: RestoreMode? = null
+
     /** Roda antes de cada gravação, para conferir a ordem. */
     var beforeRestore: (RestoreMode) -> Unit = {}
 
@@ -32,6 +35,7 @@ internal class FakeHistory(
         onResult: (HistoryResult<Set<String>>) -> Unit
     ): Subscription {
         beforeRestore(mode)
+        if (mode == diesOn) return Subscription {}
         return reply(onResult, mode in failsToRestore) {
             if (mode == RestoreMode.REPLACE) {
                 this.refuels = emptyList()

@@ -331,7 +331,8 @@ class VehicleStoreTest {
         store.add(car("a", photo))
         preferences.commitSucceeds = false
 
-        assertFalse(store.restore(listOf(car("b")), "b", replaceAll = true))
+        assertFalse(store.restore(listOf(car("b")), "b", replaceAll = true, pendingHistory = "historico"))
+        assertNull(store.pendingHistory())
 
         assertEquals(listOf(car("a", photo)), store.getVehicles())
         assertEquals("a", storedSelection())

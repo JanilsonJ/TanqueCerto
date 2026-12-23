@@ -3,6 +3,7 @@ package com.tanquecerto.app.data
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
+import androidx.core.content.edit
 import com.tanquecerto.app.domain.Vehicle
 import java.io.File
 
@@ -82,16 +83,32 @@ class VehicleStore(
      * nada muda, quando ela falha.
      *
      * @param selectedId passa a ser o carro em uso só ao substituir ou se não houver nenhum.
+     * @param pendingHistory gravado junto com os veículos, sai depois em [pendingHistory]: diz que eles já
+     * são os do backup e que falta trocar o histórico.
      * @param replaceAll apaga os que havia, inclusive as linhas ilegíveis. Sem ele, quem já existe com
      * o mesmo id é trocado no lugar, mesmo que a linha dele esteja ilegível, e os outros entram no fim.
      */
-    fun restore(vehicles: List<Vehicle>, selectedId: String?, replaceAll: Boolean): Boolean = synchronized(writing) {
+    fun restore(
+        vehicles: List<Vehicle>,
+        selectedId: String?,
+        replaceAll: Boolean,
+        pendingHistory: String? = null
+    ): Boolean = synchronized(writing) {
         val previous = readRows()
         val rows = if (replaceAll) vehicles.map(::rowOf) else merged(previous, vehicles)
         val keepsSelection = !replaceAll && previous.any { it.vehicle != null }
-        val saved = write(rows) { if (!keepsSelection) putString(KEY_SELECTED, selectedId) }
+        val saved = write(rows) {
+            if (!keepsSelection) putString(KEY_SELECTED, selectedId)
+            if (pendingHistory != null) putString(KEY_PENDING_HISTORY, pendingHistory)
+        }
         if (saved) previous.forEach { deleteIfUnused(it.vehicle?.photoPath, rows) }
         saved
+    }
+
+    fun pendingHistory(): String? = preferences.getString(KEY_PENDING_HISTORY, null)
+
+    fun forgetPendingHistory() {
+        preferences.edit { remove(KEY_PENDING_HISTORY) }
     }
 
     private fun merged(previous: List<Row>, vehicles: List<Vehicle>): List<Row> {
@@ -131,11 +148,12 @@ class VehicleStore(
     private fun rowOf(vehicle: Vehicle) = Row(VehicleCodec.encode(vehicle), vehicle)
 
     /** Grava de forma síncrona: a foto antiga só pode sumir depois que o carro estiver em disco. */
-    private fun write(rows: List<Row>, changeSelection: SharedPreferences.Editor.() -> Unit = {}): Boolean {
+    private fun write(rows: List<Row>, changeTheRest: SharedPreferences.Editor.() -> Unit = {}): Boolean {
         val previousVehicles = preferences.getString(KEY_VEHICLES, null)
         val previousSelection = preferences.getString(KEY_SELECTED, null)
+        val previousPendingHistory = pendingHistory()
         val editor = preferences.edit().putString(KEY_VEHICLES, rows.joinToString("\n") { it.line })
-        editor.changeSelection()
+        editor.changeTheRest()
         val saved = editor.commit()
         if (!saved) {
             logFailure("Falha ao gravar os carros")
@@ -144,6 +162,7 @@ class VehicleStore(
             preferences.edit()
                 .putString(KEY_VEHICLES, previousVehicles)
                 .putString(KEY_SELECTED, previousSelection)
+                .putString(KEY_PENDING_HISTORY, previousPendingHistory)
                 .apply()
         }
         return saved
@@ -159,6 +178,7 @@ class VehicleStore(
         internal const val PREFERENCES = "fuel_float_preferences"
         private const val KEY_VEHICLES = "vehicles"
         private const val KEY_SELECTED = "selected_vehicle"
+        private const val KEY_PENDING_HISTORY = "pending_history"
         private const val LOG_TAG = "TanqueCerto"
 
         /**

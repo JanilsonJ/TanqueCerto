@@ -2,6 +2,7 @@ package com.tanquecerto.app.data.backup
 
 import android.content.Context
 import androidx.annotation.MainThread
+import androidx.core.content.ContextCompat
 import com.tanquecerto.app.data.MonitoredAppsStore
 import com.tanquecerto.app.data.SettingsStore
 import com.tanquecerto.app.data.VehicleImages
@@ -11,6 +12,7 @@ import com.tanquecerto.app.data.history.HistoryRepository
 import com.tanquecerto.app.data.history.HistoryResult
 import com.tanquecerto.app.data.history.RestoreMode
 import com.tanquecerto.app.domain.Vehicle
+import com.tanquecerto.app.domain.backup.BackupContent
 import com.tanquecerto.app.domain.backup.BackupFile
 import com.tanquecerto.app.domain.backup.BackupPhoto
 import com.tanquecerto.app.domain.backup.ImportMode
@@ -34,12 +36,13 @@ enum class ImportOutcome {
  * Grava um backup em três lugares sem transação em comum: banco, fotos e preferências. A ordem garante
  * que, parando em qualquer ponto, o que existia continua lá:
  *
- * 1. as fotos do arquivo são gravadas à parte;
+ * 1. as fotos do arquivo são gravadas à parte e, ao substituir, também o histórico dele;
  * 2. o histórico do arquivo é somado ao do app, sem apagar nada, mesmo ao substituir;
  * 3. as preferências viram a chave, com os veículos por último. Até aqui, falhou, desfaz;
  * 4. só então o antigo é apagado: as fotos sem uso e, ao substituir, o histórico.
  *
- * Se o processo morrer entre 3 e 4, sobra histórico antigo, que uma nova restauração apaga.
+ * Se o processo morrer entre 3 e 4 ao substituir, [resume] termina na próxima abertura. Se morrer entre
+ * 2 e 3, o histórico do arquivo já entrou e os veículos não: uma nova restauração acerta.
  */
 @MainThread
 class BackupImporter(
@@ -48,9 +51,18 @@ class BackupImporter(
     private val images: VehicleImages,
     private val settings: SettingsStore,
     private val monitoredApps: MonitoredAppsStore,
+    private val pendingHistory: PendingHistory,
     private val background: Executor,
     private val main: Executor
 ) {
+    /** O que o passo 1 deixou gravado à parte. */
+    private class Prepared(
+        /** Os caminhos das fotos, pelo id do veículo. */
+        val photos: Map<String, String>,
+        /** Só ao substituir. */
+        val history: String?
+    )
+
     /** Compara o arquivo com o que o app tem agora. Responde `null` se o histórico não abrir. */
     fun review(file: BackupFile, onResult: (ImportReview?) -> Unit) {
         history.loadEverything { loaded ->
@@ -72,10 +84,60 @@ class BackupImporter(
 
     fun apply(plan: ImportPlan, onResult: (ImportOutcome) -> Unit) {
         background.execute {
-            val staged = stagePhotos(plan)
-            main.execute { if (staged == null) onResult(ImportOutcome.FAILED) else addHistory(plan, staged, onResult) }
+            val prepared = prepare(plan)
+            main.execute {
+                if (prepared == null) {
+                    onResult(ImportOutcome.FAILED)
+                } else {
+                    addHistory(plan, prepared) { outcome ->
+                        // Mesmo sem ter apagado o antigo: a pessoa é avisada, e tentar de novo depois
+                        // apagaria também o que ela registrasse até lá.
+                        if (prepared.history != null) forgetPendingHistory()
+                        onResult(outcome)
+                    }
+                }
+            }
         }
     }
+
+    /**
+     * Termina a substituição que a morte do processo interrompeu. Só antes de qualquer outro pedido ao
+     * histórico: como ele atende em ordem, o que a pessoa registrar daqui em diante não é apagado. Lê o
+     * arquivo na própria thread principal por isso; é pequeno e o caso é raro.
+     */
+    fun resume() {
+        val name = vehicles.pendingHistory() ?: return
+        val content = pendingHistory.read(name) ?: return forgetPendingHistory()
+        history.restore(content.refuels, content.priceReadings, RestoreMode.REPLACE) { forgetPendingHistory() }
+    }
+
+    private fun forgetPendingHistory() {
+        // Apagar o arquivo vem antes: sem ele, uma marca que sobre não faz nada.
+        pendingHistory.delete()
+        vehicles.forgetPendingHistory()
+    }
+
+    /** `null` se algo não pôde ser gravado. */
+    private fun prepare(plan: ImportPlan): Prepared? {
+        val photos = stagePhotos(plan) ?: return null
+        return when (plan.mode) {
+            ImportMode.MERGE -> Prepared(photos, history = null)
+            ImportMode.REPLACE -> {
+                val name = pendingHistory.save(contentOf(plan))
+                if (name == null) images.discardRestored(photos.values)
+                name?.let { Prepared(photos, it) }
+            }
+        }
+    }
+
+    private fun contentOf(plan: ImportPlan) = BackupContent(
+        plan.vehicles,
+        plan.selectedVehicleId,
+        plan.settings ?: settings.userSettings(),
+        plan.monitoredApps,
+        plan.refuels,
+        plan.priceReadings
+    )
 
     private fun photoOf(vehicle: Vehicle): BackupPhoto? =
         vehicle.photoPath?.let(images::read)?.let(BackupPhoto::of)
@@ -95,15 +157,15 @@ class BackupImporter(
         return staged
     }
 
-    private fun addHistory(plan: ImportPlan, staged: Map<String, String>, onResult: (ImportOutcome) -> Unit) {
+    private fun addHistory(plan: ImportPlan, prepared: Prepared, onResult: (ImportOutcome) -> Unit) {
         history.restore(plan.refuels, plan.priceReadings, RestoreMode.MERGE) { added ->
             when (added) {
                 is HistoryResult.Failure -> {
-                    images.discardRestored(staged.values)
+                    images.discardRestored(prepared.photos.values)
                     onResult(ImportOutcome.FAILED)
                 }
                 is HistoryResult.Success -> when {
-                    switchPreferences(plan, staged) -> eraseOldHistory(plan, onResult)
+                    switchPreferences(plan, prepared) -> eraseOldHistory(plan, onResult)
                     // As leituras de preço somadas ficam: são verdadeiras e não pertencem a veículo nenhum.
                     else -> history.deleteRefuels(added.value) { onResult(ImportOutcome.FAILED) }
                 }
@@ -112,8 +174,8 @@ class BackupImporter(
     }
 
     /** Sem sair da thread principal: nem o cadastro nem a limpeza de fotos dele entram no meio. */
-    private fun switchPreferences(plan: ImportPlan, staged: Map<String, String>): Boolean {
-        val photos = publish(staged) ?: return false
+    private fun switchPreferences(plan: ImportPlan, prepared: Prepared): Boolean {
+        val photos = publish(prepared.photos) ?: return false
         val restored = plan.vehicles.map { it.vehicle.copy(photoPath = photos[it.vehicle.id]) }
         val previousSettings = settings.userSettings()
         val previousApps = monitoredApps.selected()
@@ -124,7 +186,7 @@ class BackupImporter(
         val apps = if (replaceAll) plan.monitoredApps else previousApps + plan.monitoredApps
         val saved = (plan.settings == null || settings.restore(plan.settings)) &&
             monitoredApps.replaceAll(apps) &&
-            vehicles.restore(restored, plan.selectedVehicleId, replaceAll)
+            vehicles.restore(restored, plan.selectedVehicleId, replaceAll, prepared.history)
         if (!saved) {
             // Mesmo com o disco cheio, corrige o que o Android já mudou na memória.
             settings.restore(previousSettings)
@@ -168,8 +230,16 @@ class BackupImporter(
             VehicleImages.from(context),
             SettingsStore.from(context),
             MonitoredAppsStore.from(context),
+            PendingHistory.from(context),
             background,
             main
         )
+
+        /** Ao iniciar o processo, antes de qualquer tela ou serviço. */
+        fun resumeInterrupted(context: Context) {
+            // Montar o importador sem precisar abriria o banco em todo início do serviço.
+            if (VehicleStore.from(context).pendingHistory() == null) return
+            from(context, backupThreads, ContextCompat.getMainExecutor(context)).resume()
+        }
     }
 }
