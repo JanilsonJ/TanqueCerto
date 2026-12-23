@@ -15,13 +15,13 @@ android {
         applicationId = "com.tanquecerto.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "2.0"
+        versionCode = 3
+        versionName = "3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     // Os dados da chave ficam no gradle.properties do usuário, fora do Git. Sem eles (CI, outro
-    // computador), a versão final é montada sem assinatura.
+    // computador), a versão final é montada sem assinatura e a de desenvolvimento usa a chave padrão.
     val signingStore = providers.gradleProperty("tanquecerto.signing.storeFile").orNull
     if (signingStore != null) {
         signingConfigs.create("release") {
@@ -33,6 +33,10 @@ android {
     }
 
     buildTypes {
+        // A mesma chave nas duas: uma se instala por cima da outra sem apagar os dados.
+        debug {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
+        }
         release {
             signingConfig = signingConfigs.findByName("release")
             // O leitor de prints traz código nativo: só as arquiteturas dos celulares, para o APK não dobrar.

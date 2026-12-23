@@ -19,7 +19,7 @@ The import above covers build/install commands, code style, commit format and pr
 
 - The `FUEL_PARSER` logcat tag shows parsed prices only when detailed logging is enabled on the About screen, after seven taps on the version (`SettingsStore.detailedLogging`). Failures are logged under the `TanqueCerto` tag regardless of that setting.
 - `checkNoNetworkPermission<Variant>` runs in every `assemble` and fails if a library brings `INTERNET` or `ACCESS_NETWORK_STATE` back (ML Kit declares both; the manifest removes them).
-- The release build is signed only when `tanquecerto.signing.*` exists in the user's own `gradle.properties`. The key is not in the repository.
+- Debug and release are signed with the same key when `tanquecerto.signing.*` exists in the user's own `gradle.properties`, so either installs over the other without losing data. Without it, release is unsigned and debug uses the default key. The key is not in the repository.
 - Kotlin comes from AGP itself (built-in Kotlin); do not reapply the `org.jetbrains.kotlin.android` plugin. Room generates code with KSP and its schemas go to `app/schemas/`, committed. Tests, lint and build run in parallel and cached: call them in a single Gradle command.
 
 ## Architecture

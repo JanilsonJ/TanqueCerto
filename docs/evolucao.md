@@ -1,6 +1,6 @@
 # Evolução do TanqueCerto: lista de tarefas
 
-Plano do que vem depois da versão 2.0, feito em 22/12/2026 a partir das ideias do usuário, da leitura do código e de pesquisa externa. O que é implementado sai da lista.
+O que falta depois da versão 3.0. O que é implementado sai da lista; como o resto foi decidido está em [plano-evolucao.md](plano-evolucao.md).
 
 O app é um projeto de estudo, sem plano de publicação na Play Store. Publicar continua possível no futuro, e por isso há tarefas baratas agora que evitam problema depois.
 
@@ -22,19 +22,14 @@ A correção da gasolina pela mistura atual já foi feita; a regra está em [red
 
 ## Fase 2: mais veículos e dados protegidos
 
-Motos, carros só a gasolina, carros a diesel e exportar, restaurar e compartilhar já foram feitos.
+Motos, carros só a gasolina, carros a diesel, exportar, restaurar, compartilhar e a chave de assinatura própria já foram feitos.
 
 - [ ] **2.3 Compartilhar um veículo pelo WhatsApp** (P): o envio e a abertura já funcionam pelo gerenciador de arquivos. Falta testar com o WhatsApp, que não está no aparelho de teste e pode tratar o tipo do arquivo de outro jeito.
-- [ ] **2.4 Chave de assinatura própria** (P): o projeto só usa a de desenvolvimento. Trocar de chave exige desinstalar, o que apaga os dados: fazer **depois** de 2.3, exportando antes. Guardar a chave fora do repositório e com cópia.
-  - [ ] Já, sem esperar as outras tarefas: copiar o `debug.keystore` atual para fora do computador. Sem ele não dá para atualizar o app instalado sem apagar os dados.
-
-**Pronto quando:** exportar, desinstalar, instalar e importar devolve os mesmos carros e ajustes.
+- [ ] **2.4 Guardar a chave de assinatura fora do computador** (P, só o usuário): ela está em `.android/tanquecerto/`, na pasta do usuário, e em `D:/Projetos/_backup_tanquecerto_2026-12-22/chave_propria/`, com a senha. As duas cópias estão no mesmo computador. Sem a chave, o app instalado só é atualizado desinstalando, o que apaga os dados de quem não exportou.
 
 ## Fases 3 e 4: histórico e valor no dia a dia
 
-Tudo já foi feito: aba Gastos, "Abasteci" no cartão e no Início, "Esse preço está bom?", cashback, lembrete do manual e "Vale ir até o outro posto?". O que cada tela mostra está em [redesign/telas.md](redesign/telas.md) e [redesign/widget.md](redesign/widget.md).
-
-- [ ] **Conferir no aparelho** (P): "Abasteci", média de preços, cashback, desvio e lembrete passaram pelos testes e pelo lint, mas ainda não foram vistos em um celular.
+Tudo já foi feito e visto no aparelho: aba Gastos, "Abasteci" no cartão e no Início, "Esse preço está bom?", cashback, lembrete do manual e "Vale ir até o outro posto?". O que cada tela mostra está em [redesign/telas.md](redesign/telas.md) e [redesign/widget.md](redesign/widget.md).
 
 ## O que não fazer
 

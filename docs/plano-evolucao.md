@@ -74,24 +74,22 @@ Cada onda termina com revisão independente e correção do que ela confirmar.
 ## Fica na lista
 
 - **0.1** depende de ato do governo até o fim de janeiro de 2027.
-- A cópia do `debug.keystore` para fora do computador só o usuário pode fazer.
+- A cópia da chave de assinatura para fora do computador só o usuário pode fazer.
+- Compartilhar pelo WhatsApp, que não está no aparelho de teste.
 - As tarefas de publicação.
 
-## Andamento em 22/12/2026
+## Resultado em 23/12/2026
 
-| Parte | Situação |
-| --- | --- |
-| Onda 1: Fundação, Histórico, Leitor | Na `master` |
-| Onda 2: Cadastro e Gastos | Na `master`; vistos no aparelho |
-| Onda 2: Backup | Em andamento no ramo `wt/backup`, em `D:\Projetos\_tanquecerto_worktrees\`. Não integrar sem revisar |
-| Onda 3: tela inicial do celular e leitura por print | Em andamento no ramo `wt/launcher` |
-| Onda 3: Início e cartão; onda 4 | Não começaram |
+As quatro ondas estão na `master`, na versão 3.0.
 
-Para retomar:
+**Conferido no aparelho** (Galaxy Note 10+, Android 12), com telas de posto simuladas e com um app da rede PostoAki:
 
-- O leitor por posição e o diesel no cartão foram vistos no aparelho. Correções em andamento no ramo `wt/leitor`: lista longa perde os postos visíveis; Podium, a palavra "comprovante" e cartões sem preço fazem perder a tela.
-- A gaveta "Comparar preços" pede o teclado ao abrir, mas ele não aparece no Galaxy Note 10+: o modo é definido depois que a janela já foi mostrada.
-- O lembrete do tanque de gasolina já pode ser ligado no cadastro, mas o aviso só vem na onda 3.
-- **Leitura por print (5.3), medida:** o ML Kit leu certo os dígitos dos preços nas telas nítidas de 17 capturas públicas, em 0,2 a 0,5 s cada, sem internet. Os erros foram em volta do número (`R$` virou `RS`, `/L` virou `/IL`) e em textos cortados. Custo: 7 a 12 MB por arquitetura, e as permissões `INTERNET` e `ACCESS_NETWORK_STATE`, a remover do manifesto. Aprovada para a 5.4, sempre com conferência dos preços. A medição está no ramo `wt/medicao`, sem commit.
-- `CLAUDE.md` ainda diz que o leitor descarta diesel e não cita `domain/reading/`.
-- A onda 1 e o Cadastro passaram por revisão independente. Falta a de Gastos e Backup.
+- Exportar, desinstalar, instalar a versão final com a chave própria e importar devolveu veículos, ajustes, apps, abastecimentos e preços idênticos. A versão de desenvolvimento e a final se instalam uma por cima da outra.
+- Cartão, "Abasteci", média de preços, cashback, desvio, lembrete, print, widget da tela inicial, conflito e arquivos recusados na restauração.
+- Tema claro e escuro, fonte em 200% no Início e no cartão.
+
+**Não conferido:**
+
+- TalkBack, e o app em celular com Android 13 ou mais novo depois da versão 2.0.
+- Queda do app no meio de "Substituir tudo": só há teste automático.
+- App de posto real com vários combustíveis em um texto só. Os limites do leitor estão em [redesign/dominio-e-dados.md](redesign/dominio-e-dados.md).
