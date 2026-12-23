@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.os.Build
+import android.text.TextPaint
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.Gravity
@@ -20,12 +21,10 @@ import androidx.core.view.doOnLayout
 import com.google.android.material.color.MaterialColors
 import com.tanquecerto.app.R
 import com.tanquecerto.app.databinding.ViewTabBinding
-import kotlin.math.ceil
-import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-/** As três abas do app, na ordem em que aparecem. */
+/** As abas do app, na ordem em que aparecem. */
 enum class Tab(val label: Int, val icon: Int) {
     HOME(R.string.tab_home, R.drawable.ic_home),
     GARAGE(R.string.tab_garage, R.drawable.ic_garage),
@@ -61,6 +60,8 @@ class FloatingTabBar @JvmOverloads constructor(
 
     private val tabs: Map<Tab, ViewTabBinding> = Tab.entries.associateWith(::createTab)
 
+    private val fit = tabFit()
+
     init {
         orientation = HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
@@ -87,25 +88,34 @@ class FloatingTabBar @JvmOverloads constructor(
     // LinearLayout ignora android:maxWidth: sem isto a barra atravessa a tela deitada ou o tablet.
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = context.cappedWidthSpec(widthMeasureSpec)
-        fitTabPadding(MeasureSpec.getSize(width) - paddingLeft - paddingRight)
+        fitTabs(MeasureSpec.getSize(width) - paddingLeft - paddingRight)
         super.onMeasure(width, heightMeasureSpec)
     }
 
-    /**
-     * Em tela estreita com fonte grande, o respiro dos lados encolhe o bastante para os três nomes
-     * caberem inteiros; onde já cabem, fica o do desenho.
-     */
-    private fun fitTabPadding(available: Int) {
-        val full = resources.getDimensionPixelSize(R.dimen.tab_padding)
-        val icon = resources.getDimensionPixelSize(R.dimen.tab_icon)
-        val natural = tabs.values.sumOf { tab ->
-            val label = ceil(tab.tabLabel.paint.measureText(tab.tabLabel.text.toString())).toInt()
-            max(tab.root.minimumWidth, max(icon, label) + 2 * full)
+    /** Os nomes são medidos no peso da aba atual, o mais largo, para o encaixe não mudar ao trocar de aba. */
+    private fun tabFit(): TabFit {
+        val density = resources.displayMetrics.density
+        val scaled = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, LABEL_SP, resources.displayMetrics)
+        val largest = min(scaled, LABEL_MAX_DP * density)
+        val paint = TextPaint(tabs.values.first().tabLabel.paint).apply {
+            typeface = typefaceOf(WEIGHT_SELECTED)
+            textSize = largest
         }
-        val excess = (natural - available).coerceAtLeast(0)
-        val sides = 2 * tabs.size
-        val padding = (full - (excess + sides - 1) / sides).coerceAtLeast(0)
+        return TabFit(
+            labelWidths = tabs.values.map { paint.measureText(it.tabLabel.text.toString()) },
+            // Quem usa fonte menor que a normal já tem nomes abaixo do mínimo do desenho.
+            sizes = min(LABEL_SP * density, largest)..largest,
+            minTabWidth = resources.getDimensionPixelSize(R.dimen.touch_target),
+            iconWidth = resources.getDimensionPixelSize(R.dimen.tab_icon),
+            paddings = resources.getDimensionPixelSize(R.dimen.tab_padding_min)..
+                resources.getDimensionPixelSize(R.dimen.tab_padding)
+        )
+    }
+
+    private fun fitTabs(available: Int) {
+        val (size, padding) = fit.within(available)
         tabs.values.forEach {
+            if (it.tabLabel.textSize != size) it.tabLabel.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
             if (it.root.paddingLeft != padding) it.root.setPadding(padding, 0, padding, 0)
         }
     }
@@ -132,10 +142,6 @@ class FloatingTabBar @JvmOverloads constructor(
         val binding = ViewTabBinding.inflate(LayoutInflater.from(context), this, false)
         binding.tabIcon.setImageResource(tab.icon)
         binding.tabLabel.setText(tab.label)
-        // O nome para de crescer com a fonte, para as três abas caberem em 360 dp.
-        val metrics = resources.displayMetrics
-        val scaled = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, LABEL_SP, metrics)
-        binding.tabLabel.setTextSize(TypedValue.COMPLEX_UNIT_PX, min(scaled, LABEL_MAX_DP * metrics.density))
         binding.root.setOnClickListener {
             if (tab == selected) {
                 onReselect(tab)
@@ -210,6 +216,8 @@ class FloatingTabBar @JvmOverloads constructor(
 
     private companion object {
         const val LABEL_SP = 13f
+
+        /** O nome para de crescer com a fonte aqui, para as abas caberem em 360 dp. */
         const val LABEL_MAX_DP = 15f
         const val WEIGHT_IDLE = 600
         const val WEIGHT_SELECTED = 800

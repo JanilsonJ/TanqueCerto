@@ -10,6 +10,8 @@
     <dimen name="tab_bar_content_space">108dp</dimen>
     <dimen name="tab_height">56dp</dimen>
     <dimen name="tab_padding">12dp</dimen>
+    <!-- Menos que isto e um nome encosta no outro: aí é a letra que diminui. -->
+    <dimen name="tab_padding_min">4dp</dimen>
     <dimen name="tab_icon">24dp</dimen>
     <dimen name="launch_mark">96dp</dimen>
 </resources>
