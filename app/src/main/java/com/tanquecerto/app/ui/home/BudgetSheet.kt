@@ -10,8 +10,8 @@ import com.tanquecerto.app.R
 import com.tanquecerto.app.data.LastReading
 import com.tanquecerto.app.data.LastReadingStore
 import com.tanquecerto.app.data.VehicleStore
-import com.tanquecerto.app.databinding.ItemHomeFuelBinding
 import com.tanquecerto.app.databinding.SheetHomeBudgetBinding
+import com.tanquecerto.app.databinding.ViewFuelRowBinding
 import com.tanquecerto.app.domain.FuelBudget
 import com.tanquecerto.app.domain.FuelRange
 import com.tanquecerto.app.domain.NumberInput
@@ -78,16 +78,16 @@ class BudgetSheet : AppSheetFragment() {
     }
 
     private fun addRow(views: SheetHomeBudgetBinding, range: FuelRange) {
-        val row = ItemHomeFuelBinding.inflate(layoutInflater, views.budgetRows, false)
+        val row = ViewFuelRowBinding.inflate(layoutInflater, views.budgetRows, false)
         val name = getString(range.fuel.fullName)
         val price = Formatters.price(range.price)
         val liters = Formatters.liters(range.liters)
         val km = range.km?.let(Formatters::distance)
-        row.fuelLetter.fuel = range.fuel
-        row.fuelName.text = name
-        row.fuelPrice.text = getString(R.string.home_price_per_liter, price)
-        row.fuelCostPerKm.text = km ?: liters
-        row.fuelExtra.text = if (km == null) getString(R.string.budget_no_consumption) else liters
+        row.rowLetter.fuel = range.fuel
+        row.rowName.text = name
+        row.rowDetails.text = getString(R.string.home_price_per_liter, price)
+        row.rowValue.text = km ?: liters
+        row.rowNote.text = if (km == null) getString(R.string.budget_no_consumption) else liters
         row.root.contentDescription = if (km == null) {
             getString(R.string.budget_row_spoken_liters, name, price, liters)
         } else {

@@ -23,7 +23,7 @@ import com.tanquecerto.app.data.SettingsStore
 import com.tanquecerto.app.data.Subscription
 import com.tanquecerto.app.data.VehicleStore
 import com.tanquecerto.app.databinding.FragmentHomeBinding
-import com.tanquecerto.app.databinding.ItemHomeFuelBinding
+import com.tanquecerto.app.databinding.ViewFuelRowBinding
 import com.tanquecerto.app.domain.CarCutoff
 import com.tanquecerto.app.domain.Comparison
 import com.tanquecerto.app.domain.Fuel
@@ -458,11 +458,11 @@ class HomeFragment : Fragment(), TabScreen {
         val row = addFuelRow(views, cost.fuel, cost.price)
         val name = getString(cost.fuel.fullName)
         val price = Formatters.price(cost.price)
-        row.fuelCostPerKm.text = getString(R.string.home_cost_per_km, costText)
+        row.rowValue.text = getString(R.string.home_cost_per_km, costText)
         // Zero só no mais barato de um empate: mostrar "+ R$ 0,00" o apontaria como vencedor.
         val extra = Formatters.money(cost.extraPerTank).takeIf { cost.extraPerTank > 0 }
-        row.fuelExtra.isVisible = extra != null
-        row.fuelExtra.text = extra?.let { getString(R.string.home_extra_per_tank, it) }
+        row.rowNote.isVisible = extra != null
+        row.rowNote.text = extra?.let { getString(R.string.home_extra_per_tank, it) }
         row.root.contentDescription = if (extra == null) {
             getString(R.string.home_row_spoken_cost, name, price, costText)
         } else {
@@ -474,17 +474,17 @@ class HomeFragment : Fragment(), TabScreen {
         Fuel.entries.forEach { fuel ->
             val price = prices[fuel] ?: return@forEach
             val row = addFuelRow(views, fuel, price)
-            row.fuelCost.isVisible = false
+            row.rowEnd.isVisible = false
             row.root.contentDescription =
                 getString(R.string.home_row_spoken_price, getString(fuel.fullName), Formatters.price(price))
         }
     }
 
-    private fun addFuelRow(views: FragmentHomeBinding, fuel: Fuel, price: PricePerLiter): ItemHomeFuelBinding {
-        val row = ItemHomeFuelBinding.inflate(layoutInflater, views.fuelRows, false)
-        row.fuelLetter.fuel = fuel
-        row.fuelName.setText(fuel.fullName)
-        row.fuelPrice.text = getString(R.string.home_price_per_liter, Formatters.price(price))
+    private fun addFuelRow(views: FragmentHomeBinding, fuel: Fuel, price: PricePerLiter): ViewFuelRowBinding {
+        val row = ViewFuelRowBinding.inflate(layoutInflater, views.fuelRows, false)
+        row.rowLetter.fuel = fuel
+        row.rowName.setText(fuel.fullName)
+        row.rowDetails.text = getString(R.string.home_price_per_liter, Formatters.price(price))
         views.fuelRows.addView(row.root)
         return row
     }

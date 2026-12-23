@@ -17,7 +17,7 @@ import com.tanquecerto.app.data.LastReadingStore
 import com.tanquecerto.app.data.Subscription
 import com.tanquecerto.app.data.VehicleStore
 import com.tanquecerto.app.databinding.ActivityTripBinding
-import com.tanquecerto.app.databinding.TripLineBinding
+import com.tanquecerto.app.databinding.ViewValueLineBinding
 import com.tanquecerto.app.domain.CostSplit
 import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.Fuel
@@ -348,7 +348,7 @@ class TripActivity : AppCompatActivity() {
     }
 
     private fun addLine(parent: LinearLayout, label: String, value: String) {
-        val line = TripLineBinding.inflate(layoutInflater, parent, true)
+        val line = ViewValueLineBinding.inflate(layoutInflater, parent, true)
         line.lineLabel.text = label
         line.lineValue.text = value
     }

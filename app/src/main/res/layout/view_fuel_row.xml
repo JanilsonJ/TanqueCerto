@@ -12,7 +12,7 @@
     tools:targetApi="28">
 
     <com.tanquecerto.app.ui.common.FuelLetterView
-        android:id="@+id/fuelLetter"
+        android:id="@+id/rowLetter"
         android:layout_width="@dimen/home_fuel_letter"
         android:layout_height="@dimen/home_fuel_letter"
         android:layout_marginEnd="@dimen/ds_row_gap"
@@ -32,7 +32,7 @@
             android:orientation="vertical">
 
             <TextView
-                android:id="@+id/fuelName"
+                android:id="@+id/rowName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
@@ -40,7 +40,7 @@
                 tools:text="Gasolina comum" />
 
             <TextView
-                android:id="@+id/fuelPrice"
+                android:id="@+id/rowDetails"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
@@ -49,7 +49,7 @@
         </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/fuelCost"
+            android:id="@+id/rowEnd"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="end"
@@ -57,7 +57,7 @@
             android:orientation="vertical">
 
             <TextView
-                android:id="@+id/fuelCostPerKm"
+                android:id="@+id/rowValue"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFeatureSettings="tnum"
@@ -66,7 +66,7 @@
                 tools:text="R$ 0,47/km" />
 
             <TextView
-                android:id="@+id/fuelExtra"
+                android:id="@+id/rowNote"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFeatureSettings="tnum"

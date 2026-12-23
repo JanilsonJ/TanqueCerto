@@ -11,7 +11,7 @@ import com.tanquecerto.app.R
 import com.tanquecerto.app.data.LastReading
 import com.tanquecerto.app.data.LastReadingStore
 import com.tanquecerto.app.data.VehicleStore
-import com.tanquecerto.app.databinding.ItemHomeFuelBinding
+import com.tanquecerto.app.databinding.ViewFuelRowBinding
 import com.tanquecerto.app.databinding.SheetHomeMonthlyBinding
 import com.tanquecerto.app.domain.DistancePeriod
 import com.tanquecerto.app.domain.MonthlyEstimate
@@ -94,7 +94,7 @@ class MonthlySheet : AppSheetFragment() {
     }
 
     private fun addRow(views: SheetHomeMonthlyBinding, fuel: MonthlyFuel) {
-        val row = ItemHomeFuelBinding.inflate(layoutInflater, views.monthlyRows, false)
+        val row = ViewFuelRowBinding.inflate(layoutInflater, views.monthlyRows, false)
         val name = getString(fuel.fuel.fullName)
         val price = getString(R.string.home_price_per_liter, Formatters.price(fuel.price))
         val cost = fuel.cents?.let(Formatters::cents)
@@ -102,12 +102,12 @@ class MonthlySheet : AppSheetFragment() {
             resources.getQuantityString(R.plurals.monthly_interval, it, it)
         }
         val liters = fuel.liters?.let(Formatters::liters)
-        row.fuelLetter.fuel = fuel.fuel
-        row.fuelName.text = name
-        row.fuelPrice.text = liters?.let { getString(R.string.monthly_price_and_liters, price, it) } ?: price
-        row.fuelCostPerKm.text = cost ?: getString(R.string.budget_no_consumption)
-        row.fuelExtra.isVisible = interval != null
-        row.fuelExtra.text = interval
+        row.rowLetter.fuel = fuel.fuel
+        row.rowName.text = name
+        row.rowDetails.text = liters?.let { getString(R.string.monthly_price_and_liters, price, it) } ?: price
+        row.rowValue.text = cost ?: getString(R.string.budget_no_consumption)
+        row.rowNote.isVisible = interval != null
+        row.rowNote.text = interval
         row.root.contentDescription =
             listOfNotNull(name, price, liters, cost ?: getString(R.string.budget_no_consumption), interval)
                 .joinToString(", ")
