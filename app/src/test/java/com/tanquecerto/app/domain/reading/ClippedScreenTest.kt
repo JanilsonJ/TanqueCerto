@@ -140,4 +140,37 @@ class ClippedScreenTest {
         val texts = list(0, 334, count = 4).filter { text -> text.box?.isEmpty == false }.toTypedArray()
         assertEquals(stations(0..2), read(*texts))
     }
+
+    /** "Gasolina Aditivada" rolou para fora, e os dois preços dela ficaram: não são do etanol do posto seguinte. */
+    @Test
+    fun bothPricesOfANameAboveTheEdgeAreCutOff() {
+        val texts = arrayOf(
+            at("Gasolina Aditivada", 0, 60), at("6,26", 0, 100), at("6,06", 0, 125),
+            at("Posto B", 0, 165), at("Etanol", 0, 190), at("4,27", 0, 215),
+            at("Diesel S10", 0, 260), at("6,31", 0, 285)
+        ).map { it.clippedTo(ScreenBox(0, 90, 400, 250)) }
+        val expected = mapOf(Fuel.ETHANOL to listOf(quote(4270)))
+        assertEquals(expected, read(*texts.toTypedArray()).filterKeys { it == Fuel.ETHANOL })
+        assertEquals(null, read(*texts.toTypedArray())[Fuel.REGULAR])
+        // A lista pode não informar o que saiu por cima, ou não informar nada do que saiu.
+        val withoutTop = texts.drop(1)
+        assertEquals(expected, read(*withoutTop.toTypedArray()).filterKeys { it == Fuel.ETHANOL })
+        val visible = texts.filter { it.box?.isEmpty == false }
+        assertEquals(expected, read(*visible.toTypedArray()))
+    }
+
+    /** Duas colunas com o nome embaixo: a linha do promocional do etanol cruza o nome da gasolina ao lado. */
+    @Test
+    fun promotionalPriceDoesNotTakeTheNameOfTheNextColumn() {
+        val texts = (0..2).flatMap { index ->
+            val top = index * 237
+            listOf(
+                at("Posto", 0, top), at("3,5${index}1", 0, top + 41), at("3,3${index}1", 0, top + 66),
+                at("Etanol", 0, top + 91), at("5,5${index}1", 200, top + 41), at("Gasolina comum", 200, top + 66),
+                at("6,0${index}1", 0, top + 123), at("5,8${index}1", 0, top + 148), at("Aditivada", 0, top + 173)
+            )
+        }.map { it.clippedTo(ScreenBox(0, 100, 400, 324)) }
+        val regular = read(*texts.toTypedArray())[Fuel.REGULAR].orEmpty()
+        assertEquals(emptyList<PriceQuote>(), regular - setOf(quote(5501), quote(5511), quote(5521)))
+    }
 }

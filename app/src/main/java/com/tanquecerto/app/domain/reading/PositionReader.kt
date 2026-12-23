@@ -90,8 +90,14 @@ private class Reading(private val layout: ScreenLayout, private val prices: List
         }
     }
 
-    private fun isCutOff(text: Placed, side: Side): Boolean =
-        layout.area.mayCut(text.box) || layout.area.endsAfter(text.box, side, content)
+    /**
+     * Entre um preço e a borda, só um nome ou um preço que já tem o seu contam: o normal e o promocional
+     * empilhados perdem juntos o nome que rolou para fora.
+     */
+    private fun isCutOff(text: Placed, side: Side): Boolean {
+        val between = if (text.token.kind == TokenKind.PRICE) names + rowPriced else content
+        return layout.area.mayCut(text.box) || layout.area.endsAfter(text.box, side, between)
+    }
 
     /**
      * Os filtros e títulos fixos não dão nome aos preços de uma lista que rola por baixo deles. O
@@ -115,18 +121,25 @@ private class Reading(private val layout: ScreenLayout, private val prices: List
 
     /**
      * Em cartões desencontrados, a linha de um preço cruza o nome do cartão vizinho. O sinal é um
-     * rótulo sem preço nenhum colado acima ou abaixo: aí a linha só vale se a ordem confirmar.
+     * rótulo sem preço colado acima ou abaixo do preço, ou um preço solto colado no nome: aí a linha só
+     * vale se a ordem confirmar.
      */
     private fun doubtRowsNextToUnpricedLabels() {
         val unpriced = labels.filter { !hasRowPrice(it) }
-        for (price in owners.keys.toList()) {
+        val loose = prices.filter { it !in rowPriced }
+        for (price in rowPriced) {
             val owner = owners[price] as? PriceOwner.Label ?: continue
-            val hasRival = listOf(Side.ABOVE, Side.BELOW).any { side ->
-                side.nearest(price.box, unpriced).any { side.gap(price.box, it.box) <= textHeight }
+            val label = labels.first { it.token === owner.token }
+            if (hasInTheColumn(price, unpriced) || hasInTheColumn(label, loose)) {
+                owners[price] = PriceOwner.Unsure(owner.token)
             }
-            if (hasRival) owners[price] = PriceOwner.Unsure(owner.token)
         }
     }
+
+    private fun hasInTheColumn(text: Placed, others: List<Placed>): Boolean =
+        listOf(Side.ABOVE, Side.BELOW).any { side ->
+            side.nearest(text.box, others).any { side.gap(text.box, it.box) <= textHeight }
+        }
 
     private fun hasRowPrice(label: Placed): Boolean =
         label.token.prices.isNotEmpty() || label.token in rowLabels

@@ -188,6 +188,9 @@ Cada preço procura o nome na própria linha, à esquerda ou à direita, e só e
 
 - O que a borda cortou não vota na direção: o nome de um preço, ou o preço de um rótulo, pode estar do outro lado. Vale para cima, para baixo e para os lados.
 - Preço cujo nome ficou fora da tela é lido só pela ordem.
+- O normal e o promocional empilhados perdem o nome juntos: entre um preço e a borda, só contam um nome ou um preço que já tem o seu. Sem isso, os dois preços da aditivada que rolou para fora iam para o etanol do posto seguinte.
+- Uma direção não vale se o preço da borda perde o nome por ela enquanto o rótulo encostado nele fica com um preço mais longe.
+- Um preço na linha de um nome que tem outro preço solto colado, em cima ou embaixo, fica em dúvida: pode ser da coluna ao lado.
 - A altura do texto é medida nos preços inteiros.
 - Filtros fixos não dão nome ao preço que passa por baixo deles. O cabeçalho fixo de uma tabela dá, porque nela nenhum nome de combustível rola junto.
 
@@ -224,7 +227,7 @@ A decisão é por tipo, e não pelo motor, que o leitor não conhece. Assim, "Et
 - Tela com barra fixa por cima da lista cai na leitura pela ordem.
 - Um só combustível na tela, **sem preço**, logo acima de outro produto com o preço em cima do nome ("Etanol", "6,50", "Café"): o 6,50 é lido como do etanol. É a mesma disposição de "Gasolina", "5,99" e o endereço do posto, bem mais comum. Com outro combustível sem preço na tela, o valor é descartado.
 - Coluna com o nome **embaixo** do preço, sem o preço do primeiro combustível e com todos os espaços iguais: cada nome fica com o preço de baixo. Ela é idêntica a uma lista com o nome em cima.
-- Lista com o nome **embaixo** do preço que não informa o que está fora da tela: um rótulo inteiro no alto, com o preço já fora, não deixa sinal nenhum. A tela pode não ser lida, ou virar pergunta com opções erradas.
+- Lista com o nome **embaixo** do preço que não informa o que está fora da tela: um rótulo inteiro no alto, com o preço já fora, não deixa sinal nenhum. A tela pode não ser lida, virar pergunta com opções erradas ou, mais raro, dar um preço errado sem aviso. O risco é maior com preço promocional, porque o normal e o promocional podem ficar em lados opostos da borda.
 - "ETA 3,96" ou "GAS 5,28" sem a outra abreviação na tela não é lido, mesmo dentro de uma lista com outros combustíveis.
 - Nome depois do preço e nenhum preço visível: nada é lido até a pessoa rolar.
 - Lista com um combustível só no topo e o primeiro posto sem preço nem "--": o nome fica longe demais do primeiro preço, e nada é lido.
