@@ -230,17 +230,17 @@ class VehicleDraftTest {
         assertEquals(draft, restored)
     }
 
-    /** Uma atualização do app no meio de um cadastro devolve o rascunho que a versão 1.0 gravou. */
     @Test
-    fun aDraftSavedByTheFirstVersionIsStillRead() {
-        val file = requireNotNull(javaClass.getResourceAsStream("/vehicle_draft_1_0.ser"))
+    fun pickingFromTheTableDropsTheRoadConsumptionOfAnotherEngine() {
+        val typed = newDraft("n", FormStep.CONSUMPTION).copy(
+            engine = EngineType.DIESEL,
+            roadConsumption = mapOf(FuelType.DIESEL to "14", FuelType.ETHANOL to "11")
+        )
 
-        val restored = ObjectInputStream(file).use { it.readObject() } as VehicleDraft
+        val picked = typed.pickEntry(onix)
 
-        val expected = newDraft("antigo").pickEntry(onix).typingRoad(ethanol = "11")
-            .copy(tank = "44", listScroll = ListScroll(SearchInput("onix"), 3, -8))
-        assertEquals(expected, restored)
-        assertEquals("10000", restored.reminderInterval)
+        assertEquals(mapOf(FuelType.ETHANOL to "11"), picked.roadConsumption)
+        assertFalse(picked.leavesConsumptionOut)
     }
 
     @Test

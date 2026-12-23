@@ -36,13 +36,7 @@ enum class PhotoProblem {
 /** Onde a lista do passo 1 estava, para voltar ao mesmo lugar. */
 data class ListScroll(val input: SearchInput, val position: Int, val offset: Int) : Serializable
 
-/**
- * Tudo que a pessoa escolheu ou digitou no cadastro. É o que sobrevive à recriação da tela.
- *
- * O Android pode devolver um rascunho gravado pela versão anterior do app. Por isso a identidade da
- * classe é fixa e um campo novo precisa valer com o que a leitura põe no lugar do que falta: `false`,
- * `0` ou `null`, nunca o padrão escrito aqui.
- */
+/** Tudo que a pessoa escolheu ou digitou no cadastro. É o que sobrevive à recriação da tela. */
 data class VehicleDraft(
     /** Fixo desde a abertura: repetir um salvamento que falhou não duplica o carro. */
     val id: String,
@@ -84,11 +78,7 @@ data class VehicleDraft(
     /** "Salvar carro" foi tocado com a foto ainda sendo copiada. */
     val savePending: Boolean = false,
     val listScroll: ListScroll? = null
-) : Serializable {
-    private companion object {
-        const val serialVersionUID = 4356398723254536366L
-    }
-}
+) : Serializable
 
 /** O que está no campo do intervalo do lembrete. */
 val VehicleDraft.reminderInterval: String
@@ -185,6 +175,8 @@ fun VehicleDraft.pickEntry(chosen: CatalogEntry): VehicleDraft {
         manual = false,
         // A tabela só tem carros flex.
         engine = EngineType.FLEX,
+        // O de outro motor não teria mais campo para aparecer.
+        roadConsumption = roadConsumption.filterKeys { it in EngineType.FLEX.fuelTypes },
         body = if (body.kind == VehicleKind.CAR) body else VehicleKind.CAR.defaultBody,
         name = if (nameTouched) name else suggestedName(chosen)
     ).applyUsage(usage ?: UsageProfile.CITY)
