@@ -39,6 +39,7 @@
     <string name="home_origin_read">Preços lidos %1$s.</string>
     <string name="home_origin_read_app">Preços lidos %1$s, no app %2$s.</string>
     <string name="home_origin_typed">Preços digitados %1$s.</string>
+    <string name="home_origin_screenshot">Preços lidos de um print %1$s.</string>
     <string name="home_moment_today">hoje, às %1$s</string>
     <string name="home_moment_yesterday">ontem, às %1$s</string>
     <string name="home_moment_date">em %1$s</string>

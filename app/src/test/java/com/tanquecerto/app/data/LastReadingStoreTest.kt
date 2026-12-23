@@ -26,13 +26,15 @@ class LastReadingStoreTest {
     }
 
     @Test
-    fun roundTripsScreenAndTypedReadings() {
+    fun roundTripsReadingsOfEverySource() {
         store.save(reading)
         assertEquals(reading, LastReadingStore(preferences, failures::add).get())
 
-        val typed = reading.copy(appPackage = null, source = ReadingSource.TYPED)
-        store.save(typed)
-        assertEquals(typed, store.get())
+        listOf(ReadingSource.TYPED, ReadingSource.SCREENSHOT).forEach { source ->
+            val withoutApp = reading.copy(appPackage = null, source = source)
+            store.save(withoutApp)
+            assertEquals(withoutApp, store.get())
+        }
     }
 
     @Test

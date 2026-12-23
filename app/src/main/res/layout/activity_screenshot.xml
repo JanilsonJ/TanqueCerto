@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/screenshotRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <com.tanquecerto.app.ui.main.ContentColumn
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <com.tanquecerto.app.ui.common.HeaderView
+            android:id="@+id/screenshotHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:headerTitle="@string/screenshot_title"
+            app:headerType="screen" />
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/screenshotScroll"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="@dimen/screen_margin"
+                android:paddingBottom="@dimen/screen_margin">
+
+                <LinearLayout
+                    android:id="@+id/screenshotSkeleton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="invisible">
+
+                    <com.tanquecerto.app.ui.common.SkeletonView
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/screenshot_image_height"
+                        app:boneRadius="@dimen/radius_control" />
+
+                    <com.tanquecerto.app.ui.common.SkeletonView
+                        style="@style/Widget.TanqueCerto.Skeleton"
+                        android:layout_marginTop="@dimen/screen_margin" />
+
+                    <com.tanquecerto.app.ui.common.SkeletonView
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/ds_field_height"
+                        android:layout_marginTop="@dimen/screen_margin"
+                        app:boneRadius="@dimen/radius_control" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/screenshotContent"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="invisible">
+
+                    <ImageView
+                        android:id="@+id/screenshotImage"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginBottom="@dimen/screen_margin"
+                        android:adjustViewBounds="true"
+                        android:background="@drawable/bg_ds_card"
+                        android:contentDescription="@string/screenshot_image"
+                        android:maxHeight="@dimen/screenshot_image_height" />
+
+                    <TextView
+                        android:id="@+id/screenshotHeading"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+                        android:textColor="?attr/colorOnSurface"
+                        tools:text="@string/screenshot_check_title" />
+
+                    <TextView
+                        android:id="@+id/screenshotText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/screenshot_text_gap"
+                        android:textAppearance="@style/TextAppearance.TanqueCerto.Body"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        tools:text="@string/screenshot_check_text" />
+
+                    <LinearLayout
+                        android:id="@+id/screenshotChoices"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/block_spacing"
+                        android:divider="@drawable/widget_chip_gap"
+                        android:orientation="vertical"
+                        android:showDividers="middle" />
+
+                    <com.tanquecerto.app.ui.common.EqualColumnsLayout
+                        android:id="@+id/screenshotFields"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/block_spacing"
+                        app:columnGap="@dimen/widget_gap" />
+
+                    <TextView
+                        android:id="@+id/screenshotError"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/block_spacing"
+                        android:accessibilityLiveRegion="polite"
+                        android:text="@string/screenshot_missing_price"
+                        android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
+                        android:textColor="?attr/colorError" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/screenshotSubmit"
+                        style="@style/Widget.TanqueCerto.Button"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/screen_margin"
+                        tools:text="@string/widget_compare" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/screenshotOther"
+                        style="@style/Widget.TanqueCerto.Button.Text"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/screenshot_choose_other" />
+                </LinearLayout>
+
+                <com.tanquecerto.app.ui.common.EmptyStateView
+                    android:id="@+id/screenshotFailed"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    app:emptyAction="@string/screenshot_choose_other"
+                    app:emptyIllustration="@drawable/vehicle_ill_search"
+                    app:emptySecondaryAction="@string/screenshot_type_prices"
+                    app:emptyText="@string/screenshot_failed_text"
+                    app:emptyTitle="@string/screenshot_failed_title" />
+            </FrameLayout>
+        </androidx.core.widget.NestedScrollView>
+    </com.tanquecerto.app.ui.main.ContentColumn>
+</FrameLayout>

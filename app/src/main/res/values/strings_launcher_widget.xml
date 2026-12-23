@@ -16,6 +16,7 @@
     <string name="launcher_widget_origin_read">Lido em %1$s, às %2$s</string>
     <string name="launcher_widget_origin_read_app">Lido em %1$s, às %2$s, no app %3$s</string>
     <string name="launcher_widget_origin_typed">Digitado em %1$s, às %2$s</string>
+    <string name="launcher_widget_origin_screenshot">Lido de um print em %1$s, às %2$s</string>
 
     <!-- Sem resposta: o que falta e o que o toque faz -->
     <string name="launcher_widget_no_vehicle">Nenhum carro cadastrado</string>

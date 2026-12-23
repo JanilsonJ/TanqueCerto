@@ -4,6 +4,8 @@ Aplicativo Android nativo que compara preços de combustíveis a partir do texto
 
 Na aba Gastos, registra abastecimentos, resume o mês, mede o consumo real entre dois tanques cheios, estima o custo de uma viagem (pedágio, estacionamento, divisão entre as pessoas e comparação entre os veículos da garagem) e o gasto por mês a partir dos km rodados.
 
+Os preços também podem vir de um print, compartilhado de outro app ou escolhido na galeria, sempre conferidos antes de comparar. Na tela inicial do celular, um widget mostra até quanto pagar no etanol com o último preço da gasolina.
+
 ## Requisitos
 
 - JDK 17
@@ -37,7 +39,7 @@ A acessibilidade é a única permissão especial: o widget é desenhado pelo pr�
 - **Apps de banco:** alguns bloqueiam o acesso quando há um serviço de acessibilidade ativo de app instalado fora da Play Store. Desligue a chave do widget no Início antes de abrir o banco e religue depois.
 - **Proteção Avançada (Android 17):** bloqueia serviços de acessibilidade de apps que não são ferramentas de acessibilidade, caso deste.
 
-A leitura de tela acontece somente após o toque no botão flutuante ou em “Ler de novo”. Os últimos preços lidos ou digitados ficam salvos só no celular, com o horário e o app em que foram obtidos; o restante do texto da tela não é guardado. O app mantém os dados no aparelho e não declara a permissão de internet. Para diagnóstico local, ligue o registro detalhado (sete toques na versão, em Sobre) e use `adb logcat -s FUEL_PARSER`.
+A leitura de tela acontece somente após o toque no botão flutuante ou em “Ler de novo”. Um print é lido no próprio aparelho, pelo ML Kit com o modelo incluído no app, e nem a imagem nem o texto dela são guardados. Os últimos preços lidos ou digitados ficam salvos só no celular, com o horário e o app em que foram obtidos; o restante do texto da tela não é guardado. O app mantém os dados no aparelho e não declara a permissão de internet: as que o ML Kit traz são retiradas no manifesto, o envio de estatísticas dele é desligado e a tarefa `checkNoNetworkPermission<Variante>`, que roda em todo `assemble`, falha se alguma voltar. Para diagnóstico local, ligue o registro detalhado (sete toques na versão, em Sobre) e use `adb logcat -s FUEL_PARSER`.
 
 ## Arquitetura
 
@@ -46,6 +48,7 @@ O projeto é um único módulo Android, organizado por responsabilidades dentro 
 - `FuelCalculatorAccessibilityService`: eventos de acessibilidade, app na frente e ciclo de vida. `AccessibilityAccess`: estado do serviço.
 - `overlay/`: botão flutuante, cartão de resultado e leitura da tela depois do toque.
 - `ui/main/`, `ui/home/`, `ui/expenses/`, `ui/garage/`, `ui/settings/`: as quatro abas. `ui/vehicle/`, `ui/apps/`, `ui/onboarding/`, `ui/about/`: cadastro, apps monitorados, ativação e Sobre.
+- `ui/screenshot/`: leitura de preços de um print (`domain/ScreenshotParser` conserta os erros do reconhecimento). `launcherwidget/`: widget da tela inicial.
 - `ui/common/`: componentes, desenho do carro, formatação e insets.
 - `domain/`: modelos, leitor de preços, comparação tipada e validação do que é digitado, sem dependências Android.
 - `data/`: carros (`VehicleStore`, `VehicleCodec`), ajustes, última leitura e fotos. `data/catalog/`: catálogo PBEV incluído em `assets`.

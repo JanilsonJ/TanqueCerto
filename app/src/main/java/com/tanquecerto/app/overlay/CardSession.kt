@@ -10,6 +10,7 @@ import com.tanquecerto.app.domain.PriceQuote
 import com.tanquecerto.app.domain.ScreenReading
 import com.tanquecerto.app.domain.basicFuel
 import com.tanquecerto.app.ui.common.Formatters
+import java.io.Serializable
 
 /**
  * O que está escrito em campos de preço. [attempt] conta os envios recusados, para a tela levar o
@@ -21,7 +22,7 @@ data class PriceForm(
     /** `null` é o primeiro campo. */
     val focus: Fuel? = null,
     val attempt: Int = 0
-) {
+) : Serializable {
     fun text(fuel: Fuel): String = texts[fuel].orEmpty()
 }
 
@@ -77,7 +78,7 @@ data class CardSession(
     val correction: PriceForm? = null,
     val missingForm: PriceForm = PriceForm(),
     val choosingCar: Boolean = false
-) {
+) : Serializable {
     /**
      * As cotações possíveis de um combustível, na ordem da tela. Só contam como uma as iguais nos
      * dois preços: com o mesmo promocional e normais diferentes, são ofertas diferentes.

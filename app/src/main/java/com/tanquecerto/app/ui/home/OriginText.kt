@@ -16,6 +16,7 @@ fun Context.originText(origin: ReadingOrigin): String {
     }
     return when (origin.source) {
         ReadingSource.TYPED -> getString(R.string.home_origin_typed, moment)
+        ReadingSource.SCREENSHOT -> getString(R.string.home_origin_screenshot, moment)
         ReadingSource.SCREEN -> origin.appName
             ?.let { getString(R.string.home_origin_read_app, moment, it) }
             ?: getString(R.string.home_origin_read, moment)

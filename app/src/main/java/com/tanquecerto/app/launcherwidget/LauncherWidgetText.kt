@@ -87,6 +87,7 @@ private fun Context.originText(origin: PriceOrigin, date: String): String {
     val time = clockText(origin.readAt.toLocalTime())
     return when (origin.source) {
         ReadingSource.TYPED -> getString(R.string.launcher_widget_origin_typed, date, time)
+        ReadingSource.SCREENSHOT -> getString(R.string.launcher_widget_origin_screenshot, date, time)
         ReadingSource.SCREEN -> origin.appPackage?.let { MonitoredApps.label(this, it) }
             ?.let { getString(R.string.launcher_widget_origin_read_app, date, time, it) }
             ?: getString(R.string.launcher_widget_origin_read, date, time)

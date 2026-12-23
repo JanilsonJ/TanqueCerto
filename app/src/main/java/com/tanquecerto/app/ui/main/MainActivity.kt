@@ -60,9 +60,9 @@ class MainActivity : AppCompatActivity() {
     /** Reabrir pelos recentes traz o pedido antigo de volta: esse já foi atendido. */
     private fun openRequested(intent: Intent) {
         val replayed = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
-        if (replayed || !intent.getBooleanExtra(EXTRA_COMPARE, false)) return
+        if (replayed || !intent.getBooleanExtra(EXTRA_HOME, false)) return
         showTab(Tab.HOME)
-        CompareSheet.show(fragmentOf(Tab.HOME).childFragmentManager)
+        if (intent.getBooleanExtra(EXTRA_COMPARE, false)) CompareSheet.show(fragmentOf(Tab.HOME).childFragmentManager)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -111,10 +111,14 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val KEY_TAB = "tab"
+        private const val EXTRA_HOME = "home"
         private const val EXTRA_COMPARE = "compare"
 
+        /** Abre no Início, mesmo que o app esteja em outra aba. */
+        fun homeIntent(context: Context): Intent =
+            Intent(context, MainActivity::class.java).putExtra(EXTRA_HOME, true)
+
         /** Abre o Início já com os campos de preço. */
-        fun compareIntent(context: Context): Intent =
-            Intent(context, MainActivity::class.java).putExtra(EXTRA_COMPARE, true)
+        fun compareIntent(context: Context): Intent = homeIntent(context).putExtra(EXTRA_COMPARE, true)
     }
 }

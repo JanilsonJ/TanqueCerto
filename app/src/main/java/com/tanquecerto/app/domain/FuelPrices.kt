@@ -11,12 +11,12 @@ value class PricePerLiter(val thousandths: Int) : Comparable<PricePerLiter>, Ser
 }
 
 /** Uma aparição de um combustível na tela. Com dois preços, o menor é o promocional. */
-data class PriceQuote(val regularPrice: PricePerLiter, val promoPrice: PricePerLiter? = null) {
+data class PriceQuote(val regularPrice: PricePerLiter, val promoPrice: PricePerLiter? = null) : Serializable {
     val lowest: PricePerLiter get() = promoPrice ?: regularPrice
 }
 
 /** O que foi lido da tela. As cotações de cada combustível ficam na ordem em que apareceram. */
-data class ScreenReading(val quotes: Map<Fuel, List<PriceQuote>>)
+data class ScreenReading(val quotes: Map<Fuel, List<PriceQuote>>) : Serializable
 
 /** Um preço por combustível, já escolhido. */
 data class FuelPrices(val byFuel: Map<Fuel, PricePerLiter> = emptyMap()) {

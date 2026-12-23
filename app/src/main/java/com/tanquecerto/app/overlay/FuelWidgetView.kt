@@ -83,10 +83,10 @@ class FuelWidgetView @JvmOverloads constructor(
     /** Enquanto desenha, mudanças de texto e de foco são do próprio cartão, não da pessoa. */
     private var rendering = false
 
-    private val fields = PriceFields(
-        binding,
-        missingFuel = { (state as? WidgetState.MissingPrice)?.field },
-        send = { if (!rendering) send(it) }
+    private val sendIfTouched: (CardEvent) -> Unit = { if (!rendering) send(it) }
+    private val correctionFields = CorrectionFields(binding.widgetCorrection, sendIfTouched)
+    private val missingField = MissingPriceField(
+        binding.widgetMissingField, { (state as? WidgetState.MissingPrice)?.field }, sendIfTouched
     )
 
     /** `true` quando o estado tem campo e a janela precisa aceitar foco. */
@@ -255,7 +255,7 @@ class FuelWidgetView @JvmOverloads constructor(
         if (state.offersCarSwitch) state.car?.let(::renderCar)
         binding.widgetMissingLabel.setText(state.field.fullName)
         binding.widgetMissingLabel.labelFor = binding.widgetMissingField.editText.id
-        fields.showMissing(state.field, state.form, previous?.takeIf { it.field == state.field }?.form)
+        missingField.show(state.field, state.form, previous?.takeIf { it.field == state.field }?.form)
     }
 
     private fun knownPriceText(known: KnownPrice?): String {
@@ -328,7 +328,7 @@ class FuelWidgetView @JvmOverloads constructor(
 
     private fun renderCorrection(state: WidgetState.Correcting, previous: PriceForm?) {
         header(text(R.string.widget_correct_title), text(R.string.widget_correct_text).takeUnless { compact })
-        fields.showCorrection(state.fuels, state.form, previous)
+        correctionFields.show(state.fuels, state.form, previous)
         if (!compact) primary(R.string.widget_compare, null) { send(CardEvent.PricesSubmitted) }
     }
 

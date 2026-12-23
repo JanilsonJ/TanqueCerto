@@ -4,9 +4,9 @@
     <string name="about_version">Versão %1$s</string>
 
     <string name="about_privacy_title">Privacidade</string>
-    <string name="about_privacy_text">Carros, fotos, preços e abastecimentos ficam só neste celular. O app não tem permissão de internet.</string>
-    <string name="about_reads_title">O que o widget lê</string>
-    <string name="about_reads_text">O texto da tela aberta no app do posto, só quando você toca no botão ou em “Ler de novo”. Dele, só os preços são guardados.</string>
+    <string name="about_privacy_text">Veículos, fotos, preços e abastecimentos ficam só neste celular. O app não tem permissão de internet.</string>
+    <string name="about_reads_title">O que o app lê</string>
+    <string name="about_reads_text">O texto da tela aberta no app do posto, só quando você toca no botão ou em “Ler de novo”, e o print que você escolher ou compartilhar. Tudo é lido no próprio celular. Só os preços são guardados: o texto e a imagem, não.</string>
 
     <string name="about_catalog_title">Tabela do Inmetro (PBEV)</string>
     <string name="about_catalog_loading">Lendo a tabela…</string>

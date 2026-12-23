@@ -1,0 +1,33 @@
+package com.tanquecerto.app.ui.screenshot
+
+import android.graphics.Bitmap
+import android.util.Log
+import com.google.android.gms.tasks.Tasks
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import com.tanquecerto.app.domain.ScreenReading
+import com.tanquecerto.app.domain.ScreenshotParser
+import com.tanquecerto.app.domain.reading.ScreenBox
+import com.tanquecerto.app.domain.reading.ScreenText
+import java.util.concurrent.ExecutionException
+
+/** Reconhece o texto de um print no próprio aparelho, com o modelo que vem no app, e tira dele os preços. */
+internal object ScreenshotReader {
+    private const val LOG_TAG = "TanqueCerto"
+
+    /** Espera o reconhecimento: fora da thread principal. `null` se ele falhar. */
+    fun read(image: Bitmap): ScreenReading? = try {
+        val text = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).use { recognizer ->
+            Tasks.await(recognizer.process(InputImage.fromBitmap(image, 0)))
+        }
+        ScreenshotParser.parse(
+            text.textBlocks.flatMap { it.lines }.map { line ->
+                ScreenText(line.text, line.boundingBox?.let { ScreenBox(it.left, it.top, it.right, it.bottom) })
+            }
+        )
+    } catch (error: ExecutionException) {
+        Log.w(LOG_TAG, "Falha ao reconhecer o print", error)
+        null
+    }
+}
