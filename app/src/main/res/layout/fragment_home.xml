@@ -308,6 +308,15 @@
                     app:emptyText="@string/home_no_reading_text"
                     app:emptyTitle="@string/home_no_reading_title" />
 
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/noReadingScreenshot"
+                    style="@style/Widget.TanqueCerto.Button.Text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/ds_button_height_compact"
+                    android:text="@string/screenshot_title"
+                    app:icon="@drawable/ic_image" />
+
                 <LinearLayout
                     android:id="@+id/cutoffCard"
                     android:layout_width="match_parent"
@@ -510,6 +519,15 @@
                     android:layout_marginTop="@dimen/block_spacing"
                     android:text="@string/home_compare_other"
                     app:icon="@drawable/ic_edit" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/resultScreenshot"
+                    style="@style/Widget.TanqueCerto.Button.Text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/ds_button_height_compact"
+                    android:text="@string/screenshot_title"
+                    app:icon="@drawable/ic_image" />
             </LinearLayout>
 
             <!-- Lembrete do manual: nem erro nem urgência, por isso sem a cor de aviso. -->

@@ -55,6 +55,7 @@ import com.tanquecerto.app.ui.expenses.refuelPrefill
 import com.tanquecerto.app.ui.main.ScrollMemory
 import com.tanquecerto.app.ui.main.TabScreen
 import com.tanquecerto.app.ui.main.applyTabInsets
+import com.tanquecerto.app.ui.screenshot.ScreenshotActivity
 import com.tanquecerto.app.ui.settings.MonitoredApps
 import com.tanquecerto.app.ui.settings.bindWidgetSwitch
 import com.tanquecerto.app.ui.settings.openOnboarding
@@ -220,6 +221,9 @@ class HomeFragment : Fragment(), TabScreen {
         views.noReadingState.setOnActionClickListener(compare)
         views.cutoffFix.setOnClickListener { openVehicleForm(rendered?.car?.id, FormStep.CONSUMPTION) }
         views.resultCompare.setOnClickListener { compare() }
+        listOf(views.resultScreenshot, views.noReadingScreenshot).forEach { button ->
+            button.setOnClickListener { startActivity(ScreenshotActivity.newIntent(requireContext())) }
+        }
         views.resultHow.setOnClickListener { HowSheet.show(childFragmentManager) }
         views.budgetRow.setOnClickListener { BudgetSheet.show(childFragmentManager) }
         views.detourRow.setOnClickListener { DetourSheet.show(childFragmentManager) }
