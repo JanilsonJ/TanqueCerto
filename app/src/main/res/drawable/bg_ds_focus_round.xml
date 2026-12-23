@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Foco de teclado do botão redondo: o mesmo anel de bg_ds_focus_control, em círculo. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <layer-list>
+            <item>
+                <shape android:shape="oval">
+                    <stroke android:width="@dimen/ds_focus_stroke" android:color="?attr/colorOnSurface" />
+                </shape>
+            </item>
+            <item
+                android:bottom="@dimen/ds_focus_stroke"
+                android:left="@dimen/ds_focus_stroke"
+                android:right="@dimen/ds_focus_stroke"
+                android:top="@dimen/ds_focus_stroke">
+                <shape android:shape="oval">
+                    <stroke android:width="@dimen/ds_focus_gap" android:color="?attr/colorSurface" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+    <item android:drawable="@android:color/transparent" />
+</selector>

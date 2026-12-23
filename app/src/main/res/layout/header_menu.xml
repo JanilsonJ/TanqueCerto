@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Tocar no fundo fecha; o leitor de tela fecha com voltar, como em qualquer janela. A posição do
+    cartão é calculada a partir da esquerda, por isso o fundo não espelha, só o conteúdo.
+    O lint avisa de pintura dupla porque supõe o tema da tela; a janela do menu é transparente.
+-->
+<com.tanquecerto.app.ui.main.HeaderMenuLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/menuRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/scrimBackground"
+    android:focusable="false"
+    android:importantForAccessibility="no"
+    android:layoutDirection="ltr"
+    tools:ignore="Overdraw">
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/menuCard"
+        android:layout_width="@dimen/menu_width"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/screen_margin"
+        android:background="@drawable/menu_card"
+        android:layoutDirection="locale"
+        android:padding="@dimen/menu_padding">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <com.tanquecerto.app.ui.common.ListRowView
+                android:id="@+id/menuWidget"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:rowIcon="@drawable/ic_tap"
+                app:rowTitle="@string/settings_widget_title"
+                app:rowTrailing="toggle"
+                tools:rowSubtitle="@string/menu_widget_on_hint" />
+
+            <com.tanquecerto.app.ui.common.SegmentedControl
+                android:id="@+id/menuTheme"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/menu_gap"
+                app:segmentIcons="@array/settings_theme_icons"
+                app:segmentOptions="@array/settings_theme_options" />
+
+            <com.tanquecerto.app.ui.common.EqualColumnsLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/menu_gap"
+                app:columnGap="@dimen/menu_tile_gap">
+
+                <com.tanquecerto.app.ui.main.MenuTileView
+                    android:id="@+id/menuApps"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <com.tanquecerto.app.ui.main.MenuTileView
+                    android:id="@+id/menuExport"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+            </com.tanquecerto.app.ui.common.EqualColumnsLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/menuSettings"
+                style="@style/Widget.TanqueCerto.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/menu_gap"
+                android:text="@string/menu_all_settings"
+                app:icon="@drawable/ic_settings" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</com.tanquecerto.app.ui.main.HeaderMenuLayout>

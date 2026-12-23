@@ -52,6 +52,7 @@ import com.tanquecerto.app.ui.common.singleFuelTitle
 import com.tanquecerto.app.ui.expenses.RefuelActivity
 import com.tanquecerto.app.ui.expenses.RefuelOutcome
 import com.tanquecerto.app.ui.expenses.refuelPrefill
+import com.tanquecerto.app.ui.main.HeaderMenu
 import com.tanquecerto.app.ui.main.ScrollMemory
 import com.tanquecerto.app.ui.main.TabScreen
 import com.tanquecerto.app.ui.main.applyTabInsets
@@ -114,7 +115,6 @@ class HomeFragment : Fragment(), TabScreen {
         val views = requireNotNull(binding)
         view.applySystemInsets(horizontal = false, bottom = false, drawUnderBars = false)
         views.homeScroll.applyTabInsets(top = false)
-        ViewCompat.setAccessibilityHeading(views.appTitle, true)
         ViewCompat.setAccessibilityHeading(views.firstTitle, true)
         ViewCompat.setAccessibilityHeading(views.stepCarTitle, true)
         ViewCompat.setAccessibilityHeading(views.reminderTitle, true)
@@ -215,6 +215,7 @@ class HomeFragment : Fragment(), TabScreen {
     }
 
     private fun setUpActions(views: FragmentHomeBinding) {
+        views.header.setOnActionClickListener { HeaderMenu.show(childFragmentManager) }
         val compare = { CompareSheet.show(childFragmentManager) }
         views.stepCarButton.setOnClickListener { openVehicleForm(null) }
         views.onlyCompareButton.setOnClickListener { compare() }

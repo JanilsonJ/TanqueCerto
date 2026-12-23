@@ -31,7 +31,7 @@ import com.tanquecerto.app.overlay.startOverOtherApp
 import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.expenses.RefuelActivity
 import com.tanquecerto.app.ui.expenses.RefuelPrefill
-import com.tanquecerto.app.ui.main.MainActivity
+import com.tanquecerto.app.ui.onboarding.OnboardingActivity
 import com.tanquecerto.app.ui.vehicle.FormStep
 import com.tanquecerto.app.ui.vehicle.VehicleFormActivity
 
@@ -243,18 +243,22 @@ class FuelCalculatorAccessibilityService : AccessibilityService(), ResultCardCon
         Log.i(PARSER_TAG, "Preços identificados: $prices")
     }
 
-    /** Traz o usuário de volta das configurações quando a ativação partiu do app. */
+    /**
+     * Traz a pessoa de volta das configurações quando a ativação partiu do app. O destino é a tela de
+     * ativação: ela vem para a frente sem as do Android por cima, vê o widget ligado e se encerra,
+     * revelando a tela de onde foi aberta.
+     */
     private fun returnToAppAfterActivation() {
         val elapsed = System.currentTimeMillis() - settings.activationRequestedAt
         if (elapsed !in 0..ACTIVATION_RETURN_WINDOW_MS) return
         settings.activationRequestedAt = 0L
-        // SINGLE_TOP: sem ele o CLEAR_TOP recria a tela e a aba e a rolagem se perdem.
-        val main = Intent(this, MainActivity::class.java).addFlags(
+        // SINGLE_TOP: sem ele o CLEAR_TOP trocaria a tela por uma nova.
+        val activation = Intent(this, OnboardingActivity::class.java).addFlags(
             Intent.FLAG_ACTIVITY_NEW_TASK or
                 Intent.FLAG_ACTIVITY_CLEAR_TOP or
                 Intent.FLAG_ACTIVITY_SINGLE_TOP
         )
-        open { startActivity(main) }
+        open { startActivity(activation) }
     }
 
     private fun openForm(form: Intent) {

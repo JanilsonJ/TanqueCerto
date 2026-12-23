@@ -141,6 +141,11 @@
     <style name="TextAppearance.TanqueCerto.HeaderTab" parent="TextAppearance.TanqueCerto.Title">
         <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
+    <style name="TextAppearance.TanqueCerto.HeaderBrand" parent="TextAppearance.TanqueCerto.HeaderTab">
+        <item name="android:textSize">24sp</item>
+        <item name="lineHeight">29sp</item>
+        <item name="android:lineHeight" tools:targetApi="28">29sp</item>
+    </style>
     <style name="TextAppearance.TanqueCerto.HeaderScreen" parent="TextAppearance.TanqueCerto.ScreenTitle">
         <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
@@ -171,6 +176,17 @@
         <item name="android:textColor">?attr/colorPrimaryInverse</item>
     </style>
 
+    <!-- Título de seção, acima do cartão dela. -->
+    <style name="Widget.TanqueCerto.SectionTitle" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingTop">@dimen/block_spacing</item>
+        <item name="android:paddingBottom">@dimen/ds_section_title_bottom</item>
+        <item name="android:paddingStart">@dimen/ds_section_title_start</item>
+        <item name="android:textAppearance">@style/TextAppearance.TanqueCerto.Body.Item</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
     <!-- Gaveta. -->
     <style name="ThemeOverlay.TanqueCerto.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/Widget.TanqueCerto.BottomSheet</item>
@@ -179,6 +195,12 @@
         <item name="enableEdgeToEdge">true</item>
         <item name="android:backgroundDimAmount">0.52</item>
         <item name="android:windowSoftInputMode">adjustResize</item>
+    </style>
+
+    <!-- Menu do cabeçalho: janela inteira e transparente. O menu se posiciona, escurece o fundo e se move dentro dela. -->
+    <style name="ThemeOverlay.TanqueCerto.HeaderMenu" parent="">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
     </style>
 
     <style name="Widget.TanqueCerto.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">

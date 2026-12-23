@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_title">Atalhos e configurações</string>
+    <string name="menu_widget_on_hint">Desligue se o banco não abrir</string>
+    <string name="menu_all_settings">Todas as configurações</string>
+</resources>

@@ -1,11 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="backup_section">Backup</string>
-    <string name="backup_export">Exportar tudo</string>
-    <string name="backup_export_hint">Veículos com fotos, abastecimentos, preços guardados, ajustes e apps escolhidos. O arquivo não tem senha.</string>
     <string name="backup_exporting">Exportando…</string>
     <string name="backup_restore">Restaurar</string>
-    <string name="backup_restore_hint">De um arquivo exportado ou de um veículo recebido</string>
     <string name="backup_exported">Arquivo gravado e conferido</string>
 
     <string name="backup_partial_title">Exportado, mas faltou algo</string>
@@ -74,7 +70,7 @@
     </string-array>
     <string name="backup_merge_hint">O que está no arquivo entra ao lado do que você já tem. Seus ajustes não mudam.</string>
     <string name="backup_replace_hint">O app fica só com o que está no arquivo, inclusive os ajustes e os apps escolhidos. Só a última leitura continua no Início e no widget da tela inicial.</string>
-    <string name="backup_into_empty_app">Entra tudo, inclusive os ajustes e os apps escolhidos. Depois, ligue o widget nas Configurações.</string>
+    <string name="backup_into_empty_app">Entra tudo, inclusive os ajustes e os apps escolhidos. Depois, ligue o widget no menu de atalhos, no alto da tela.</string>
     <string name="backup_erased">Será apagado deste celular: %1$s. Isso não pode ser desfeito.</string>
     <string name="backup_merge_confirm">Juntar</string>
     <string name="backup_replace_confirm">Apagar e substituir</string>
@@ -131,7 +127,7 @@
     <string name="backup_place_field">%1$s (%2$s)</string>
 
     <string name="backup_done_title">Dados restaurados</string>
-    <string name="backup_done_text">O widget usa o veículo e os ajustes de agora. Se ele estiver desligado, ligue nas Configurações.</string>
+    <string name="backup_done_text">O widget usa o veículo e os ajustes de agora. Se ele estiver desligado, ligue no menu de atalhos, no alto da tela.</string>
     <string name="backup_done_old_history">Tudo do arquivo entrou, mas os abastecimentos antigos não puderam ser apagados. Para tirá-los, restaure de novo.</string>
     <string name="backup_added_title">Veículo adicionado</string>
     <string name="backup_added_text">Ele está na sua garagem.</string>

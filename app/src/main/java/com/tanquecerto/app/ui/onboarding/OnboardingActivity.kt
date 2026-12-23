@@ -15,6 +15,7 @@ import com.tanquecerto.app.data.SettingsStore
 import com.tanquecerto.app.data.Subscription
 import com.tanquecerto.app.databinding.ActivityOnboardingBinding
 import com.tanquecerto.app.ui.common.applySystemInsets
+import com.tanquecerto.app.ui.main.MainActivity
 
 /**
  * Divulgação do uso de acessibilidade, consentimento e ativação em uma única tela.
@@ -71,6 +72,7 @@ class OnboardingActivity : AppCompatActivity() {
     }
 
     private fun render(returnedFromSettings: Boolean) {
+        if (isFinishing) return
         val state = onboardingState(
             status = AccessibilityAccess.status(this),
             advancedProtection = AccessibilityAccess.isAdvancedProtectionOn(this),
@@ -78,9 +80,18 @@ class OnboardingActivity : AppCompatActivity() {
             sdk = Build.VERSION.SDK_INT
         )
         when (state) {
-            OnboardingState.Done -> finish()
+            OnboardingState.Done -> leave()
             is OnboardingState.Asking -> show(state)
         }
+    }
+
+    /**
+     * Volta para a tela de onde a ativação foi aberta. O serviço também abre esta tela quando o app já
+     * foi fechado: sem nada embaixo, a volta é para as abas.
+     */
+    private fun leave() {
+        if (isTaskRoot) startActivity(Intent(this, MainActivity::class.java))
+        finish()
     }
 
     private fun show(state: OnboardingState.Asking) {

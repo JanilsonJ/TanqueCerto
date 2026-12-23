@@ -21,8 +21,9 @@
                 android:id="@+id/header"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:headerActionIcon="@drawable/ic_plus"
-                app:headerActionLabel="@string/garage_add_vehicle"
+                android:layout_marginBottom="@dimen/block_spacing"
+                app:headerActionIcon="@drawable/ic_settings"
+                app:headerActionLabel="@string/menu_title"
                 app:headerTitle="@string/tab_garage" />
 
             <!-- Ocupa o resto da tela, para o estado vazio ficar no meio. -->
@@ -74,6 +75,15 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/addVehicle"
+                    style="@style/Widget.TanqueCerto.Button.Outline"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/block_spacing"
+                    android:text="@string/garage_add_vehicle"
+                    app:icon="@drawable/ic_plus" />
             </LinearLayout>
         </com.tanquecerto.app.ui.main.ContentColumn>
     </androidx.core.widget.NestedScrollView>

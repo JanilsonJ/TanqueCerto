@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <com.tanquecerto.app.ui.main.ContentColumn
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <com.tanquecerto.app.ui.common.HeaderView
+            android:id="@+id/settingsHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:headerTitle="@string/settings_title"
+            app:headerType="screen" />
+
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/settingsContent"
+            android:name="com.tanquecerto.app.ui.settings.SettingsFragment"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            tools:layout="@layout/fragment_settings" />
+    </com.tanquecerto.app.ui.main.ContentColumn>
+</FrameLayout>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="menu_width">318dp</dimen>
+    <dimen name="menu_radius">28dp</dimen>
+    <dimen name="menu_border">1dp</dimen>
+    <dimen name="menu_padding">8dp</dimen>
+    <!-- Entre o botão do cabeçalho e o menu, e entre as linhas dele. -->
+    <dimen name="menu_gap">8dp</dimen>
+    <!-- Menor que o das listas, para o apoio da chave caber em uma linha. -->
+    <dimen name="menu_row_padding">8dp</dimen>
+    <dimen name="menu_tile_gap">4dp</dimen>
+    <dimen name="menu_tile_padding">12dp</dimen>
+    <dimen name="menu_tile_label_gap">6dp</dimen>
+</resources>

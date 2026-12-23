@@ -18,15 +18,15 @@ import com.tanquecerto.app.ui.expenses.ExpensesFragment
 import com.tanquecerto.app.ui.garage.GarageFragment
 import com.tanquecerto.app.ui.home.CompareSheet
 import com.tanquecerto.app.ui.home.HomeFragment
-import com.tanquecerto.app.ui.settings.SettingsFragment
 import com.tanquecerto.app.ui.vehicle.backfillRoutes
 
 /**
- * Hospeda as quatro abas. Os fragments são criados uma vez e alternados com show/hide, para cada
+ * Hospeda as três abas. Os fragments são criados uma vez e alternados com show/hide, para cada
  * aba manter a rolagem e o estado.
  */
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
+    private val contentMotion = TabContentMotion()
 
     private val backToHome = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = showTab(Tab.HOME)
@@ -39,13 +39,14 @@ class MainActivity : AppCompatActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        HeaderMenuHost(this) { binding.tabBar }
         onBackPressedDispatcher.addCallback(this, backToHome)
         keepBarAboveSystem()
 
-        val saved = savedInstanceState?.getString(KEY_TAB)?.let(Tab::valueOf) ?: Tab.HOME
         binding.tabBar.onSelect = ::showTab
         binding.tabBar.onReselect = { (fragmentOf(it) as TabScreen).scrollToTop() }
-        showTab(saved)
+        removeStrayContent()
+        showTab(Tab.named(savedInstanceState?.getString(KEY_TAB)))
         if (savedInstanceState == null) {
             backfillRoutes(applicationContext)
             openRequested(intent)
@@ -61,6 +62,8 @@ class MainActivity : AppCompatActivity() {
     private fun openRequested(intent: Intent) {
         val replayed = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         if (replayed || !intent.getBooleanExtra(EXTRA_HOME, false)) return
+        // O menu é da aba que o abriu: ficaria por cima do que foi pedido, preso a uma aba oculta.
+        HeaderMenu.dismiss(fragmentOf(binding.tabBar.selected).childFragmentManager)
         showTab(Tab.HOME)
         if (intent.getBooleanExtra(EXTRA_COMPARE, false)) CompareSheet.show(fragmentOf(Tab.HOME).childFragmentManager)
     }
@@ -71,16 +74,33 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showTab(tab: Tab) {
-        binding.tabBar.select(tab, animate = true)
+        binding.tabBar.select(tab)
         backToHome.isEnabled = tab != Tab.HOME
         val target = fragmentOf(tab)
-        val transaction = supportFragmentManager.beginTransaction()
-            .setReorderingAllowed(true)
-            .setCustomAnimations(R.animator.tab_fade_in, R.animator.tab_fade_out)
-        Tab.entries.filterNot { it == tab }
+        val others = Tab.entries.filterNot { it == tab }
             .mapNotNull { supportFragmentManager.findFragmentByTag(it.name) }
-            .forEach(transaction::hide)
-        if (target.isAdded) transaction.show(target) else transaction.add(R.id.tabContent, target, tab.name)
+        contentMotion.run(leaving = others.firstOrNull { !it.isHidden }?.view) {
+            val transaction = supportFragmentManager.beginTransaction().setReorderingAllowed(true)
+            others.forEach(transaction::hide)
+            if (target.isAdded) transaction.show(target) else transaction.add(R.id.tabContent, target, tab.name)
+            transaction.commitNow()
+            target.view
+        }
+    }
+
+    /**
+     * O estado salvo por uma versão anterior pode trazer uma aba que não existe mais, que ficaria por
+     * cima das outras, ou o número antigo do lugar do conteúdo, que muda entre versões e deixaria a
+     * aba fora da tela. Gavetas não têm lugar no layout e ficam como estão.
+     */
+    private fun removeStrayContent() {
+        val known = Tab.entries.map(Tab::name)
+        val stray = supportFragmentManager.fragments.filter {
+            it.id != NO_CONTAINER && (it.id != R.id.tabContent || it.tag !in known)
+        }
+        if (stray.isEmpty()) return
+        val transaction = supportFragmentManager.beginTransaction()
+        stray.forEach(transaction::remove)
         transaction.commitNow()
     }
 
@@ -89,7 +109,6 @@ class MainActivity : AppCompatActivity() {
             Tab.HOME -> HomeFragment()
             Tab.EXPENSES -> ExpensesFragment()
             Tab.GARAGE -> GarageFragment()
-            Tab.SETTINGS -> SettingsFragment()
         }
 
     /** A barra fica acima dos gestos ou dos três botões e some com o teclado. */
@@ -111,6 +130,10 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val KEY_TAB = "tab"
+
+        /** O [Fragment.getId] de quem não está em um lugar do layout. */
+        private const val NO_CONTAINER = 0
+
         private const val EXTRA_HOME = "home"
         private const val EXTRA_COMPARE = "compare"
 

@@ -12,29 +12,33 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
-import android.view.animation.DecelerateInterpolator
+import android.view.animation.LinearInterpolator
+import android.view.animation.PathInterpolator
 import android.widget.LinearLayout
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
-import androidx.core.view.doOnLayout
 import com.google.android.material.color.MaterialColors
 import com.tanquecerto.app.R
 import com.tanquecerto.app.databinding.ViewTabBinding
 import kotlin.math.min
-import kotlin.math.roundToInt
 
 /** As abas do app, na ordem em que aparecem. */
 enum class Tab(val label: Int, val icon: Int) {
     HOME(R.string.tab_home, R.drawable.ic_home),
     EXPENSES(R.string.tab_expenses, R.drawable.ic_receipt),
-    GARAGE(R.string.tab_garage, R.drawable.ic_garage),
-    SETTINGS(R.string.tab_settings, R.drawable.ic_settings)
+    GARAGE(R.string.tab_garage, R.drawable.ic_garage);
+
+    companion object {
+        /** A aba guardada em [name]. Uma versão anterior pode ter guardado uma que não existe mais. */
+        fun named(name: String?): Tab = entries.firstOrNull { it.name == name } ?: HOME
+    }
 }
 
 /**
- * Barra de navegação flutuante: largura de cada aba conforme o nome, nome sempre visível e um
- * bloco cheio que desliza até a aba atual.
+ * Barra de navegação flutuante: abas de largura igual, nome sempre visível e um bloco cheio que
+ * estica até a aba atual, porque a borda da frente chega antes da outra.
  */
 class FloatingTabBar @JvmOverloads constructor(
     context: Context,
@@ -55,8 +59,7 @@ class FloatingTabBar @JvmOverloads constructor(
     private val idleColor =
         MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant)
 
-    private var indicatorLeft = 0f
-    private var indicatorRight = 0f
+    private var block = TabBlock(0f, 0f)
     private var animator: ValueAnimator? = null
 
     private val tabs: Map<Tab, ViewTabBinding> = Tab.entries.associateWith(::createTab)
@@ -75,21 +78,48 @@ class FloatingTabBar @JvmOverloads constructor(
                 )
             }
         })
-        applySelection()
+        markSelection()
+        tabs.forEach { (tab, binding) -> binding.tint(colorOf(tab)) }
     }
 
     /** Marca a aba sem avisar os ouvintes; quem chama já está trocando o conteúdo. */
-    fun select(tab: Tab, animate: Boolean) {
+    fun select(tab: Tab) {
         if (tab == selected) return
         selected = tab
-        applySelection()
-        moveIndicator(animate && ValueAnimator.areAnimatorsEnabled() && isLaidOut)
+        markSelection()
+        animator?.cancel()
+        val from = block
+        val fromColors = tabs.mapValues { (_, binding) -> binding.tabLabel.currentTextColor }
+        if (isLaidOut && ValueAnimator.areAnimatorsEnabled()) {
+            animator = ValueAnimator.ofFloat(0f, REAR_MS.toFloat()).apply {
+                duration = REAR_MS
+                interpolator = LinearInterpolator()
+                addUpdateListener { showSelection(it.animatedValue as Float, from, fromColors) }
+                start()
+            }
+        } else {
+            showSelection(REAR_MS.toFloat(), from, fromColors)
+        }
+    }
+
+    /** Bloco e cores [elapsed] ms depois do toque, partindo de como estavam nele. */
+    private fun showSelection(elapsed: Float, from: TabBlock, fromColors: Map<Tab, Int>) {
+        block = from.toward(
+            target = blockOf(selected),
+            front = FRONT_CURVE.getInterpolation(phase(elapsed, FRONT_MS)),
+            rear = REAR_CURVE.getInterpolation(phase(elapsed, REAR_MS))
+        )
+        val fade = phase(elapsed, COLOR_MS, COLOR_DELAY_MS)
+        tabs.forEach { (tab, binding) ->
+            binding.tint(ColorUtils.blendARGB(fromColors.getValue(tab), colorOf(tab), fade))
+        }
+        invalidate()
     }
 
     // LinearLayout ignora android:maxWidth: sem isto a barra atravessa a tela deitada ou o tablet.
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = context.cappedWidthSpec(widthMeasureSpec)
-        fitTabs(MeasureSpec.getSize(width) - paddingLeft - paddingRight)
+        fitLabels((MeasureSpec.getSize(width) - paddingLeft - paddingRight) / Tab.entries.size)
         super.onMeasure(width, heightMeasureSpec)
     }
 
@@ -103,31 +133,27 @@ class FloatingTabBar @JvmOverloads constructor(
             textSize = largest
         }
         return TabFit(
-            labelWidths = tabs.values.map { paint.measureText(it.tabLabel.text.toString()) },
+            widestLabel = tabs.values.maxOf { paint.measureText(it.tabLabel.text.toString()) },
             // Quem usa fonte menor que a normal já tem nomes abaixo do mínimo do desenho.
             sizes = min(LABEL_SP * density, largest)..largest,
-            minTabWidth = resources.getDimensionPixelSize(R.dimen.touch_target),
-            iconWidth = resources.getDimensionPixelSize(R.dimen.tab_icon),
-            paddings = resources.getDimensionPixelSize(R.dimen.tab_padding_min)..
-                resources.getDimensionPixelSize(R.dimen.tab_padding)
+            minPadding = resources.getDimensionPixelSize(R.dimen.tab_padding_min)
         )
     }
 
-    private fun fitTabs(available: Int) {
-        val (size, padding) = fit.within(available)
+    private fun fitLabels(tabWidth: Int) {
+        val size = fit.labelSize(tabWidth)
         tabs.values.forEach {
             if (it.tabLabel.textSize != size) it.tabLabel.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
-            if (it.root.paddingLeft != padding) it.root.setPadding(padding, 0, padding, 0)
         }
     }
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
-        if (animator?.isRunning != true) moveIndicator(animate = false)
+        if (animator?.isRunning != true) block = blockOf(selected)
     }
 
     override fun onDetachedFromWindow() {
-        animator?.cancel()
+        animator?.end()
         super.onDetachedFromWindow()
     }
 
@@ -135,7 +161,7 @@ class FloatingTabBar @JvmOverloads constructor(
         val view = tabs.getValue(selected).root
         val radius = view.height / 2f
         canvas.drawRoundRect(
-            indicatorLeft, view.top.toFloat(), indicatorRight, view.bottom.toFloat(), radius, radius, indicator
+            block.left, view.top.toFloat(), block.right, view.bottom.toFloat(), radius, radius, indicator
         )
     }
 
@@ -147,7 +173,7 @@ class FloatingTabBar @JvmOverloads constructor(
             if (tab == selected) {
                 onReselect(tab)
             } else {
-                select(tab, animate = true)
+                select(tab)
                 onSelect(tab)
             }
         }
@@ -166,16 +192,23 @@ class FloatingTabBar @JvmOverloads constructor(
         return binding
     }
 
-    private fun applySelection() {
+    private fun markSelection() {
         tabs.forEach { (tab, binding) ->
             val isSelected = tab == selected
             binding.root.isSelected = isSelected
-            val color = if (isSelected) selectedColor else idleColor
-            binding.tabIcon.setColorFilter(color)
-            binding.tabLabel.setTextColor(color)
             binding.tabLabel.typeface = typefaceOf(if (isSelected) WEIGHT_SELECTED else WEIGHT_IDLE)
         }
     }
+
+    private fun colorOf(tab: Tab): Int = if (tab == selected) selectedColor else idleColor
+
+    private fun ViewTabBinding.tint(color: Int) {
+        tabIcon.setColorFilter(color)
+        tabLabel.setTextColor(color)
+    }
+
+    private fun blockOf(tab: Tab): TabBlock =
+        tabs.getValue(tab).root.let { TabBlock(it.left.toFloat(), it.right.toFloat()) }
 
     private fun typefaceOf(weight: Int): Typeface {
         val family = resources.getFont(R.font.figtree)
@@ -187,34 +220,6 @@ class FloatingTabBar @JvmOverloads constructor(
         }
     }
 
-    private fun moveIndicator(animate: Boolean) {
-        animator?.cancel()
-        val target = tabs.getValue(selected).root
-        if (!animate) {
-            // Recém-selecionada antes do primeiro layout, a aba ainda não tem posição.
-            doOnLayout {
-                indicatorLeft = target.left.toFloat()
-                indicatorRight = target.right.toFloat()
-                invalidate()
-            }
-            return
-        }
-        val fromLeft = indicatorLeft
-        val fromRight = indicatorRight
-        animator = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = SLIDE_MS
-            interpolator = DecelerateInterpolator()
-            addUpdateListener {
-                val fraction = it.animatedValue as Float
-                indicatorLeft = fromLeft + (target.left - fromLeft) * fraction
-                indicatorRight = fromRight + (target.right - fromRight) * fraction
-                indicatorLeft = indicatorLeft.roundToInt().toFloat()
-                invalidate()
-            }
-            start()
-        }
-    }
-
     private companion object {
         const val LABEL_SP = 13f
 
@@ -222,6 +227,14 @@ class FloatingTabBar @JvmOverloads constructor(
         const val LABEL_MAX_DP = 15f
         const val WEIGHT_IDLE = 600
         const val WEIGHT_SELECTED = 800
-        const val SLIDE_MS = 200L
+
+        /** A borda do bloco do lado do destino e a do lado de origem, que é a última a parar. */
+        const val FRONT_MS = 200L
+        const val REAR_MS = 380L
+        val FRONT_CURVE = PathInterpolator(0.2f, 0f, 0f, 1f)
+        val REAR_CURVE = PathInterpolator(0.3f, 0f, 0.1f, 1f)
+
+        const val COLOR_DELAY_MS = 40L
+        const val COLOR_MS = 180L
     }
 }

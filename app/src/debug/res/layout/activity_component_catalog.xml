@@ -497,6 +497,22 @@
             android:layout_marginTop="@dimen/block_spacing"
             app:segmentOptions="@array/catalog_usage" />
 
+        <com.tanquecerto.app.ui.common.SegmentedControl
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:segmentIcons="@array/settings_theme_icons"
+            app:segmentOptions="@array/settings_theme_options"
+            app:selectedSegment="1" />
+
+        <com.tanquecerto.app.ui.common.SegmentedControl
+            android:id="@+id/catalogSegmentIconsDisabled"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:segmentIcons="@array/settings_theme_icons"
+            app:segmentOptions="@array/settings_theme_options" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -557,10 +573,13 @@
             android:textColor="?attr/colorOnSurface"
             tools:targetApi="28" />
 
+        <TextView
+            style="@style/Widget.TanqueCerto.SectionTitle"
+            android:text="@string/catalog_section_title" />
+
         <com.tanquecerto.app.ui.common.ListCardView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/block_spacing">
+            android:layout_height="wrap_content">
 
             <com.tanquecerto.app.ui.common.ListRowView
                 android:id="@+id/catalogRowArrow"
@@ -665,9 +684,36 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/block_spacing"
-            app:headerActionIcon="@drawable/ic_plus"
-            app:headerActionLabel="@string/catalog_header_action"
+            app:headerActionIcon="@drawable/ic_settings"
+            app:headerActionLabel="@string/menu_title"
             app:headerTitle="@string/catalog_header_tab" />
+
+        <com.tanquecerto.app.ui.common.HeaderView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:headerActionIcon="@drawable/ic_settings"
+            app:headerActionLabel="@string/menu_title"
+            app:headerTitle="@string/app_name"
+            app:headerType="brand" />
+
+        <!-- A letra encolhe até a palavra caber inteira. -->
+        <com.tanquecerto.app.ui.common.HeaderView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:headerActionIcon="@drawable/ic_settings"
+            app:headerActionLabel="@string/menu_title"
+            app:headerTitle="@string/catalog_header_long_word" />
+
+        <com.tanquecerto.app.ui.common.HeaderView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:headerActionIcon="@drawable/ic_trash"
+            app:headerActionLabel="@string/catalog_header_action"
+            app:headerTitle="@string/catalog_header_screen"
+            app:headerType="screen" />
 
         <com.tanquecerto.app.ui.common.HeaderView
             android:layout_width="match_parent"

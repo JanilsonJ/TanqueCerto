@@ -26,6 +26,8 @@
     <dimen name="ds_segmented_padding">4dp</dimen>
     <dimen name="ds_segment_radius">12dp</dimen>
     <dimen name="ds_segment_padding">8dp</dimen>
+    <dimen name="ds_segment_padding_with_icon">4dp</dimen>
+    <dimen name="ds_segment_icon_gap">6dp</dimen>
 
     <dimen name="ds_switch_width">54dp</dimen>
     <dimen name="ds_switch_height">32dp</dimen>
@@ -45,10 +47,14 @@
     <dimen name="ds_divider">1dp</dimen>
 
     <dimen name="ds_header_height">56dp</dimen>
-    <dimen name="ds_header_start_tab">20dp</dimen>
-    <dimen name="ds_header_start_screen">8dp</dimen>
+    <dimen name="ds_header_side_screen">8dp</dimen>
+    <dimen name="ds_header_mark">40dp</dimen>
+    <dimen name="ds_header_action_gap">8dp</dimen>
     <dimen name="ds_header_end">8dp</dimen>
     <dimen name="ds_header_padding_vertical">8dp</dimen>
+
+    <dimen name="ds_section_title_start">4dp</dimen>
+    <dimen name="ds_section_title_bottom">10dp</dimen>
 
     <dimen name="ds_tag_padding_horizontal">11dp</dimen>
     <dimen name="ds_tag_padding_vertical">5dp</dimen>

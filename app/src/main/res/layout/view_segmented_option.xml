@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_ds_segment"
@@ -9,5 +10,22 @@
     android:foreground="@drawable/bg_ds_focus_control"
     android:gravity="center"
     android:minHeight="@dimen/touch_target"
+    android:orientation="horizontal"
     android:padding="@dimen/ds_segment_padding"
-    android:stateListAnimator="@animator/ds_enabled_alpha" />
+    android:stateListAnimator="@animator/ds_enabled_alpha">
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/segmentIcon"
+        android:layout_width="@dimen/ds_icon_small"
+        android:layout_height="@dimen/ds_icon_small"
+        android:layout_marginEnd="@dimen/ds_segment_icon_gap"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/segmentLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        tools:text="Claro" />
+</LinearLayout>

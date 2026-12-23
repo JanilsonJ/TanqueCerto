@@ -23,7 +23,7 @@ Guardar fora do computador o `tanquecerto.jks` e a senha. Enquanto houver um apa
 Só para quem ainda tem uma versão assinada com o `debug.keystore`.
 
 1. Atualizar por cima com uma versão que tenha o backup, assinada com a chave antiga: montar com `assembleDebug` sem as propriedades acima e instalar com `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
-2. No app, **Configurações > Backup > Exportar tudo**. Conferir que o arquivo ficou fora do app, por exemplo em Downloads.
+2. No app, **Configurações > Seus dados > Exportar backup**. Conferir que o arquivo ficou fora do app, por exemplo em Downloads.
 3. Desinstalar o TanqueCerto.
 4. `adb install app/build/outputs/apk/release/app-release.apk`.
-5. **Configurações > Backup > Restaurar** e escolher o arquivo. Ligar o widget de novo na Acessibilidade.
+5. **Configurações > Seus dados > Restaurar** e escolher o arquivo. Ligar o widget de novo na Acessibilidade.

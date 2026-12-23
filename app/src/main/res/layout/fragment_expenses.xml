@@ -17,8 +17,12 @@
             android:orientation="vertical">
 
             <com.tanquecerto.app.ui.common.HeaderView
+                android:id="@+id/header"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/block_spacing"
+                app:headerActionIcon="@drawable/ic_settings"
+                app:headerActionLabel="@string/menu_title"
                 app:headerTitle="@string/tab_expenses" />
 
             <FrameLayout

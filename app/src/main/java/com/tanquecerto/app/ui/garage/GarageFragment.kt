@@ -37,6 +37,7 @@ import com.tanquecerto.app.ui.common.choose
 import com.tanquecerto.app.ui.common.fullName
 import com.tanquecerto.app.ui.common.missingConsumptionTitle
 import com.tanquecerto.app.ui.common.nameRes
+import com.tanquecerto.app.ui.main.HeaderMenu
 import com.tanquecerto.app.ui.main.ScrollMemory
 import com.tanquecerto.app.ui.main.TabScreen
 import com.tanquecerto.app.ui.main.applyTabInsets
@@ -120,7 +121,8 @@ class GarageFragment : Fragment(), TabScreen {
     }
 
     private fun setUpActions(views: FragmentGarageBinding) {
-        views.header.setOnActionClickListener { openForm() }
+        views.header.setOnActionClickListener { HeaderMenu.show(childFragmentManager) }
+        views.addVehicle.setOnClickListener { openForm() }
         views.emptyGarage.setOnActionClickListener { openForm(step = FormStep.MODEL) }
         views.emptyGarage.setOnSecondaryActionClickListener { openForm(step = FormStep.CONSUMPTION) }
         ViewCompat.setAccessibilityHeading(views.othersTitle, true)
@@ -178,7 +180,6 @@ class GarageFragment : Fragment(), TabScreen {
     }
 
     private fun render(views: FragmentGarageBinding, state: GarageState) {
-        views.header.showAction(state is GarageState.Cars)
         views.emptyArea.isVisible = state is GarageState.Empty
         views.carsArea.isVisible = state is GarageState.Cars
         when (state) {

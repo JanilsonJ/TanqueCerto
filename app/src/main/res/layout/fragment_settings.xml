@@ -1,163 +1,150 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/settingsScroll"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground">
+    android:layout_height="match_parent">
 
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/settingsScroll"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/screen_margin"
+        android:paddingBottom="@dimen/screen_margin">
 
-        <com.tanquecerto.app.ui.main.ContentColumn
+        <TextView
+            android:id="@+id/widgetSection"
+            style="@style/Widget.TanqueCerto.SectionTitle"
+            android:text="@string/settings_section_widget" />
+
+        <com.tanquecerto.app.ui.common.ListCardView
+            android:id="@+id/widgetCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <com.tanquecerto.app.ui.common.ListRowView
+                android:id="@+id/widgetRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:rowIcon="@drawable/ic_tap"
+                app:rowTitle="@string/settings_widget_title"
+                app:rowTrailing="toggle" />
+
+            <com.tanquecerto.app.ui.common.ListRowView
+                android:id="@+id/appsRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:rowIcon="@drawable/ic_apps"
+                app:rowTitle="@string/settings_apps_title"
+                app:rowTrailing="arrow"
+                tools:rowSubtitle="Rede Avenida e mais 1" />
+
+            <com.tanquecerto.app.ui.common.ListRowView
+                android:id="@+id/autoCloseRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:rowIcon="@drawable/ic_timer"
+                app:rowTitle="@string/settings_auto_close_title"
+                app:rowTrailing="toggle" />
+
+            <com.tanquecerto.app.ui.common.ListRowView
+                android:id="@+id/bankRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:rowIcon="@drawable/ic_bank"
+                app:rowSubtitle="@string/settings_bank_hint"
+                app:rowTitle="@string/settings_bank_row"
+                app:rowTrailing="arrow" />
+        </com.tanquecerto.app.ui.common.ListCardView>
+
+        <TextView
+            android:id="@+id/comparisonSection"
+            style="@style/Widget.TanqueCerto.SectionTitle"
+            android:text="@string/settings_section_comparison" />
+
+        <com.tanquecerto.app.ui.common.ListCardView
+            android:id="@+id/comparisonCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <com.tanquecerto.app.ui.common.ListRowView
+                android:id="@+id/premiumRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:rowIcon="@drawable/ic_drop"
+                app:rowTitle="@string/settings_premium_title"
+                app:rowTrailing="arrow" />
+
+            <com.tanquecerto.app.ui.common.ListRowView
+                android:id="@+id/priceHistoryRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:rowIcon="@drawable/ic_trash"
+                app:rowSubtitle="@string/price_history_delete_hint"
+                app:rowTitle="@string/price_history_delete"
+                app:rowTrailing="arrow" />
+        </com.tanquecerto.app.ui.common.ListCardView>
+
+        <TextView
+            android:id="@+id/appearanceSection"
+            style="@style/Widget.TanqueCerto.SectionTitle"
+            android:text="@string/settings_section_appearance" />
+
+        <com.tanquecerto.app.ui.common.SegmentedControl
+            android:id="@+id/theme"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:orientation="vertical">
+            app:segmentIcons="@array/settings_theme_icons"
+            app:segmentOptions="@array/settings_theme_options" />
 
-            <com.tanquecerto.app.ui.common.HeaderView
+        <TextView
+            android:id="@+id/dataSection"
+            style="@style/Widget.TanqueCerto.SectionTitle"
+            android:text="@string/settings_section_data" />
+
+        <com.tanquecerto.app.ui.common.ListCardView
+            android:id="@+id/dataCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <com.tanquecerto.app.ui.common.ListRowView
+                android:id="@+id/exportRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:headerTitle="@string/tab_settings" />
+                android:accessibilityLiveRegion="polite"
+                app:rowIcon="@drawable/ic_export"
+                app:rowSubtitle="@string/settings_export_hint"
+                app:rowTitle="@string/settings_export"
+                app:rowTrailing="arrow" />
 
-            <LinearLayout
+            <com.tanquecerto.app.ui.common.ListRowView
+                android:id="@+id/restoreRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingHorizontal="@dimen/screen_margin">
+                app:rowIcon="@drawable/ic_import"
+                app:rowSubtitle="@string/settings_restore_hint"
+                app:rowTitle="@string/backup_restore"
+                app:rowTrailing="arrow" />
+        </com.tanquecerto.app.ui.common.ListCardView>
 
-                <TextView
-                    android:id="@+id/widgetSection"
-                    style="@style/Widget.TanqueCerto.VehicleHeading"
-                    android:text="@string/settings_section_widget" />
+        <TextView
+            android:id="@+id/helpSection"
+            style="@style/Widget.TanqueCerto.SectionTitle"
+            android:text="@string/settings_section_help" />
 
-                <com.tanquecerto.app.ui.common.ListCardView
-                    android:id="@+id/widgetCard"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+        <com.tanquecerto.app.ui.common.ListCardView
+            android:id="@+id/helpCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
 
-                    <com.tanquecerto.app.ui.common.ListRowView
-                        android:id="@+id/widgetRow"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        app:rowTrailing="toggle" />
-
-                    <com.tanquecerto.app.ui.common.ListRowView
-                        android:id="@+id/appsRow"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        app:rowIcon="@drawable/ic_apps"
-                        app:rowTitle="@string/settings_apps_title"
-                        app:rowTrailing="arrow"
-                        tools:rowSubtitle="Rede Avenida e mais 1" />
-
-                    <com.tanquecerto.app.ui.common.ListRowView
-                        android:id="@+id/autoCloseRow"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        app:rowIcon="@drawable/ic_timer"
-                        app:rowTitle="@string/settings_auto_close_title"
-                        app:rowTrailing="toggle" />
-                </com.tanquecerto.app.ui.common.ListCardView>
-
-                <TextView
-                    android:id="@+id/comparisonSection"
-                    style="@style/Widget.TanqueCerto.VehicleHeading"
-                    android:text="@string/settings_section_comparison" />
-
-                <com.tanquecerto.app.ui.common.ListCardView
-                    android:id="@+id/comparisonCard"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <com.tanquecerto.app.ui.common.ListRowView
-                        android:id="@+id/premiumRow"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        app:rowIcon="@drawable/ic_drop"
-                        app:rowTitle="@string/settings_premium_title"
-                        app:rowTrailing="arrow" />
-
-                    <com.tanquecerto.app.ui.common.ListRowView
-                        android:id="@+id/priceHistoryRow"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        app:rowIcon="@drawable/ic_trash"
-                        app:rowSubtitle="@string/price_history_delete_hint"
-                        app:rowTitle="@string/price_history_delete"
-                        app:rowTrailing="arrow" />
-                </com.tanquecerto.app.ui.common.ListCardView>
-
-                <TextView
-                    android:id="@+id/appearanceSection"
-                    style="@style/Widget.TanqueCerto.VehicleHeading"
-                    android:text="@string/settings_section_appearance" />
-
-                <com.tanquecerto.app.ui.common.SegmentedControl
-                    android:id="@+id/theme"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:segmentOptions="@array/settings_theme_options" />
-
-                <TextView
-                    android:id="@+id/backupSection"
-                    style="@style/Widget.TanqueCerto.VehicleHeading"
-                    android:text="@string/backup_section" />
-
-                <com.tanquecerto.app.ui.common.ListCardView
-                    android:id="@+id/backupCard"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <com.tanquecerto.app.ui.common.ListRowView
-                        android:id="@+id/exportRow"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:accessibilityLiveRegion="polite"
-                        app:rowIcon="@drawable/ic_export"
-                        app:rowSubtitle="@string/backup_export_hint"
-                        app:rowTitle="@string/backup_export"
-                        app:rowTrailing="arrow" />
-
-                    <com.tanquecerto.app.ui.common.ListRowView
-                        android:id="@+id/restoreRow"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        app:rowIcon="@drawable/ic_import"
-                        app:rowSubtitle="@string/backup_restore_hint"
-                        app:rowTitle="@string/backup_restore"
-                        app:rowTrailing="arrow" />
-                </com.tanquecerto.app.ui.common.ListCardView>
-
-                <TextView
-                    android:id="@+id/helpSection"
-                    style="@style/Widget.TanqueCerto.VehicleHeading"
-                    android:text="@string/settings_section_help" />
-
-                <com.tanquecerto.app.ui.common.ListCardView
-                    android:id="@+id/helpCard"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <com.tanquecerto.app.ui.common.ListRowView
-                        android:id="@+id/bankRow"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        app:rowIcon="@drawable/ic_bank"
-                        app:rowTitle="@string/settings_bank_title"
-                        app:rowTrailing="arrow" />
-
-                    <com.tanquecerto.app.ui.common.ListRowView
-                        android:id="@+id/aboutRow"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        app:rowIcon="@drawable/ic_info"
-                        app:rowTitle="@string/settings_about_row"
-                        app:rowTrailing="arrow" />
-                </com.tanquecerto.app.ui.common.ListCardView>
-            </LinearLayout>
-        </com.tanquecerto.app.ui.main.ContentColumn>
-    </androidx.core.widget.NestedScrollView>
-</FrameLayout>
+            <com.tanquecerto.app.ui.common.ListRowView
+                android:id="@+id/aboutRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:rowIcon="@drawable/ic_info"
+                app:rowTitle="@string/settings_about_row"
+                app:rowTrailing="arrow" />
+        </com.tanquecerto.app.ui.common.ListCardView>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

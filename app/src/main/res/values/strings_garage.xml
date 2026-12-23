@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="garage_add_vehicle">Cadastrar outro veículo</string>
+    <string name="garage_add_vehicle">Adicionar carro ou moto</string>
     <string name="garage_in_use">Em uso no widget</string>
     <string name="garage_km_per_liter">%1$s\u00A0km/L</string>
     <string name="garage_consumption_unknown">Não informado</string>

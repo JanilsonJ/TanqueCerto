@@ -27,6 +27,7 @@ import com.tanquecerto.app.ui.common.SkeletonController
 import com.tanquecerto.app.ui.common.UndoNotice
 import com.tanquecerto.app.ui.common.applySystemInsets
 import com.tanquecerto.app.ui.common.fullName
+import com.tanquecerto.app.ui.main.HeaderMenu
 import com.tanquecerto.app.ui.main.ScrollMemory
 import com.tanquecerto.app.ui.main.TabScreen
 import com.tanquecerto.app.ui.main.applyTabInsets
@@ -148,6 +149,7 @@ class ExpensesFragment : Fragment(), TabScreen {
     }
 
     private fun setUpActions(views: FragmentExpensesBinding) {
+        views.header.setOnActionClickListener { HeaderMenu.show(childFragmentManager) }
         views.expensesError.setOnActionClickListener(::load)
         views.addRefuel.setOnClickListener { openForm(RefuelActivity.newIntent(requireContext())) }
         views.carFilter.setOnClickListener { chooseCar() }

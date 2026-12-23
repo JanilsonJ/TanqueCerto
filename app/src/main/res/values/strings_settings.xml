@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="settings_title">Configurações</string>
     <string name="settings_section_widget">Widget</string>
     <string name="settings_section_comparison">Comparação</string>
     <string name="settings_section_appearance">Aparência</string>
+    <string name="settings_section_data">Seus dados</string>
     <string name="settings_section_help">Ajuda</string>
 
-    <string name="settings_widget_on_hint">Botão flutuante nos apps de posto</string>
+    <string name="settings_widget_title">Widget</string>
+    <string name="settings_widget_on">Ligado</string>
+    <string name="settings_widget_off">Desligado</string>
     <string name="settings_apps_title">Onde ele aparece</string>
     <plurals name="settings_apps_more">
         <item quantity="one">%1$s e mais\u00A0%2$d</item>
@@ -30,14 +34,25 @@
 
     <!-- Mesma ordem do enum AppTheme. -->
     <string-array name="settings_theme_options">
-        <item>Do sistema</item>
+        <item>Sistema</item>
         <item>Claro</item>
         <item>Escuro</item>
     </string-array>
+    <array name="settings_theme_icons">
+        <item>@drawable/ic_phone</item>
+        <item>@drawable/ic_sun</item>
+        <item>@drawable/ic_moon</item>
+    </array>
 
+    <string name="settings_export">Exportar backup</string>
+    <string name="settings_export_hint">Veículos, abastecimentos e ajustes</string>
+    <string name="settings_restore_hint">De um arquivo do TanqueCerto</string>
+
+    <string name="settings_bank_row">Banco não abre?</string>
+    <string name="settings_bank_hint">Como desligar e religar</string>
     <string name="settings_bank_title">Banco não abre com o widget?</string>
     <string name="settings_bank_text">Alguns bancos bloqueiam o acesso quando há um serviço de acessibilidade ligado. Desligue o widget antes de usar o banco.</string>
     <string name="settings_bank_turn_off">Desligar o widget agora</string>
     <string name="settings_bank_already_off">O widget já está desligado.</string>
-    <string name="settings_about_row">Sobre, privacidade e dados</string>
+    <string name="settings_about_row">Sobre e privacidade</string>
 </resources>

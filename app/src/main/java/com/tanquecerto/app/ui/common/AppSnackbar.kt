@@ -1,7 +1,9 @@
 package com.tanquecerto.app.ui.common
 
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.updateLayoutParams
@@ -46,7 +48,10 @@ object AppSnackbar {
             rightMargin = side
             bottomMargin = resources.getDimensionPixelSize(R.dimen.block_spacing)
         }
-        view.findViewById<TextView>(com.google.android.material.R.id.snackbar_text).apply {
+        val text = view.findViewById<TextView>(com.google.android.material.R.id.snackbar_text)
+        // A altura mínima é da barra inteira: sem isto o conteúdo fica preso ao topo dela.
+        (text.parent as View).updateLayoutParams<FrameLayout.LayoutParams> { gravity = Gravity.CENTER_VERTICAL }
+        text.apply {
             TextViewCompat.setTextAppearance(this, R.style.TextAppearance_TanqueCerto_Snackbar)
             maxLines = Int.MAX_VALUE
         }

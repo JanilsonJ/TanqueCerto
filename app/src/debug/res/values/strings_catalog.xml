@@ -71,6 +71,7 @@
     <string name="catalog_switch_off_disabled">Desligada e desabilitada</string>
 
     <string name="catalog_section_rows">Linhas de lista</string>
+    <string name="catalog_section_title">Título de seção</string>
     <string name="catalog_row_arrow">Abre outra tela</string>
     <string name="catalog_row_value">Abre uma gaveta</string>
     <string name="catalog_row_value_text">R$ 50</string>
@@ -90,7 +91,8 @@
     <string name="catalog_header_tab">Garagem</string>
     <string name="catalog_header_screen">Novo carro</string>
     <string name="catalog_header_step">1 de 3</string>
-    <string name="catalog_header_action">Adicionar carro</string>
+    <string name="catalog_header_long_word">Autoabastecimentos</string>
+    <string name="catalog_header_action">Excluir</string>
 
     <string name="catalog_section_tags">Etiquetas, letras e progresso</string>
     <string name="catalog_tag_brand">Sempre ativo</string>
