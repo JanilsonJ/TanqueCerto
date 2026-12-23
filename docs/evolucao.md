@@ -30,20 +30,11 @@ Motos, carros só a gasolina, carros a diesel e exportar, restaurar e compartilh
 
 **Pronto quando:** exportar, desinstalar, instalar e importar devolve os mesmos carros e ajustes.
 
-## Fase 3: histórico
+## Fases 3 e 4: histórico e valor no dia a dia
 
-A aba Gastos, com registro, lista, totais, resumo do mês e consumo real, já foi feita.
+Tudo já foi feito: aba Gastos, "Abasteci" no cartão e no Início, "Esse preço está bom?", cashback, lembrete do manual e "Vale ir até o outro posto?". O que cada tela mostra está em [redesign/telas.md](redesign/telas.md) e [redesign/widget.md](redesign/widget.md).
 
-- [ ] **3.2 Botão "Abasteci"** (M): no cartão do widget e no Início, com preço, combustível e carro preenchidos. A pessoa informa litros ou valor; km é opcional.
-- [ ] **3.6 "Esse preço está bom?"** (M): guardar as leituras anteriores e comparar com a média. O app não identifica o posto: a média é por app. Exige ajustar o texto de privacidade, que hoje fala só nos últimos preços.
-- [ ] **3.7 Cashback por litro** (P): campo digitado, para comparar o preço líquido. O leitor continua ignorando textos de desconto.
-
-**Pronto quando:** registrar um abastecimento a partir do widget leva poucos toques, e o consumo real só aparece quando há dados que o sustentem.
-
-## Fase 4: valor no dia a dia
-
-- [ ] **4.2 Lembrete do manual** (P): alguns manuais pedem um tanque de gasolina a cada 10.000 km (VW TSI, turbo da Stellantis, alguns Chevrolet). A pessoa liga conforme o manual do carro. Não chamar de saúde do motor: o app não tem dado para avaliar isso.
-- [ ] **4.3 "Vale ir até o outro posto?"** (P): economia no abastecimento contra o custo do desvio.
+- [ ] **Conferir no aparelho** (P): "Abasteci", média de preços, cashback, desvio e lembrete passaram pelos testes e pelo lint, mas ainda não foram vistos em um celular.
 
 ## O que não fazer
 
@@ -51,7 +42,7 @@ A aba Gastos, com registro, lista, totais, resumo do mês e consumo real, já fo
 | --- | --- |
 | Baixar a tabela do Inmetro pelo app | O catálogo ocupa cerca de 47 KB compactado. A fonte é PDF, com endereços irregulares e erros corrigidos à mão. Exigiria internet e servidor. Atualizar junto com o app |
 | Registrar pagamento automaticamente | Exigiria ler a tela sem toque |
-| Diagnóstico de saúde do motor | Preço e litros não revelam o estado do motor. Virou a tarefa 4.2 |
+| Diagnóstico de saúde do motor | Preço e litros não revelam o estado do motor. Existe só o lembrete do tanque de gasolina, que a pessoa liga conforme o manual |
 | Mapa de preços, conta na nuvem e rota automática | Exigem internet |
 | Rastreamento por GPS | Permissão invasiva para pouco ganho |
 | Controle completo de manutenção | Drivvo e Fuelio já atendem |

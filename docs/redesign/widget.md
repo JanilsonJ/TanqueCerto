@@ -12,6 +12,8 @@ Imagens: `Widget-Etanol`, `Widget-Gasolina`, `Widget-Escuro`.
 2. **Carro**: miniatura e "Custo por km no **Onix 1.0** ▾". Tocar troca de carro. À direita, o lápis de corrigir preços.
 3. **Combustíveis** lado a lado, do menor para o maior custo por km: letra, nome curto, "R$ 0,44" (20 sp) e "litro a 4,09". O vencedor é preenchido em `winner`. Tocar em um bloco abre a correção já naquele preço.
 
+4. **Média e "Abasteci"**, na última linha: se o preço do recomendado está abaixo, na média ou acima da média das leituras daquele app, só quando há leituras que bastem; e o botão que abre o registro já preenchido.
+
 Nada além disso no caso comum. Corte, percentual e consumo ficam no app.
 
 | Medida | Valor |

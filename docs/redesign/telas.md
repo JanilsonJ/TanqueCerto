@@ -28,9 +28,14 @@ De cima para baixo:
 2. **Seletor de carro**: miniatura, nome e "Uso na cidade", "Uso misto" ou "Uso na estrada". Carro digitado à mão, sem tipo de uso: mostra "Consumo informado por você".
 3. **Resultado**, no bloco `winner`: "Melhor opção", nome do combustível, "R$ 0,44 por km rodado" e "Você economiza R$ 10,49 por tanque em relação à gasolina comum."
 4. **Demais combustíveis**, do menor para o maior custo: letra, nome, "R$ 6,19 o litro", "R$ 0,47/km" e "+ R$ 10,49/tanque".
-5. Botão "Comparar outros preços".
+5. **"Esse preço está bom?"**: "Etanol abaixo da média de R$ 4,39 das últimas 12 leituras deste app." Só do combustível recomendado e só com preço lido na tela do posto; digitado ou de um print, não. Com poucas leituras, uma linha discreta diz quantas são necessárias. A média é do app, nunca do posto, que o TanqueCerto não identifica.
 6. **Origem dos preços**: "Preços lidos hoje, às 8h42, no app Rede Avenida." Digitados: "Preços digitados hoje, às 8h42." De outro dia: "ontem, às 18h10" e, depois, "em 20/12". O preço antigo continua, sempre com a data.
-7. **Chave do widget**: "Widget ligado", "Aparece em Rede Avenida e mais 1".
+7. **Ações**: "Como calculei"; o próximo passo no único botão cheio ("Abasteci", ou o que falta para haver resultado); "Comparar outros preços"; e "Ler de um print", sem destaque.
+8. **Lembrete do tanque de gasolina**, só quando venceu e a pessoa o ligou no veículo. Sem cor de aviso. "Dispensar" vale até o próximo abastecimento registrado ou até o intervalo mudar. Quando não dá para contar os km, o Início se cala e a edição do veículo diz o motivo.
+9. **Ferramentas**, em um cartão de linhas: "Quanto rodo" e "Vale ir até o outro posto?".
+10. **Chave do widget**: "Widget ligado", "Aparece em Rede Avenida e mais 1".
+
+A ordem é resposta, ação, ferramenta: o que é ocasional não disputa com a comparação. Só há um botão cheio no resultado.
 
 A economia do bloco compara com o melhor combustível do **outro tipo**: "em relação à gasolina comum", "à gasolina aditivada" ou "ao etanol". Regras em [dominio-e-dados.md](dominio-e-dados.md#cálculo).
 
@@ -74,6 +79,12 @@ Sem carro (`Comparar-Sem-Carro`), o resultado aparece na própria gaveta: "Estim
 
 Exige etanol e ao menos uma gasolina. Faltando, o erro aparece no campo.
 
+"Incluir cashback" mostra um campo por combustível, em reais por litro. A conta usa o preço já com o desconto, e as telas mostram o preço da bomba e o desconto. O widget da tela inicial usa só o preço da bomba: o cashback é daquele posto, e ele serve de referência para qualquer um.
+
+### Vale ir até o outro posto?
+
+Gaveta com o preço de lá, os km a mais (ida e volta) e quanto vai abastecer, que vem com o tanque do veículo. Mostra o saldo estimado, a economia, o combustível gasto no desvio e até quantos km compensa. É chamada de estimativa e nada é guardado.
+
 ### Trocar de carro
 
 Gaveta "Qual carro vai abastecer?" com desenho ou foto, nome e "Cidade, tanque de 44 L". O atual tem sinal de certo. Tocar troca e fecha. No fim, "Cadastrar outro carro".
@@ -85,7 +96,7 @@ Imagem: `Ativacao`. É a divulgação exigida pelo Google Play: **os textos são
 - "O widget usa o serviço de acessibilidade do Android. É a única permissão especial que ele pede."
 - **Sabe qual app está aberto.** "Para mostrar o botão só nos apps que você escolheu."
 - **Lê a tela quando você toca.** "Só o texto visível, só nesse momento."
-- **Nada sai do celular.** "Os últimos preços lidos ficam salvos só aqui. O app não tem permissão de internet."
+- **Nada sai do celular.** Os últimos preços e um histórico de até 180 dias dos lidos da tela ficam salvos só aqui, e o histórico pode ser apagado em Configurações. O app não tem permissão de internet. O texto exato é `onboarding_data_text`.
 - **Na próxima tela:** "Toque em TanqueCerto. No Samsung, fica em 'Aplicativos instalados'." / "Ligue a chave e confirme." / "O app volta sozinho."
 - "Concordo, abrir Acessibilidade" e "Agora não".
 - "Apareceu 'Configuração restrita'?" abre `Ativacao-Restrita`, com o passo a passo e "Abrir informações do app".
