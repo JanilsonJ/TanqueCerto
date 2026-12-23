@@ -1,0 +1,106 @@
+# Etapas
+
+Seis etapas, nesta ordem. Cada uma termina com o app compilando, os testes passando e nada sem lugar: função que sai de uma tela entra na outra **no mesmo commit**.
+
+Marcar os itens no commit da etapa. É assim que uma sessão nova sabe onde parou.
+
+## Antes de começar
+
+- [ ] Ler [README.md](README.md), [telas.md](telas.md) e [dados.md](dados.md) inteiros e abrir as imagens de [referencia/](referencia/).
+- [ ] Rodar a base e anotar o resultado: `.\gradlew.bat testDebugUnitTest lintDebug assembleDebug`.
+- [ ] Combinar com o usuário os commits, que vão direto na `master` e sem `Co-Authored-By`, e o uso do aparelho conectado.
+
+## Etapa 1: barra, menu e Configurações
+
+- [ ] `Tab` com três abas; `FloatingTabBar` com largura igual, bloco que estica e cor que esmaece; `TabFit` simplificado, com `TabFitTest` refeito.
+- [ ] Troca de conteúdo com opacidade e escala.
+- [ ] `SettingsActivity` hospedando o `SettingsFragment`, que deixa de ser `TabScreen` e de procurar a `tabBar`.
+- [ ] Exportar backup extraído para uma classe usada pelo menu e por Configurações. Só quem está na frente confirma o resultado (`exporter.acknowledge()`).
+- [ ] Botão no cabeçalho das três abas e menu novo.
+- [ ] Garagem: "+" do cabeçalho vira "Adicionar carro ou moto", no fim da lista.
+- [ ] Textos que mandam ir "nas Configurações" ou à "aba" revistos: `strings_backup.xml`, `strings_onboarding.xml`, `strings_about.xml`, `README.md`.
+- [ ] `AppSnackbar` com o texto centralizado.
+
+**Pronto quando:** os centros das abas estão à mesma distância; o menu sobrevive a girar e a trocar o tema; desligar o widget pelo menu passa pela explicação; exportar funciona pelos dois caminhos e avisa uma vez só; voltar de Configurações cai na aba de origem.
+
+## Etapa 2: histórico de comparações
+
+Tudo de [dados.md](dados.md), ainda sem tela.
+
+- [ ] `PriceComparison`, `ReadingSource` no domínio e as contas da tela, com testes.
+- [ ] Banco na versão 2, migração, esquema exportado e teste instrumentado da migração com dados.
+- [ ] Gravação pelas três origens, com a regra de repetição e a de enviar sem mudar nada.
+- [ ] "Apagar preços guardados", ainda em Configurações, limpando as duas tabelas.
+- [ ] Backup: codificar, decodificar, conferir, juntar, substituir e retomar interrompido.
+- [ ] Textos de privacidade. Nesta etapa, dizer que se apaga em Configurações.
+
+**Pronto quando:** um banco da 3.0 abre com tudo que tinha; um backup da 3.0 ainda restaura; exportar e restaurar devolve as comparações iguais; cada recusa do decodificador tem teste.
+
+## Etapa 3: Início, Resultado e Histórico
+
+- [ ] `ResultActivity` com todos os casos de `Comparison`. O estado sai de `HomeState` para um próprio, com os testes de `HomeStateTest` que falam de resultado.
+- [ ] Início novo, com a grade, a gaveta do que falta e o estado sem veículo.
+- [ ] `CompareSheet` avisando quem a abriu; estimativa interna removida.
+- [ ] Print abrindo Resultado, inclusive o compartilhado. `MainActivity.compareIntent`, usado pelo widget da tela inicial, continua abrindo a gaveta.
+- [ ] `PriceHistoryActivity`, com gráfico, lista e apagar, que sai de Configurações. Textos de privacidade apontando para lá.
+- [ ] "Custo de viagem" e "Gasto por mês" saem de Gastos.
+- [ ] `backup_replace_hint` diz que a última leitura "continua no Início": corrigir.
+- [ ] Remover o que sobrou do Início antigo: layout, strings, drawables e dimensões.
+
+**Pronto quando:** nenhum preço aparece no Início; os seis atalhos funcionam sem veículo, sem preço e sem consumo; compartilhar um print de outro app leva a Resultado, e voltar leva ao Início; o exemplo de [dados.md](dados.md#contas-da-tela) sai igual na tela; a grade não corta palavra em 360 dp com fonte em 200%.
+
+## Etapa 4: Garagem
+
+- [ ] Consumo real vindo de Gastos, com a tabela, "Usar o consumo medido" e "Trechos fora da conta".
+- [ ] Último km e última data. A tela passa a observar os abastecimentos do veículo em uso.
+- [ ] Cena noturna e etiqueta sobre a cena.
+- [ ] Classes de consumo movidas para `ui/garage`, com os testes de `ConsumptionStateTest`.
+
+**Pronto quando:** cada linha da tabela da [coluna "medido"](telas.md#garagem) foi vista ou tem teste; carro preto e verde se destacam na cena escura; trocar de veículo não mostra o consumo do anterior.
+
+## Etapa 5: Gastos
+
+- [ ] Filtro em botões, cartão do mês, gráfico, divisão por combustível e lista.
+- [ ] `ExpensesState` com a série de meses, a média e a divisão, com testes. `older` e `newer` saem.
+- [ ] `changeText` com a frase nova do mês em curso.
+- [ ] Skeleton refeito no formato novo.
+
+**Pronto quando:** com 14 meses de registro, dá para chegar ao mais antigo; mês sem registro no meio não quebra a média nem o toque; as porcentagens somam 100; filtrar um veículo refaz total, gráfico, média e divisão; excluir com Desfazer e editar levam ao mês certo, como hoje.
+
+## Etapa 6: fechamento
+
+- [ ] Revisão em todas as telas mudadas: dois temas, fonte em 200%, paisagem, 320 dp, animações desligadas e rotação.
+- [ ] Busca por sobras: strings, layouts, cores, ícones e classes sem uso. Lint sem aviso novo.
+- [ ] `docs/redesign/` (`telas.md`, `design-system.md`, `ux.md`), `CLAUDE.md`, `AGENTS.md` e `README.md` descrevendo o app novo.
+- [ ] Número da versão, **só com o usuário confirmando**.
+- [ ] Perguntar ao usuário se esta pasta pode ser apagada, já que o conteúdo terá ido para os documentos acima.
+
+## Verificação de cada etapa
+
+1. Ler o diff inteiro como se fosse de outra pessoa.
+2. `.\gradlew.bat testDebugUnitTest lintDebug assembleDebug`, em um comando só: rodam em paralelo.
+3. Instalar por cima (`adb install -r`), sem desinstalar, e comparar com as imagens.
+4. Testes de banco no aparelho: `adb install` e `adb shell am instrument`, como no `CLAUDE.md`. `connectedDebugAndroidTest` pode desinstalar o app e apagar os dados.
+5. Relatar o que foi feito, o que foi testado **e o que não foi**.
+
+No aparelho: usar o Android conectado, nunca o emulador. Conferir com `adb devices` qual é: o de teste, em 23/12/2026, era um Galaxy Note 10+ (SM-N975F), sem conta Google, onde se pode gravar dados. Em outro celular, não apagar nem sobrescrever nada. Mesmo no de teste, exportar um backup pelo app antes de juntar dados de exemplo e restaurá-lo no fim. O backup não cobre a última leitura.
+
+## Armadilhas
+
+| Armadilha | Consequência | Como evitar |
+| --- | --- | --- |
+| `startOffset` na animação de quem entra | O atraso não aplica o valor inicial: a aba nova pisca inteira por 90 ms | Um animador de 300 ms com quadros-chave, parado em zero até 30% |
+| Animar só `alpha` do fragment oculto | Escala presa em 0,97 se a animação for interrompida | Devolver escala e opacidade a 1 ao terminar e ao cancelar |
+| Fragment "SETTINGS" ou aba salva de versão antiga | Quebra ao abrir pelos recentes | Ler a aba por nome, com Início como reserva |
+| Trocar o tema recria a tela | Menu some ou o lançador do backup se perde | Menu como `DialogFragment`; lançador registrado antes do `onStart` |
+| Duas telas observando o exportador | Aviso repetido, ou engolido pela tela de trás | Só confirmar com a tela em primeiro plano |
+| Clicar duas vezes em um atalho | Duas telas abertas | A mesma trava que já existe em `openingRefuel` |
+| Print compartilhado roda na tarefa do outro app | Resultado abre no app errado, ou voltar sai do TanqueCerto | Manter as marcas de hoje em `finishWith` e montar Início → Resultado |
+| `values-night/colors_car.xml` | `VehicleShapesTest` lê as cores do arquivo de `values/` | Criar no escuro só as sete cores `car_scene_*` e corrigir o comentário que diz que elas são iguais nos dois temas |
+| Gráfico que rola para o lado dentro da tela que rola para baixo | Gesto preso ou aba que não rola | Conferir no aparelho os dois sentidos |
+| Comparação gravada a cada mudança no cartão | Dezenas de linhas de uma leitura só | Gravar só no fim da sessão |
+| `price_readings` recebendo digitados | "Esse preço está bom?" passa a mentir | Não mexer em `savePriceReadings` nem em `pricesFromScreen` |
+
+## Se algo não couber
+
+Dúvida técnica: resolver com a documentação oficial. Decisão de produto que estes documentos não cobrem, ou medida que não funcione no aparelho: perguntar ou avisar, sem mudar em silêncio.

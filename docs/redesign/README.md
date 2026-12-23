@@ -4,6 +4,8 @@ Este diretório é o contrato para refazer o TanqueCerto inteiro: regras de cál
 
 **Situação em 23/12/2026:** as seis etapas estão implementadas, na versão 2.0. A 3.0 acrescentou Gastos, motos e motores de um tipo só, backup, print e o widget da tela inicial; as decisões e o que falta conferir estão em [plano-evolucao.md](../plano-evolucao.md#resultado-em-23122026). O planejamento partiu do commit `b060f28`.
 
+**Próxima mudança:** a navegação, o Início, Gastos e a Garagem têm um redesenho aprovado e ainda não aplicado, em [nova-navegacao](../nova-navegacao/README.md). Nesses pontos, vale o de lá.
+
 ## O que se espera
 
 É uma atualização completa, não um retoque. Tela, componente, classe ou regra antiga que atrapalhe o resultado deve ser substituída, sem medo de mexer no que existe e sem preguiça de terminar.

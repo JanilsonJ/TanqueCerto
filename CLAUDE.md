@@ -70,6 +70,10 @@ Vehicle photos are copied to `filesDir/vehicle_images` and referenced by `Vehicl
 
 `docs/redesign/` is the specification the current UI, widget, parsing rules and storage were built from. All stages are implemented; it stays until the remaining device checks and user confirmations listed in `docs/redesign/etapas.md` are done. Where it disagrees with the code, check the code.
 
+### Approved redesign, not implemented yet
+
+`docs/nova-navegacao/` specifies the next UI change (three tabs, shortcuts menu, shortcut-based home, result and price history screens, new Gastos and Garagem) and the price comparison history behind it. Start at its `README.md`; progress is tracked in `etapas.md`. Where it disagrees with `docs/redesign/`, it wins.
+
 ### Further reading
 
 - Before changing the overlay: `docs/overlay-maintenance.md` (themed inflation, view cleanup, node recycling, window animations only: in-process ones can be stopped by the system and left the card invisible).
