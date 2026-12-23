@@ -1,25 +1,19 @@
 package com.tanquecerto.app.ui.garage
 
-import android.graphics.Typeface
 import android.os.Bundle
-import android.text.SpannableString
-import android.text.Spanned
-import android.text.style.ForegroundColorSpan
-import android.text.style.StyleSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.ViewCompat
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
-import com.google.android.material.color.MaterialColors
 import com.tanquecerto.app.R
 import com.tanquecerto.app.data.Subscription
 import com.tanquecerto.app.data.VehicleStore
 import com.tanquecerto.app.data.history.HistoryRepository
 import com.tanquecerto.app.data.history.HistoryResult
 import com.tanquecerto.app.databinding.FragmentGarageBinding
-import com.tanquecerto.app.databinding.GarageConsumptionBinding
 import com.tanquecerto.app.databinding.GarageFeaturedBinding
 import com.tanquecerto.app.databinding.GarageRowBinding
 import com.tanquecerto.app.domain.CarCutoff
@@ -27,14 +21,13 @@ import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.domain.VehicleKind
-import com.tanquecerto.app.domain.basicFuel
 import com.tanquecerto.app.ui.backup.ShareVehicleSheet
 import com.tanquecerto.app.ui.common.AppSnackbar
 import com.tanquecerto.app.ui.common.CarSwitchUndo
 import com.tanquecerto.app.ui.common.Formatters
+import com.tanquecerto.app.ui.common.StatView
 import com.tanquecerto.app.ui.common.applySystemInsets
 import com.tanquecerto.app.ui.common.choose
-import com.tanquecerto.app.ui.common.fullName
 import com.tanquecerto.app.ui.common.missingConsumptionTitle
 import com.tanquecerto.app.ui.common.nameRes
 import com.tanquecerto.app.ui.main.HeaderMenu
@@ -52,11 +45,17 @@ class GarageFragment : Fragment(), TabScreen {
     private lateinit var undo: CarSwitchUndo
     private var subscription: Subscription? = null
     private var countRequest: Subscription? = null
+    private var historySubscription: Subscription? = null
+    private var refuelRequest: Subscription? = null
+
+    /** A última resposta do banco; pode ser de um carro que já não está em uso. */
+    private var records: VehicleRefuels? = null
 
     /** Linhas já criadas, para a foto não ser decodificada de novo a cada mudança. */
     private val rows = mutableMapOf<String, GarageRowBinding>()
 
     private val store by lazy { VehicleStore.from(requireContext()) }
+    private val history by lazy { HistoryRepository.from(requireContext()) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -65,7 +64,10 @@ class GarageFragment : Fragment(), TabScreen {
             onOption(GarageOptionsSheet.option(result), GarageOptionsSheet.carId(result))
         }
         childFragmentManager.setFragmentResultListener(GarageDeleteSheet.RESULT_DELETED, this) { _, _ ->
-            AppSnackbar.show(view ?: return@setFragmentResultListener, getString(R.string.garage_deleted), tabBar())
+            announce(getString(R.string.garage_deleted))
+        }
+        childFragmentManager.setFragmentResultListener(UseConsumptionSheet.RESULT_UPDATED, this) { _, result ->
+            announce(getString(R.string.consumption_updated, UseConsumptionSheet.carName(result)))
         }
     }
 
@@ -83,7 +85,7 @@ class GarageFragment : Fragment(), TabScreen {
 
     override fun onViewStateRestored(savedInstanceState: Bundle?) {
         super.onViewStateRestored(savedInstanceState)
-        scrollMemory = ScrollMemory(requireNotNull(binding).garageScroll, savedInstanceState)
+        scrollMemory = ScrollMemory(requireNotNull(binding).garageScroll, savedInstanceState, waitForContent = true)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -94,8 +96,9 @@ class GarageFragment : Fragment(), TabScreen {
 
     override fun onStart() {
         super.onStart()
-        subscription = store.observe(::refresh)
-        refresh()
+        subscription = store.observe(::onCarsChanged)
+        historySubscription = history.observeRefuels(::loadRefuels)
+        onCarsChanged()
         // Só aqui a view já está na janela, onde o aviso se prende.
         undo.restore(requireView(), tabBar(), store)
     }
@@ -103,12 +106,17 @@ class GarageFragment : Fragment(), TabScreen {
     override fun onStop() {
         subscription?.cancel()
         subscription = null
+        historySubscription?.cancel()
+        historySubscription = null
         super.onStop()
     }
 
     override fun onDestroyView() {
         countRequest?.cancel()
         countRequest = null
+        refuelRequest?.cancel()
+        refuelRequest = null
+        records = null
         binding = null
         rendered = null
         scrollMemory = null
@@ -130,9 +138,12 @@ class GarageFragment : Fragment(), TabScreen {
         val featured = views.featured
         // Recorta a imagem nos cantos do cartão (o atributo XML só existe no Android 12).
         featured.root.clipToOutline = true
+        // O mesmo no bloco do consumo, que termina em uma linha tocável.
+        featured.consumption.root.clipToOutline = true
         featured.cover.isCover = true
         ViewCompat.setScreenReaderFocusable(featured.identity, true)
         ViewCompat.setAccessibilityHeading(featured.name, true)
+        ViewCompat.setAccessibilityHeading(featured.consumption.header.consumptionMain, true)
     }
 
     private fun openForm(id: String? = null, step: FormStep? = null) =
@@ -151,7 +162,7 @@ class GarageFragment : Fragment(), TabScreen {
     /** A confirmação diz quantos abastecimentos somem com o carro. */
     private fun confirmDelete(id: String) {
         countRequest?.cancel()
-        countRequest = HistoryRepository.from(requireContext()).countRefuelsOf(id) { result ->
+        countRequest = history.countRefuelsOf(id) { result ->
             val refuels = when (result) {
                 is HistoryResult.Success -> result.value
                 is HistoryResult.Failure -> null
@@ -170,9 +181,40 @@ class GarageFragment : Fragment(), TabScreen {
 
     private fun tabBar(): View = requireActivity().findViewById(R.id.tabBar)
 
+    private fun announce(message: String) {
+        AppSnackbar.show(view ?: return, message, tabBar())
+    }
+
+    private fun onCarsChanged() {
+        // Pintar antes de pedir: o cartão do carro novo aparece já, sem o que era do anterior.
+        refresh()
+        loadRefuels()
+    }
+
+    /** Os abastecimentos do carro em uso. O pedido anterior é descartado. */
+    private fun loadRefuels() {
+        refuelRequest?.cancel()
+        val id = store.getSelectedVehicle()?.id
+        if (id == null) {
+            scrollMemory?.contentReady()
+            return
+        }
+        refuelRequest = history.loadRefuels(id) { result ->
+            when (result) {
+                is HistoryResult.Success -> {
+                    records = VehicleRefuels(id, result.value)
+                    refresh()
+                }
+                // Já registrada. Sem resposta deste carro, a coluna fica fora; o erro é dito em Gastos.
+                is HistoryResult.Failure -> Unit
+            }
+            scrollMemory?.contentReady()
+        }
+    }
+
     private fun refresh() {
         val views = binding ?: return
-        val state = garageState(store.getVehicles(), store.getSelectedVehicle()?.id)
+        val state = garageState(store.getVehicles(), store.getSelectedVehicle()?.id, records)
         // Sem mudança, nada é reescrito: o foco do leitor de tela fica onde está.
         if (state == rendered) return
         rendered = state
@@ -198,22 +240,24 @@ class GarageFragment : Fragment(), TabScreen {
         views.description.text = featured.description ?: kindAndEngine(car)
         views.more.contentDescription = getString(R.string.garage_options_spoken, car.name)
         views.more.setOnClickListener { GarageOptionsSheet.show(childFragmentManager, car.id) }
-        views.consumptions.removeAllViews()
-        car.engine.fuelTypes.forEach { type ->
-            val block = GarageConsumptionBinding.inflate(layoutInflater, views.consumptions, true)
-            renderConsumption(block, type, car.kmPerLiter(type))
-        }
+        ConsumptionViews(views.consumption, childFragmentManager).show(car, featured.consumption)
 
         val cutoff = featured.cutoff
-        views.cutoff.text = when (cutoff) {
-            is CarCutoff.Known -> cutoffText(views.cutoff, cutoff.ratio)
-            // O consumo já está logo acima, e não há corte a dizer.
-            is CarCutoff.SingleFuel -> null
-            is CarCutoff.Missing -> getString(missingConsumptionTitle(cutoff.types))
-        }
-        views.cutoff.isVisible = cutoff !is CarCutoff.SingleFuel
-        views.fillConsumption.isVisible = cutoff is CarCutoff.Missing
+        val missing = cutoff as? CarCutoff.Missing
+        views.missing.isVisible = missing != null
+        views.missing.text = missing?.let { getString(missingConsumptionTitle(it.types)) }
+        views.fillConsumption.isVisible = missing != null
         views.fillConsumption.setOnClickListener { openForm(car.id, FormStep.CONSUMPTION) }
+
+        showStat(views.cutoff, (cutoff as? CarCutoff.Known)?.let { Formatters.cutoff(it.ratio) })
+        showStat(views.odometer, featured.odometerKm?.let { Formatters.distance(it.toDouble()) })
+        showStat(views.refueled, featured.refueled?.let { Formatters.shortDate(it.date, it.showYear) })
+        views.stats.isVisible = views.stats.children.any { it.isVisible }
+    }
+
+    private fun showStat(stat: StatView, value: String?) {
+        stat.isVisible = value != null
+        stat.value = value.orEmpty()
     }
 
     /** "Moto flex", "Carro a diesel". */
@@ -224,31 +268,6 @@ class GarageFragment : Fragment(), TabScreen {
             EngineType.DIESEL -> R.string.garage_kind_diesel
         }
         return getString(text, getString(car.body.kind.nameRes))
-    }
-
-    private fun renderConsumption(views: GarageConsumptionBinding, type: FuelType, kmPerLiter: Double?) {
-        val name = getString(type.fullName)
-        val value = kmPerLiter?.let(Formatters::consumption)
-        views.letter.fuel = type.basicFuel
-        views.label.text = name
-        views.value.text = value?.let { getString(R.string.garage_km_per_liter, it) }
-            ?: getString(R.string.garage_consumption_unknown)
-        ViewCompat.setScreenReaderFocusable(views.root, true)
-        views.root.contentDescription = value?.let { getString(R.string.garage_consumption_spoken, name, it) }
-            ?: getString(R.string.garage_consumption_spoken_unknown, name)
-    }
-
-    /** A frase do corte, com a porcentagem em destaque. */
-    private fun cutoffText(view: View, ratio: Double): CharSequence {
-        val percent = Formatters.cutoff(ratio)
-        val sentence = getString(R.string.garage_cutoff, percent)
-        val start = sentence.indexOf(percent)
-        val color = MaterialColors.getColor(view, com.google.android.material.R.attr.colorOnSurface)
-        return SpannableString(sentence).apply {
-            listOf(StyleSpan(Typeface.BOLD), ForegroundColorSpan(color)).forEach {
-                setSpan(it, start, start + percent.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            }
-        }
     }
 
     private fun renderOthers(views: FragmentGarageBinding, cars: List<Vehicle>) {

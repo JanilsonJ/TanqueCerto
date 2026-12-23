@@ -16,6 +16,17 @@ object LayoutFit {
     }
 
     /**
+     * Colunas iguais enquanto cabem; depois, cada uma com a largura do conteúdo dela e a sobra
+     * repartida. Nulo quando nem a soma das larguras cabe.
+     */
+    fun columnsByContent(available: Int, requiredWidths: List<Int>, gap: Int): List<Int>? {
+        val count = requiredWidths.size
+        if (fitsInColumns(available, requiredWidths, gap)) return List(count) { columnWidth(available, count, gap) }
+        val spare = available - requiredWidths.sum() - gap * (count - 1)
+        return if (spare < 0) null else requiredWidths.map { it + spare / count }
+    }
+
+    /**
      * Largura de um grupo para nenhuma palavra ser partida, a partir da de cada filho com as margens
      * dele: lado a lado, somam; um embaixo do outro, vale a maior. [inset] é o preenchimento do grupo.
      */

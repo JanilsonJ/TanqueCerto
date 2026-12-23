@@ -1,4 +1,4 @@
-package com.tanquecerto.app.ui.expenses
+package com.tanquecerto.app.ui.garage
 
 import com.tanquecerto.app.domain.Consumption
 import com.tanquecerto.app.domain.EngineType

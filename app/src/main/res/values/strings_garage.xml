@@ -1,12 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="garage_add_vehicle">Adicionar carro ou moto</string>
-    <string name="garage_in_use">Em uso no widget</string>
+    <string name="garage_in_use">Em uso</string>
     <string name="garage_km_per_liter">%1$s\u00A0km/L</string>
     <string name="garage_consumption_unknown">Não informado</string>
-    <string name="garage_consumption_spoken">%1$s, %2$s quilômetros por litro</string>
-    <string name="garage_consumption_spoken_unknown">%1$s, consumo não informado</string>
-    <string name="garage_cutoff">Etanol compensa até %1$s do preço da gasolina.</string>
     <string name="garage_others">Outros veículos</string>
     <string name="garage_row_ethanol">%1$s etanol</string>
     <string name="garage_row_gasoline">%1$s gasolina</string>
@@ -43,4 +40,56 @@
     <string name="garage_delete_refuels_kept">O cadastro foi excluído, mas não foi possível apagar os abastecimentos dele. Tente de novo ou exclua cada um em Gastos.</string>
     <string name="garage_delete_substitute">%1$s passa a ser o veículo em uso.</string>
     <string name="garage_deleted">Cadastro excluído</string>
+
+    <!-- Consumo do veículo em uso: a tabela com o cadastro e o medido -->
+    <string name="garage_consumption_title">Consumo em km/L</string>
+    <string name="garage_column_registered">cadastro</string>
+    <string name="garage_column_measured">medido</string>
+    <string name="garage_measure_missing">falta medir</string>
+    <string name="garage_spoken_row">%1$s, cadastro %2$s</string>
+    <string name="garage_spoken_measured">%1$s, medido %2$s</string>
+    <string name="garage_spoken_missing">%1$s, ainda falta medir</string>
+    <string name="garage_spoken_value">%1$s quilômetros por litro</string>
+    <string name="garage_spoken_unknown">não informado</string>
+
+    <string name="garage_stat_cutoff">limite do etanol</string>
+    <string name="garage_stat_odometer">último km</string>
+    <string name="garage_stat_date">abastecido</string>
+
+    <string name="consumption_use_measured">Usar o consumo medido</string>
+    <string name="consumption_use_measured_ethanol">Usar o medido do etanol</string>
+    <string name="consumption_use_measured_gasoline">Usar o medido da gasolina</string>
+    <string name="consumption_use_measured_diesel">Usar o medido do diesel</string>
+
+    <!-- Consumo real: usar o medido e os trechos fora da conta -->
+    <string name="consumption_empty">Para medir, registre o km e encha o tanque em dois abastecimentos do mesmo combustível, sem deixar nenhum de fora.</string>
+    <plurals name="consumption_stretches">
+        <item quantity="one">Medido em %1$d trecho entre tanques cheios, %2$s.</item>
+        <item quantity="other">Média de %1$d trechos entre tanques cheios, %2$s.</item>
+    </plurals>
+    <string name="consumption_needs_more">Com mais um trecho, dá para usar no cadastro.</string>
+    <string name="consumption_in_use">Já é o consumo do cadastro.</string>
+    <string name="consumption_use_spoken">Usar o consumo medido no cadastro: %1$s</string>
+    <plurals name="consumption_discarded">
+        <item quantity="one">%1$d trecho ficou de fora</item>
+        <item quantity="other">%1$d trechos ficaram de fora</item>
+    </plurals>
+    <string name="consumption_discarded_title">Trechos fora da conta</string>
+    <string name="consumption_discarded_text">Um trecho vai de um tanque cheio ao seguinte. Estes não servem para medir o consumo.</string>
+    <string name="consumption_discarded_dates">De %1$s a %2$s</string>
+    <string name="consumption_reason_missed">Faltou registrar um abastecimento no meio, então os litros não fecham com os km.</string>
+    <string name="consumption_reason_mixed">Houve mais de um combustível no tanque, e não dá para separar o consumo de cada um.</string>
+    <string name="consumption_reason_odometer">O km do fim não é maior que o do começo. Confira o km dos dois registros.</string>
+    <string name="consumption_reason_range">Daria %1$s\u00A0km/L, fora do possível para este veículo (de %2$d a %3$d km/L). Confira o km e os litros.</string>
+    <string name="consumption_reason_far">Daria %1$s\u00A0km/L, longe demais dos %2$s\u00A0km/L esperados pelo cadastro. Confira o km, os litros e o consumo do cadastro.</string>
+    <string name="consumption_use_title">Usar o consumo medido?</string>
+    <string name="consumption_use_text">O consumo de %1$s com %2$s passa a ser o medido nos seus abastecimentos. As comparações do app usam o novo valor.</string>
+    <string name="consumption_use_current">Hoje no cadastro</string>
+    <string name="consumption_use_new">Medido</string>
+    <string name="consumption_use_leaves_table">O veículo deixa de seguir a tabela do Inmetro e a escolha de cidade ou estrada: o medido já é o seu uso.</string>
+    <string name="consumption_use_adjusted">%1$s passa a mostrar %2$s\u00A0km/L, já com o desconto do combustível do posto.</string>
+    <string name="consumption_use_keep">Manter o atual</string>
+    <string name="consumption_use_confirm">Usar o medido</string>
+    <string name="consumption_use_failed">Não foi possível salvar o consumo. Libere espaço no celular e tente de novo.</string>
+    <string name="consumption_updated">Consumo de %1$s atualizado</string>
 </resources>

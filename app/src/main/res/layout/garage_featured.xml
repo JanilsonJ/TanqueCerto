@@ -5,7 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_ds_card"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:paddingBottom="@dimen/screen_margin">
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -19,6 +20,10 @@
         <TextView
             style="@style/Widget.TanqueCerto.Tag"
             android:layout_margin="@dimen/block_spacing"
+            android:drawablePadding="@dimen/ds_field_label_gap"
+            app:drawableStartCompat="@drawable/garage_ic_in_use"
+            app:drawableTint="?attr/colorOnPrimary"
+            android:gravity="center_vertical"
             android:text="@string/garage_in_use" />
     </FrameLayout>
 
@@ -61,24 +66,24 @@
             android:src="@drawable/ic_more_vert" />
     </LinearLayout>
 
-    <com.tanquecerto.app.ui.common.EqualColumnsLayout
-        android:id="@+id/consumptions"
+    <include
+        android:id="@+id/consumption"
+        layout="@layout/garage_consumption"
         android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/screen_margin"
+        android:layout_marginTop="@dimen/block_spacing" />
+
+    <!-- Só quando falta consumo para dizer o limite do etanol. -->
+    <TextView
+        android:id="@+id/missing"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/block_spacing"
         android:paddingHorizontal="@dimen/screen_margin"
-        android:paddingBottom="@dimen/screen_margin"
-        app:columnGap="@dimen/ds_field_gap" />
-
-    <TextView
-        android:id="@+id/cutoff"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:paddingHorizontal="@dimen/screen_margin"
-        android:paddingBottom="@dimen/screen_margin"
         android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
         android:textColor="?attr/colorOnSurfaceVariant"
-        tools:text="Etanol compensa até 69,9% do preço da gasolina." />
+        tools:text="Informe o consumo com etanol" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/fillConsumption"
@@ -86,7 +91,35 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/screen_margin"
-        android:layout_marginBottom="@dimen/screen_margin"
+        android:layout_marginTop="@dimen/block_spacing"
         android:minHeight="@dimen/ds_button_height_compact"
         android:text="@string/home_fill_consumption" />
+
+    <com.tanquecerto.app.ui.common.EqualColumnsLayout
+        android:id="@+id/stats"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/screen_margin"
+        android:paddingHorizontal="@dimen/screen_margin"
+        app:columnGap="@dimen/ds_field_error_gap"
+        app:columnsByContent="true">
+
+        <com.tanquecerto.app.ui.common.StatView
+            android:id="@+id/cutoff"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:statCaption="@string/garage_stat_cutoff" />
+
+        <com.tanquecerto.app.ui.common.StatView
+            android:id="@+id/odometer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:statCaption="@string/garage_stat_odometer" />
+
+        <com.tanquecerto.app.ui.common.StatView
+            android:id="@+id/refueled"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:statCaption="@string/garage_stat_date" />
+    </com.tanquecerto.app.ui.common.EqualColumnsLayout>
 </LinearLayout>

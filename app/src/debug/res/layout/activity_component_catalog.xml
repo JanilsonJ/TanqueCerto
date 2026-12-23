@@ -865,6 +865,33 @@
                 app:statValue="@string/catalog_stat_long_value" />
         </com.tanquecerto.app.ui.common.EqualColumnsLayout>
 
+        <!-- Um terço não basta para a legenda maior: colunas pelo conteúdo, sem empilhar. -->
+        <com.tanquecerto.app.ui.common.EqualColumnsLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:columnGap="@dimen/ds_field_error_gap"
+            app:columnsByContent="true">
+
+            <com.tanquecerto.app.ui.common.StatView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:statCaption="@string/garage_stat_cutoff"
+                app:statValue="73,1%" />
+
+            <com.tanquecerto.app.ui.common.StatView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:statCaption="@string/garage_stat_odometer"
+                app:statValue="143.653 km" />
+
+            <com.tanquecerto.app.ui.common.StatView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:statCaption="@string/garage_stat_date"
+                app:statValue="21 dez 2025" />
+        </com.tanquecerto.app.ui.common.EqualColumnsLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

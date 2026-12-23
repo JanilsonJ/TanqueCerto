@@ -5,7 +5,11 @@ import com.tanquecerto.app.domain.Consumption
 import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.Vehicle
+import com.tanquecerto.app.domain.history.refuel
 import com.tanquecerto.app.domain.withKmPerLiter
+import com.tanquecerto.app.ui.home.ReadingMoment
+import java.time.LocalDate
+import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -86,6 +90,49 @@ class GarageStateTest {
             setOf(FuelType.ETHANOL, FuelType.GASOLINE),
             missing(Vehicle("x", "Sem consumo", EngineType.FLEX, Consumption()))
         )
+    }
+
+    private val onixRefuels = VehicleRefuels(
+        "onix",
+        listOf(
+            refuel("2026-12-21", vehicle = "onix"),
+            refuel("2026-12-01", vehicle = "onix", km = 43_213),
+            refuel("2026-12-10", vehicle = "onix", km = 43_653)
+        )
+    )
+
+    private fun withRecords(selected: String, records: VehicleRefuels?, today: String = "2026-12-23") =
+        (garageState(listOf(onix, hb20), selected, records, LocalDate.parse(today), ZoneId.of("UTC"))
+            as GarageState.Cars).featured
+
+    @Test
+    fun lastOdometerAndDateComeFromTheLatestRefuelsThatHaveThem() {
+        val featured = withRecords("onix", onixRefuels)
+
+        assertEquals(43_653, featured.odometerKm)
+        assertEquals(ReadingMoment.OnDate(LocalDate.parse("2026-12-21"), showYear = false), featured.refueled)
+        assertEquals(true, withRecords("onix", onixRefuels, today = "2027-01-02").refueled?.showYear)
+    }
+
+    @Test
+    fun withoutRefuelsThereIsNeitherOdometerNorDate() {
+        listOf(null, VehicleRefuels("onix", emptyList())).forEach { records ->
+            val featured = withRecords("onix", records)
+
+            assertNull(featured.odometerKm)
+            assertNull(featured.refueled)
+        }
+    }
+
+    @Test
+    fun theRefuelsOfThePreviousCarNeverShowOnTheNewOne() {
+        val switched = withRecords("hb20", onixRefuels)
+
+        assertEquals(withRecords("hb20", null), switched)
+        assertNull(switched.odometerKm)
+        assertNull(switched.refueled)
+        assertEquals(listOf(null, null), switched.consumption.rows.map { it.measured })
+        assertEquals(false, switched.consumption.nothingMeasured)
     }
 
     @Test

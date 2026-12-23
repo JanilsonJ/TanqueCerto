@@ -109,6 +109,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
+                        android:paddingBottom="@dimen/block_spacing"
                         android:visibility="gone">
 
                         <com.tanquecerto.app.ui.common.ListCardView
@@ -148,24 +149,6 @@
                             android:id="@+id/refuels"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content" />
-
-                        <LinearLayout
-                            android:id="@+id/consumptionArea"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:id="@+id/consumptionTitle"
-                                style="@style/Widget.TanqueCerto.VehicleHeading"
-                                android:text="@string/consumption_title" />
-
-                            <LinearLayout
-                                android:id="@+id/consumptions"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:orientation="vertical" />
-                        </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
             </FrameLayout>

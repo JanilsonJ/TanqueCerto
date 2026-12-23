@@ -5,15 +5,10 @@ import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
-import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.withStyledAttributes
-import androidx.core.view.children
 import androidx.core.view.isGone
-import androidx.core.view.marginLeft
-import androidx.core.view.marginRight
 import com.tanquecerto.app.R
-import kotlin.math.ceil
 
 /**
  * Dois filhos: o principal e o da direita (valor ou etiqueta). Quando os dois não cabem lado a lado,
@@ -67,7 +62,7 @@ class TrailingValueLayout @JvmOverloads constructor(
             val gap = LayoutFit.gapBeside(gap, main.paddingEnd)
             end.measure(bounded, unspecified)
             beside = LayoutFit.fitsBeside(width, mainNatural, end.measuredWidth, gap, besideShare) &&
-                (!keepWords || LayoutFit.keepsWordsBeside(width, wordsWidth(main), end.measuredWidth, gap))
+                (!keepWords || LayoutFit.keepsWordsBeside(width, main.wordsWidth(), end.measuredWidth, gap))
             val mainWidth = if (beside) (width - gap - end.measuredWidth).coerceAtLeast(0) else width
             main.measure(MeasureSpec.makeMeasureSpec(mainWidth, MeasureSpec.EXACTLY), unspecified)
             height = if (beside) {
@@ -93,19 +88,6 @@ class TrailingValueLayout @JvmOverloads constructor(
         } else {
             place(end, if (rtl != droppedAtEnd) width - end.measuredWidth else 0, main.measuredHeight)
         }
-    }
-
-    /** O que não é texto (ícone, chave) já foi medido com a largura natural, e ocupa toda ela. */
-    private fun wordsWidth(view: View): Int = when (view) {
-        is TextView -> ceil(view.widestWord()).toInt() + view.compoundPaddingLeft + view.compoundPaddingRight
-        is ViewGroup -> LayoutFit.wordsWidth(
-            view.children.filterNot { it.isGone }
-                .map { wordsWidth(it) + it.marginLeft + it.marginRight }
-                .toList(),
-            sideBySide = view is LinearLayout && view.orientation == LinearLayout.HORIZONTAL,
-            inset = view.paddingLeft + view.paddingRight
-        )
-        else -> view.measuredWidth
     }
 
     /** Parte sempre da letra do desenho: a largura ou o texto podem ter mudado desde a última conta. */

@@ -35,7 +35,7 @@ import java.time.Instant
 import java.time.YearMonth
 import java.time.ZoneId
 
-/** Gastos: o resumo e os abastecimentos de um mês, e o consumo real. */
+/** Gastos: o resumo e os abastecimentos de um mês. */
 class ExpensesFragment : Fragment(), TabScreen {
     private var binding: FragmentExpensesBinding? = null
     private var skeleton: SkeletonController? = null
@@ -67,9 +67,6 @@ class ExpensesFragment : Fragment(), TabScreen {
             carId = CarChoiceSheet.chosenId(result)
             refresh()
         }
-        childFragmentManager.setFragmentResultListener(UseConsumptionSheet.RESULT_UPDATED, this) { _, result ->
-            announce(getString(R.string.consumption_updated, UseConsumptionSheet.carName(result)))
-        }
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
@@ -82,8 +79,7 @@ class ExpensesFragment : Fragment(), TabScreen {
         skeleton = SkeletonController(
             views.expensesSkeleton, views.expensesContent, views.expensesError, getString(R.string.expenses_loading)
         )
-        listOf(views.listTitle, views.consumptionTitle)
-            .forEach { ViewCompat.setAccessibilityHeading(it, true) }
+        ViewCompat.setAccessibilityHeading(views.listTitle, true)
         ViewCompat.setAccessibilityHeading(views.summary.month, true)
         ViewCompat.setScreenReaderFocusable(views.summary.total, true)
         setUpActions(views)
@@ -252,7 +248,6 @@ class ExpensesFragment : Fragment(), TabScreen {
                 renderNavigation(views, state)
                 renderSummary(views, state)
                 renderRefuels(views, state)
-                renderConsumptions(views, state)
             }
         }
     }
@@ -338,12 +333,6 @@ class ExpensesFragment : Fragment(), TabScreen {
         ViewCompat.replaceAccessibilityAction(
             row.root, AccessibilityActionCompat.ACTION_CLICK, getString(R.string.expenses_edit_action), null
         )
-    }
-
-    private fun renderConsumptions(views: FragmentExpensesBinding, state: ExpensesState.Month) {
-        views.consumptionArea.isVisible = state.consumptions.isNotEmpty()
-        val cards = ConsumptionCards(views.consumptions, childFragmentManager)
-        cards.show(state.consumptions, showNames = state.filter != null && state.filter.selectedId == null)
     }
 
     private companion object {

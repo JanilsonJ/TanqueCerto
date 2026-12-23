@@ -2,6 +2,7 @@
 <resources>
     <declare-styleable name="EqualColumnsLayout">
         <attr name="columnGap" format="dimension" />
+        <attr name="columnsByContent" format="boolean" />
     </declare-styleable>
     <declare-styleable name="SegmentedControl">
         <attr name="segmentOptions" format="reference" />

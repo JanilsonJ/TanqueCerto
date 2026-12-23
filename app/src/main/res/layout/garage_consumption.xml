@@ -1,41 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- O consumo do veículo em uso: a tabela, o botão de usar o medido e os trechos fora da conta. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/garage_block"
-    android:baselineAligned="false"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:padding="@dimen/block_spacing">
-
-    <com.tanquecerto.app.ui.common.FuelLetterView
-        android:id="@+id/letter"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="@dimen/ds_field_gap"
-        android:importantForAccessibility="no" />
+    android:orientation="vertical">
 
     <LinearLayout
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:importantForAccessibility="noHideDescendants"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="@dimen/block_spacing">
+
+        <com.tanquecerto.app.ui.garage.ConsumptionTableLayout
+            android:id="@+id/table"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <include
+                android:id="@+id/header"
+                layout="@layout/garage_consumption_header" />
+        </com.tanquecerto.app.ui.garage.ConsumptionTableLayout>
+
+        <LinearLayout
+            android:id="@+id/useButtons"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
 
         <TextView
-            android:id="@+id/value"
+            android:id="@+id/empty"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
-            android:textColor="?attr/colorOnSurface"
-            tools:text="9,3 km/L" />
-
-        <TextView
-            android:id="@+id/label"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textAppearance="@style/TextAppearance.TanqueCerto.Small"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            tools:text="Etanol" />
+            android:layout_marginTop="@dimen/ds_field_gap"
+            android:text="@string/consumption_empty"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
+            android:textColor="?attr/colorOnSurfaceVariant" />
     </LinearLayout>
+
+    <com.tanquecerto.app.ui.common.ListRowView
+        android:id="@+id/discarded"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:rowTitle="@string/consumption_discarded_title"
+        app:rowTrailing="arrow" />
 </LinearLayout>

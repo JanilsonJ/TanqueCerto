@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Um combustível da tabela de consumo, lido de uma vez pela descrição da linha. -->
+<com.tanquecerto.app.ui.garage.ConsumptionRowLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingVertical="@dimen/ds_field_label_gap">
+
+    <LinearLayout
+        android:id="@+id/consumptionMain"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:importantForAccessibility="noHideDescendants"
+        android:orientation="horizontal">
+
+        <com.tanquecerto.app.ui.common.FuelLetterView
+            android:id="@+id/letter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/ds_field_gap" />
+
+        <TextView
+            android:id="@+id/label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+            android:textColor="?attr/colorOnSurface"
+            tools:text="Etanol" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/consumptionRegisteredCaption"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="no"
+        android:text="@string/garage_column_registered"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+        android:textColor="?attr/colorOnSurfaceVariant" />
+
+    <TextView
+        android:id="@+id/consumptionRegistered"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFeatureSettings="tnum"
+        android:gravity="end"
+        android:importantForAccessibility="no"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Body"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="7,7" />
+
+    <TextView
+        android:id="@+id/consumptionMeasuredCaption"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="no"
+        android:text="@string/garage_column_measured"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+        android:textColor="?attr/colorOnSurfaceVariant" />
+
+    <TextView
+        android:id="@+id/consumptionMeasured"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:importantForAccessibility="no"
+        tools:text="7,55" />
+
+    <TextView
+        android:id="@+id/consumptionNote"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="no"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Small"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="@string/consumption_in_use" />
+</com.tanquecerto.app.ui.garage.ConsumptionRowLayout>

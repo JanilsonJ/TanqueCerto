@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O leitor de tela ouve as colunas em cada linha; aqui, só o título. -->
+<com.tanquecerto.app.ui.garage.ConsumptionRowLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingBottom="@dimen/ds_field_error_gap">
+
+    <TextView
+        android:id="@+id/consumptionMain"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/garage_consumption_title"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+        android:textColor="?attr/colorOnSurfaceVariant" />
+
+    <TextView
+        android:id="@+id/consumptionRegistered"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:importantForAccessibility="no"
+        android:text="@string/garage_column_registered"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+        android:textColor="?attr/colorOnSurfaceVariant" />
+
+    <TextView
+        android:id="@+id/consumptionMeasured"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:importantForAccessibility="no"
+        android:text="@string/garage_column_measured"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+        android:textColor="?attr/colorOnSurfaceVariant" />
+</com.tanquecerto.app.ui.garage.ConsumptionRowLayout>

@@ -22,8 +22,7 @@ sealed interface ExpensesState {
         val isCurrent: Boolean,
         /** Os meses vizinhos com registro; `null` quando não há. */
         val older: YearMonth?,
-        val newer: YearMonth?,
-        val consumptions: List<CarConsumption>
+        val newer: YearMonth?
     ) : ExpensesState
 }
 
@@ -68,10 +67,7 @@ fun expensesState(input: ExpensesInput): ExpensesState {
         savings = monthSavings(summary, input.cars),
         isCurrent = summary.month == YearMonth.from(Instant.ofEpochMilli(input.nowMillis).atZone(input.zone)),
         older = months.firstOrNull { it.month < summary.month }?.month,
-        newer = months.lastOrNull { it.month > summary.month }?.month,
-        consumptions = input.cars
-            .filter { car -> withRefuels.any { it.id == car.id } && (carId == null || car.id == carId) }
-            .map { car -> carConsumption(car, input.refuels.filter { it.vehicleId == car.id }) }
+        newer = months.lastOrNull { it.month > summary.month }?.month
     )
 }
 

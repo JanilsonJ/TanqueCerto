@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A rua à noite. O carro não muda: quem o destaca aqui é o contorno claro do tema escuro. -->
+<resources>
+    <color name="car_scene_sky">#1B2C31</color>
+    <color name="car_scene_road">#243539</color>
+    <color name="car_scene_building">#293D43</color>
+    <color name="car_scene_window">#3B555D</color>
+    <color name="car_scene_tree">#2A4A40</color>
+    <color name="car_scene_trunk">#40413A</color>
+    <color name="car_scene_shadow">#101A1D</color>
+</resources>

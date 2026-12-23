@@ -2,9 +2,6 @@ package com.tanquecerto.app.ui.expenses
 
 import android.content.Context
 import com.tanquecerto.app.R
-import com.tanquecerto.app.domain.Vehicle
-import com.tanquecerto.app.domain.history.DiscardReason
-import com.tanquecerto.app.domain.history.DiscardedStretch
 import com.tanquecerto.app.domain.history.MonthlySummary
 import com.tanquecerto.app.domain.history.Refuel
 import com.tanquecerto.app.ui.common.Formatters
@@ -89,46 +86,4 @@ internal fun Context.refuelDetails(refuel: Refuel, carName: String?, zone: ZoneI
         ),
         getString(R.string.expenses_row_full).takeIf { refuel.fullTank }
     )
-}
-
-/** "Média de 3 trechos, 1.240 km". Em seguida, por que ainda não dá para usar no carro, ou que já está. */
-internal fun Context.measuredDetails(line: MeasuredLine): String {
-    val stretches = line.measured.recent.size
-    val base = resources.getQuantityString(
-        R.plurals.consumption_stretches, stretches, stretches, Formatters.distance(line.measured.km.toDouble())
-    )
-    val note = when (line.use) {
-        MeasuredUse.NEEDS_MORE -> getString(R.string.consumption_needs_more)
-        MeasuredUse.IN_USE -> getString(R.string.consumption_in_use)
-        MeasuredUse.OFFER, MeasuredUse.NOT_ACCEPTED -> null
-    }
-    return listOfNotNull(base, note).joinToString(" ")
-}
-
-/** De quando a quando foi o trecho e por que ficou de fora. */
-internal fun Context.discardedText(discarded: DiscardedStretch, car: Vehicle, zone: ZoneId): Pair<String, String> {
-    val stretch = discarded.stretch
-    fun date(refuel: Refuel) = fullDate(Instant.ofEpochMilli(refuel.atMillis).atZone(zone).toLocalDate())
-    val title = getString(R.string.consumption_discarded_dates, date(stretch.refuels.first()), date(stretch.refuels.last()))
-    val reason = when (discarded.reason) {
-        DiscardReason.MISSED_REFUEL -> getString(R.string.consumption_reason_missed)
-        DiscardReason.MIXED_FUEL -> getString(R.string.consumption_reason_mixed)
-        DiscardReason.ODOMETER_NOT_GROWING -> getString(R.string.consumption_reason_odometer)
-        DiscardReason.OUT_OF_RANGE -> getString(
-            R.string.consumption_reason_range,
-            Formatters.consumption(stretch.kmPerLiter),
-            car.kind.consumptionRange.start.toInt(),
-            car.kind.consumptionRange.endInclusive.toInt()
-        )
-        DiscardReason.FAR_FROM_REGISTERED -> {
-            // Só há este motivo num trecho de um tipo só, com consumo no cadastro.
-            val registered = requireNotNull(car.pumpKmPerLiter(stretch.types.single()))
-            getString(
-                R.string.consumption_reason_far,
-                Formatters.consumption(stretch.kmPerLiter),
-                Formatters.consumption(registered)
-            )
-        }
-    }
-    return title to reason
 }

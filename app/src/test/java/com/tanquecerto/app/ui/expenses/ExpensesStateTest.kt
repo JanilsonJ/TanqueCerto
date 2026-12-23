@@ -84,17 +84,15 @@ class ExpensesStateTest {
     }
 
     @Test
-    fun filteringChangesTheTotalsAndTheConsumptions() {
+    fun filteringChangesTheTotals() {
         val refuels = listOf(december, refuel("2026-12-11", vehicle = "diesel", fuel = Fuel.DIESEL))
 
         val all = month(refuels)
         assertEquals(2, all.summary.refuels.size)
-        assertEquals(listOf(flex, diesel), all.consumptions.map { it.car })
 
         val filtered = month(refuels, carId = "diesel")
         assertEquals("diesel", filtered.filter!!.selectedId)
         assertEquals(1, filtered.summary.refuels.size)
-        assertEquals(listOf(diesel), filtered.consumptions.map { it.car })
     }
 
     @Test

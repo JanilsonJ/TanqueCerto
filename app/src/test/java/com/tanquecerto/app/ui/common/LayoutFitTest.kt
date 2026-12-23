@@ -2,6 +2,7 @@ package com.tanquecerto.app.ui.common
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -18,6 +19,15 @@ class LayoutFitTest {
     fun oneWideChildStacksAll() {
         assertTrue(LayoutFit.fitsInColumns(320, listOf(100, 100, 100), 10))
         assertFalse(LayoutFit.fitsInColumns(320, listOf(60, 101, 60), 10))
+    }
+
+    /** Os três números da Garagem em 360 dp: "limite do etanol" não cabe em um terço. */
+    @Test
+    fun columnsByContentKeepOneRowWhileTheSumFits() {
+        assertEquals(listOf(100, 100, 100), LayoutFit.columnsByContent(320, listOf(100, 90, 90), 10))
+        assertEquals(listOf(101, 93, 96), LayoutFit.columnsByContent(298, listOf(98, 90, 93), 4))
+        assertEquals(listOf(98, 90, 94), LayoutFit.columnsByContent(290, listOf(98, 90, 94), 4))
+        assertNull(LayoutFit.columnsByContent(289, listOf(98, 90, 94), 4))
     }
 
     @Test

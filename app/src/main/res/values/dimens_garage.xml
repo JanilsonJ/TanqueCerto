@@ -5,4 +5,7 @@
     <dimen name="garage_thumb_height">52dp</dimen>
     <dimen name="garage_row_padding">12dp</dimen>
     <dimen name="garage_bottom_space">8dp</dimen>
+    <dimen name="garage_column_gap">12dp</dimen>
+    <dimen name="garage_column_gap_min">8dp</dimen>
+    <dimen name="garage_tag_icon">16dp</dimen>
 </resources>

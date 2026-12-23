@@ -248,6 +248,7 @@ Imagens: `Garagem`, `Garagem-Clara`. A estrutura fica.
 | Carregando ou o banco falhou | A coluna some, sem mensagem: Gastos já mostra o erro |
 
 - **"Usar o consumo medido"** abre a `UseConsumptionSheet` atual. Com dois combustíveis prontos, um botão para cada: "Usar o medido do etanol" e "Usar o medido da gasolina".
+- A gaveta diz de onde veio o número: "Média de 3 trechos entre tanques cheios, 1.240 km.". A tabela não repete.
 - **"Trechos fora da conta"** continua, como linha com seta no fim do bloco, quando houver algum.
 - O consumo medido aparece só para o veículo em uso. Para ver o de outro, toca-se em "Usar".
 - Atenção: "cadastro" é o valor da tabela, e o medido vem do combustível do posto, que tem mais etanol. Uma gasolina medida um pouco abaixo da cadastrada é esperada. A comparação que decide se o trecho vale já desconta isso (`pumpKmPerLiter`).

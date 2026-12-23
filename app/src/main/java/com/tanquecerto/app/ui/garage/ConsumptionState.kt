@@ -1,4 +1,4 @@
-package com.tanquecerto.app.ui.expenses
+package com.tanquecerto.app.ui.garage
 
 import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.Vehicle
@@ -10,7 +10,6 @@ import com.tanquecerto.app.domain.history.Refuel
 
 /** O consumo medido de um carro, com todos os registros dele, e não só os do mês. */
 data class CarConsumption(
-    val car: Vehicle,
     /** Na ordem dos combustíveis; vazio enquanto não há trecho que sirva. */
     val lines: List<MeasuredLine>,
     /** Do mais novo ao mais antigo. */
@@ -35,7 +34,6 @@ enum class MeasuredUse {
 fun carConsumption(car: Vehicle, refuels: List<Refuel>): CarConsumption {
     val real = RealConsumption.of(refuels, consumptionLimits(car))
     return CarConsumption(
-        car = car,
         lines = FuelType.entries.mapNotNull { type -> real[type]?.let { MeasuredLine(it, measuredUse(car, it)) } },
         discarded = real.discarded.asReversed()
     )

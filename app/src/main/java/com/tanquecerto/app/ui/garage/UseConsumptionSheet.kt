@@ -1,4 +1,4 @@
-package com.tanquecerto.app.ui.expenses
+package com.tanquecerto.app.ui.garage
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -9,7 +9,7 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.FragmentManager
 import com.tanquecerto.app.R
 import com.tanquecerto.app.data.VehicleStore
-import com.tanquecerto.app.databinding.SheetExpensesUseBinding
+import com.tanquecerto.app.databinding.SheetConsumptionUseBinding
 import com.tanquecerto.app.databinding.ViewValueLineBinding
 import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.Vehicle
@@ -30,7 +30,7 @@ class UseConsumptionSheet : AppSheetFragment() {
     override fun sheetTitle(): CharSequence = getString(R.string.consumption_use_title)
 
     override fun createContent(inflater: LayoutInflater, parent: ViewGroup, state: Bundle?): View {
-        val views = SheetExpensesUseBinding.inflate(inflater, parent, false)
+        val views = SheetConsumptionUseBinding.inflate(inflater, parent, false)
         // Sem o carro, ou com o motor trocado, a gaveta fecha no onResume.
         val car = currentCar() ?: return views.root
         val change = consumptionChange(car, type, measured)
@@ -38,6 +38,7 @@ class UseConsumptionSheet : AppSheetFragment() {
         views.useText.text = getString(R.string.consumption_use_text, car.name, name.lowercase())
         addValue(inflater, views, R.string.consumption_use_current, change.current)
         addValue(inflater, views, R.string.consumption_use_new, change.new)
+        views.useBasis.text = basisText()
         views.useNote.text = noteOf(change)
         views.useNote.isVisible = views.useNote.text.isNotEmpty()
         failed = state?.getBoolean(KEY_FAILED) == true
@@ -62,12 +63,19 @@ class UseConsumptionSheet : AppSheetFragment() {
         return store.getVehicles().firstOrNull { it.id == id && type in it.engine.fuelTypes }
     }
 
-    private fun addValue(inflater: LayoutInflater, views: SheetExpensesUseBinding, label: Int, value: Double?) {
+    private fun addValue(inflater: LayoutInflater, views: SheetConsumptionUseBinding, label: Int, value: Double?) {
         val line = ViewValueLineBinding.inflate(inflater, views.useValues, true)
         line.lineLabel.setText(label)
         line.lineValue.text = value
             ?.let { getString(R.string.garage_km_per_liter, Formatters.consumption(it)) }
             ?: getString(R.string.garage_consumption_unknown)
+    }
+
+    /** "Média de 3 trechos entre tanques cheios, 1.240 km." */
+    private fun basisText(): String {
+        val stretches = requireArguments().getInt(KEY_STRETCHES)
+        val km = Formatters.distance(requireArguments().getInt(KEY_KM).toDouble())
+        return resources.getQuantityString(R.plurals.consumption_stretches, stretches, stretches, km)
     }
 
     /** O que mais muda no cadastro, para ninguém estranhar o valor do outro combustível depois. */
@@ -79,7 +87,7 @@ class UseConsumptionSheet : AppSheetFragment() {
         return (listOfNotNull(table) + others).joinToString(" ")
     }
 
-    private fun apply(views: SheetExpensesUseBinding) {
+    private fun apply(views: SheetConsumptionUseBinding) {
         // Lido de novo: outra tela pode ter mudado o carro com a gaveta aberta.
         val car = currentCar()
         if (car == null) {
@@ -99,16 +107,24 @@ class UseConsumptionSheet : AppSheetFragment() {
         private const val KEY_CAR = "car"
         private const val KEY_TYPE = "type"
         private const val KEY_MEASURED = "measured"
+        private const val KEY_STRETCHES = "stretches"
+        private const val KEY_KM = "km"
         private const val KEY_FAILED = "failed"
         private const val KEY_NAME = "name"
         private const val TAG = "use_consumption"
 
         fun carName(result: Bundle): String = result.getString(KEY_NAME).orEmpty()
 
-        fun show(manager: FragmentManager, car: Vehicle, type: FuelType, kmPerLiter: Double) {
+        fun show(manager: FragmentManager, car: Vehicle, use: UseButton) {
             if (manager.findFragmentByTag(TAG) != null) return
             UseConsumptionSheet().apply {
-                arguments = bundleOf(KEY_CAR to car.id, KEY_TYPE to type.name, KEY_MEASURED to kmPerLiter)
+                arguments = bundleOf(
+                    KEY_CAR to car.id,
+                    KEY_TYPE to use.type.name,
+                    KEY_MEASURED to use.kmPerLiter,
+                    KEY_STRETCHES to use.basis.stretches,
+                    KEY_KM to use.basis.km
+                )
             }.show(manager, TAG)
         }
     }

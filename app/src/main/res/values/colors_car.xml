@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Fixas nos dois temas: o carro e a cena são ilustrações. -->
+<!-- O carro é uma ilustração, com as mesmas cores nos dois temas. Só a cena da rua (car_scene_*) escurece
+     no tema escuro, em values-night. -->
 <resources>
     <color name="car_paint_white">#F4F6F6</color>
     <color name="car_paint_silver">#BAC3C6</color>

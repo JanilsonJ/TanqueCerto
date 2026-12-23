@@ -1,4 +1,4 @@
-package com.tanquecerto.app.ui.expenses
+package com.tanquecerto.app.ui.garage
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -7,7 +7,7 @@ import android.view.ViewGroup
 import androidx.core.os.bundleOf
 import androidx.fragment.app.FragmentManager
 import com.tanquecerto.app.R
-import com.tanquecerto.app.databinding.SheetExpensesDiscardedBinding
+import com.tanquecerto.app.databinding.SheetConsumptionDiscardedBinding
 import com.tanquecerto.app.ui.common.AppSheetFragment
 import com.tanquecerto.app.ui.common.ListRowView
 
@@ -17,7 +17,7 @@ class DiscardedSheet : AppSheetFragment() {
     override fun sheetTitle(): CharSequence = getString(R.string.consumption_discarded_title)
 
     override fun createContent(inflater: LayoutInflater, parent: ViewGroup, state: Bundle?): View {
-        val views = SheetExpensesDiscardedBinding.inflate(inflater, parent, false)
+        val views = SheetConsumptionDiscardedBinding.inflate(inflater, parent, false)
         val titles = requireArguments().getStringArrayList(KEY_TITLES).orEmpty()
         val reasons = requireArguments().getStringArrayList(KEY_REASONS).orEmpty()
         titles.zip(reasons).forEach { (title, reason) ->
