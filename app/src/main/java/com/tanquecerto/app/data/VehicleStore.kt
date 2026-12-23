@@ -17,7 +17,9 @@ class VehicleStore(
     private val legacyTankLiters: () -> Int?,
     private val logFailure: (String) -> Unit = { Log.w(LOG_TAG, it) }
 ) {
-    private class Row(val line: String, val vehicle: Vehicle?)
+    private class Row(val line: String, val vehicle: Vehicle?) {
+        val id: String get() = VehicleCodec.idOf(line)
+    }
 
     private val observers = PreferenceObservers(preferences, setOf(KEY_VEHICLES, KEY_SELECTED))
 
@@ -81,7 +83,7 @@ class VehicleStore(
      *
      * @param selectedId passa a ser o carro em uso só ao substituir ou se não houver nenhum.
      * @param replaceAll apaga os que havia, inclusive as linhas ilegíveis. Sem ele, quem já existe com
-     * o mesmo id é trocado no lugar e os outros entram no fim.
+     * o mesmo id é trocado no lugar, mesmo que a linha dele esteja ilegível, e os outros entram no fim.
      */
     fun restore(vehicles: List<Vehicle>, selectedId: String?, replaceAll: Boolean): Boolean = synchronized(writing) {
         val previous = readRows()
@@ -93,10 +95,12 @@ class VehicleStore(
     }
 
     private fun merged(previous: List<Row>, vehicles: List<Vehicle>): List<Row> {
-        val incoming = vehicles.associateBy { it.id }
-        val known = previous.mapNotNull { it.vehicle?.id }.toSet()
-        return previous.map { row -> incoming[row.vehicle?.id]?.let(::rowOf) ?: row } +
-            vehicles.filterNot { it.id in known }.map(::rowOf)
+        val incomingIds = vehicles.map { it.id }.toSet()
+        val missing = vehicles.associateByTo(linkedMapOf()) { it.id }
+        // Cada id sai de `missing` uma vez só: nunca ficam duas linhas do mesmo carro.
+        return previous.mapNotNull { row ->
+            if (row.id in incomingIds) missing.remove(row.id)?.let(::rowOf) else row
+        } + missing.values.map(::rowOf)
     }
 
     fun select(id: String) {

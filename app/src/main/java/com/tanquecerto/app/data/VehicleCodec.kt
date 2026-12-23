@@ -74,6 +74,9 @@ object VehicleCodec {
         ).joinToString(SEPARATOR.toString())
     }
 
+    /** Existe mesmo na linha que [decode] não entende. */
+    fun idOf(line: String): String = line.substringBefore(SEPARATOR)
+
     /**
      * Devolve `null` para linha ilegível; quem chama deve preservá-la. [legacyTankLiters] é o
      * antigo ajuste global, usado só quando a linha é anterior ao campo de tanque.

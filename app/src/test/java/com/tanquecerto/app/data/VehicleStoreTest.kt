@@ -291,6 +291,17 @@ class VehicleStoreTest {
         assertTrue(other.exists())
     }
 
+    /** Duas linhas com o mesmo id seriam dois carros iguais para a versão que entendesse as duas. */
+    @Test
+    fun restoredVehicleTakesThePlaceOfItsUnreadableLine() {
+        seed(broken, LegacyLines.sixFields(id = "a"))
+
+        assertTrue(store.restore(listOf(car("quebrada")), "quebrada", replaceAll = false))
+
+        assertEquals(listOf("quebrada", "a"), stored().split('\n').map { it.substringBefore('|') })
+        assertEquals(0, store.countUnreadable())
+    }
+
     @Test
     fun restoringIntoAnEmptyGarageBringsTheSelection() {
         seed(broken)
