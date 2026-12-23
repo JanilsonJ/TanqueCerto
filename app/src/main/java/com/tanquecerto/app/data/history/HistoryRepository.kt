@@ -58,6 +58,7 @@ class HistoryRepository internal constructor(
     private val database: HistoryDatabase,
     private val tasks: HistoryTasks,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
+    private val now: () -> Long = System::currentTimeMillis,
     private val logUnreadable: (String) -> Unit = { Log.w(LOG_TAG, it) }
 ) : HistoryArchive {
     private val refuelListeners = ChangeListeners()
@@ -171,6 +172,8 @@ class HistoryRepository internal constructor(
             }
             val rows = database.refuels().addMissing(refuels.map { it.toEntity() })
             database.priceReadings().addMissing(priceReadings.map { it.toEntity(zone()) })
+            // Um backup antigo traz preços que o app já teria apagado.
+            database.priceReadings().deleteBefore(now() - PriceHistory.RETENTION.toMillis())
             refuels.zip(rows).filter { (_, row) -> row != RefuelDao.NOT_INSERTED }.map { (refuel, _) -> refuel.id }.toSet()
         }
     }

@@ -54,6 +54,7 @@ class HistoryRepositoryTest {
             database,
             HistoryTasks(direct, direct) { _, error -> throw AssertionError(error) },
             zone = { ZoneId.of("America/Sao_Paulo") },
+            now = { NOW },
             logUnreadable = unreadable::add
         )
     }
@@ -257,6 +258,17 @@ class HistoryRepositoryTest {
             HistorySnapshot(listOf(refuel, new), listOf(reading, newPrice), unreadable = 0),
             answer { repository.loadEverything(it) }
         )
+    }
+
+    /** Um backup antigo não traz de volta o que passou do prazo. */
+    @Test
+    fun restoringLeavesOutExpiredPrices() {
+        val limit = reading.copy(atMillis = NOW - Duration.ofDays(180).toMillis())
+        val expired = reading.copy(appPackage = "outro", atMillis = limit.atMillis - 1)
+
+        answer { repository.restore(emptyList(), listOf(limit, expired), RestoreMode.MERGE, it) }
+
+        assertEquals(listOf(limit), answer { repository.loadEverything(it) }.priceReadings)
     }
 
     /** Desfazer uma restauração não apaga o que já existia. */
