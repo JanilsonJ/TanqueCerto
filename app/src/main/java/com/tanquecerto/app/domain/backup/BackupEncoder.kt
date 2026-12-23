@@ -1,9 +1,12 @@
 package com.tanquecerto.app.domain.backup
 
 import com.tanquecerto.app.domain.Consumption
+import com.tanquecerto.app.domain.Fuel
+import com.tanquecerto.app.domain.PricePerLiter
 import com.tanquecerto.app.domain.UserSettings
 import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.domain.history.ComparedFuel
+import com.tanquecerto.app.domain.history.PriceComparison
 import com.tanquecerto.app.domain.history.PriceReading
 import com.tanquecerto.app.domain.history.Refuel
 import kotlin.math.roundToInt
@@ -39,6 +42,7 @@ object BackupEncoder {
         .put(BackupKeys.MONITORED_APPS, array(content.monitoredApps) { it })
         .put(BackupKeys.REFUELS, array(content.refuels, ::refuel))
         .put(BackupKeys.PRICE_READINGS, array(content.priceReadings, ::priceReading))
+        .put(BackupKeys.COMPARISONS, array(content.comparisons, ::comparison))
 
     /** Sem o id e a foto, que só vão no completo. O caminho da foto não vai em nenhum. */
     private fun vehicle(vehicle: Vehicle) = JSONObject()
@@ -92,6 +96,19 @@ object BackupEncoder {
         .put(BackupKeys.FUEL, reading.fuel.name)
         .put(BackupKeys.PRICE, reading.price.thousandths)
         .put(BackupKeys.AT, reading.atMillis)
+
+    private fun comparison(comparison: PriceComparison) = JSONObject()
+        .put(BackupKeys.ID, comparison.id)
+        .put(BackupKeys.AT, comparison.atMillis)
+        .put(BackupKeys.SOURCE, comparison.source.name)
+        .putOpt(BackupKeys.APP_PACKAGE, comparison.appPackage)
+        .put(BackupKeys.PRICES, prices(comparison.prices.byFuel))
+        .putOpt(BackupKeys.CASHBACKS, comparison.prices.cashback.takeIf { it.isNotEmpty() }?.let(::prices))
+        .putOpt(BackupKeys.BEST, comparison.best?.name)
+
+    private fun prices(byFuel: Map<Fuel, PricePerLiter>) = JSONObject().apply {
+        byFuel.forEach { (fuel, price) -> put(fuel.name, price.thousandths) }
+    }
 
     private fun <T> array(items: Collection<T>, encode: (T) -> Any) =
         JSONArray().apply { items.forEach { put(encode(it)) } }

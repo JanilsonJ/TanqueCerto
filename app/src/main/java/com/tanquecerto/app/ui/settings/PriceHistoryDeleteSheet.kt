@@ -7,7 +7,7 @@ import com.tanquecerto.app.data.history.HistoryResult
 import com.tanquecerto.app.domain.history.PriceHistory
 import com.tanquecerto.app.ui.common.DeleteSheet
 
-/** Apaga o histórico de preços lidos da tela. A última comparação e os abastecimentos não são tocados. */
+/** Apaga as leituras de preço e o histórico de comparações. A última comparação e os abastecimentos não são tocados. */
 class PriceHistoryDeleteSheet : DeleteSheet() {
 
     override val resultKey = RESULT_DELETED

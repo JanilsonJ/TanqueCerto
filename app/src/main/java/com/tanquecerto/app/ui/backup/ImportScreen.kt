@@ -21,6 +21,7 @@ sealed interface ImportScreen {
         val vehicleNames: List<String>,
         val refuels: Int,
         val priceReadings: Int,
+        val comparisons: Int,
         /** Com o app vazio não há o que perguntar: entra tudo. */
         val asksMode: Boolean,
         val mode: ImportMode,
@@ -67,6 +68,7 @@ private fun reviewScreen(
             vehicleNames = content.vehicles.map { it.vehicle.name },
             refuels = content.refuels.size,
             priceReadings = content.priceReadings.size,
+            comparisons = review.comparisons.size,
             asksMode = !review.stored.isEmpty,
             mode = mode,
             conflicts = when (mode) {

@@ -2,7 +2,6 @@ package com.tanquecerto.app.ui.home
 
 import com.tanquecerto.app.WidgetStatus
 import com.tanquecerto.app.data.LastReading
-import com.tanquecerto.app.data.ReadingSource
 import com.tanquecerto.app.domain.CarCutoff
 import com.tanquecerto.app.domain.Comparison
 import com.tanquecerto.app.domain.Consumption
@@ -11,6 +10,7 @@ import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelPrices
 import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.PricePerLiter
+import com.tanquecerto.app.domain.ReadingSource
 import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.domain.history.PriceAssessment
 import com.tanquecerto.app.domain.history.PriceLevel

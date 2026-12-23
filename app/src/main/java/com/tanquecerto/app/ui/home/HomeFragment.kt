@@ -15,7 +15,6 @@ import com.tanquecerto.app.AccessibilityAccess
 import com.tanquecerto.app.R
 import com.tanquecerto.app.WidgetStatus
 import com.tanquecerto.app.data.LastReadingStore
-import com.tanquecerto.app.data.ReadingSource
 import com.tanquecerto.app.data.SettingsStore
 import com.tanquecerto.app.data.Subscription
 import com.tanquecerto.app.data.VehicleStore
@@ -29,6 +28,7 @@ import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelCost
 import com.tanquecerto.app.domain.FuelPrices
 import com.tanquecerto.app.domain.PricePerLiter
+import com.tanquecerto.app.domain.ReadingSource
 import com.tanquecerto.app.domain.UsageProfile
 import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.domain.costs

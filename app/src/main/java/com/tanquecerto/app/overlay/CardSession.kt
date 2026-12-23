@@ -1,12 +1,12 @@
 package com.tanquecerto.app.overlay
 
-import com.tanquecerto.app.data.ReadingSource
 import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelPrices
 import com.tanquecerto.app.domain.NumberInput
 import com.tanquecerto.app.domain.PricePerLiter
 import com.tanquecerto.app.domain.PriceQuote
+import com.tanquecerto.app.domain.ReadingSource
 import com.tanquecerto.app.domain.ScreenReading
 import com.tanquecerto.app.domain.basicFuel
 import com.tanquecerto.app.ui.common.Formatters

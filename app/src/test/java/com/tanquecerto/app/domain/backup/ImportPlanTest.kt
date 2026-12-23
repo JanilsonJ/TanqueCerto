@@ -5,6 +5,7 @@ import com.tanquecerto.app.domain.Consumption
 import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.UsageProfile
 import com.tanquecerto.app.domain.Vehicle
+import com.tanquecerto.app.domain.history.PriceHistory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -14,12 +15,20 @@ import org.junit.Test
 class ImportPlanTest {
     private var ids = 0
     private val newId = { "novo${++ids}" }
+    private val now = origin.createdAtMillis
 
-    private fun stored(vararg vehicles: Vehicle, refuelIds: Set<String> = emptySet(), unreadable: Int = 0) =
-        StoredData(vehicles.toList(), refuelIds, priceReadings = 0, unreadable = unreadable)
+    private fun stored(
+        vararg vehicles: Vehicle,
+        refuelIds: Set<String> = emptySet(),
+        comparisons: Int = 0,
+        unreadable: Int = 0
+    ) = StoredData(vehicles.toList(), refuelIds, priceReadings = 0, comparisons = comparisons, unreadable = unreadable)
 
-    private fun review(stored: StoredData, photoOf: (Vehicle) -> BackupPhoto? = { null }) =
-        reviewImport(fullFile, stored, photoOf) as ImportReview.Full
+    private fun review(
+        stored: StoredData,
+        file: BackupFile = fullFile,
+        photoOf: (Vehicle) -> BackupPhoto? = { null }
+    ) = reviewImport(file, stored, now, photoOf) as ImportReview.Full
 
     private fun ImportReview.Full.merge(vararg choices: Pair<String, ConflictChoice>) =
         plan(ImportMode.MERGE, choices.toMap(), newId)
@@ -31,6 +40,7 @@ class ImportPlanTest {
         assertTrue(stored().isEmpty)
         assertFalse(stored(onix).isEmpty)
         assertFalse(stored(refuelIds = setOf("r1")).isEmpty)
+        assertFalse(stored(comparisons = 1).isEmpty)
         assertFalse(stored(unreadable = 1).isEmpty)
     }
 
@@ -87,10 +97,26 @@ class ImportPlanTest {
                 content.settings,
                 content.monitoredApps,
                 content.refuels,
-                content.priceReadings
+                content.priceReadings,
+                content.comparisons
             ),
             plan
         )
+    }
+
+    /** Um backup antigo traz comparações que o app já teria apagado. */
+    @Test
+    fun comparisonsOutOfTimeAreNeitherCountedNorEnter() {
+        val limit = now - PriceHistory.RETENTION.toMillis()
+        val last = fullComparison.copy(id = "última", atMillis = limit)
+        val expired = fullComparison.copy(id = "vencida", atMillis = limit - 1)
+        val file = BackupFile.Full(origin, content.copy(comparisons = listOf(fullComparison, last, expired)))
+        val review = review(stored(onix), file)
+
+        assertEquals(listOf(fullComparison, last), review.comparisons)
+        ImportMode.entries.forEach { mode ->
+            assertEquals(mode.name, review.comparisons, review.plan(mode, emptyMap(), newId).comparisons)
+        }
     }
 
     @Test
@@ -99,6 +125,7 @@ class ImportPlanTest {
 
         assertEquals(content.vehicles, plan.vehicles)
         assertEquals(content.refuels, plan.refuels)
+        assertEquals(content.comparisons, plan.comparisons)
         assertEquals("moto", plan.selectedVehicleId)
         assertNull(plan.settings)
     }
@@ -163,7 +190,8 @@ class ImportPlanTest {
         assertEquals(
             ImportPlan(
                 ImportMode.MERGE, listOf(BackupVehicle(shared)), "novo",
-                settings = null, monitoredApps = emptySet(), refuels = emptyList(), priceReadings = emptyList()
+                settings = null, monitoredApps = emptySet(), refuels = emptyList(), priceReadings = emptyList(),
+                comparisons = emptyList()
             ),
             sharedReview(shared, onix).plan()
         )
@@ -179,5 +207,5 @@ class ImportPlanTest {
     }
 
     private fun sharedReview(shared: Vehicle, vararg inApp: Vehicle) =
-        reviewImport(BackupFile.SharedVehicle(origin, shared), stored(*inApp)) { null } as ImportReview.SharedVehicle
+        reviewImport(BackupFile.SharedVehicle(origin, shared), stored(*inApp), now) { null } as ImportReview.SharedVehicle
 }

@@ -3,7 +3,7 @@ package com.tanquecerto.app.ui.home
 import android.content.Context
 import com.tanquecerto.app.R
 import com.tanquecerto.app.data.LastReading
-import com.tanquecerto.app.data.ReadingSource
+import com.tanquecerto.app.domain.ReadingSource
 import com.tanquecerto.app.ui.settings.MonitoredApps
 import java.time.ZoneId
 

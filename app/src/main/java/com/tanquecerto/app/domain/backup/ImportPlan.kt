@@ -1,6 +1,7 @@
 package com.tanquecerto.app.domain.backup
 
 import com.tanquecerto.app.domain.UserSettings
+import com.tanquecerto.app.domain.history.PriceComparison
 import com.tanquecerto.app.domain.history.PriceReading
 import com.tanquecerto.app.domain.history.Refuel
 
@@ -25,7 +26,9 @@ data class ImportPlan(
     val settings: UserSettings?,
     val monitoredApps: Set<String>,
     val refuels: List<Refuel>,
-    val priceReadings: List<PriceReading>
+    val priceReadings: List<PriceReading>,
+    /** Só as que ainda estão no prazo. As que o app já tem, pelo id, ficam como estão. */
+    val comparisons: List<PriceComparison>
 )
 
 /** Com o app vazio não há o que juntar: entra tudo do arquivo, inclusive os ajustes. */
@@ -48,7 +51,8 @@ fun ImportReview.Full.plan(
         settings = file.content.settings,
         monitoredApps = file.content.monitoredApps,
         refuels = file.content.refuels,
-        priceReadings = file.content.priceReadings
+        priceReadings = file.content.priceReadings,
+        comparisons = comparisons
     )
     ImportMode.MERGE -> mergePlan(choices, newId)
 }
@@ -60,7 +64,8 @@ fun ImportReview.SharedVehicle.plan() = ImportPlan(
     settings = null,
     monitoredApps = emptySet(),
     refuels = emptyList(),
-    priceReadings = emptyList()
+    priceReadings = emptyList(),
+    comparisons = emptyList()
 )
 
 private fun ImportReview.Full.mergePlan(choices: Map<String, ConflictChoice>, newId: () -> String): ImportPlan {
@@ -100,7 +105,8 @@ private fun ImportReview.Full.mergePlan(choices: Map<String, ConflictChoice>, ne
                 else -> refuel.copy(vehicleId = copy)
             }
         },
-        priceReadings = file.content.priceReadings
+        priceReadings = file.content.priceReadings,
+        comparisons = comparisons
     )
 }
 

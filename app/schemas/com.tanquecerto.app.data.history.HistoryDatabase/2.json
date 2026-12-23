@@ -1,0 +1,270 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "faca8eaebf5a83becc1ce7ccc06b45ff",
+    "entities": [
+      {
+        "tableName": "refuels",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `vehicle_id` TEXT NOT NULL, `at_millis` INTEGER NOT NULL, `fuel` TEXT NOT NULL, `price_thousandths` INTEGER NOT NULL, `cashback_thousandths` INTEGER, `milliliters` INTEGER NOT NULL, `total_cents` INTEGER NOT NULL, `odometer_km` INTEGER, `full_tank` INTEGER NOT NULL, `missed_previous` INTEGER NOT NULL, `compared_fuel` TEXT, `compared_price_thousandths` INTEGER, `compared_relative_yield` REAL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "vehicleId",
+            "columnName": "vehicle_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "atMillis",
+            "columnName": "at_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fuel",
+            "columnName": "fuel",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "priceThousandths",
+            "columnName": "price_thousandths",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cashbackThousandths",
+            "columnName": "cashback_thousandths",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "milliliters",
+            "columnName": "milliliters",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "totalCents",
+            "columnName": "total_cents",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "odometerKm",
+            "columnName": "odometer_km",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "fullTank",
+            "columnName": "full_tank",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "missedPrevious",
+            "columnName": "missed_previous",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "comparedFuel",
+            "columnName": "compared_fuel",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "comparedPriceThousandths",
+            "columnName": "compared_price_thousandths",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "comparedRelativeYield",
+            "columnName": "compared_relative_yield",
+            "affinity": "REAL"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_refuels_vehicle_id_at_millis",
+            "unique": false,
+            "columnNames": [
+              "vehicle_id",
+              "at_millis"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_refuels_vehicle_id_at_millis` ON `${TABLE_NAME}` (`vehicle_id`, `at_millis`)"
+          },
+          {
+            "name": "index_refuels_at_millis",
+            "unique": false,
+            "columnNames": [
+              "at_millis"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_refuels_at_millis` ON `${TABLE_NAME}` (`at_millis`)"
+          }
+        ]
+      },
+      {
+        "tableName": "price_readings",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`app_package` TEXT NOT NULL, `fuel` TEXT NOT NULL, `epoch_day` INTEGER NOT NULL, `price_thousandths` INTEGER NOT NULL, `at_millis` INTEGER NOT NULL, PRIMARY KEY(`app_package`, `fuel`, `epoch_day`, `price_thousandths`))",
+        "fields": [
+          {
+            "fieldPath": "appPackage",
+            "columnName": "app_package",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fuel",
+            "columnName": "fuel",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "epochDay",
+            "columnName": "epoch_day",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "priceThousandths",
+            "columnName": "price_thousandths",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "atMillis",
+            "columnName": "at_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "app_package",
+            "fuel",
+            "epoch_day",
+            "price_thousandths"
+          ]
+        }
+      },
+      {
+        "tableName": "comparisons",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `at_millis` INTEGER NOT NULL, `source` TEXT NOT NULL, `app_package` TEXT, `best_fuel` TEXT, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "atMillis",
+            "columnName": "at_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "source",
+            "columnName": "source",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "appPackage",
+            "columnName": "app_package",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "bestFuel",
+            "columnName": "best_fuel",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_comparisons_at_millis",
+            "unique": false,
+            "columnNames": [
+              "at_millis"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_comparisons_at_millis` ON `${TABLE_NAME}` (`at_millis`)"
+          }
+        ]
+      },
+      {
+        "tableName": "comparison_prices",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`comparison_id` TEXT NOT NULL, `fuel` TEXT NOT NULL, `price_thousandths` INTEGER NOT NULL, `cashback_thousandths` INTEGER, PRIMARY KEY(`comparison_id`, `fuel`), FOREIGN KEY(`comparison_id`) REFERENCES `comparisons`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "comparisonId",
+            "columnName": "comparison_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fuel",
+            "columnName": "fuel",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "priceThousandths",
+            "columnName": "price_thousandths",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cashbackThousandths",
+            "columnName": "cashback_thousandths",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "comparison_id",
+            "fuel"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "comparisons",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "comparison_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'faca8eaebf5a83becc1ce7ccc06b45ff')"
+    ]
+  }
+}

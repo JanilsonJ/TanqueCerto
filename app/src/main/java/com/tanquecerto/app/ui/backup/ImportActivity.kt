@@ -133,7 +133,8 @@ class ImportActivity : AppCompatActivity() {
         binding.importVehicles.subtitle = screen.vehicleNames.joinToString(", ")
         binding.importHistory.isVisible = true
         binding.importHistory.title = refuelCount(screen.refuels)
-        binding.importHistory.subtitle = priceCount(screen.priceReadings)
+        binding.importHistory.subtitle =
+            listOf(priceCount(screen.priceReadings), comparisonCount(screen.comparisons)).joinToString("\n")
 
         binding.importModeSection.isVisible = screen.asksMode
         binding.importMode.isVisible = screen.asksMode

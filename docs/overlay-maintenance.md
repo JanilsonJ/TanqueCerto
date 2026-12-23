@@ -22,7 +22,7 @@
 - Nenhum evento pode pedir a raiz de uma janela (`AccessibilityWindowInfo.getRoot` ou `rootInActiveWindow`). Antes do Android 13 a raiz vem com os descendentes, de qualquer app, e a chamada bloqueia o serviço por até 5 s. O pacote vem de `event.packageName` e `event.windowId`.
 - Por isso, logo depois de o serviço conectar, o botão só aparece quando a janela do app monitorado emite o primeiro evento.
 - `notificationTimeout` fica em 0: acima disso o Android junta eventos do mesmo tipo e pode descartar o único que identifica uma janela.
-- O histórico de preços é gravado quando a sessão do cartão termina, não a cada leitura: só o que `CardSession.pricesFromScreen` devolve, sem preço digitado nem ambíguo. O que a pessoa corrigiu ou descartou não entra na média.
+- O histórico de preços é gravado quando a sessão do cartão termina, não a cada leitura: só o que `CardSession.pricesFromScreen` devolve, sem preço digitado nem ambíguo. O que a pessoa corrigiu ou descartou não entra na média. A comparação (`PriceComparison`) é gravada no mesmo ponto, uma por sessão, e essa leva também os preços corrigidos, marcados como digitados.
 - Não registre nomes, textos de tela ou dados pessoais. `FUEL_PARSER` é reservado a diagnósticos locais: só com o registro detalhado ligado e só com preços. Falhas do serviço usam a etiqueta `TanqueCerto`.
 
 ## Layout e tema

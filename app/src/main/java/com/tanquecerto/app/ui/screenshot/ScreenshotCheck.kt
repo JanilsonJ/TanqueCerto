@@ -1,8 +1,8 @@
 package com.tanquecerto.app.ui.screenshot
 
-import com.tanquecerto.app.data.ReadingSource
 import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.Fuel
+import com.tanquecerto.app.domain.ReadingSource
 import com.tanquecerto.app.domain.ScreenReading
 import com.tanquecerto.app.overlay.CardEvent
 import com.tanquecerto.app.overlay.CardSession

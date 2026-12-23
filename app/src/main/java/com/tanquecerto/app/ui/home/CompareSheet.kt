@@ -18,6 +18,7 @@ import androidx.fragment.app.FragmentManager
 import com.tanquecerto.app.R
 import com.tanquecerto.app.data.LastReadingStore
 import com.tanquecerto.app.data.VehicleStore
+import com.tanquecerto.app.data.history.HistoryRepository
 import com.tanquecerto.app.databinding.ItemHomeCompareFieldBinding
 import com.tanquecerto.app.databinding.SheetHomeCompareBinding
 import com.tanquecerto.app.domain.Comparison
@@ -34,6 +35,7 @@ import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.fullName
 import com.tanquecerto.app.ui.common.priceRangeError
 import com.tanquecerto.app.ui.vehicle.VehicleFormActivity
+import java.time.ZoneId
 
 /**
  * Preços digitados. Vale como última leitura; sem carro, a estimativa aparece aqui mesmo. O que foi
@@ -235,9 +237,13 @@ class CompareSheet : AppSheetFragment() {
             showErrors()
             return
         }
+        val car = VehicleStore.from(requireContext()).getSelectedVehicle()
         val store = LastReadingStore.from(requireContext())
-        store.save(readingWith(prices, store.get(), engine, System.currentTimeMillis()))
-        if (VehicleStore.from(requireContext()).getSelectedVehicle() != null) {
+        readingWith(prices, store.get(), engine, System.currentTimeMillis(), ZoneId.systemDefault())?.let {
+            store.save(it)
+            HistoryRepository.from(requireContext()).saveComparison(it, car)
+        }
+        if (car != null) {
             dismiss()
         } else {
             showEstimate(views, prices)

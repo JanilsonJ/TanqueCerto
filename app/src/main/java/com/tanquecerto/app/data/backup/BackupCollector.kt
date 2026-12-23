@@ -43,7 +43,8 @@ class BackupCollector(
                 settings = settings.userSettings(),
                 monitoredApps = monitoredApps.selected(),
                 refuels = refuels,
-                priceReadings = history.priceReadings
+                priceReadings = history.priceReadings,
+                comparisons = history.comparisons
             ),
             LeftOut(
                 photos = stored.count { it.photoPath != null } - withPhotos.count { it.photo != null },

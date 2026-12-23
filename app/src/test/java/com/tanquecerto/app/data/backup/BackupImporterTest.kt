@@ -1,5 +1,10 @@
 package com.tanquecerto.app.data.backup
 
+import com.tanquecerto.app.domain.history.PriceComparison
+import com.tanquecerto.app.domain.ReadingSource
+import com.tanquecerto.app.domain.PricePerLiter
+import com.tanquecerto.app.domain.FuelPrices
+import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.data.InMemoryPreferences
 import com.tanquecerto.app.data.MonitoredAppsStore
 import com.tanquecerto.app.data.SettingsStore
@@ -14,11 +19,13 @@ import com.tanquecerto.app.domain.backup.ImportPlan
 import com.tanquecerto.app.domain.backup.ImportReview
 import com.tanquecerto.app.domain.backup.StoredData
 import com.tanquecerto.app.domain.backup.content
+import com.tanquecerto.app.domain.backup.fullComparison
 import com.tanquecerto.app.domain.backup.fullFile
 import com.tanquecerto.app.domain.backup.fullRefuel
 import com.tanquecerto.app.domain.backup.jpeg
 import com.tanquecerto.app.domain.backup.motorcycle
 import com.tanquecerto.app.domain.backup.onix
+import com.tanquecerto.app.domain.backup.origin
 import com.tanquecerto.app.domain.backup.photo
 import com.tanquecerto.app.domain.backup.plan
 import com.tanquecerto.app.domain.backup.reading
@@ -47,7 +54,11 @@ class BackupImporterTest {
     private val settings = SettingsStore(adjustments)
     private val oldReading = reading.copy(atMillis = 1)
     private val oldRefuel = fullRefuel.copy(id = "antigo", vehicleId = "velho")
-    private val history = FakeHistory(listOf(oldRefuel), listOf(oldReading))
+    private val oldComparison = PriceComparison(
+        id = "comparacao-antiga", atMillis = 1, source = ReadingSource.TYPED, appPackage = null,
+        prices = FuelPrices(mapOf(Fuel.ETHANOL to PricePerLiter(3_900))), best = null
+    )
+    private val history = FakeHistory(listOf(oldRefuel), listOf(oldReading)).also { it.comparisons = listOf(oldComparison) }
     private var movesPhotos = true
     private val directory by lazy { File(folder.root, "vehicle_images") }
     private val oldPhoto by lazy { File(directory, "velha.jpg") }
@@ -61,7 +72,8 @@ class BackupImporterTest {
     private val importer by lazy { newImporter() }
 
     private fun newImporter() = BackupImporter(
-        history, vehicles, images, settings, monitoredApps, PendingHistory(folder.root) {}, direct, direct
+        history, vehicles, images, settings, monitoredApps, PendingHistory(folder.root) {},
+        now = { origin.createdAtMillis }, background = direct, main = direct
     )
 
     /** O app abre de novo, com só o que estava gravado. */
@@ -90,7 +102,8 @@ class BackupImporterTest {
         settings = if (mode == ImportMode.REPLACE) content.settings else null,
         monitoredApps = content.monitoredApps,
         refuels = content.refuels,
-        priceReadings = content.priceReadings
+        priceReadings = content.priceReadings,
+        comparisons = content.comparisons
     )
 
     private fun apply(plan: ImportPlan): ImportOutcome {
@@ -112,6 +125,7 @@ class BackupImporterTest {
         assertEquals(AppTheme.SYSTEM, settings.theme)
         assertEquals(listOf(oldRefuel), history.refuels)
         assertTrue(oldReading in history.priceReadings)
+        assertEquals(listOf(oldComparison), history.comparisons)
     }
 
     @Test
@@ -127,6 +141,7 @@ class BackupImporterTest {
         assertEquals(content.monitoredApps, monitoredApps.selected())
         assertEquals(content.refuels, history.refuels)
         assertEquals(content.priceReadings, history.priceReadings)
+        assertEquals(content.comparisons, history.comparisons)
         assertEquals(1, photos().size)
     }
 
@@ -139,6 +154,7 @@ class BackupImporterTest {
         assertEquals(setOf("app.antigo") + content.monitoredApps, monitoredApps.selected())
         assertEquals(AppTheme.SYSTEM, settings.theme)
         assertEquals(listOf(oldRefuel) + content.refuels, history.refuels)
+        assertEquals(listOf(oldComparison) + content.comparisons, history.comparisons)
         assertTrue(oldPhoto.exists())
     }
 
@@ -224,7 +240,18 @@ class BackupImporterTest {
 
         assertEquals(content.refuels, history.refuels)
         assertEquals(content.priceReadings, history.priceReadings)
+        assertEquals(content.comparisons, history.comparisons)
         assertNothingIsPending()
+    }
+
+    @Test
+    fun interruptedReplacementKeepsTheComparisonsToRestore() {
+        history.diesOn = RestoreMode.REPLACE
+        importer.apply(plan(ImportMode.REPLACE)) { error("O processo morreu") }
+
+        val pending = PendingHistory(folder.root) {}.read(requireNotNull(vehicles.pendingHistory()))
+
+        assertEquals(content.comparisons, requireNotNull(pending).comparisons)
     }
 
     @Test
@@ -281,13 +308,16 @@ class BackupImporterTest {
     }
 
     @Test
-    fun undoingKeepsARefuelThatWasAlreadyThere() {
+    fun undoingKeepsWhatWasAlreadyThereWithTheSameId() {
+        val stored = fullComparison.copy(best = null)
         history.refuels = listOf(simpleRefuel.copy(odometerKm = 7))
+        history.comparisons = listOf(stored)
         garage.commitSucceeds = false
 
         apply(plan(ImportMode.MERGE))
 
         assertEquals(listOf(simpleRefuel.copy(odometerKm = 7)), history.refuels)
+        assertEquals(listOf(stored), history.comparisons)
     }
 
     @Test
@@ -338,13 +368,15 @@ class BackupImporterTest {
     @Test
     fun reviewCountsWhatTheAppHas() {
         garage.edit().putString("vehicles", garage.getString("vehicles", "") + "\nilegivel").apply()
+        history.comparisons = listOf(fullComparison)
         val answers = mutableListOf<ImportReview?>()
 
         importer.review(fullFile, answers::add)
         history.failsToLoad = true
         importer.review(fullFile, answers::add)
 
-        val stored = StoredData(listOf(old), refuelIds = setOf("antigo"), priceReadings = 1, unreadable = 1)
-        assertEquals(listOf(ImportReview.Full(fullFile, stored, emptyList()), null), answers)
+        val stored =
+            StoredData(listOf(old), refuelIds = setOf("antigo"), priceReadings = 1, comparisons = 1, unreadable = 1)
+        assertEquals(listOf(ImportReview.Full(fullFile, stored, emptyList(), content.comparisons), null), answers)
     }
 }

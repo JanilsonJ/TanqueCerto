@@ -22,7 +22,7 @@ sealed interface BackupProblem {
     data class InvalidValue(val place: BackupPlace) : BackupProblem
 }
 
-enum class BackupSection { HEADER, VEHICLE, SETTINGS, MONITORED_APP, REFUEL, PRICE_READING }
+enum class BackupSection { HEADER, VEHICLE, SETTINGS, MONITORED_APP, REFUEL, PRICE_READING, COMPARISON }
 
 data class BackupPlace(
     val section: BackupSection,

@@ -26,7 +26,8 @@ class BackupCollectorTest {
     private val photos = mutableMapOf<String, ByteArray>()
     private val collector = BackupCollector(vehicles, adjustments, apps, photos::get)
 
-    private fun history(unreadable: Int = 0) = HistorySnapshot(content.refuels, listOf(reading), unreadable)
+    private fun history(unreadable: Int = 0) =
+        HistorySnapshot(content.refuels, listOf(reading), content.comparisons, unreadable)
 
     @Test
     fun gathersEverythingTheAppHas() {
@@ -62,7 +63,7 @@ class BackupCollectorTest {
         photos["fim"] = jpeg()
         (names + "fim").forEach { vehicles.add(motorcycle.copy(id = it, photoPath = it)) }
 
-        val collected = collector.collect(HistorySnapshot(emptyList(), emptyList(), unreadable = 0))
+        val collected = collector.collect(HistorySnapshot(emptyList(), emptyList(), emptyList(), unreadable = 0))
 
         assertEquals(LeftOut(photos = 1), collected.leftOut)
         assertEquals(listOf("f$fitting"), collected.content.vehicles.filter { it.photo == null }.map { it.vehicle.id })

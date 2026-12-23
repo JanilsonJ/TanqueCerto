@@ -63,7 +63,7 @@ internal class ResultCardController(
     private var shown: Shown? = null
     private var session: CardSession? = null
     private var appPackage: String? = null
-    private var remembered: RememberedPrices? = null
+    private var remembered: LastReading? = null
     private var readAtMillis = 0L
 
     /** Os preços já lidos no mesmo app; `null` até chegarem do banco. */
@@ -76,7 +76,7 @@ internal class ResultCardController(
 
     /** Mostra o resultado de uma leitura; com o cartão aberto, substitui a anterior. */
     fun show(reading: ScreenReading?, fromPackage: String) {
-        savePriceReadings()
+        saveSession()
         session = CardSession(reading)
         appPackage = fromPackage
         readAtMillis = System.currentTimeMillis()
@@ -158,6 +158,13 @@ internal class ResultCardController(
         }
     }
 
+    /** A comparação também espera o fim da sessão: gravar a cada correção viraria várias linhas de uma leitura. */
+    private fun saveSession() {
+        savePriceReadings()
+        if (changedElsewhere(remembered, lastReading.get())) return
+        currentReading()?.let { history.saveComparison(it, vehicles.getSelectedVehicle()) }
+    }
+
     /**
      * Só no fim da sessão: até lá, a pessoa ainda pode corrigir um preço mal lido ou trocar o
      * promocional pelo normal, e o que ela descartou não deve entrar na média.
@@ -169,8 +176,9 @@ internal class ResultCardController(
         history.savePriceReadings(prices.map { (fuel, price) -> PriceReading(from, fuel, price, readAtMillis) })
     }
 
+    /** Encerrar a sessão é gravá-la e soltá-la: quem fechar de novo não encontra o que gravar. */
     private fun forget() {
-        savePriceReadings()
+        saveSession()
         handler.removeCallbacks(autoClose)
         pastPricesRequest?.cancel()
         pastPricesRequest = null
@@ -220,11 +228,19 @@ internal class ResultCardController(
     }
 
     private fun rememberPrices() {
-        val prices = session?.pricesToRemember(vehicles.getSelectedVehicle().engineOrFlex) ?: return
-        if (prices == remembered) return
-        remembered = prices
-        lastReading.save(LastReading(prices.prices, System.currentTimeMillis(), appPackage, prices.source))
+        val reading = currentReading() ?: return
+        if (reading == remembered) return
+        remembered = reading
+        lastReading.save(reading)
     }
+
+    /**
+     * Os preços da sessão, com as correções. A hora é a da leitura, na última leitura e na comparação:
+     * é por ela que a gaveta, ao mudar só o cashback, encontra a comparação já guardada.
+     */
+    private fun currentReading(): LastReading? =
+        session?.pricesToRemember(vehicles.getSelectedVehicle().engineOrFlex)
+            ?.let { LastReading(it.prices, readAtMillis, appPackage, it.source) }
 
     /** Focável só com campo: assim o teclado e o voltar continuam sendo do app do posto. */
     private fun setFocusable(views: Shown, focusable: Boolean) {

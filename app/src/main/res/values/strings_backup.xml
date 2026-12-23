@@ -57,6 +57,11 @@
         <item quantity="other">%1$d preços lidos em apps de posto</item>
     </plurals>
     <string name="backup_prices_none">Nenhum preço lido em app de posto</string>
+    <plurals name="backup_comparisons">
+        <item quantity="one">%1$d comparação de preços</item>
+        <item quantity="other">%1$d comparações de preços</item>
+    </plurals>
+    <string name="backup_comparisons_none">Nenhuma comparação de preços</string>
     <plurals name="backup_unreadable">
         <item quantity="one">%1$d registro que esta versão não entende</item>
         <item quantity="other">%1$d registros que esta versão não entende</item>
@@ -123,12 +128,13 @@
     <string name="backup_section_app">app escolhido</string>
     <string name="backup_section_refuel">abastecimento</string>
     <string name="backup_section_price">preço lido</string>
+    <string name="backup_section_comparison">comparação de preços</string>
     <string name="backup_place_position">%1$s %2$d</string>
     <string name="backup_place_field">%1$s (%2$s)</string>
 
     <string name="backup_done_title">Dados restaurados</string>
     <string name="backup_done_text">O widget usa o veículo e os ajustes de agora. Se ele estiver desligado, ligue no menu de atalhos, no alto da tela.</string>
-    <string name="backup_done_old_history">Tudo do arquivo entrou, mas os abastecimentos antigos não puderam ser apagados. Para tirá-los, restaure de novo.</string>
+    <string name="backup_done_old_history">Tudo do arquivo entrou, mas os abastecimentos e os preços antigos não puderam ser apagados. Para tirá-los, restaure de novo.</string>
     <string name="backup_added_title">Veículo adicionado</string>
     <string name="backup_added_text">Ele está na sua garagem.</string>
     <string name="backup_open_app">Abrir o TanqueCerto</string>

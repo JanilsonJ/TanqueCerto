@@ -60,6 +60,8 @@ Tudo passa pelo `HistoryRepository`. Operações novas: guardar uma comparação
 
 **Repetição.** Se a mais recente for do mesmo dia, da mesma origem e do mesmo app, com os mesmos preços e cashback, não cria outra: só atualiza a hora e o `best`. "Ler de novo" três vezes no mesmo posto é uma linha.
 
+**Só o cashback.** Pôr ou tirar o cashback de uma leitura já guardada (mesma hora, origem, app e preços de bomba) atualiza o registro dela; não cria uma segunda linha.
+
 **Enviar a gaveta sem mudar nada.** Hoje `readingWith` transforma os preços repetidos em "digitados agora", e isso apagaria a origem verdadeira e criaria uma comparação falsa. Passa a ser: iguais à última leitura **e** do mesmo dia, nada é gravado, e Resultado abre com ela. Em outro dia, vale como preço novo, digitado agora.
 
 **Prazo.** 180 dias (`PriceHistory.RETENTION`), apagado ao gravar e ao abrir o app, junto com `price_readings`.

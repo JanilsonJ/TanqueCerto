@@ -5,6 +5,9 @@ import android.graphics.Bitmap
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.tanquecerto.app.domain.history.PriceComparison
+import com.tanquecerto.app.domain.ReadingSource
+import com.tanquecerto.app.domain.FuelPrices
 import com.tanquecerto.app.data.MonitoredAppsStore
 import com.tanquecerto.app.data.SettingsStore
 import com.tanquecerto.app.data.VehicleImages
@@ -60,7 +63,10 @@ class BackupRoundTripTest {
         val history = HistoryRepository(
             database, HistoryTasks(direct, direct) { _, error -> throw AssertionError(error) }, now = { NOW }
         )
-        val importer = BackupImporter(history, vehicles, images, settings, apps, PendingHistory(folder), direct, direct)
+        val importer = BackupImporter(
+            history, vehicles, images, settings, apps, PendingHistory(folder),
+            now = { NOW }, background = direct, main = direct
+        )
 
         private fun preferences(kind: String) = context.getSharedPreferences(fileName(kind), Context.MODE_PRIVATE)
 
@@ -99,7 +105,11 @@ class BackupRoundTripTest {
             price = PricePerLiter(6_000), milliliters = 10_000, totalCents = 6_000, fullTank = true
         )
         val reading = PriceReading("app.$id", Fuel.ETHANOL, PricePerLiter(4_000), NOW)
-        app.history.restore(listOf(refuel), listOf(reading), RestoreMode.MERGE) {}
+        val comparison = PriceComparison(
+            id = "comparacao-$id", atMillis = NOW, source = ReadingSource.SCREEN, appPackage = "app.$id",
+            prices = FuelPrices(mapOf(Fuel.ETHANOL to PricePerLiter(4_000))), best = null
+        )
+        app.history.restore(listOf(refuel), listOf(reading), listOf(comparison), RestoreMode.MERGE) {}
         return photo
     }
 

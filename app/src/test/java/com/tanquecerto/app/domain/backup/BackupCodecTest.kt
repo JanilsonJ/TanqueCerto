@@ -3,12 +3,19 @@ package com.tanquecerto.app.domain.backup
 import com.tanquecerto.app.domain.ButtonPosition
 import com.tanquecerto.app.domain.ButtonSide
 import com.tanquecerto.app.domain.Consumption
+import com.tanquecerto.app.domain.Fuel
+import com.tanquecerto.app.domain.FuelPrices
+import com.tanquecerto.app.domain.PricePerLiter
+import com.tanquecerto.app.domain.ReadingSource
 import com.tanquecerto.app.domain.Vehicle
+import com.tanquecerto.app.domain.history.PriceHistory
+import java.util.UUID
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BackupCodecTest {
@@ -47,7 +54,8 @@ class BackupCodecTest {
                 settings = settings.copy(buttonPosition = ButtonPosition(ButtonSide.RIGHT)),
                 monitoredApps = emptySet(),
                 refuels = emptyList(),
-                priceReadings = emptyList()
+                priceReadings = emptyList(),
+                comparisons = emptyList()
             )
         )
 
@@ -103,6 +111,64 @@ class BackupCodecTest {
         assertEquals(0.15, content.settings.premiumGasolineTolerance, 0.0)
         assertEquals(listOf(100), content.refuels.map { it.cashback?.thousandths })
         assertEquals(setOf("com.abc"), content.monitoredApps)
+        // A versão 3.0 não gravava comparações.
+        assertTrue(content.comparisons.isEmpty())
+    }
+
+    /** Como em [readsAFileWrittenByVersionOne]: renomear um campo ou um enum quebra este teste. */
+    @Test
+    fun readsComparisonsAlreadyExported() {
+        val written = """
+            [
+              {
+                "id": "c1", "atMillis": 1766300000000, "source": "SCREEN", "appPackage": "br.com.posto",
+                "pricesThousandths": {"ETHANOL": 4099, "REGULAR": 6190, "PREMIUM": 6390},
+                "cashbacksThousandths": {"ETHANOL": 200, "REGULAR": 150}, "best": "ETHANOL"
+              },
+              {
+                "id": "c2", "atMillis": 1766250000000, "source": "SCREENSHOT",
+                "pricesThousandths": {"DIESEL_S10": 6199}
+              },
+              {
+                "id": "c3", "atMillis": 1766240000000, "source": "TYPED", "appPackage": null,
+                "pricesThousandths": {"DIESEL": 5999}, "cashbacksThousandths": null, "best": null
+              }
+            ]
+        """.trimIndent()
+
+        val typed = simpleComparison.copy(
+            id = "c3",
+            atMillis = 1_766_240_000_000,
+            source = ReadingSource.TYPED,
+            prices = FuelPrices(mapOf(Fuel.DIESEL to PricePerLiter(5_999)))
+        )
+        assertEquals(
+            listOf(fullComparison, simpleComparison, typed),
+            content(altered { put("comparisons", JSONArray(written)) }).comparisons
+        )
+    }
+
+    /**
+     * Cem comparações por dia, uma a cada dez minutos acordado, com tudo preenchido e ao lado do máximo
+     * de fotos. Passar do tamanho impediria a exportação inteira, e não só a das comparações.
+     */
+    @Test
+    fun halfAYearOfHeavyUseFitsInTheFile() {
+        val heavy = fullComparison.copy(
+            appPackage = "br.com." + "a".repeat(60),
+            prices = fullComparison.prices.copy(
+                cashback = fullComparison.prices.byFuel.mapValues { PricePerLiter(1_000) }
+            )
+        )
+        val count = PriceHistory.RETENTION.toDays().toInt() * 100
+        val comparisons = List(count) { heavy.copy(id = UUID.randomUUID().toString()) }
+        val file = BackupFile.Full(origin, content.copy(comparisons = comparisons))
+
+        val text = BackupEncoder.encode(file)
+
+        val photosInBase64 = BackupLimits.MAX_PHOTOS_BYTES / 3 * 4
+        assertTrue("${text.length} bytes", text.length + photosInBase64 < BackupLimits.MAX_FILE_BYTES)
+        assertEquals(comparisons, content(text).comparisons)
     }
 
     @Test
@@ -136,6 +202,7 @@ class BackupCodecTest {
             put("nota", "de outra versão")
             item("vehicles").put("portas", 4)
             item("refuels").put("posto", JSONObject().put("nome", "x"))
+            item("comparisons").put("posto", "x")
         }
 
         assertEquals(fullFile, file(text))
@@ -292,6 +359,70 @@ class BackupCodecTest {
     }
 
     @Test
+    fun invalidComparisonSaysWhichOneAndWhere() {
+        fun invalid(field: String?, change: JSONObject.() -> Unit) =
+            assertInvalid(BackupSection.COMPARISON, 1, field) { item("comparisons").change() }
+
+        fun invalidPrice(field: String, change: JSONObject.() -> Unit) =
+            invalid(field) { getJSONObject("pricesThousandths").change() }
+
+        fun invalidCashback(field: String?, change: JSONObject.() -> Unit) =
+            invalid(field) { getJSONObject("cashbacksThousandths").change() }
+
+        invalid("id") { remove("id") }
+        invalid("id") { put("id", " ") }
+        invalid("id") { put("id", "a\nb") }
+        invalid("id") { put("id", "x".repeat(101)) }
+        assertInvalid(BackupSection.COMPARISON, 2, "id") { item("comparisons", 1).put("id", "c1") }
+
+        invalid("atMillis") { remove("atMillis") }
+        invalid("atMillis") { put("atMillis", 0) }
+        invalid("atMillis") { put("atMillis", 4_102_444_800_000) }
+        invalid("atMillis") { put("atMillis", "1766300000000") }
+
+        invalid("source") { remove("source") }
+        invalid("source") { put("source", "CAMERA") }
+
+        invalid("appPackage") { put("appPackage", "") }
+        invalid("appPackage") { put("appPackage", "../databases") }
+        invalid("appPackage") { put("appPackage", "a".repeat(501)) }
+        invalid("appPackage") { put("appPackage", 1) }
+        // Uma leitura da tela sempre tem app.
+        invalid(null) { remove("appPackage") }
+
+        invalid("pricesThousandths") { remove("pricesThousandths") }
+        invalid("pricesThousandths") { put("pricesThousandths", JSONArray()) }
+        invalidPrice("pricesThousandths") { put("GNV", 4_000) }
+        invalidPrice("pricesThousandths.PREMIUM") { put("PREMIUM", 0) }
+        invalidPrice("pricesThousandths.PREMIUM") { put("PREMIUM", 1_000_001) }
+        invalidPrice("pricesThousandths.PREMIUM") { put("PREMIUM", 6_390.5) }
+        invalidPrice("pricesThousandths.PREMIUM") { put("PREMIUM", JSONObject.NULL) }
+        assertInvalid(BackupSection.COMPARISON, 2, null) { item("comparisons", 1).put("pricesThousandths", JSONObject()) }
+
+        invalid("cashbacksThousandths") { put("cashbacksThousandths", 200) }
+        invalidCashback("cashbacksThousandths") { put("GNV", 100) }
+        invalidCashback("cashbacksThousandths.ETHANOL") { put("ETHANOL", 0) }
+        // Tudo de volta, e desconto em um combustível sem preço.
+        invalidCashback(null) { put("ETHANOL", 4_099) }
+        invalidCashback(null) { put("DIESEL", 100) }
+
+        invalid("best") { put("best", "GNV") }
+        // Vencedor sem preço, e sem outro tipo para vencer.
+        invalid(null) { put("best", "DIESEL") }
+        assertInvalid(BackupSection.COMPARISON, 2, null) { item("comparisons", 1).put("best", "DIESEL_S10") }
+    }
+
+    /** Ausente, a lista é a de um arquivo da 3.0. Presente, tem de estar certa. */
+    @Test
+    fun comparisonsMayBeMissingButNotWrong() {
+        listOf<JSONObject.() -> Unit>({ remove("comparisons") }, { put("comparisons", JSONObject.NULL) }).forEach {
+            assertEquals(content.copy(comparisons = emptyList()), content(altered(it)))
+        }
+        assertInvalid(BackupSection.HEADER, null, "comparisons") { put("comparisons", JSONObject()) }
+        assertInvalid(BackupSection.COMPARISON, 2, null) { getJSONArray("comparisons").put(1, "texto") }
+    }
+
+    @Test
     fun invalidValueInTheOtherSectionsSaysWhere() {
         assertInvalid(BackupSection.HEADER, null, "createdAtMillis") { put("createdAtMillis", Long.MAX_VALUE) }
         assertInvalid(BackupSection.HEADER, null, "selectedVehicleId") { put("selectedVehicleId", "sumiu") }
@@ -308,6 +439,7 @@ class BackupCodecTest {
         }
         assertInvalid(BackupSection.MONITORED_APP, 2, null) { put("monitoredApps", JSONArray(listOf("a.b", "../c"))) }
         assertInvalid(BackupSection.PRICE_READING, 1, "appPackage") { item("priceReadings").put("appPackage", "") }
+        assertInvalid(BackupSection.PRICE_READING, 1, "appPackage") { item("priceReadings").remove("appPackage") }
     }
 
     /** O que o app aceita guardar tem de voltar: recusar na restauração seria perder o backup. */

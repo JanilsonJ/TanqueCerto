@@ -2,6 +2,7 @@ package com.tanquecerto.app.domain.backup
 
 import com.tanquecerto.app.domain.UserSettings
 import com.tanquecerto.app.domain.Vehicle
+import com.tanquecerto.app.domain.history.PriceComparison
 import com.tanquecerto.app.domain.history.PriceReading
 import com.tanquecerto.app.domain.history.Refuel
 import java.util.Base64
@@ -25,7 +26,8 @@ data class BackupContent(
     val monitoredApps: Set<String>,
     /** Todos de algum veículo de [vehicles]. */
     val refuels: List<Refuel>,
-    val priceReadings: List<PriceReading>
+    val priceReadings: List<PriceReading>,
+    val comparisons: List<PriceComparison>
 )
 
 data class BackupVehicle(val vehicle: Vehicle, val photo: BackupPhoto? = null)

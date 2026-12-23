@@ -1,10 +1,12 @@
 package com.tanquecerto.app.data.backup
 
 import com.tanquecerto.app.data.Subscription
+import com.tanquecerto.app.data.history.AddedRecords
 import com.tanquecerto.app.data.history.HistoryArchive
 import com.tanquecerto.app.data.history.HistoryResult
 import com.tanquecerto.app.data.history.HistorySnapshot
 import com.tanquecerto.app.data.history.RestoreMode
+import com.tanquecerto.app.domain.history.PriceComparison
 import com.tanquecerto.app.domain.history.PriceReading
 import com.tanquecerto.app.domain.history.Refuel
 
@@ -12,6 +14,7 @@ import com.tanquecerto.app.domain.history.Refuel
 internal class FakeHistory(
     var refuels: List<Refuel> = emptyList(),
     var priceReadings: List<PriceReading> = emptyList(),
+    var comparisons: List<PriceComparison> = emptyList(),
     private val unreadable: Int = 0
 ) : HistoryArchive {
     var failsToLoad = false
@@ -26,13 +29,14 @@ internal class FakeHistory(
     var beforeRestore: (RestoreMode) -> Unit = {}
 
     override fun loadEverything(onResult: (HistoryResult<HistorySnapshot>) -> Unit): Subscription =
-        reply(onResult, failsToLoad) { HistorySnapshot(refuels, priceReadings, unreadable) }
+        reply(onResult, failsToLoad) { HistorySnapshot(refuels, priceReadings, comparisons, unreadable) }
 
     override fun restore(
         refuels: List<Refuel>,
         priceReadings: List<PriceReading>,
+        comparisons: List<PriceComparison>,
         mode: RestoreMode,
-        onResult: (HistoryResult<Set<String>>) -> Unit
+        onResult: (HistoryResult<AddedRecords>) -> Unit
     ): Subscription {
         beforeRestore(mode)
         if (mode == diesOn) return Subscription {}
@@ -40,17 +44,22 @@ internal class FakeHistory(
             if (mode == RestoreMode.REPLACE) {
                 this.refuels = emptyList()
                 this.priceReadings = emptyList()
+                this.comparisons = emptyList()
             }
-            val known = this.refuels.map { it.id }.toSet()
-            val added = refuels.filterNot { it.id in known }
-            this.refuels += added
+            val newRefuels = refuels.filterNot { new -> this.refuels.any { it.id == new.id } }
+            val newComparisons = comparisons.filterNot { new -> this.comparisons.any { it.id == new.id } }
+            this.refuels += newRefuels
             this.priceReadings = (this.priceReadings + priceReadings).distinct()
-            added.map { it.id }.toSet()
+            this.comparisons += newComparisons
+            AddedRecords(newRefuels.map { it.id }.toSet(), newComparisons.map { it.id }.toSet())
         }
     }
 
-    override fun deleteRefuels(ids: Set<String>, onResult: (HistoryResult<Unit>) -> Unit): Subscription =
-        reply(onResult, fails = false) { refuels = refuels.filterNot { it.id in ids } }
+    override fun deleteAdded(added: AddedRecords, onResult: (HistoryResult<Unit>) -> Unit): Subscription =
+        reply(onResult, fails = false) {
+            refuels = refuels.filterNot { it.id in added.refuels }
+            comparisons = comparisons.filterNot { it.id in added.comparisons }
+        }
 
     private fun <T> reply(onResult: (HistoryResult<T>) -> Unit, fails: Boolean, value: () -> T): Subscription {
         onResult(

@@ -1,16 +1,20 @@
 package com.tanquecerto.app.domain.backup
 
 import com.tanquecerto.app.domain.Vehicle
+import com.tanquecerto.app.domain.history.PriceComparison
+import com.tanquecerto.app.domain.history.PriceHistory
 
 /** O que o app já guarda, para a conferência dizer o que muda. */
 data class StoredData(
     val vehicles: List<Vehicle>,
     val refuelIds: Set<String>,
     val priceReadings: Int,
+    val comparisons: Int,
     /** Veículos e registros que esta versão não entende: ficam ao juntar, somem ao substituir. */
     val unreadable: Int
 ) {
-    val isEmpty: Boolean get() = vehicles.isEmpty() && refuelIds.isEmpty() && priceReadings == 0 && unreadable == 0
+    val isEmpty: Boolean
+        get() = vehicles.isEmpty() && refuelIds.isEmpty() && priceReadings == 0 && comparisons == 0 && unreadable == 0
 }
 
 /** O mesmo veículo, pelo id, com dados diferentes no app e no arquivo. */
@@ -30,7 +34,9 @@ sealed interface ImportReview {
     data class Full(
         val file: BackupFile.Full,
         val stored: StoredData,
-        val conflicts: List<VehicleConflict>
+        val conflicts: List<VehicleConflict>,
+        /** As do arquivo que ainda estão no prazo: são as que a tela conta e as que entram. */
+        val comparisons: List<PriceComparison>
     ) : ImportReview
 
     /** [vehicle] é o que vai entrar, já com um nome diferente dos que estão na garagem. */
@@ -38,11 +44,22 @@ sealed interface ImportReview {
 }
 
 /** @param photoOf a foto atual de um veículo do app; só é pedida para os que também estão no arquivo. */
-fun reviewImport(file: BackupFile, stored: StoredData, photoOf: (Vehicle) -> BackupPhoto?): ImportReview =
-    when (file) {
-        is BackupFile.Full -> ImportReview.Full(file, stored, conflicts(file, stored, photoOf))
-        is BackupFile.SharedVehicle -> ImportReview.SharedVehicle(file, named(file.vehicle, stored.vehicles))
-    }
+fun reviewImport(
+    file: BackupFile,
+    stored: StoredData,
+    nowMillis: Long,
+    photoOf: (Vehicle) -> BackupPhoto?
+): ImportReview = when (file) {
+    is BackupFile.Full ->
+        ImportReview.Full(file, stored, conflicts(file, stored, photoOf), comparisonsInTime(file.content, nowMillis))
+    is BackupFile.SharedVehicle -> ImportReview.SharedVehicle(file, named(file.vehicle, stored.vehicles))
+}
+
+/** Um backup antigo traz comparações que o app já teria apagado. */
+private fun comparisonsInTime(content: BackupContent, nowMillis: Long): List<PriceComparison> {
+    val oldest = nowMillis - PriceHistory.RETENTION.toMillis()
+    return content.comparisons.filter { it.atMillis >= oldest }
+}
 
 /** Abrir de novo o mesmo arquivo encontra o veículo que ele criou: esse não conta como outro. */
 private fun named(vehicle: Vehicle, stored: List<Vehicle>): Vehicle {

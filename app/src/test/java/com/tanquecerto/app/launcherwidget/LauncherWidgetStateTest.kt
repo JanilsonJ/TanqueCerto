@@ -1,13 +1,13 @@
 package com.tanquecerto.app.launcherwidget
 
 import com.tanquecerto.app.data.LastReading
-import com.tanquecerto.app.data.ReadingSource
 import com.tanquecerto.app.domain.Consumption
 import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelPrices
 import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.PricePerLiter
+import com.tanquecerto.app.domain.ReadingSource
 import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.domain.withKmPerLiter
 import java.time.LocalDateTime

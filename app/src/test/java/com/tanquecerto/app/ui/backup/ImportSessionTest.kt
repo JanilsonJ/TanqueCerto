@@ -14,10 +14,15 @@ import com.tanquecerto.app.domain.AppTheme
 import com.tanquecerto.app.domain.backup.BackupFile
 import com.tanquecerto.app.domain.backup.BackupProblem
 import com.tanquecerto.app.domain.backup.ImportMode
+import com.tanquecerto.app.domain.backup.ImportReview
+import com.tanquecerto.app.domain.backup.content
+import com.tanquecerto.app.domain.backup.fullComparison
 import com.tanquecerto.app.domain.backup.fullFile
 import com.tanquecerto.app.domain.backup.motorcycle
 import com.tanquecerto.app.domain.backup.onix
 import com.tanquecerto.app.domain.backup.origin
+import com.tanquecerto.app.domain.backup.simpleComparison
+import com.tanquecerto.app.domain.history.PriceHistory
 import java.util.concurrent.Executor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -34,6 +39,7 @@ class ImportSessionTest {
     private val history = FakeHistory()
     private val themes = mutableListOf<AppTheme>()
     private var reads = 0
+    private var now = origin.createdAtMillis
 
     /** O que foi para o fundo só roda em [work]: dá para olhar o que a tela veria no meio. */
     private val waiting = ArrayDeque<Runnable>()
@@ -52,6 +58,7 @@ class ImportSessionTest {
             SettingsStore(InMemoryPreferences()),
             MonitoredAppsStore(garage),
             PendingHistory(folder.root),
+            { now },
             waiting::add,
             direct
         ),
@@ -81,6 +88,38 @@ class ImportSessionTest {
         assertEquals(listOf(onix.name, motorcycle.name), names())
         assertEquals(listOf(AppTheme.DARK), themes)
         assertEquals(1, reads)
+    }
+
+    /** O prazo conta de agora, não de quando o arquivo foi criado. */
+    @Test
+    fun comparisonsOutOfTimeAreNotWritten() {
+        val expired = fullComparison.copy(
+            id = "vencida",
+            atMillis = origin.createdAtMillis - PriceHistory.RETENTION.toMillis() - 1
+        )
+        val session = reviewing(fullFile.copy(content = content.copy(comparisons = listOf(fullComparison, expired))))
+        // O que ia ser gravado fica à parte quando o processo morre no fim.
+        history.diesOn = RestoreMode.REPLACE
+
+        session.confirm(ImportMode.REPLACE, emptyMap())
+        work()
+
+        val pending = PendingHistory(folder.root).read(requireNotNull(vehicles.pendingHistory()))
+        assertEquals(listOf(fullComparison), requireNotNull(pending).comparisons)
+    }
+
+    /** O número que a pessoa confirmou deixou de ser verdade. */
+    @Test
+    fun comparisonThatExpiresDuringTheReviewIsShownAgain() {
+        val session = reviewing(fullFile)
+        now = simpleComparison.atMillis + PriceHistory.RETENTION.toMillis() + 1
+
+        session.confirm(ImportMode.REPLACE, emptyMap())
+        work()
+
+        val review = (session.stage as ImportStage.Reviewing).review as ImportReview.Full
+        assertEquals(listOf(fullComparison), review.comparisons)
+        assertTrue(names().isEmpty())
     }
 
     @Test

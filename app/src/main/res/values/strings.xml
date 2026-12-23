@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">TanqueCerto</string>
-    <string name="accessibility_description">Mostra o botão flutuante nos apps de posto escolhidos e nos da rede PostoAki, e lê o texto da tela aberta, em busca dos preços, somente quando você toca nele ou em “Ler de novo”. O texto lido não sai do aparelho nem é guardado. Só os preços ficam salvos nele: os últimos e um histórico de até 180 dias, com a data e o app em que foram lidos.</string>
+    <string name="accessibility_description">Mostra o botão flutuante nos apps de posto escolhidos e nos da rede PostoAki, e lê o texto da tela aberta, em busca dos preços, somente quando você toca nele ou em “Ler de novo”. O texto lido não sai do aparelho nem é guardado. Só os preços ficam salvos nele: os últimos e um histórico de até 180 dias, com a data, a origem e o app.</string>
     <string name="accessibility_summary">Botão flutuante que compara preços de combustível</string>
     <string name="no_file_picker">Este celular não tem um app para escolher arquivos.</string>
     <string name="accessibility_service_name">TanqueCerto — leitura de preços</string>

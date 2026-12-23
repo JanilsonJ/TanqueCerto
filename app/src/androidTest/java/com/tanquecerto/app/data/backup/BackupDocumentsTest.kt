@@ -75,7 +75,8 @@ class BackupDocumentsTest {
                 settings = UserSettings(AppTheme.SYSTEM, true, true, 0.15, ButtonPosition(ButtonSide.LEFT)),
                 monitoredApps = emptySet(),
                 refuels = emptyList(),
-                priceReadings = emptyList()
+                priceReadings = emptyList(),
+                comparisons = emptyList()
             )
         )
     ).toByteArray()

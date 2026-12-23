@@ -6,6 +6,7 @@ import com.tanquecerto.app.domain.backup.ImportMode
 import com.tanquecerto.app.domain.backup.ImportReview
 import com.tanquecerto.app.domain.backup.StoredData
 import com.tanquecerto.app.domain.backup.VehicleConflict
+import com.tanquecerto.app.domain.backup.fullComparison
 import com.tanquecerto.app.domain.backup.fullFile
 import com.tanquecerto.app.domain.backup.motorcycle
 import com.tanquecerto.app.domain.backup.onix
@@ -18,8 +19,11 @@ import org.junit.Test
 
 class ImportScreenTest {
     private val conflict = VehicleConflict(motorcycle.copy(name = "Outra"), BackupVehicle(motorcycle), samePhoto = true)
-    private val stored = StoredData(listOf(conflict.stored), refuelIds = setOf("1", "2", "3"), priceReadings = 0, unreadable = 0)
-    private val empty = StoredData(emptyList(), refuelIds = emptySet(), priceReadings = 0, unreadable = 0)
+    private val empty = StoredData(emptyList(), refuelIds = emptySet(), priceReadings = 0, comparisons = 0, unreadable = 0)
+    private val stored = empty.copy(vehicles = listOf(conflict.stored), refuelIds = setOf("1", "2", "3"))
+
+    /** Uma das duas do arquivo já passou do prazo. */
+    private val inTime = listOf(fullComparison)
 
     private fun full(
         stored: StoredData,
@@ -27,7 +31,7 @@ class ImportScreenTest {
         choices: Map<String, ConflictChoice> = emptyMap(),
         notice: ImportNotice? = null
     ) = importScreen(
-        ImportStage.Reviewing(ImportReview.Full(fullFile, stored, listOf(conflict)), notice), mode, choices
+        ImportStage.Reviewing(ImportReview.Full(fullFile, stored, listOf(conflict), inTime), notice), mode, choices
     ) as ImportScreen.Full
 
     @Test
@@ -42,6 +46,22 @@ class ImportScreenTest {
             ConflictChoice.KEEP_BOTH,
             full(stored, ImportMode.MERGE, mapOf("moto" to ConflictChoice.KEEP_BOTH)).conflicts.single().choice
         )
+    }
+
+    @Test
+    fun countsWhatIsInTheFileAndOnlyTheComparisonsThatEnter() {
+        val screen = full(stored, ImportMode.MERGE)
+
+        assertEquals(listOf(2, 1, 1), listOf(screen.refuels, screen.priceReadings, screen.comparisons))
+    }
+
+    /** Apagar só comparações também é perda: a pessoa tem de ser avisada. */
+    @Test
+    fun appWithOnlyComparisonsIsAskedAndWarned() {
+        val screen = full(empty.copy(comparisons = 4), ImportMode.REPLACE)
+
+        assertTrue(screen.asksMode)
+        assertEquals(4, screen.erased?.comparisons)
     }
 
     @Test
@@ -64,7 +84,7 @@ class ImportScreenTest {
 
     @Test
     fun writingKeepsTheReviewOnScreenAndBusy() {
-        val review = ImportReview.Full(fullFile, stored, emptyList())
+        val review = ImportReview.Full(fullFile, stored, emptyList(), inTime)
 
         assertTrue((importScreen(ImportStage.Applying(review), ImportMode.MERGE, emptyMap()) as ImportScreen.Full).busy)
         assertEquals(

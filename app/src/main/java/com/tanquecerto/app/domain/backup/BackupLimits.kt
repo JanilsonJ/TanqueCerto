@@ -7,7 +7,10 @@ package com.tanquecerto.app.domain.backup
 object BackupLimits {
     private const val MIB = 1024 * 1024
 
-    /** O arquivo inteiro. As fotos ocupam no máximo dois terços; o resto cabe décadas de histórico. */
+    /**
+     * O arquivo inteiro. As fotos ocupam no máximo dois terços; no resto cabem anos de abastecimentos e
+     * mais de cem comparações por dia durante todo o prazo delas.
+     */
     const val MAX_FILE_BYTES = 24 * MIB
 
     /** Uma foto de 1.280 px não chega perto disto. */

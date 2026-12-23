@@ -6,9 +6,7 @@ import android.util.Log
 import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelPrices
 import com.tanquecerto.app.domain.PricePerLiter
-
-/** De onde vieram os preços. O nome é gravado: não pode mudar. */
-enum class ReadingSource { SCREEN, TYPED, SCREENSHOT }
+import com.tanquecerto.app.domain.ReadingSource
 
 /** A última comparação feita. Só preços e procedência: nunca o texto da tela. */
 data class LastReading(

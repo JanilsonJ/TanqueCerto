@@ -61,24 +61,35 @@ internal class JsonFields(
     fun section(key: String, section: BackupSection): JsonFields =
         JsonFields(value(key) as? JSONObject ?: refuse(key), BackupPlace(section))
 
-    fun items(key: String, section: BackupSection): List<JsonFields> = elements(key) { value, position ->
-        val itemPlace = BackupPlace(section, position)
-        JsonFields(value as? JSONObject ?: throw InvalidField(itemPlace), itemPlace)
-    }
+    fun items(key: String, section: BackupSection): List<JsonFields> = optionalItems(key, section) ?: refuse(key)
+
+    fun optionalItems(key: String, section: BackupSection): List<JsonFields>? =
+        optionalElements(key) { value, position ->
+            val itemPlace = BackupPlace(section, position)
+            JsonFields(value as? JSONObject ?: throw InvalidField(itemPlace), itemPlace)
+        }
 
     fun texts(key: String, section: BackupSection, isValid: (String) -> Boolean): List<String> =
-        elements(key) { value, position ->
+        optionalElements(key) { value, position ->
             (value as? String)?.takeIf(isValid) ?: throw InvalidField(BackupPlace(section, position))
-        }
+        } ?: refuse(key)
+
+    /** Os nomes dos campos, que são valores de um enum. Um desconhecido recusa o objeto em vez de sumir dele. */
+    fun <E : Enum<E>> names(options: List<E>): List<E> = json.keys().asSequence()
+        .map { name -> options.firstOrNull { it.name == name } ?: refuse() }
+        .toList()
 
     /** O que os construtores do domínio recusam por não combinar vira erro deste objeto. */
     fun <T> coherent(build: () -> T): T = try {
         build()
     } catch (_: IllegalArgumentException) {
-        throw InvalidField(place.copy(field = prefix.removeSuffix(".").ifEmpty { null }))
+        refuse()
     }
 
     fun refuse(key: String): Nothing = throw InvalidField(place.copy(field = prefix + key))
+
+    /** O objeto inteiro, quando o problema não é de um campo só. */
+    private fun refuse(): Nothing = throw InvalidField(place.copy(field = prefix.removeSuffix(".").ifEmpty { null }))
 
     private fun optionalLong(key: String, range: LongRange): Long? = value(key)?.let { value ->
         when (value) {
@@ -88,9 +99,9 @@ internal class JsonFields(
         }?.takeIf { it in range } ?: refuse(key)
     }
 
-    private fun <T> elements(key: String, read: (Any?, Int) -> T): List<T> {
-        val array = value(key) as? JSONArray ?: refuse(key)
-        return List(array.length()) { read(array.opt(it), it + 1) }
+    private fun <T> optionalElements(key: String, read: (Any?, Int) -> T): List<T>? = value(key)?.let { value ->
+        val array = value as? JSONArray ?: refuse(key)
+        List(array.length()) { read(array.opt(it), it + 1) }
     }
 
     /** `null` explícito é o mesmo que ausente. */

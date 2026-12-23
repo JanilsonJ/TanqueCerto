@@ -1,12 +1,15 @@
 package com.tanquecerto.app.ui.home
 
 import com.tanquecerto.app.data.LastReading
-import com.tanquecerto.app.data.ReadingSource
 import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelPrices
 import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.PricePerLiter
+import com.tanquecerto.app.domain.ReadingSource
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -86,35 +89,73 @@ class CompareFormTest {
         assertNull(withCashback(Fuel.PREMIUM to "0,10", premium = "99").cashbackError(Fuel.PREMIUM))
     }
 
+    private val read = LastReading(
+        FuelPrices(
+            mapOf(
+                Fuel.ETHANOL to PricePerLiter(4090),
+                Fuel.REGULAR to PricePerLiter(6190),
+                Fuel.DIESEL to PricePerLiter(5990)
+            )
+        ),
+        readAtMillis = millis("2026-12-20T15:00:00Z"),
+        appPackage = "br.rede",
+        source = ReadingSource.SCREEN
+    )
+    private val sameDay = read.readAtMillis + 1
+    private val nextDay = millis("2026-12-21T15:00:00Z")
+
+    private fun millis(instant: String) = Instant.parse(instant).toEpochMilli()
+
+    private fun after(
+        form: CompareForm,
+        last: LastReading?,
+        nowMillis: Long = sameDay,
+        zone: ZoneId = ZoneOffset.UTC
+    ) = readingWith(form.prices()!!, last, EngineType.FLEX, nowMillis, zone)
+
     @Test
     fun addingOnlyTheCashbackKeepsWhereThePricesCameFrom() {
-        val read = LastReading(
-            FuelPrices(
-                mapOf(
-                    Fuel.ETHANOL to PricePerLiter(4090),
-                    Fuel.REGULAR to PricePerLiter(6190),
-                    Fuel.DIESEL to PricePerLiter(5990)
-                )
-            ),
-            readAtMillis = 1L,
-            appPackage = "br.rede",
-            source = ReadingSource.SCREEN
-        )
-        fun after(form: CompareForm, last: LastReading?) =
-            readingWith(form.prices()!!, last, EngineType.FLEX, nowMillis = 9L)
-
         val added = after(withCashback(Fuel.ETHANOL to "0,20"), read)
         assertEquals(
             read.copy(prices = read.prices.copy(cashback = mapOf(Fuel.ETHANOL to PricePerLiter(200)))), added
         )
         assertEquals(read, after(withCashback(), added))
 
-        val typed = after(withCashback(Fuel.ETHANOL to "0,20", premium = "6,39"), read)
-        assertEquals(ReadingSource.TYPED to 9L, typed.source to typed.readAtMillis)
-        assertNull(typed.appPackage)
-        // Mandar os mesmos preços de novo é confirmá-los agora.
-        assertEquals(ReadingSource.TYPED, after(withCashback(), read).source)
-        assertEquals(ReadingSource.TYPED, after(withCashback(), null).source)
+        assertEquals(added, after(withCashback(Fuel.ETHANOL to "0,20"), read, nextDay))
+    }
+
+    @Test
+    fun anyOtherPriceIsTypedNow() {
+        val form = withCashback(Fuel.ETHANOL to "0,20", premium = "6,39")
+
+        val typed = LastReading(form.prices()!!, sameDay, appPackage = null, source = ReadingSource.TYPED)
+        assertEquals(typed, after(form, read))
+        assertEquals(typed, after(form, null))
+    }
+
+    @Test
+    fun sendingWithoutChangesOnTheSameDaySavesNothing() {
+        assertNull(after(withCashback(), read))
+
+        val withCashback = after(withCashback(Fuel.ETHANOL to "0,20"), read)
+        assertNull(after(withCashback(Fuel.ETHANOL to "0,20"), withCashback))
+    }
+
+    /** Em outro dia, mandar os mesmos preços é confirmá-los agora. */
+    @Test
+    fun sendingWithoutChangesOnAnotherDayIsTypedNow() {
+        val form = withCashback()
+
+        assertEquals(LastReading(form.prices()!!, nextDay, null, ReadingSource.TYPED), after(form, read, nextDay))
+    }
+
+    /** 22h em Brasília já é o dia seguinte em UTC: o dia é o de quem compara. */
+    @Test
+    fun theDayIsTheOneInTheGivenZone() {
+        val evening = millis("2026-12-21T01:00:00Z")
+
+        assertNull(after(withCashback(), read, evening, ZoneId.of("America/Sao_Paulo")))
+        assertEquals(evening, after(withCashback(), read, evening)?.readAtMillis)
     }
 
     @Test

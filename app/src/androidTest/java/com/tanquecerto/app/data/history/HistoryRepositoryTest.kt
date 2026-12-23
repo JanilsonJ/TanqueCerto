@@ -4,9 +4,16 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.tanquecerto.app.data.LastReading
+import com.tanquecerto.app.domain.Consumption
+import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.Fuel
+import com.tanquecerto.app.domain.FuelPrices
 import com.tanquecerto.app.domain.PricePerLiter
+import com.tanquecerto.app.domain.ReadingSource
+import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.domain.history.ComparedFuel
+import com.tanquecerto.app.domain.history.PriceComparison
 import com.tanquecerto.app.domain.history.PriceReading
 import com.tanquecerto.app.domain.history.Refuel
 import java.time.Duration
@@ -42,6 +49,19 @@ class HistoryRepositoryTest {
         compared = ComparedFuel(Fuel.REGULAR, PricePerLiter(6_000), 1.43)
     )
     private val reading = PriceReading("posto", Fuel.ETHANOL, PricePerLiter(4_000), NOW)
+    private val comparison = PriceComparison(
+        id = "a",
+        atMillis = NOW - Duration.ofHours(1).toMillis(),
+        source = ReadingSource.SCREEN,
+        appPackage = "posto",
+        prices = pricesOf(ethanol = 4_000, regular = 6_000),
+        best = Fuel.ETHANOL
+    )
+
+    private fun pricesOf(ethanol: Int, regular: Int, cashback: Map<Fuel, Int> = emptyMap()) = FuelPrices(
+        mapOf(Fuel.ETHANOL to PricePerLiter(ethanol), Fuel.REGULAR to PricePerLiter(regular)),
+        cashback.mapValues { PricePerLiter(it.value) }
+    )
 
     @Before
     fun open() {
@@ -81,6 +101,23 @@ class HistoryRepositoryTest {
     private fun countOf(vehicleId: String): Int = answer { repository.countRefuelsOf(vehicleId, it) }
 
     private fun prices(app: String = "posto") = answer { repository.loadPriceReadings(app, it) }
+
+    private fun saveComparisons(vararg comparisons: PriceComparison) = comparisons.forEach { item ->
+        answer { repository.saveComparison(item, it) }
+    }
+
+    private fun comparisons() = answer { repository.loadComparisons(it) }
+
+    private fun restore(comparisons: List<PriceComparison>, mode: RestoreMode): AddedRecords = answer {
+        repository.restore(emptyList(), emptyList(), comparisons, mode, it)
+    }
+
+    /** Preço que ficou sem a comparação, ou de uma comparação diferente. */
+    private fun storedPriceRows(): Int =
+        database.query("SELECT COUNT(*) FROM comparison_prices", null).use {
+            it.moveToFirst()
+            it.getInt(0)
+        }
 
     @Test
     fun savesUpdatesAndFindsByIdentifier() {
@@ -223,16 +260,164 @@ class HistoryRepositoryTest {
     }
 
     @Test
+    fun comparisonsComeFromNewestToOldestWithTheirPrices() {
+        val typed = comparison.copy(
+            id = "b", atMillis = NOW, source = ReadingSource.TYPED, appPackage = null,
+            prices = pricesOf(4_100, 6_100, mapOf(Fuel.REGULAR to 150)), best = null
+        )
+        val sameTime = typed.copy(id = "c", source = ReadingSource.SCREENSHOT)
+
+        saveComparisons(typed, comparison, sameTime)
+
+        assertEquals(listOf(sameTime, typed, comparison), comparisons())
+    }
+
+    @Test
+    fun repeatingTheComparisonOnTheSameDayKeepsOneRow() {
+        val again = comparison.copy(id = "b", atMillis = NOW, best = null)
+
+        saveComparisons(comparison, again)
+
+        assertEquals(listOf(again.copy(id = "a")), comparisons())
+        assertEquals(2, storedPriceRows())
+    }
+
+    /** Mesmo sem ser a mais recente: a restauração de um backup pode ter trazido outras. */
+    @Test
+    fun changingTheCashbackUpdatesTheReadingAlreadySaved() {
+        val newer = comparison.copy(id = "b", atMillis = NOW, appPackage = "outro")
+        val withCashback = comparison.copy(
+            id = "c", prices = pricesOf(4_000, 6_000, mapOf(Fuel.REGULAR to 900)), best = Fuel.REGULAR
+        )
+
+        saveComparisons(comparison, newer, withCashback)
+        assertEquals(listOf(newer, withCashback.copy(id = "a")), comparisons())
+
+        saveComparisons(comparison.copy(id = "d"))
+        assertEquals(listOf(newer, comparison), comparisons())
+        assertEquals(4, storedPriceRows())
+    }
+
+    @Test
+    fun aReadingIsSavedWithTheWinnerForTheCar() {
+        val flex = Vehicle("carro", "Carro", EngineType.FLEX, Consumption.of(ethanol = 7.0, gasoline = 10.0))
+        val last = LastReading(comparison.prices, comparison.atMillis, "posto", ReadingSource.SCREEN)
+
+        repository.saveComparison(last, flex)
+
+        val saved = comparisons().single()
+        assertEquals(comparison.copy(id = saved.id), saved)
+
+        repository.saveComparison(last.copy(prices = FuelPrices(mapOf(Fuel.DIESEL to PricePerLiter(5_990)))), flex)
+        assertEquals(listOf(saved), comparisons())
+    }
+
+    @Test
+    fun unknownValuesHideTheWholeComparisonAndKeepIt() {
+        val row = comparison.toEntity()
+        val unknownPrice = ComparisonPriceEntity("novo", "HIDROGENIO", 9_000, null)
+        database.comparisons().save(
+            row.copy(row.comparison.copy(id = "novo", atMillis = NOW), row.prices.map { it.copy(comparisonId = "novo") } + unknownPrice)
+        )
+        database.comparisons().save(
+            row.copy(row.comparison.copy(id = "origem", source = "RADIO"), row.prices.map { it.copy(comparisonId = "origem") })
+        )
+
+        saveComparisons(comparison)
+
+        assertEquals(listOf(comparison), comparisons())
+        assertEquals(1, unreadable.size)
+        val everything = answer { repository.loadEverything(it) }
+        assertEquals(listOf(comparison), everything.comparisons)
+        assertEquals(2, everything.unreadable)
+        assertEquals(listOf("novo", "origem", "a"), database.comparisons().all().map { it.comparison.id })
+        assertEquals(7, storedPriceRows())
+    }
+
+    @Test
+    fun savingAComparisonDeletesTheExpiredOnes() {
+        val limit = comparison.copy(id = "limite", atMillis = NOW - Duration.ofDays(180).toMillis())
+        val expired = limit.copy(id = "vencida", atMillis = limit.atMillis - 1)
+        database.comparisons().addMissing(listOf(limit, expired).map { it.toEntity() })
+
+        saveComparisons(comparison)
+
+        assertEquals(listOf(comparison, limit), comparisons())
+        assertEquals(4, storedPriceRows())
+    }
+
+    @Test
+    fun theDeadlineOfComparisonsAlsoHoldsWithoutNewOnes() {
+        saveComparisons(comparison)
+        val retention = Duration.ofDays(180).toMillis()
+
+        repository.deleteExpiredPriceReadings(comparison.atMillis + retention)
+        assertEquals(listOf(comparison), comparisons())
+
+        repository.deleteExpiredPriceReadings(comparison.atMillis + retention + 1)
+        assertTrue(comparisons().isEmpty())
+    }
+
+    @Test
+    fun deletingPricesAlsoDeletesTheComparisons() {
+        saveComparisons(comparison)
+
+        answer { repository.deletePriceReadings(it) }
+
+        assertTrue(comparisons().isEmpty())
+        assertEquals(0, storedPriceRows())
+    }
+
+    @Test
+    fun replacingLeavesOnlyTheComparisonsOfTheBackup() {
+        saveComparisons(comparison)
+        val fromBackup = comparison.copy(prices = pricesOf(4_500, 6_500))
+
+        restore(listOf(fromBackup), RestoreMode.REPLACE)
+
+        assertEquals(listOf(fromBackup), answer { repository.loadEverything(it) }.comparisons)
+        assertEquals(2, storedPriceRows())
+    }
+
+    /** Um id que já existe não pode ganhar os preços da outra versão. */
+    @Test
+    fun mergingAddsOnlyTheComparisonsWithANewIdentifier() {
+        saveComparisons(comparison)
+        val otherVersion = comparison.copy(
+            prices = FuelPrices(comparison.prices.byFuel + (Fuel.PREMIUM to PricePerLiter(6_300)))
+        )
+        val new = comparison.copy(id = "novo", atMillis = NOW)
+
+        val added = restore(listOf(otherVersion, new), RestoreMode.MERGE)
+
+        assertEquals(AddedRecords(refuels = emptySet(), comparisons = setOf("novo")), added)
+        assertEquals(listOf(new, comparison), comparisons())
+        assertEquals(4, storedPriceRows())
+    }
+
+    @Test
+    fun restoringLeavesOutExpiredComparisons() {
+        val limit = comparison.copy(atMillis = NOW - Duration.ofDays(180).toMillis())
+        val expired = limit.copy(id = "vencida", atMillis = limit.atMillis - 1)
+
+        for (mode in RestoreMode.entries) {
+            restore(listOf(limit, expired), mode)
+            assertEquals("$mode", listOf(limit), comparisons())
+        }
+    }
+
+    @Test
     fun replacingLeavesOnlyWhatCameFromTheBackup() {
         save(refuel)
         savePrices(reading)
         val snapshot = HistorySnapshot(
             refuels = listOf(refuel.copy(id = "novo")),
             priceReadings = listOf(reading.copy(price = PricePerLiter(4_500))),
+            comparisons = emptyList(),
             unreadable = 0
         )
 
-        answer { repository.restore(snapshot.refuels, snapshot.priceReadings, RestoreMode.REPLACE, it) }
+        answer { repository.restore(snapshot.refuels, snapshot.priceReadings, snapshot.comparisons, RestoreMode.REPLACE, it) }
 
         assertEquals(snapshot, answer { repository.loadEverything(it) })
     }
@@ -248,14 +433,15 @@ class HistoryRepositoryTest {
             repository.restore(
                 listOf(refuel.copy(odometerKm = 1), new),
                 listOf(reading, newPrice),
+                emptyList(),
                 RestoreMode.MERGE,
                 it
             )
         }
 
-        assertEquals(setOf("novo"), added)
+        assertEquals(AddedRecords(refuels = setOf("novo"), comparisons = emptySet()), added)
         assertEquals(
-            HistorySnapshot(listOf(refuel, new), listOf(reading, newPrice), unreadable = 0),
+            HistorySnapshot(listOf(refuel, new), listOf(reading, newPrice), comparisons = emptyList(), unreadable = 0),
             answer { repository.loadEverything(it) }
         )
     }
@@ -266,19 +452,23 @@ class HistoryRepositoryTest {
         val limit = reading.copy(atMillis = NOW - Duration.ofDays(180).toMillis())
         val expired = reading.copy(appPackage = "outro", atMillis = limit.atMillis - 1)
 
-        answer { repository.restore(emptyList(), listOf(limit, expired), RestoreMode.MERGE, it) }
+        answer { repository.restore(emptyList(), listOf(limit, expired), emptyList(), RestoreMode.MERGE, it) }
 
         assertEquals(listOf(limit), answer { repository.loadEverything(it) }.priceReadings)
     }
 
     /** Desfazer uma restauração não apaga o que já existia. */
     @Test
-    fun deletesOnlyTheGivenRefuels() {
+    fun undoingDeletesOnlyWhatWasAdded() {
         save(refuel, refuel.copy(id = "b"), refuel.copy(id = "c"))
+        saveComparisons(comparison)
+        val added = restore(listOf(comparison, comparison.copy(id = "novo", atMillis = NOW)), RestoreMode.MERGE)
 
-        answer { repository.deleteRefuels(setOf("b", "c", "inexistente"), it) }
+        answer { repository.deleteAdded(added.copy(refuels = setOf("b", "c", "inexistente")), it) }
 
         assertEquals(listOf(refuel), refuels())
+        assertEquals(listOf(comparison), comparisons())
+        assertEquals(2, storedPriceRows())
     }
 
     @Test
@@ -293,8 +483,12 @@ class HistoryRepositoryTest {
         refuels()
         assertEquals(1 to 1, refuelChanges to priceChanges)
 
-        answer { repository.restore(emptyList(), emptyList(), RestoreMode.REPLACE, it) }
-        assertEquals(2 to 2, refuelChanges to priceChanges)
+        saveComparisons(comparison)
+        comparisons()
+        assertEquals(1 to 2, refuelChanges to priceChanges)
+
+        answer { repository.restore(emptyList(), emptyList(), emptyList(), RestoreMode.REPLACE, it) }
+        assertEquals(2 to 3, refuelChanges to priceChanges)
 
         subscription.cancel()
         save(refuel)

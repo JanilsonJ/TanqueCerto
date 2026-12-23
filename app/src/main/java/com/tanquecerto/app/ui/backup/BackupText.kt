@@ -107,12 +107,17 @@ internal fun Context.priceCount(count: Int): String =
     if (count == 0) getString(R.string.backup_prices_none)
     else resources.getQuantityString(R.plurals.backup_prices, count, count)
 
+internal fun Context.comparisonCount(count: Int): String =
+    if (count == 0) getString(R.string.backup_comparisons_none)
+    else resources.getQuantityString(R.plurals.backup_comparisons, count, count)
+
 internal fun Context.erasedText(erased: StoredData): String = getString(
     R.string.backup_erased,
     listOfNotNull(
         erased.vehicles.size.takeIf { it > 0 }?.let(::vehicleCount),
         erased.refuelIds.size.takeIf { it > 0 }?.let(::refuelCount),
         erased.priceReadings.takeIf { it > 0 }?.let(::priceCount),
+        erased.comparisons.takeIf { it > 0 }?.let(::comparisonCount),
         erased.unreadable.takeIf { it > 0 }?.let(::unreadableCount)
     ).joinToString(", ")
 )
@@ -145,6 +150,7 @@ internal fun Context.placeText(place: BackupPlace): String {
             BackupSection.MONITORED_APP -> R.string.backup_section_app
             BackupSection.REFUEL -> R.string.backup_section_refuel
             BackupSection.PRICE_READING -> R.string.backup_section_price
+            BackupSection.COMPARISON -> R.string.backup_section_comparison
         }
     )
     val item = place.position?.let { getString(R.string.backup_place_position, section, it) } ?: section

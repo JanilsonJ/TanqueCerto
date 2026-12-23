@@ -1,9 +1,9 @@
 package com.tanquecerto.app.overlay
 
-import com.tanquecerto.app.data.ReadingSource
 import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelPrices
+import com.tanquecerto.app.domain.ReadingSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

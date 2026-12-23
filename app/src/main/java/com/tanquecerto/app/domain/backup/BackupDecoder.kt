@@ -7,14 +7,17 @@ import com.tanquecerto.app.domain.CarColor
 import com.tanquecerto.app.domain.Consumption
 import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.Fuel
+import com.tanquecerto.app.domain.FuelPrices
 import com.tanquecerto.app.domain.FuelRules
 import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.PricePerLiter
+import com.tanquecerto.app.domain.ReadingSource
 import com.tanquecerto.app.domain.UsageProfile
 import com.tanquecerto.app.domain.UserSettings
 import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.domain.VehicleBody
 import com.tanquecerto.app.domain.history.ComparedFuel
+import com.tanquecerto.app.domain.history.PriceComparison
 import com.tanquecerto.app.domain.history.PriceReading
 import com.tanquecerto.app.domain.history.Refuel
 import java.nio.ByteBuffer
@@ -91,7 +94,8 @@ object BackupDecoder {
                 .texts(BackupKeys.MONITORED_APPS, BackupSection.MONITORED_APP, ::isPackageName)
                 .toSet(),
             refuels = refuels(fields, vehicleIds),
-            priceReadings = fields.items(BackupKeys.PRICE_READINGS, BackupSection.PRICE_READING).map(::priceReading)
+            priceReadings = fields.items(BackupKeys.PRICE_READINGS, BackupSection.PRICE_READING).map(::priceReading),
+            comparisons = comparisons(fields)
         )
     }
 
@@ -194,13 +198,38 @@ object BackupDecoder {
     }
 
     private fun priceReading(item: JsonFields) = PriceReading(
-        appPackage = item.text(BackupKeys.APP_PACKAGE).also {
-            if (!isPackageName(it)) item.refuse(BackupKeys.APP_PACKAGE)
-        },
+        appPackage = item.optionalPackage(BackupKeys.APP_PACKAGE) ?: item.refuse(BackupKeys.APP_PACKAGE),
         fuel = item.one(BackupKeys.FUEL, Fuel.entries),
         price = item.price(BackupKeys.PRICE),
         atMillis = item.long(BackupKeys.AT, BackupLimits.MOMENTS)
     )
+
+    private fun comparisons(fields: JsonFields): List<PriceComparison> {
+        val ids = mutableSetOf<String>()
+        return fields.optionalItems(BackupKeys.COMPARISONS, BackupSection.COMPARISON).orEmpty().map { item ->
+            comparison(item).also { if (!ids.add(it.id)) item.refuse(BackupKeys.ID) }
+        }
+    }
+
+    private fun comparison(item: JsonFields): PriceComparison = item.coherent {
+        PriceComparison(
+            id = item.identifier(BackupKeys.ID),
+            atMillis = item.long(BackupKeys.AT, BackupLimits.MOMENTS),
+            source = item.one(BackupKeys.SOURCE, ReadingSource.entries),
+            appPackage = item.optionalPackage(BackupKeys.APP_PACKAGE),
+            prices = FuelPrices(
+                byFuel = prices(item.child(BackupKeys.PRICES)),
+                cashback = item.optionalChild(BackupKeys.CASHBACKS)?.let(::prices).orEmpty()
+            ),
+            best = item.optionalOne(BackupKeys.BEST, Fuel.entries)
+        )
+    }
+
+    private fun prices(fields: JsonFields): Map<Fuel, PricePerLiter> =
+        fields.names(Fuel.entries).associateWith { fields.price(it.name) }
+
+    private fun JsonFields.optionalPackage(key: String): String? =
+        optionalText(key, BackupLimits.MAX_TEXT_LENGTH)?.also { if (!isPackageName(it)) refuse(key) }
 
     private fun JsonFields.price(key: String) = PricePerLiter(int(key, BackupLimits.PRICE_THOUSANDTHS))
 

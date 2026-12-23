@@ -20,11 +20,11 @@
 
     <!-- Configurações -->
     <string name="price_history_delete">Apagar preços guardados</string>
-    <string name="price_history_delete_hint">Os lidos da tela, usados na média de cada app</string>
+    <string name="price_history_delete_hint">Os lidos, os digitados e os de prints</string>
     <string name="price_history_delete_title">Apagar preços guardados?</string>
     <plurals name="price_history_delete_text">
-        <item quantity="one">Os preços lidos da tela no último dia serão apagados, e as médias começam do zero. Veículos, abastecimentos e a última comparação ficam. Não dá para desfazer.</item>
-        <item quantity="other">Os preços lidos da tela nos últimos %1$d dias serão apagados, e as médias começam do zero. Veículos, abastecimentos e a última comparação ficam. Não dá para desfazer.</item>
+        <item quantity="one">Os preços lidos, digitados e de prints do último dia serão apagados, e as médias começam do zero. Veículos, abastecimentos e a última comparação ficam. Não dá para desfazer.</item>
+        <item quantity="other">Os preços lidos, digitados e de prints dos últimos %1$d dias serão apagados, e as médias começam do zero. Veículos, abastecimentos e a última comparação ficam. Não dá para desfazer.</item>
     </plurals>
     <string name="price_history_deleted">Preços guardados apagados</string>
 </resources>

@@ -7,12 +7,15 @@ import com.tanquecerto.app.domain.CarColor
 import com.tanquecerto.app.domain.Consumption
 import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.Fuel
+import com.tanquecerto.app.domain.FuelPrices
 import com.tanquecerto.app.domain.PricePerLiter
+import com.tanquecerto.app.domain.ReadingSource
 import com.tanquecerto.app.domain.UsageProfile
 import com.tanquecerto.app.domain.UserSettings
 import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.domain.VehicleBody
 import com.tanquecerto.app.domain.history.ComparedFuel
+import com.tanquecerto.app.domain.history.PriceComparison
 import com.tanquecerto.app.domain.history.PriceReading
 import com.tanquecerto.app.domain.history.Refuel
 
@@ -82,6 +85,33 @@ internal val simpleRefuel = Refuel(
 
 internal val reading = PriceReading("com.coffeeincode.postoaki.rede", Fuel.DIESEL_S10, PricePerLiter(6_199), 1_766_200_000_000)
 
+/** Com tudo o que uma comparação pode ter. */
+internal val fullComparison = PriceComparison(
+    id = "c1",
+    atMillis = 1_766_300_000_000,
+    source = ReadingSource.SCREEN,
+    appPackage = "br.com.posto",
+    prices = FuelPrices(
+        byFuel = mapOf(
+            Fuel.ETHANOL to PricePerLiter(4_099),
+            Fuel.REGULAR to PricePerLiter(6_190),
+            Fuel.PREMIUM to PricePerLiter(6_390)
+        ),
+        cashback = mapOf(Fuel.ETHANOL to PricePerLiter(200), Fuel.REGULAR to PricePerLiter(150))
+    ),
+    best = Fuel.ETHANOL
+)
+
+/** Só o obrigatório. */
+internal val simpleComparison = PriceComparison(
+    id = "c2",
+    atMillis = 1_766_250_000_000,
+    source = ReadingSource.SCREENSHOT,
+    appPackage = null,
+    prices = FuelPrices(mapOf(Fuel.DIESEL_S10 to PricePerLiter(6_199))),
+    best = null
+)
+
 internal val settings = UserSettings(
     theme = AppTheme.DARK,
     autoCollapse = false,
@@ -96,7 +126,8 @@ internal val content = BackupContent(
     settings = settings,
     monitoredApps = setOf("br.com.posto", "com.abc_1"),
     refuels = listOf(fullRefuel, simpleRefuel),
-    priceReadings = listOf(reading)
+    priceReadings = listOf(reading),
+    comparisons = listOf(fullComparison, simpleComparison)
 )
 
 internal val fullFile = BackupFile.Full(origin, content)

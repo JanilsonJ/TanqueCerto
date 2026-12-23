@@ -19,6 +19,7 @@ import com.tanquecerto.app.R
 import com.tanquecerto.app.data.LastReading
 import com.tanquecerto.app.data.LastReadingStore
 import com.tanquecerto.app.data.VehicleStore
+import com.tanquecerto.app.data.history.HistoryRepository
 import com.tanquecerto.app.databinding.ActivityScreenshotBinding
 import com.tanquecerto.app.domain.ScreenReading
 import com.tanquecerto.app.domain.engineOrFlex
@@ -193,8 +194,9 @@ class ScreenshotActivity : AppCompatActivity() {
     }
 
     private fun finishWith(approved: RememberedPrices) {
-        LastReadingStore.from(this)
-            .save(LastReading(approved.prices, System.currentTimeMillis(), null, approved.source))
+        val reading = LastReading(approved.prices, System.currentTimeMillis(), null, approved.source)
+        LastReadingStore.from(this).save(reading)
+        HistoryRepository.from(this).saveComparison(reading, VehicleStore.from(this).getSelectedVehicle())
         // Aberta por outro app, esta tela está na tarefa dele: o resultado precisa ser aberto no nosso.
         if (isShared) {
             startActivity(

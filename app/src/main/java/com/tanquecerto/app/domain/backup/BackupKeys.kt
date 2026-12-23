@@ -26,6 +26,9 @@ internal object BackupKeys {
     const val REFUELS = "refuels"
     const val PRICE_READINGS = "priceReadings"
 
+    /** Opcional: a versão 3.0 não a gravava. */
+    const val COMPARISONS = "comparisons"
+
     const val ID = "id"
     const val NAME = "name"
     const val ENGINE = "engine"
@@ -62,4 +65,8 @@ internal object BackupKeys {
     const val COMPARED = "compared"
     const val RELATIVE_YIELD = "relativeYield"
     const val APP_PACKAGE = "appPackage"
+    const val SOURCE = "source"
+    const val PRICES = "pricesThousandths"
+    const val CASHBACKS = "cashbacksThousandths"
+    const val BEST = "best"
 }

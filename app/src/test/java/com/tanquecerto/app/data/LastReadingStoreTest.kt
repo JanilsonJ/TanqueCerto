@@ -3,6 +3,7 @@ package com.tanquecerto.app.data
 import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelPrices
 import com.tanquecerto.app.domain.PricePerLiter
+import com.tanquecerto.app.domain.ReadingSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -34,6 +35,19 @@ class LastReadingStoreTest {
             val withoutApp = reading.copy(appPackage = null, source = source)
             store.save(withoutApp)
             assertEquals(withoutApp, store.get())
+        }
+    }
+
+    /** Uma leitura gravada por versão anterior continua abrindo. */
+    @Test
+    fun sourceNamesNeverChange() {
+        mapOf(
+            "SCREEN" to ReadingSource.SCREEN,
+            "TYPED" to ReadingSource.TYPED,
+            "SCREENSHOT" to ReadingSource.SCREENSHOT
+        ).forEach { (name, source) ->
+            preferences.edit().putString("last_reading", "$name|1||ETHANOL=4090").apply()
+            assertEquals(source, store.get()?.source)
         }
     }
 

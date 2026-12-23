@@ -2,13 +2,10 @@ package com.tanquecerto.app.domain.history
 
 import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.PricePerLiter
-import java.math.BigDecimal
-import java.math.RoundingMode
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import kotlin.math.abs
 
 /** Um preço lido da tela de um app. O app não identifica o posto: a média é por app. */
 data class PriceReading(
@@ -23,8 +20,11 @@ data class PriceReading(
         require(atMillis > 0) { "Leitura sem data" }
     }
 
-    fun day(zone: ZoneId): LocalDate = Instant.ofEpochMilli(atMillis).atZone(zone).toLocalDate()
+    fun day(zone: ZoneId): LocalDate = localDay(atMillis, zone)
 }
+
+internal fun localDay(atMillis: Long, zone: ZoneId): LocalDate =
+    Instant.ofEpochMilli(atMillis).atZone(zone).toLocalDate()
 
 enum class PriceLevel { BELOW, AVERAGE, ABOVE }
 
@@ -46,10 +46,6 @@ object PriceHistory {
     const val MIN_READINGS = 5
     const val MIN_DAYS = 3
 
-    /** Diferença, para mais ou para menos, que ainda é "na média". */
-    private const val AVERAGE_TOLERANCE_PERCENT = 2L
-    private const val PERCENT = 100L
-
     /**
      * Compara [current] com as leituras anteriores do mesmo app e combustível em [history], que
      * pode já trazer a própria leitura. O mesmo preço no mesmo dia conta uma vez, e o de hoje igual
@@ -68,21 +64,7 @@ object PriceHistory {
         if (previous.size < MIN_READINGS || days < MIN_DAYS) {
             return PriceAssessment.NotEnoughData(previous.size, days)
         }
-        val sum = previous.sumOf { (_, price) -> price.thousandths.toLong() }
-        return PriceAssessment.Known(level(current.price, sum, previous.size), average(sum, previous.size), previous.size)
+        val average = ExactAverage(previous.map { (_, price) -> price })
+        return PriceAssessment.Known(average.levelOf(current.price), average.rounded, previous.size)
     }
-
-    /** Compara com a soma, e não com a média arredondada, para o limite de 2% ser exato. */
-    private fun level(price: PricePerLiter, sum: Long, count: Int): PriceLevel {
-        val difference = price.thousandths.toLong() * count - sum
-        return when {
-            abs(difference) * PERCENT <= sum * AVERAGE_TOLERANCE_PERCENT -> PriceLevel.AVERAGE
-            difference < 0 -> PriceLevel.BELOW
-            else -> PriceLevel.ABOVE
-        }
-    }
-
-    private fun average(sum: Long, count: Int) = PricePerLiter(
-        BigDecimal.valueOf(sum).divide(BigDecimal.valueOf(count.toLong()), 0, RoundingMode.HALF_UP).intValueExact()
-    )
 }

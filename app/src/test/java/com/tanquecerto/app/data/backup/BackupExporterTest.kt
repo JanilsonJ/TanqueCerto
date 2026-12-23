@@ -11,6 +11,7 @@ import com.tanquecerto.app.domain.backup.BackupFile
 import com.tanquecerto.app.domain.backup.BackupPlace
 import com.tanquecerto.app.domain.backup.BackupProblem
 import com.tanquecerto.app.domain.backup.BackupSection
+import com.tanquecerto.app.domain.backup.fullComparison
 import com.tanquecerto.app.domain.backup.motorcycle
 import com.tanquecerto.app.domain.backup.origin
 import com.tanquecerto.app.domain.backup.reading
@@ -43,7 +44,7 @@ class BackupExporterTest {
 
     private val garage = InMemoryPreferences()
     private val vehicles = VehicleStore(garage, { null }, {}).apply { add(motorcycle) }
-    private val history = FakeHistory(listOf(simpleRefuel), listOf(reading))
+    private val history = FakeHistory(listOf(simpleRefuel), listOf(reading), listOf(fullComparison))
     private val waiting = ArrayDeque<Runnable>()
     private val exporter = BackupExporter(
         history,
@@ -66,8 +67,9 @@ class BackupExporterTest {
         assertEquals(ExportResult.Success(LeftOut()), export(destination))
 
         val written = requireNotNull(destination.content).toByteArray()
-        val file = (BackupDecoder.decode(written, "") as BackupDecoding.Success).file
-        assertEquals(listOf(simpleRefuel), (file as BackupFile.Full).content.refuels)
+        val file = (BackupDecoder.decode(written, "") as BackupDecoding.Success).file as BackupFile.Full
+        assertEquals(listOf(simpleRefuel), file.content.refuels)
+        assertEquals(listOf(fullComparison), file.content.comparisons)
     }
 
     /** Dois toques, ou a tela recriada no meio, não gravam dois arquivos. */

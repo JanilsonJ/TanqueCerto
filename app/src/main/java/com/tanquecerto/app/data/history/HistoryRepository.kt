@@ -4,47 +4,16 @@ import android.content.Context
 import android.util.Log
 import androidx.annotation.MainThread
 import androidx.core.content.ContextCompat
+import com.tanquecerto.app.data.LastReading
 import com.tanquecerto.app.data.Subscription
+import com.tanquecerto.app.domain.Vehicle
+import com.tanquecerto.app.domain.history.PriceComparison
 import com.tanquecerto.app.domain.history.PriceHistory
 import com.tanquecerto.app.domain.history.PriceReading
 import com.tanquecerto.app.domain.history.Refuel
 import java.time.ZoneId
+import java.util.UUID
 import java.util.concurrent.Executors
-
-/** Tudo o que o banco guarda, para o backup. */
-data class HistorySnapshot(
-    val refuels: List<Refuel>,
-    val priceReadings: List<PriceReading>,
-    /** Linhas que esta versão não entende: continuam no banco, mas não vão no backup. */
-    val unreadable: Int
-)
-
-enum class RestoreMode {
-    /** Apaga tudo o que havia, inclusive as linhas que não dava para ler. */
-    REPLACE,
-
-    /** Só acrescenta o que falta: um abastecimento que já existe fica como está no aparelho. */
-    MERGE
-}
-
-/** O que o backup usa do histórico. */
-@MainThread
-interface HistoryArchive {
-    fun loadEverything(onResult: (HistoryResult<HistorySnapshot>) -> Unit): Subscription
-
-    /**
-     * Tudo ou nada: se algo falhar, o banco fica como estava. Responde com os ids dos abastecimentos
-     * que não existiam e entraram, para que [deleteRefuels] possa desfazer.
-     */
-    fun restore(
-        refuels: List<Refuel>,
-        priceReadings: List<PriceReading>,
-        mode: RestoreMode,
-        onResult: (HistoryResult<Set<String>>) -> Unit
-    ): Subscription
-
-    fun deleteRefuels(ids: Set<String>, onResult: (HistoryResult<Unit>) -> Unit): Subscription
-}
 
 /**
  * Única porta para o banco do histórico, uma por processo. É chamada na thread principal, responde
@@ -67,7 +36,10 @@ class HistoryRepository internal constructor(
     /** Avisa que os abastecimentos mudaram. O ouvinte roda na thread principal. */
     fun observeRefuels(listener: () -> Unit): Subscription = refuelListeners.add(listener)
 
-    /** Separado dos abastecimentos porque o serviço grava preços a cada leitura da tela. */
+    /**
+     * Leituras e comparações. Separado dos abastecimentos porque o serviço grava preços a cada leitura
+     * da tela.
+     */
     fun observePriceReadings(listener: () -> Unit): Subscription = priceListeners.add(listener)
 
     /** Inclui ou substitui, pelo id. Salvar de novo um registro apagado desfaz a exclusão. */
@@ -77,11 +49,6 @@ class HistoryRepository internal constructor(
     /** Apagar o que já não existe conta como feito. */
     fun deleteRefuel(id: String, onResult: (HistoryResult<Unit>) -> Unit): Subscription =
         tasks.submit(onResult, refuelListeners::notifyChanged) { database.refuels().delete(id) }
-
-    override fun deleteRefuels(ids: Set<String>, onResult: (HistoryResult<Unit>) -> Unit): Subscription =
-        tasks.submit(onResult, refuelListeners::notifyChanged) {
-            database.runInTransaction { ids.forEach(database.refuels()::delete) }
-        }
 
     /**
      * Apaga um veículo com os abastecimentos dele. O veículo fica em outro arquivo, então
@@ -137,7 +104,14 @@ class HistoryRepository internal constructor(
 
     /** O prazo vale também para quem não leu mais nada: quem liga o widget ou abre o app chama. */
     fun deleteExpiredPriceReadings(nowMillis: Long): Subscription = tasks.submit(onResult = {}) {
-        database.priceReadings().deleteBefore(nowMillis - PriceHistory.RETENTION.toMillis())
+        database.runInTransaction { deleteExpired(nowMillis) }
+    }
+
+    /** Leituras e comparações têm o mesmo prazo. */
+    private fun deleteExpired(nowMillis: Long) {
+        val limit = nowMillis - PriceHistory.RETENTION.toMillis()
+        database.priceReadings().deleteBefore(limit)
+        database.comparisons().deleteBefore(limit)
     }
 
     /** Da mais antiga à mais nova, como `PriceHistory.assess` recebe. */
@@ -146,37 +120,91 @@ class HistoryRepository internal constructor(
             readable(database.priceReadings().ofApp(appPackage).decode(PriceReadingEntity::toDomain))
         }
 
+    /** Apaga as leituras e as comparações. */
     fun deletePriceReadings(onResult: (HistoryResult<Unit>) -> Unit): Subscription =
-        tasks.submit(onResult, priceListeners::notifyChanged) { database.priceReadings().deleteAll() }
+        tasks.submit(onResult, priceListeners::notifyChanged) {
+            database.runInTransaction {
+                database.priceReadings().deleteAll()
+                database.comparisons().deleteAll()
+            }
+        }
+
+    /** Guarda a [reading] que passou a valer, com o vencedor para o [vehicle] em uso. */
+    fun saveComparison(reading: LastReading, vehicle: Vehicle?) {
+        reading.toComparison(UUID.randomUUID().toString(), vehicle)?.let { saveComparison(it) }
+    }
+
+    /**
+     * A mesma leitura e a repetição do dia atualizam o registro que já existe, e o que passou do
+     * prazo é apagado. A falha já é registrada e não impede o resultado: por isso [onResult] é opcional.
+     */
+    fun saveComparison(
+        comparison: PriceComparison,
+        onResult: (HistoryResult<Unit>) -> Unit = {}
+    ): Subscription = tasks.submit(onResult, priceListeners::notifyChanged) {
+        val dao = database.comparisons()
+        database.runInTransaction {
+            // A mesma leitura pode não ser a mais recente: a restauração de um backup acrescenta outras.
+            val saved = dao.at(comparison.atMillis).mapNotNull(ComparisonWithPrices::toDomain)
+                .firstOrNull(comparison::isSameReadingAs)
+                ?: dao.latest()?.toDomain()
+            dao.save(comparison.toSaveAfter(saved, zone()).toEntity())
+            deleteExpired(now())
+        }
+    }
+
+    /** Da mais nova à mais antiga. */
+    fun loadComparisons(onResult: (HistoryResult<List<PriceComparison>>) -> Unit): Subscription =
+        tasks.submit(onResult) { readable(database.comparisons().all().decode(ComparisonWithPrices::toDomain)) }
 
     override fun loadEverything(onResult: (HistoryResult<HistorySnapshot>) -> Unit): Subscription =
         tasks.submit(onResult) {
             val refuels = database.refuels().all().decode(RefuelEntity::toDomain)
             val readings = database.priceReadings().all().decode(PriceReadingEntity::toDomain)
-            HistorySnapshot(readable(refuels), readable(readings), refuels.unreadable + readings.unreadable)
+            val comparisons = database.comparisons().all().decode(ComparisonWithPrices::toDomain)
+            HistorySnapshot(
+                refuels = readable(refuels),
+                priceReadings = readable(readings),
+                comparisons = readable(comparisons),
+                unreadable = refuels.unreadable + readings.unreadable + comparisons.unreadable
+            )
         }
 
     override fun restore(
         refuels: List<Refuel>,
         priceReadings: List<PriceReading>,
+        comparisons: List<PriceComparison>,
         mode: RestoreMode,
-        onResult: (HistoryResult<Set<String>>) -> Unit
+        onResult: (HistoryResult<AddedRecords>) -> Unit
     ): Subscription = tasks.submit(onResult, ::notifyEverything) {
-        database.runInTransaction<Set<String>> {
+        database.runInTransaction<AddedRecords> {
             when (mode) {
                 RestoreMode.REPLACE -> {
                     database.refuels().deleteAll()
                     database.priceReadings().deleteAll()
+                    database.comparisons().deleteAll()
                 }
                 RestoreMode.MERGE -> Unit
             }
-            val rows = database.refuels().addMissing(refuels.map { it.toEntity() })
+            val refuelRows = database.refuels().addMissing(refuels.map { it.toEntity() })
             database.priceReadings().addMissing(priceReadings.map { it.toEntity(zone()) })
+            val comparisonRows = database.comparisons().addMissing(comparisons.map { it.toEntity() })
             // Um backup antigo traz preços que o app já teria apagado.
-            database.priceReadings().deleteBefore(now() - PriceHistory.RETENTION.toMillis())
-            refuels.zip(rows).filter { (_, row) -> row != RefuelDao.NOT_INSERTED }.map { (refuel, _) -> refuel.id }.toSet()
+            deleteExpired(now())
+            AddedRecords(
+                refuels = refuels.insertedIn(refuelRows).map { it.id }.toSet(),
+                comparisons = comparisons.insertedIn(comparisonRows).map { it.id }.toSet()
+            )
         }
     }
+
+    override fun deleteAdded(added: AddedRecords, onResult: (HistoryResult<Unit>) -> Unit): Subscription =
+        tasks.submit(onResult, ::notifyEverything) {
+            database.runInTransaction {
+                added.refuels.forEach(database.refuels()::delete)
+                added.comparisons.forEach(database.comparisons()::delete)
+            }
+        }
 
     private fun notifyEverything() {
         refuelListeners.notifyChanged()

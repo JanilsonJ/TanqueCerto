@@ -1,16 +1,18 @@
 package com.tanquecerto.app.ui.home
 
 import com.tanquecerto.app.data.LastReading
-import com.tanquecerto.app.data.ReadingSource
 import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelPrices
 import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.NumberInput
 import com.tanquecerto.app.domain.PricePerLiter
+import com.tanquecerto.app.domain.ReadingSource
 import com.tanquecerto.app.domain.basicFuel
 import com.tanquecerto.app.domain.history.CashbackInput
 import com.tanquecerto.app.domain.history.RefuelInput
+import com.tanquecerto.app.domain.history.localDay
+import java.time.ZoneId
 
 sealed interface PriceError {
     /** Nenhum preço do tipo foi preenchido. */
@@ -82,13 +84,24 @@ data class CompareForm(
 }
 
 /**
- * A leitura que passa a valer com os preços do formulário. Pôr ou tirar só o cashback não torna
- * "digitados agora" os preços da [last], que continuam com o app e a hora deles.
+ * A leitura que passa a valer com os preços do formulário; `null` se a [last] continua valendo, porque
+ * é do mesmo dia e nada mudou. Em outro dia, mandar os mesmos preços é confirmá-los agora.
+ *
+ * Pôr ou tirar só o cashback não torna "digitados agora" os preços da [last], que continuam com o app
+ * e a hora deles.
  */
-fun readingWith(prices: FuelPrices, last: LastReading?, engine: EngineType, nowMillis: Long): LastReading {
+fun readingWith(
+    prices: FuelPrices,
+    last: LastReading?,
+    engine: EngineType,
+    nowMillis: Long,
+    zone: ZoneId
+): LastReading? {
+    val typed = LastReading(prices, nowMillis, null, ReadingSource.TYPED)
     val before = last?.prices?.acceptedBy(engine)
-    if (last == null || before?.byFuel != prices.byFuel || before.cashback == prices.cashback) {
-        return LastReading(prices, nowMillis, null, ReadingSource.TYPED)
+    if (last == null || before?.byFuel != prices.byFuel) return typed
+    if (before.cashback == prices.cashback) {
+        return typed.takeIf { localDay(last.readAtMillis, zone) != localDay(nowMillis, zone) }
     }
     val others = last.prices.cashback.filterKeys { it !in engine.fuels }
     return last.copy(prices = last.prices.copy(cashback = others + prices.cashback))

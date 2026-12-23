@@ -25,7 +25,7 @@ import java.util.concurrent.Executor
 enum class ImportOutcome {
     DONE,
 
-    /** Tudo do arquivo entrou, mas os abastecimentos antigos não puderam ser apagados. */
+    /** Tudo do arquivo entrou, mas o histórico antigo não pôde ser apagado. */
     DONE_WITH_OLD_HISTORY,
 
     /** Nada mudou. */
@@ -52,6 +52,7 @@ class BackupImporter(
     private val settings: SettingsStore,
     private val monitoredApps: MonitoredAppsStore,
     private val pendingHistory: PendingHistory,
+    private val now: () -> Long,
     private val background: Executor,
     private val main: Executor
 ) {
@@ -73,9 +74,10 @@ class BackupImporter(
                         vehicles = vehicles.getVehicles(),
                         refuelIds = loaded.value.refuels.map { it.id }.toSet(),
                         priceReadings = loaded.value.priceReadings.size,
+                        comparisons = loaded.value.comparisons.size,
                         unreadable = loaded.value.unreadable + vehicles.countUnreadable()
                     )
-                    val review = reviewImport(file, stored, ::photoOf)
+                    val review = reviewImport(file, stored, now(), ::photoOf)
                     main.execute { onResult(review) }
                 }
             }
@@ -108,7 +110,7 @@ class BackupImporter(
     fun resume() {
         val name = vehicles.pendingHistory() ?: return
         val content = pendingHistory.read(name) ?: return forgetPendingHistory()
-        history.restore(content.refuels, content.priceReadings, RestoreMode.REPLACE) { forgetPendingHistory() }
+        history.restore(content.refuels, content.priceReadings, content.comparisons, RestoreMode.REPLACE) { forgetPendingHistory() }
     }
 
     private fun forgetPendingHistory() {
@@ -136,7 +138,8 @@ class BackupImporter(
         plan.settings ?: settings.userSettings(),
         plan.monitoredApps,
         plan.refuels,
-        plan.priceReadings
+        plan.priceReadings,
+        plan.comparisons
     )
 
     private fun photoOf(vehicle: Vehicle): BackupPhoto? =
@@ -158,7 +161,7 @@ class BackupImporter(
     }
 
     private fun addHistory(plan: ImportPlan, prepared: Prepared, onResult: (ImportOutcome) -> Unit) {
-        history.restore(plan.refuels, plan.priceReadings, RestoreMode.MERGE) { added ->
+        history.restore(plan.refuels, plan.priceReadings, plan.comparisons, RestoreMode.MERGE) { added ->
             when (added) {
                 is HistoryResult.Failure -> {
                     images.discardRestored(prepared.photos.values)
@@ -166,8 +169,7 @@ class BackupImporter(
                 }
                 is HistoryResult.Success -> when {
                     switchPreferences(plan, prepared) -> eraseOldHistory(plan, onResult)
-                    // As leituras de preço somadas ficam: são verdadeiras e não pertencem a veículo nenhum.
-                    else -> history.deleteRefuels(added.value) { onResult(ImportOutcome.FAILED) }
+                    else -> history.deleteAdded(added.value) { onResult(ImportOutcome.FAILED) }
                 }
             }
         }
@@ -212,7 +214,7 @@ class BackupImporter(
     private fun eraseOldHistory(plan: ImportPlan, onResult: (ImportOutcome) -> Unit) {
         when (plan.mode) {
             ImportMode.MERGE -> onResult(ImportOutcome.DONE)
-            ImportMode.REPLACE -> history.restore(plan.refuels, plan.priceReadings, RestoreMode.REPLACE) { replaced ->
+            ImportMode.REPLACE -> history.restore(plan.refuels, plan.priceReadings, plan.comparisons, RestoreMode.REPLACE) { replaced ->
                 onResult(
                     when (replaced) {
                         is HistoryResult.Success -> ImportOutcome.DONE
@@ -231,6 +233,7 @@ class BackupImporter(
             SettingsStore.from(context),
             MonitoredAppsStore.from(context),
             PendingHistory.from(context),
+            System::currentTimeMillis,
             background,
             main
         )
