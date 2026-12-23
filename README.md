@@ -49,10 +49,10 @@ O projeto é um único módulo Android, organizado por responsabilidades dentro 
 
 - `FuelCalculatorAccessibilityService`: eventos de acessibilidade, app na frente e ciclo de vida. `AccessibilityAccess`: estado do serviço.
 - `overlay/`: botão flutuante, cartão de resultado e leitura da tela depois do toque.
-- `ui/main/`, `ui/home/`, `ui/expenses/`, `ui/garage/`, `ui/settings/`: as quatro abas. `ui/vehicle/`, `ui/apps/`, `ui/onboarding/`, `ui/about/`: cadastro, apps monitorados, ativação e Sobre.
+- `ui/main/`, `ui/home/`, `ui/expenses/`, `ui/garage/`, `ui/settings/`: as quatro abas. `ui/vehicle/`, `ui/trip/`, `ui/backup/`, `ui/apps/`, `ui/onboarding/`, `ui/about/`: cadastro, viagem, restauração, apps monitorados, ativação e Sobre.
 - `ui/screenshot/`: leitura de preços de um print (`domain/ScreenshotParser` conserta os erros do reconhecimento). `launcherwidget/`: widget da tela inicial.
 - `ui/common/`: componentes, desenho do carro, formatação e insets.
-- `domain/`: modelos, leitor de preços, comparação tipada e validação do que é digitado, sem dependências Android.
+- `domain/`: modelos, comparação tipada e validação do que é digitado, sem dependências Android. `domain/reading/`: leitor de preços da tela. `domain/history/`: abastecimentos, consumo real, economia e média de preços. `domain/backup/`: formato do backup.
 - `data/`: carros (`VehicleStore`, `VehicleCodec`), ajustes, última leitura e fotos. `data/history/`: banco dos abastecimentos e dos preços lidos. `data/backup/`: exportação e restauração. `data/catalog/`: catálogo PBEV incluído em `assets`.
 - `app/src/test`: testes JVM. `app/src/debug`: catálogo de componentes, só na versão de desenvolvimento.
 

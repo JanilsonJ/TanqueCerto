@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-TanqueCerto is a native Android app written in Kotlin. App code lives in `app/src/main/java/com/tanquecerto/app/`: `FuelCalculatorAccessibilityService.kt` handles accessibility events and app presence; `overlay/` holds the floating button, result card and screen reading; `ui/` holds the screens (`main`, `home`, `garage`, `settings`, `vehicle`, `trip`, `apps`, `onboarding`, `about`) and shared components (`common`); `domain/` and `data/` hold rules and persistence. Android resources are under `app/src/main/res/`. The manifest is `app/src/main/AndroidManifest.xml`. Gradle configuration is in the root and `app/` Kotlin DSL files. JVM tests live in `app/src/test/java/com/tanquecerto/app/`.
+TanqueCerto is a native Android app written in Kotlin. App code lives in `app/src/main/java/com/tanquecerto/app/`: `FuelCalculatorAccessibilityService.kt` handles accessibility events and app presence; `overlay/` holds the floating button, result card and screen reading; `launcherwidget/` holds the home screen widget; `ui/` holds the screens (`main`, `home`, `expenses`, `garage`, `settings`, `vehicle`, `trip`, `screenshot`, `backup`, `apps`, `onboarding`, `about`) and shared components (`common`); `domain/` and `data/` hold rules and persistence. Android resources are under `app/src/main/res/`. The manifest is `app/src/main/AndroidManifest.xml`. Gradle configuration is in the root and `app/` Kotlin DSL files. JVM tests live in `app/src/test/java/com/tanquecerto/app/`, and on-device tests in `app/src/androidTest/`.
 
 ## Build, Test, and Development Commands
 
@@ -15,7 +15,7 @@ Use JDK 17 and an installed Android SDK. Keep machine-specific SDK paths in igno
 
 ## Coding Style & Naming Conventions
 
-Use Kotlin and Android XML views; keep UI in XML layouts and service/platform integration in Kotlin. Follow the existing four-space Kotlin indentation and standard Kotlin naming: `UpperCamelCase` for classes, `lowerCamelCase` for functions and properties, and uppercase constants. Name layouts and resource IDs in `snake_case` and `lowerCamelCase`, respectively. Keep fuel calculation rules in `domain/FuelComparator` and screen extraction in `domain/ScreenParser` rather than embedding them in view callbacks.
+Use Kotlin and Android XML views; keep UI in XML layouts and service/platform integration in Kotlin. Follow the existing four-space Kotlin indentation and standard Kotlin naming: `UpperCamelCase` for classes, `lowerCamelCase` for functions and properties, and uppercase constants. Name layouts and resource IDs in `snake_case` and `lowerCamelCase`, respectively. Keep fuel calculation rules in `domain/FuelComparator` and screen extraction in `domain/ScreenParser` and `domain/reading` rather than embedding them in view callbacks.
 
 ## Testing Guidelines
 
@@ -27,4 +27,4 @@ The existing history uses a conventional type prefix. Continue with concise mess
 
 ## Security & Configuration Tips
 
-Accessibility can read on-screen content. Keep screen text and package names out of external services; use the `FUEL_PARSER` log only for local debugging. Do not commit signing keys, local SDK configuration, generated APKs, or build output.
+Accessibility can read on-screen content. Keep screen text and package names out of external services; use the `FUEL_PARSER` log only for local debugging. A backup file has the user's vehicles, photos and history: never commit a real one. Do not commit signing keys, local SDK configuration, generated APKs, or build output.
