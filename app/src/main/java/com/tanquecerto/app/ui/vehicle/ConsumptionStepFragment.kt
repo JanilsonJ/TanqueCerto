@@ -11,6 +11,9 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.tanquecerto.app.R
 import com.tanquecerto.app.data.LastReadingStore
+import com.tanquecerto.app.data.Subscription
+import com.tanquecerto.app.data.history.HistoryRepository
+import com.tanquecerto.app.data.history.HistoryResult
 import com.tanquecerto.app.databinding.VehicleStepConsumptionBinding
 import com.tanquecerto.app.domain.Consumption
 import com.tanquecerto.app.domain.ConsumptionCheck
@@ -22,6 +25,7 @@ import com.tanquecerto.app.domain.UsageProfile
 import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.domain.VehicleKind
 import com.tanquecerto.app.domain.history.GasolineReminder
+import com.tanquecerto.app.domain.history.Refuel
 import com.tanquecerto.app.ui.common.FieldView
 import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.consumptionRangeError
@@ -30,6 +34,10 @@ import com.tanquecerto.app.ui.common.nameRes
 /** Passo 2: motor, tipo de uso, consumos, tanque e lembrete. Só aparecem os campos dos combustíveis do motor. */
 class ConsumptionStepFragment : StepFragment() {
     private var binding: VehicleStepConsumptionBinding? = null
+
+    /** Os do veículo em edição; `null` até chegarem, ou para um veículo novo. */
+    private var refuels: List<Refuel>? = null
+    private var refuelsRequest: Subscription? = null
 
     /** Os motores que o seletor mostra agora: a moto tem menos. */
     private var shownEngines: List<EngineType> = emptyList()
@@ -46,7 +54,23 @@ class ConsumptionStepFragment : StepFragment() {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
         VehicleStepConsumptionBinding.inflate(inflater, container, false).also { binding = it }.root
 
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        val saved = form.original ?: return
+        refuelsRequest = HistoryRepository.from(requireContext()).loadRefuels(saved.id) { result ->
+            when (result) {
+                is HistoryResult.Success -> {
+                    refuels = result.value
+                    binding?.let(::renderReminder)
+                }
+                // Já foi registrada; a contagem só deixa de aparecer.
+                is HistoryResult.Failure -> Unit
+            }
+        }
+    }
+
     override fun onDestroyView() {
+        refuelsRequest?.cancel()
         binding = null
         super.onDestroyView()
     }
@@ -157,8 +181,25 @@ class ConsumptionStepFragment : StepFragment() {
         views.reminderSection.isVisible = offered
         views.reminderRow.isChecked = draft.remindsGasoline
         views.reminderField.isVisible = on
+        val count = refuels.takeIf { on }?.let(::reminderCountText)
+        views.reminderCount.isVisible = count != null
+        views.reminderCount.text = count
         views.tankField.editText.imeOptions = if (on) EditorInfo.IME_ACTION_NEXT else EditorInfo.IME_ACTION_DONE
     }
+
+    /** Os km contados não dependem do intervalo, que pode estar pela metade no campo. */
+    private fun reminderCountText(refuels: List<Refuel>): String =
+        when (val reminder = GasolineReminder.of(refuels, GasolineReminder.DEFAULT_INTERVAL_KM)) {
+            is GasolineReminder.Known ->
+                getString(R.string.reminder_count, Formatters.distance(reminder.kmSince.toDouble()))
+            is GasolineReminder.Unknown -> getString(
+                when (reminder.reason) {
+                    GasolineReminder.Reason.NO_FULL_GASOLINE_TANK -> R.string.reminder_no_tank
+                    GasolineReminder.Reason.GASOLINE_WITHOUT_ODOMETER -> R.string.reminder_no_odometer
+                    GasolineReminder.Reason.ODOMETER_NOT_GROWING -> R.string.reminder_odometer_order
+                }
+            )
+        }
 
     /** Outro tipo ou motor: os erros à mostra eram das faixas e dos campos de antes. */
     private fun change(edit: (VehicleDraft) -> VehicleDraft) {

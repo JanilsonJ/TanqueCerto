@@ -13,6 +13,8 @@ import com.tanquecerto.app.domain.engineOrFlex
 import com.tanquecerto.app.domain.history.PriceAssessment
 import com.tanquecerto.app.domain.history.PriceHistory
 import com.tanquecerto.app.domain.history.PriceReading
+import com.tanquecerto.app.domain.history.Refuel
+import com.tanquecerto.app.domain.history.ReminderDismissal
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -62,6 +64,8 @@ data class HomeState(
     val car: Vehicle?,
     val body: HomeBody,
     val origin: ReadingOrigin?,
+    /** Nulo quando não há o que lembrar. */
+    val reminder: GasolineNotice?,
     val widget: WidgetCard
 )
 
@@ -75,6 +79,9 @@ data class HomeInput(
     val readingAppName: String?,
     /** Os preços já lidos no app da leitura; nulo enquanto não chegam. */
     val pastPrices: List<PriceReading>?,
+    /** Os do carro em uso; nulo enquanto não chegam ou sem lembrete ligado. */
+    val refuels: List<Refuel>?,
+    val dismissedReminder: ReminderDismissal?,
     val nowMillis: Long,
     val zone: ZoneId
 )
@@ -109,6 +116,11 @@ fun homeState(input: HomeInput): HomeState {
                 moment = readingMoment(it.readAtMillis, input.nowMillis, input.zone),
                 appName = input.readingAppName.takeIf { _ -> it.source == ReadingSource.SCREEN }
             )
+        },
+        reminder = if (input.car == null || input.refuels == null) {
+            null
+        } else {
+            gasolineNotice(input.car, input.refuels, input.dismissedReminder)
         },
         widget = widget
     )

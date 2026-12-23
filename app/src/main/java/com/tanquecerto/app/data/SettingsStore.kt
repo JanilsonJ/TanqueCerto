@@ -7,6 +7,7 @@ import com.tanquecerto.app.domain.ButtonPosition
 import com.tanquecerto.app.domain.ButtonSide
 import com.tanquecerto.app.domain.FuelRules
 import com.tanquecerto.app.domain.UserSettings
+import com.tanquecerto.app.domain.history.ReminderDismissal
 import kotlin.math.roundToInt
 
 /** Ajustes usados pelas telas e pelo widget. */
@@ -70,7 +71,11 @@ class SettingsStore(private val preferences: SharedPreferences) {
             null
         }
 
-    /** Os ajustes que vão no backup. O registro detalhado fica fora: é diagnóstico deste aparelho. */
+    /**
+     * Os ajustes que vão no backup. O registro detalhado fica fora: é diagnóstico deste aparelho. O
+     * lembrete dispensado também: só vale até o próximo abastecimento, e voltar a avisar depois de
+     * uma restauração é melhor que calar por engano.
+     */
     fun userSettings() = UserSettings(
         theme = theme,
         autoCollapse = autoCollapse,
@@ -87,6 +92,19 @@ class SettingsStore(private val preferences: SharedPreferences) {
         .putPremiumTolerance(settings.premiumGasolineTolerance)
         .putButtonPosition(settings.buttonPosition)
         .commit()
+
+    /** O lembrete do tanque de gasolina dispensado para o veículo; `null` se nenhum foi. */
+    fun dismissedReminder(vehicleId: String): ReminderDismissal? {
+        val stored = preferences.getString(KEY_DISMISSED_REMINDER + vehicleId, null) ?: return null
+        val intervalKm = stored.substringBefore(REMINDER_SEPARATOR).toIntOrNull() ?: return null
+        return ReminderDismissal(stored.substringAfter(REMINDER_SEPARATOR), intervalKm)
+    }
+
+    fun dismissReminder(vehicleId: String, dismissal: ReminderDismissal) = edit {
+        putString(
+            KEY_DISMISSED_REMINDER + vehicleId, "${dismissal.intervalKm}$REMINDER_SEPARATOR${dismissal.lastRefuelId}"
+        )
+    }
 
     /** O ouvinte roda na thread principal e pode ser chamado mais de uma vez por alteração. */
     fun observe(listener: () -> Unit): Subscription = observers.add(listener)
@@ -117,6 +135,10 @@ class SettingsStore(private val preferences: SharedPreferences) {
         private const val KEY_DETAILED_LOGGING = "detailed_logging"
         private const val KEY_ACTIVATION_REQUESTED_AT = "activation_requested_at"
         private const val KEY_THEME = "theme"
+
+        /** Seguida do id do veículo. */
+        private const val KEY_DISMISSED_REMINDER = "dismissed_reminder_"
+        private const val REMINDER_SEPARATOR = '|'
 
         fun from(context: Context) =
             SettingsStore(context.applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE))

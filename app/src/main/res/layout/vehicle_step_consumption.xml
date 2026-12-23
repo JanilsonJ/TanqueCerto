@@ -225,6 +225,11 @@
                 <TextView
                     style="@style/Widget.TanqueCerto.VehicleHint"
                     android:text="@string/vehicle_reminder_hint" />
+
+                <!-- Quantos km já contam, ou por que não dá para contar. -->
+                <TextView
+                    android:id="@+id/reminderCount"
+                    style="@style/Widget.TanqueCerto.VehicleHint" />
             </LinearLayout>
 
             <Space

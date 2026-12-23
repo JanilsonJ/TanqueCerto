@@ -512,6 +512,59 @@
                     app:icon="@drawable/ic_edit" />
             </LinearLayout>
 
+            <!-- Lembrete do manual: nem erro nem urgência, por isso sem a cor de aviso. -->
+            <LinearLayout
+                android:id="@+id/reminderCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/block_spacing"
+                android:background="@drawable/bg_ds_card"
+                android:orientation="vertical"
+                android:padding="@dimen/home_card_inset"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/reminderTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="@dimen/home_row_padding"
+                    android:paddingTop="@dimen/home_row_padding"
+                    android:text="@string/reminder_title"
+                    android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+                    android:textColor="?attr/colorOnSurface" />
+
+                <TextView
+                    android:id="@+id/reminderText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="@dimen/home_row_padding"
+                    android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <com.tanquecerto.app.ui.common.EqualColumnsLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:columnGap="@dimen/ds_field_gap">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/reminderEdit"
+                        style="@style/Widget.TanqueCerto.Button.Text"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="@dimen/ds_button_height_compact"
+                        android:text="@string/reminder_edit" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/reminderDismiss"
+                        style="@style/Widget.TanqueCerto.Button.Text"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/reminder_dismiss_spoken"
+                        android:minHeight="@dimen/ds_button_height_compact"
+                        android:text="@string/reminder_dismiss" />
+                </com.tanquecerto.app.ui.common.EqualColumnsLayout>
+            </LinearLayout>
+
             <!-- Contas que partem dos preços do resultado. -->
             <com.tanquecerto.app.ui.common.ListCardView
                 android:id="@+id/toolsCard"

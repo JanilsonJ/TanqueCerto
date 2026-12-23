@@ -15,6 +15,8 @@ import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.domain.history.PriceAssessment
 import com.tanquecerto.app.domain.history.PriceLevel
 import com.tanquecerto.app.domain.history.PriceReading
+import com.tanquecerto.app.domain.history.Refuel
+import com.tanquecerto.app.domain.history.refuel
 import com.tanquecerto.app.domain.withKmPerLiter
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -54,8 +56,11 @@ class HomeStateTest {
         widget: WidgetStatus = WidgetStatus.ON,
         apps: List<String>? = listOf("Rede Avenida"),
         appName: String? = "Rede Avenida",
-        pastPrices: List<PriceReading>? = null
-    ) = homeState(HomeInput(car, reading, widget, apps, appName, pastPrices, now, zone))
+        pastPrices: List<PriceReading>? = null,
+        refuels: List<Refuel>? = null
+    ) = homeState(
+        HomeInput(car, reading, widget, apps, appName, pastPrices, refuels, dismissedReminder = null, now, zone)
+    )
 
     @Test
     fun firstUseShowsTheStepsAndNothingElse() {
@@ -169,6 +174,16 @@ class HomeStateTest {
         assertNull(level(reading(Fuel.ETHANOL to 4330, Fuel.REGULAR to 6190), ethanol))
         assertNull(level(example(), ethanol, car = null))
         assertNull(level(reading(Fuel.ETHANOL to 4090), ethanol))
+    }
+
+    @Test
+    fun theReminderDoesNotDependOnPrices() {
+        val reminded = onix.copy(gasolineReminderKm = 10_000)
+        val due = listOf(refuel("2026-01-10", km = 20_000), refuel("2026-10-10", km = 30_000, fuel = Fuel.ETHANOL))
+
+        assertEquals(10_000, state(car = reminded, refuels = due).reminder?.kmSince)
+        assertNull(state(car = reminded, refuels = null).reminder)
+        assertNull(state(car = null, refuels = due).reminder)
     }
 
     @Test

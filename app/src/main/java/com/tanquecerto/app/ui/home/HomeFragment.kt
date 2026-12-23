@@ -35,6 +35,7 @@ import com.tanquecerto.app.domain.costs
 import com.tanquecerto.app.domain.history.PriceAssessment
 import com.tanquecerto.app.domain.history.PriceHistory
 import com.tanquecerto.app.domain.history.PriceReading
+import com.tanquecerto.app.domain.history.Refuel
 import com.tanquecerto.app.ui.common.AppSnackbar
 import com.tanquecerto.app.ui.common.CarSwitchUndo
 import com.tanquecerto.app.ui.common.Formatters
@@ -85,6 +86,11 @@ class HomeFragment : Fragment(), TabScreen {
     private var pastPricesOf: String? = null
     private var pastPricesRequest: Subscription? = null
 
+    /** Os abastecimentos do veículo [refuelsOf], só com o lembrete dele ligado; nulo até chegarem. */
+    private var refuels: List<Refuel>? = null
+    private var refuelsOf: String? = null
+    private var refuelsRequest: Subscription? = null
+
     // Nomes de apps vêm do PackageManager, fora da thread principal; ficam para a próxima pintura.
     private val executor = Executors.newSingleThreadExecutor()
     private var widgetAppNames: List<String>? = null
@@ -110,6 +116,7 @@ class HomeFragment : Fragment(), TabScreen {
         ViewCompat.setAccessibilityHeading(views.appTitle, true)
         ViewCompat.setAccessibilityHeading(views.firstTitle, true)
         ViewCompat.setAccessibilityHeading(views.stepCarTitle, true)
+        ViewCompat.setAccessibilityHeading(views.reminderTitle, true)
         // O selo com o número não é lido: o título diz o passo.
         views.stepCarTitle.contentDescription = listOf(
             getString(R.string.home_step_spoken, CAR_STEP),
@@ -138,7 +145,10 @@ class HomeFragment : Fragment(), TabScreen {
 
     override fun onStart() {
         super.onStart()
-        subscriptions += vehicles.observe(::refresh)
+        subscriptions += vehicles.observe {
+            loadRefuels()
+            refresh()
+        }
         subscriptions += settings.observe(::refresh)
         subscriptions += readings.observe {
             loadAppNames()
@@ -146,8 +156,10 @@ class HomeFragment : Fragment(), TabScreen {
             refresh()
         }
         subscriptions += history.observePriceReadings(::loadPastPrices)
-        // O widget pode ter lido outros preços com esta tela parada.
+        subscriptions += history.observeRefuels(::loadRefuels)
+        // O widget e as outras telas podem ter gravado com esta parada.
         loadPastPrices()
+        loadRefuels()
         subscriptions += AccessibilityAccess.observe(requireContext(), ::refresh)
         // Só aqui a view já está na janela, onde o aviso se prende.
         undo.restore(requireView(), tabBar(), vehicles)
@@ -169,6 +181,7 @@ class HomeFragment : Fragment(), TabScreen {
 
     override fun onDestroyView() {
         pastPricesRequest?.cancel()
+        refuelsRequest?.cancel()
         binding = null
         rendered = null
         scrollMemory = null
@@ -210,6 +223,8 @@ class HomeFragment : Fragment(), TabScreen {
         views.resultHow.setOnClickListener { HowSheet.show(childFragmentManager) }
         views.budgetRow.setOnClickListener { BudgetSheet.show(childFragmentManager) }
         views.detourRow.setOnClickListener { DetourSheet.show(childFragmentManager) }
+        views.reminderEdit.setOnClickListener { openVehicleForm(rendered?.car?.id, FormStep.CONSUMPTION) }
+        views.reminderDismiss.setOnClickListener { dismissReminder() }
         views.resultPrimary.setOnClickListener {
             val body = rendered?.body as? HomeBody.Comparing ?: return@setOnClickListener
             when (body.comparison) {
@@ -227,6 +242,15 @@ class HomeFragment : Fragment(), TabScreen {
     private fun openVehicleForm(id: String?, step: FormStep? = null) {
         val intent = VehicleFormActivity.intent(requireContext(), id, step)
         startActivity(intent)
+    }
+
+    /** A tela é redesenhada pelo aviso dos ajustes. */
+    private fun dismissReminder() {
+        val state = rendered ?: return
+        val car = state.car ?: return
+        val notice = state.reminder ?: return
+        settings.dismissReminder(car.id, notice.dismissal)
+        AppSnackbar.show(requireView(), getString(R.string.reminder_dismissed), tabBar())
     }
 
     private fun openRefuel(comparison: Comparison) {
@@ -287,17 +311,38 @@ class HomeFragment : Fragment(), TabScreen {
         }
     }
 
+    private fun loadRefuels() {
+        val id = vehicles.getSelectedVehicle()?.takeIf { it.gasolineReminderKm != null }?.id
+        refuelsRequest?.cancel()
+        if (id != refuelsOf) refuels = null
+        refuelsOf = id
+        if (id == null) return
+        refuelsRequest = history.loadRefuels(id) { result ->
+            when (result) {
+                is HistoryResult.Success -> {
+                    refuels = result.value
+                    refresh()
+                }
+                // Já foi registrada, e a aba Gastos mostra o erro.
+                is HistoryResult.Failure -> Unit
+            }
+        }
+    }
+
     private fun refresh() {
         val views = binding ?: return
+        val car = vehicles.getSelectedVehicle()
         val reading = readings.get()
         val state = homeState(
             HomeInput(
-                car = vehicles.getSelectedVehicle(),
+                car = car,
                 reading = reading,
                 widget = AccessibilityAccess.status(requireContext()),
                 widgetAppNames = widgetAppNames,
                 readingAppName = readingAppName.takeIf { reading?.appPackage == readingAppPackage },
                 pastPrices = pastPrices.takeIf { reading?.appPackage == pastPricesOf },
+                refuels = refuels.takeIf { car?.id == refuelsOf },
+                dismissedReminder = car?.let { settings.dismissedReminder(it.id) },
                 nowMillis = System.currentTimeMillis(),
                 zone = ZoneId.systemDefault()
             )
@@ -323,8 +368,19 @@ class HomeFragment : Fragment(), TabScreen {
 
         views.origin.isVisible = state.origin != null
         views.origin.text = state.origin?.let { requireContext().originText(it) }
+        renderReminder(views, state.reminder)
         renderTools(views, state)
         renderWidgetCard(views, state.widget)
+    }
+
+    private fun renderReminder(views: FragmentHomeBinding, notice: GasolineNotice?) {
+        views.reminderCard.isVisible = notice != null
+        if (notice == null) return
+        views.reminderText.text = getString(
+            R.string.reminder_text,
+            Formatters.distance(notice.kmSince.toDouble()),
+            Formatters.distance(notice.intervalKm.toDouble())
+        )
     }
 
     /** "Quanto rodo" precisa de um carro e dos preços; o desvio, também do consumo. */

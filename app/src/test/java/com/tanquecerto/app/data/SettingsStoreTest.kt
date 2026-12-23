@@ -4,6 +4,7 @@ import com.tanquecerto.app.domain.AppTheme
 import com.tanquecerto.app.domain.ButtonPosition
 import com.tanquecerto.app.domain.ButtonSide
 import com.tanquecerto.app.domain.UserSettings
+import com.tanquecerto.app.domain.history.ReminderDismissal
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -111,6 +112,18 @@ class SettingsStoreTest {
         preferences.commitSucceeds = true
         assertTrue(store.restore(neverMoved))
         assertEquals(neverMoved, store.userSettings())
+    }
+
+    @Test
+    fun remembersTheDismissedReminderOfEachVehicle() {
+        store.dismissReminder("onix", ReminderDismissal("a|b", 10_000))
+
+        assertEquals(ReminderDismissal("a|b", 10_000), store.dismissedReminder("onix"))
+        assertNull(store.dismissedReminder("biz"))
+
+        // Restaurar um backup neste aparelho não mexe no que foi dispensado nele.
+        store.restore(store.userSettings())
+        assertEquals(ReminderDismissal("a|b", 10_000), store.dismissedReminder("onix"))
     }
 
     @Test

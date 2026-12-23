@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Início -->
+    <string name="reminder_title">Lembrete do tanque de gasolina</string>
+    <string name="reminder_text">Pelos abastecimentos registrados, são %1$s desde o último tanque cheio de gasolina. Seu lembrete é a cada %2$s.</string>
+    <string name="reminder_edit">Editar lembrete</string>
+    <string name="reminder_dismiss">Dispensar</string>
+    <string name="reminder_dismiss_spoken">Dispensar até o próximo abastecimento registrado</string>
+    <string name="reminder_dismissed">Dispensado até o próximo abastecimento registrado</string>
+
+    <!-- Edição do veículo -->
+    <string name="reminder_count">Pelos abastecimentos registrados, são %1$s desde o último tanque cheio de gasolina.</string>
+    <string name="reminder_no_tank">Ainda não dá para contar: falta registrar um tanque cheio de gasolina, com o km do painel.</string>
+    <string name="reminder_no_odometer">Não dá para contar: o último tanque cheio de gasolina foi registrado sem o km do painel.</string>
+    <string name="reminder_odometer_order">Não dá para contar: o km do painel diminui de um abastecimento para outro. Confira os registros em Gastos.</string>
+</resources>
