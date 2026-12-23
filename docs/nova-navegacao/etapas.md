@@ -63,12 +63,14 @@ Tudo de [dados.md](dados.md), ainda sem tela.
 
 ## Etapa 4: Garagem
 
-- [ ] Consumo real vindo de Gastos, com a tabela, "Usar o consumo medido" e "Trechos fora da conta".
-- [ ] Último km e última data. A tela passa a observar os abastecimentos do veículo em uso.
-- [ ] Cena noturna e etiqueta sobre a cena.
-- [ ] Classes de consumo movidas para `ui/garage`, com os testes de `ConsumptionStateTest`.
+- [x] Consumo real vindo de Gastos, com a tabela, "Usar o consumo medido" e "Trechos fora da conta".
+- [x] Último km e última data. A tela passa a observar os abastecimentos do veículo em uso.
+- [x] Cena noturna e etiqueta sobre a cena.
+- [x] Classes de consumo movidas para `ui/garage`, com os testes de `ConsumptionStateTest`.
 
 **Pronto quando:** cada linha da tabela da [coluna "medido"](telas.md#garagem) foi vista ou tem teste; carro preto e verde se destacam na cena escura; trocar de veículo não mostra o consumo do anterior.
+
+**Validado no SM-N975F (Android 12) em 23/12/2026.** Conferido com quatro veículos de exemplo: tabela com "medido" e "falta medir", "Usar o consumo medido" com a média e os trechos, "Já é o consumo do cadastro", "Trechos fora da conta", último km e data, carro preto e verde na cena escura, moto, troca de veículo sem sobra do anterior, 360 e 320 dp com fonte em 200%, tema claro, paisagem e Gastos sem o consumo. "Só um trecho" tem teste, não foi visto. **Não conferido:** TalkBack, foto de veículo sob a etiqueta e Android 13 ou mais novo.
 
 ## Etapa 5: Gastos
 

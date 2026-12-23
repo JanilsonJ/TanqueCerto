@@ -42,7 +42,7 @@
     <string name="garage_deleted">Cadastro excluído</string>
 
     <!-- Consumo do veículo em uso: a tabela com o cadastro e o medido -->
-    <string name="garage_consumption_title">Consumo em km/L</string>
+    <string name="garage_consumption_title">Consumo em km\u2060/\u2060L</string>
     <string name="garage_column_registered">cadastro</string>
     <string name="garage_column_measured">medido</string>
     <string name="garage_measure_missing">falta medir</string>
