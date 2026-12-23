@@ -40,10 +40,11 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/backup_text_gap"
-        android:text="@string/backup_conflict_details"
         android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
         android:textColor="?attr/colorOnSurfaceVariant"
-        android:visibility="gone" />
+        android:visibility="gone"
+        tools:text="@string/backup_conflict_more_details"
+        tools:visibility="visible" />
 
     <com.tanquecerto.app.ui.common.SegmentedControl
         android:id="@+id/conflictChoice"

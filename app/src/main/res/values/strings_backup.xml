@@ -86,7 +86,8 @@
     <string name="backup_conflicts_section">Já estão no app, com dados diferentes</string>
     <string name="backup_conflict_stored">No app: %1$s</string>
     <string name="backup_conflict_incoming">No arquivo: %1$s</string>
-    <string name="backup_conflict_details">A diferença está na foto, na aparência ou no consumo de cidade e estrada.</string>
+    <string name="backup_conflict_details">A diferença está na foto, na aparência, no tipo de uso ou no consumo de cidade e estrada.</string>
+    <string name="backup_conflict_more_details">Também muda a foto, a aparência, o tipo de uso ou o consumo de cidade e estrada.</string>
     <!-- Mesma ordem do enum ConflictChoice. -->
     <string-array name="backup_conflict_options">
         <item>Manter o do app</item>

@@ -210,7 +210,11 @@ class ImportActivity : AppCompatActivity() {
         val difference = conflictText(conflict)
         views.conflictStored.isVisible = difference != null
         views.conflictIncoming.isVisible = difference != null
-        views.conflictDetails.isVisible = difference == null
+        // Escolher sem saber que a foto também muda faria a pessoa perder a dela.
+        views.conflictDetails.isVisible = difference == null || conflict.hasFinerDifference
+        views.conflictDetails.setText(
+            if (difference == null) R.string.backup_conflict_details else R.string.backup_conflict_more_details
+        )
         if (difference != null) {
             views.conflictStored.text = getString(R.string.backup_conflict_stored, difference.stored)
             views.conflictIncoming.text = getString(R.string.backup_conflict_incoming, difference.incoming)

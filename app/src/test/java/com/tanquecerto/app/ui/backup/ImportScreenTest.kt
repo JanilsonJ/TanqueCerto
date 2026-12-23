@@ -17,7 +17,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ImportScreenTest {
-    private val conflict = VehicleConflict(motorcycle.copy(name = "Outra"), BackupVehicle(motorcycle))
+    private val conflict = VehicleConflict(motorcycle.copy(name = "Outra"), BackupVehicle(motorcycle), samePhoto = true)
     private val stored = StoredData(listOf(conflict.stored), refuelIds = setOf("1", "2", "3"), priceReadings = 0, unreadable = 0)
     private val empty = StoredData(emptyList(), refuelIds = emptySet(), priceReadings = 0, unreadable = 0)
 

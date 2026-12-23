@@ -14,7 +14,16 @@ data class StoredData(
 }
 
 /** O mesmo veículo, pelo id, com dados diferentes no app e no arquivo. */
-data class VehicleConflict(val stored: Vehicle, val incoming: BackupVehicle)
+data class VehicleConflict(val stored: Vehicle, val incoming: BackupVehicle, val samePhoto: Boolean) {
+    /** Difere também no uso, na cidade, na estrada ou por trás da foto, que não cabem em uma linha de resumo. */
+    val hasFinerDifference: Boolean
+        get() {
+            val other = incoming.vehicle
+            val bothHavePhoto = stored.photoPath != null && incoming.photo != null
+            return stored.usage != other.usage || stored.city != other.city || stored.road != other.road ||
+                bothHavePhoto && (!samePhoto || stored.body != other.body || stored.color != other.color)
+        }
+}
 
 /** O arquivo ao lado do que já existe. Nada foi gravado ainda. */
 sealed interface ImportReview {
@@ -28,7 +37,7 @@ sealed interface ImportReview {
     data class SharedVehicle(val file: BackupFile.SharedVehicle, val vehicle: Vehicle) : ImportReview
 }
 
-/** @param photoOf a foto atual de um veículo do app; só é pedida quando ela decide se há conflito. */
+/** @param photoOf a foto atual de um veículo do app; só é pedida para os que também estão no arquivo. */
 fun reviewImport(file: BackupFile, stored: StoredData, photoOf: (Vehicle) -> BackupPhoto?): ImportReview =
     when (file) {
         is BackupFile.Full -> ImportReview.Full(file, stored, conflicts(file, stored, photoOf))
@@ -49,7 +58,8 @@ private fun conflicts(
     val storedById = stored.vehicles.associateBy { it.id }
     return file.content.vehicles.mapNotNull { incoming ->
         val current = storedById[incoming.vehicle.id] ?: return@mapNotNull null
-        val same = current.copy(photoPath = null) == incoming.vehicle && photoOf(current) == incoming.photo
-        if (same) null else VehicleConflict(current, incoming)
+        val samePhoto = photoOf(current) == incoming.photo
+        if (samePhoto && current.copy(photoPath = null) == incoming.vehicle) null
+        else VehicleConflict(current, incoming, samePhoto)
     }
 }

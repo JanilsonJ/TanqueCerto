@@ -45,7 +45,7 @@ internal fun Context.vehicleSummary(vehicle: Vehicle, hasPhoto: Boolean): String
 /** O mesmo veículo no app e no arquivo, só com o que muda de um para o outro. */
 internal class ConflictText(val stored: String, val incoming: String)
 
-/** `null` quando a diferença está no que a tela não descreve, como o desenho por trás de uma foto. */
+/** `null` quando nada do que se descreve em uma linha muda; ver [VehicleConflict.hasFinerDifference]. */
 internal fun Context.conflictText(conflict: VehicleConflict): ConflictText? {
     val stored = traits(conflict.stored, hasPhoto = conflict.stored.photoPath != null)
     val incoming = traits(conflict.incoming.vehicle, hasPhoto = conflict.incoming.photo != null)

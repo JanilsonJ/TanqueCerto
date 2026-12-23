@@ -1,5 +1,9 @@
 package com.tanquecerto.app.domain.backup
 
+import com.tanquecerto.app.domain.CarColor
+import com.tanquecerto.app.domain.Consumption
+import com.tanquecerto.app.domain.FuelType
+import com.tanquecerto.app.domain.UsageProfile
 import com.tanquecerto.app.domain.Vehicle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -31,11 +35,28 @@ class ImportPlanTest {
     }
 
     @Test
+    fun finerDifferenceIsWhatTheSummaryDoesNotShow() {
+        val drawn = BackupVehicle(onix)
+        val photographed = BackupVehicle(onix, photo())
+        val withPhoto = onix.copy(photoPath = "onix.jpg")
+        fun finer(stored: Vehicle, incoming: BackupVehicle, samePhoto: Boolean) =
+            VehicleConflict(stored, incoming, samePhoto).hasFinerDifference
+
+        assertFalse(finer(onix.copy(tankLiters = 99), drawn, samePhoto = true))
+        assertFalse(finer(withPhoto, drawn, samePhoto = false))
+        assertTrue(finer(withPhoto.copy(tankLiters = 99), photographed, samePhoto = false))
+        assertTrue(finer(withPhoto.copy(color = CarColor.entries.first { it != onix.color }), photographed, samePhoto = true))
+        val otherUsage = UsageProfile.entries.first { it != onix.usage }
+        assertTrue(finer(onix.copy(usage = otherUsage), drawn, samePhoto = true))
+        assertTrue(finer(onix.copy(road = Consumption(mapOf(FuelType.ETHANOL to 9.9))), drawn, samePhoto = true))
+    }
+
+    @Test
     fun conflictIsTheSameIdWithOtherDataOrOtherPhoto() {
         val edited = motorcycle.copy(tankLiters = 12)
 
         assertEquals(
-            listOf(VehicleConflict(edited, content.vehicles[1])),
+            listOf(VehicleConflict(edited, content.vehicles[1], samePhoto = true)),
             review(stored(edited)).conflicts
         )
         assertTrue(review(stored(motorcycle, onix.copy(id = "outro"))).conflicts.isEmpty())
@@ -43,7 +64,7 @@ class ImportPlanTest {
         val current = onix.copy(photoPath = "/data/foto.jpg")
         assertTrue(review(stored(current)) { photo() }.conflicts.isEmpty())
         assertEquals(
-            listOf(VehicleConflict(current, content.vehicles[0])),
+            listOf(VehicleConflict(current, content.vehicles[0], samePhoto = false)),
             review(stored(current)) { photo(filler = 9) }.conflicts
         )
     }
