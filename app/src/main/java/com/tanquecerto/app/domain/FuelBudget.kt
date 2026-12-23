@@ -4,7 +4,10 @@ package com.tanquecerto.app.domain
 data class FuelRange(val fuel: Fuel, val price: PricePerLiter, val liters: Double, val km: Double?)
 
 object FuelBudget {
-    /** Os combustíveis do motor, do que roda mais para o que roda menos; sem consumo vai para o fim. */
+    /**
+     * Os combustíveis do motor, do que roda mais para o que roda menos; sem consumo vai para o fim. O
+     * preço é o da bomba: o cashback volta depois e não põe litros no tanque.
+     */
     fun ranges(amount: Double, prices: FuelPrices, vehicle: Vehicle): List<FuelRange> =
         vehicle.engine.fuels.mapNotNull { fuel ->
             val price = prices[fuel] ?: return@mapNotNull null

@@ -86,6 +86,18 @@ class LauncherWidgetStateTest {
     }
 
     @Test
+    fun theCashbackOfTheLastStationIsLeftOut() {
+        val pump = reading(Fuel.ETHANOL to 4090, Fuel.REGULAR to 6000)
+        val withCashback = pump.copy(
+            prices = pump.prices.copy(cashback = mapOf(Fuel.REGULAR to PricePerLiter(300)))
+        )
+
+        assertEquals(PricePerLiter(4200), (state(flex, withCashback) as LauncherWidgetState.EthanolLimit).limit)
+        assertEquals(state(flex, pump), state(flex, withCashback))
+        assertEquals(state(gasolineCar, pump), state(gasolineCar, withCashback))
+    }
+
+    @Test
     fun singleTypeEngineWithoutAUsablePriceAsksForItsOwnFuel() {
         val diesel = Vehicle("hilux", "Hilux", EngineType.DIESEL, Consumption(mapOf(FuelType.DIESEL to 9.0)))
 

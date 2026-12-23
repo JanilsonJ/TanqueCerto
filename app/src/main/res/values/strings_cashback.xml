@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cashback_of">cashback de %1$s</string>
+    <string name="cashback_in_result">A conta já tira o %1$s por litro.</string>
+
+    <!-- Comparar preços -->
+    <string name="cashback_add">Incluir cashback</string>
+    <string name="cashback_title">Cashback por litro</string>
+    <string name="cashback_hint">O que o app do posto devolve em cada litro. O preço promocional é outra coisa: ele já é o da bomba.</string>
+    <string name="cashback_ethanol">Cashback do etanol</string>
+    <string name="cashback_regular">Cashback da gasolina comum</string>
+    <string name="cashback_premium">Cashback da gasolina aditivada</string>
+    <string name="cashback_diesel">Cashback do diesel</string>
+    <string name="cashback_diesel_s10">Cashback do diesel S10</string>
+    <string name="cashback_error_no_price">Informe também o preço deste combustível.</string>
+
+    <!-- Como calculei -->
+    <string name="cashback_how_price">%1$s: %2$s por litro, menos %3$s de cashback</string>
+    <string name="cashback_how_formula">Custo por km = (preço do litro − cashback) ÷ km por litro.</string>
+    <string name="cashback_budget_note">O cashback não entra: ele volta depois de pagar.</string>
+</resources>

@@ -6,4 +6,9 @@
     <item name="comparePremium" type="id" />
     <item name="compareDiesel" type="id" />
     <item name="compareDieselS10" type="id" />
+    <item name="compareCashbackEthanol" type="id" />
+    <item name="compareCashbackRegular" type="id" />
+    <item name="compareCashbackPremium" type="id" />
+    <item name="compareCashbackDiesel" type="id" />
+    <item name="compareCashbackDieselS10" type="id" />
 </resources>

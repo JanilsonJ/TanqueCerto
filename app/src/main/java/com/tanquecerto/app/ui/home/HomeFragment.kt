@@ -33,9 +33,11 @@ import com.tanquecerto.app.ui.common.CarSwitchUndo
 import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.ListRowView
 import com.tanquecerto.app.ui.common.applySystemInsets
+import com.tanquecerto.app.ui.common.cashbackText
 import com.tanquecerto.app.ui.common.fullName
 import com.tanquecerto.app.ui.common.missingConsumptionTitle
 import com.tanquecerto.app.ui.common.missingPriceTitle
+import com.tanquecerto.app.ui.common.pumpPriceText
 import com.tanquecerto.app.ui.common.singleFuelNote
 import com.tanquecerto.app.ui.common.singleFuelTitle
 import com.tanquecerto.app.ui.main.ScrollMemory
@@ -381,7 +383,12 @@ class HomeFragment : Fragment(), TabScreen {
                 Fuel.DIESEL, Fuel.DIESEL_S10 -> error("Diesel não disputa com outro tipo")
             }
         )
-        val text = getString(R.string.home_savings, Formatters.money(winner.savingsPerTank), against)
+        val text = listOfNotNull(
+            getString(R.string.home_savings, Formatters.money(winner.savingsPerTank), against),
+            winner.ranking.first().cashback?.let {
+                getString(R.string.cashback_in_result, requireContext().cashbackText(it))
+            }
+        ).joinToString(" ")
         paintHeadline(
             views,
             R.drawable.home_winner_block,
@@ -450,7 +457,7 @@ class HomeFragment : Fragment(), TabScreen {
     }
 
     private fun addCostRow(views: FragmentHomeBinding, cost: FuelCost, costText: String) {
-        val row = addFuelRow(views, cost.fuel, cost.price)
+        val row = addFuelRow(views, cost.fuel, cost.price, cost.cashback)
         val name = getString(cost.fuel.fullName)
         val price = Formatters.price(cost.price)
         row.rowValue.text = getString(R.string.home_cost_per_km, costText)
@@ -458,28 +465,40 @@ class HomeFragment : Fragment(), TabScreen {
         val extra = Formatters.money(cost.extraPerTank).takeIf { cost.extraPerTank > 0 }
         row.rowNote.isVisible = extra != null
         row.rowNote.text = extra?.let { getString(R.string.home_extra_per_tank, it) }
-        row.root.contentDescription = if (extra == null) {
+        val spoken = if (extra == null) {
             getString(R.string.home_row_spoken_cost, name, price, costText)
         } else {
             getString(R.string.home_row_spoken_extra, name, price, costText, extra)
         }
+        row.root.contentDescription = withCashback(spoken, cost.cashback)
     }
+
+    private fun withCashback(spoken: String, cashback: PricePerLiter?): String =
+        listOfNotNull(spoken, cashback?.let(requireContext()::cashbackText)).joinToString(", ")
 
     private fun addPriceRows(views: FragmentHomeBinding, prices: FuelPrices) {
         Fuel.entries.forEach { fuel ->
             val price = prices[fuel] ?: return@forEach
-            val row = addFuelRow(views, fuel, price)
+            val cashback = prices.cashback[fuel]
+            val row = addFuelRow(views, fuel, price, cashback)
             row.rowEnd.isVisible = false
-            row.root.contentDescription =
-                getString(R.string.home_row_spoken_price, getString(fuel.fullName), Formatters.price(price))
+            row.root.contentDescription = withCashback(
+                getString(R.string.home_row_spoken_price, getString(fuel.fullName), Formatters.price(price)),
+                cashback
+            )
         }
     }
 
-    private fun addFuelRow(views: FragmentHomeBinding, fuel: Fuel, price: PricePerLiter): ViewFuelRowBinding {
+    private fun addFuelRow(
+        views: FragmentHomeBinding,
+        fuel: Fuel,
+        price: PricePerLiter,
+        cashback: PricePerLiter?
+    ): ViewFuelRowBinding {
         val row = ViewFuelRowBinding.inflate(layoutInflater, views.fuelRows, false)
         row.rowLetter.fuel = fuel
         row.rowName.setText(fuel.fullName)
-        row.rowDetails.text = getString(R.string.home_price_per_liter, Formatters.price(price))
+        row.rowDetails.text = requireContext().pumpPriceText(price, cashback)
         views.fuelRows.addView(row.root)
         return row
     }

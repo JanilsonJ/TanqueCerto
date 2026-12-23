@@ -22,6 +22,7 @@ import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.ui.common.AppSheetFragment
 import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.fullName
+import com.tanquecerto.app.ui.common.pumpPriceText
 import com.tanquecerto.app.ui.home.originText
 
 /** Gasto estimado por mês com os preços da última leitura. Nada é guardado. */
@@ -97,7 +98,7 @@ class MonthlySheet : AppSheetFragment() {
     private fun addRow(views: SheetExpensesMonthlyBinding, fuel: MonthlyFuel) {
         val row = ViewFuelRowBinding.inflate(layoutInflater, views.monthlyRows, false)
         val name = getString(fuel.fuel.fullName)
-        val price = getString(R.string.home_price_per_liter, Formatters.price(fuel.price))
+        val price = requireContext().pumpPriceText(fuel.price, fuel.cashback)
         val cost = fuel.cents?.let(Formatters::cents)
         val interval = fuel.refuelEveryDays?.let {
             resources.getQuantityString(R.plurals.monthly_interval, it, it)

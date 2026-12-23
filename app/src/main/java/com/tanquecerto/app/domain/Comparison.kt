@@ -2,11 +2,16 @@ package com.tanquecerto.app.domain
 
 data class FuelCost(
     val fuel: Fuel,
+    /** O da bomba. */
     val price: PricePerLiter,
+    /** Já sem o cashback, se houver. */
     val costPerKm: Double,
     /** Quanto este combustível custa a mais, por tanque, que o vencedor. Zero nele e quando não há um. */
-    val extraPerTank: Double
-)
+    val extraPerTank: Double,
+    val cashback: PricePerLiter? = null
+) {
+    val netPrice: PricePerLiter get() = price.minusCashback(cashback)
+}
 
 /** Resultado tipado da comparação. Cada tela escolhe as palavras. */
 sealed interface Comparison {
@@ -21,7 +26,7 @@ sealed interface Comparison {
      */
     data class SingleFuel(val ranking: List<FuelCost>) : Comparison
 
-    /** Sem carro: [ratio] é o preço do etanol dividido pelo da gasolina. */
+    /** Sem carro: [ratio] é o preço do etanol dividido pelo da gasolina, os dois sem o cashback. */
     data class Estimate(val likely: FuelType, val ratio: Double) : Comparison
 
     /**

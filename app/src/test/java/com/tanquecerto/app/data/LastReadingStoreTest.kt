@@ -69,6 +69,23 @@ class LastReadingStoreTest {
     }
 
     @Test
+    fun cashbackIsAnExtraFieldThatOldReadingsDoNotHave() {
+        val withCashback = reading.copy(
+            prices = reading.prices.copy(cashback = mapOf(Fuel.ETHANOL to PricePerLiter(200)))
+        )
+
+        store.save(withCashback)
+
+        assertEquals(
+            "SCREEN|1766400000000|com.exemplo.posto|ETHANOL=4090,PREMIUM=6399|ETHANOL=200",
+            preferences.all["last_reading"]
+        )
+        assertEquals(withCashback, store.get())
+        store.save(reading)
+        assertEquals(reading, store.get())
+    }
+
+    @Test
     fun readingWithoutPricesKeepsThePreviousOne() {
         store.save(reading)
 
@@ -88,7 +105,11 @@ class LastReadingStoreTest {
             "SCREEN|1||GNV=4090",
             "SCREEN|1||ETHANOL=4,09",
             "SCREEN|1||ETHANOL=0",
-            "SCREEN|1||ETHANOL=4090,REGULAR"
+            "SCREEN|1||ETHANOL=4090,REGULAR",
+            "SCREEN|1||ETHANOL=4090|",
+            "SCREEN|1||ETHANOL=4090|REGULAR=200",
+            "SCREEN|1||ETHANOL=4090|ETHANOL=4090",
+            "SCREEN|1||ETHANOL=4090|ETHANOL=200|sobra"
         )
 
         corrupted.forEach { value ->

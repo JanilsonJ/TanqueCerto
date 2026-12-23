@@ -6,14 +6,16 @@ enum class DistancePeriod { WEEK, MONTH }
 
 /**
  * Um mês rodando com um combustível. [liters], [cents] e [refuelEveryDays] são nulos sem o consumo
- * do carro. [refuelEveryDays] supõe um tanque inteiro a cada abastecimento.
+ * do carro. [cents] já é sem o cashback. [refuelEveryDays] supõe um tanque inteiro a cada abastecimento.
  */
 data class MonthlyFuel(
     val fuel: Fuel,
+    /** O da bomba. */
     val price: PricePerLiter,
     val liters: Double?,
     val cents: Long?,
-    val refuelEveryDays: Int?
+    val refuelEveryDays: Int?,
+    val cashback: PricePerLiter? = null
 )
 
 /** Quanto o combustível mais barato de um tipo poupa no mês em relação ao outro tipo. */
@@ -33,15 +35,18 @@ object MonthlyEstimate {
     fun fuels(monthlyKm: Double, prices: FuelPrices, vehicle: Vehicle): List<MonthlyFuel> =
         vehicle.engine.fuels.mapNotNull { fuel ->
             val price = prices[fuel] ?: return@mapNotNull null
+            val cashback = prices.cashback[fuel]
             val kmPerLiter = vehicle.pumpKmPerLiter(fuel.type)
-                ?: return@mapNotNull MonthlyFuel(fuel, price, null, null, null)
+                ?: return@mapNotNull MonthlyFuel(fuel, price, null, null, null, cashback)
             // A conta de um mês é a de uma viagem com essa distância.
             val cost = TripCalculator.cost(
-                TripPlan(monthlyKm, roundTrip = false, price, kmPerLiter, vehicle.tankOrDefaultLiters)
+                TripPlan(
+                    monthlyKm, roundTrip = false, price.minusCashback(cashback), kmPerLiter, vehicle.tankOrDefaultLiters
+                )
             )
             val litersPerDay = cost.liters * MONTHS_PER_YEAR / DAYS_PER_YEAR
             val days = (cost.tankLiters / litersPerDay).roundToInt().coerceAtLeast(1)
-            MonthlyFuel(fuel, price, cost.liters, cost.fuelCents, days)
+            MonthlyFuel(fuel, price, cost.liters, cost.fuelCents, days, cashback)
         }.sortedWith(compareBy(nullsLast<Long>()) { it.cents })
 
     /**

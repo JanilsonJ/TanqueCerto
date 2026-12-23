@@ -44,24 +44,34 @@ class LastReadingStore(
     /** O ouvinte roda na thread principal. */
     fun observe(listener: () -> Unit): Subscription = observers.add(listener)
 
-    private fun encode(reading: LastReading): String = listOf(
+    private fun encode(reading: LastReading): String = listOfNotNull(
         reading.source.name,
         reading.readAtMillis.toString(),
         reading.appPackage.orEmpty(),
-        reading.prices.byFuel.entries.joinToString(PRICE_SEPARATOR) { (fuel, price) ->
+        encodePrices(reading.prices.byFuel),
+        // Sem cashback, o valor é o mesmo de antes de ele existir.
+        reading.prices.cashback.takeIf { it.isNotEmpty() }?.let(::encodePrices)
+    ).joinToString(FIELD_SEPARATOR)
+
+    private fun encodePrices(prices: Map<Fuel, PricePerLiter>): String =
+        prices.entries.joinToString(PRICE_SEPARATOR) { (fuel, price) ->
             "${fuel.name}$VALUE_SEPARATOR${price.thousandths}"
         }
-    ).joinToString(FIELD_SEPARATOR)
 
     private fun decode(stored: String): LastReading? {
         val fields = stored.split(FIELD_SEPARATOR)
-        if (fields.size != FIELD_COUNT) return null
+        if (fields.size !in FIELD_COUNTS) return null
         val (sourceName, time, appPackage, priceList) = fields
         val source = ReadingSource.entries.firstOrNull { it.name == sourceName } ?: return null
         val readAtMillis = time.toLongOrNull() ?: return null
-        val prices = priceList.split(PRICE_SEPARATOR).map { entry -> decodePrice(entry) ?: return null }
-        return LastReading(FuelPrices(prices.toMap()), readAtMillis, appPackage.ifEmpty { null }, source)
+        val prices = decodePrices(priceList) ?: return null
+        val cashback = fields.getOrNull(CASHBACK_FIELD)?.let { decodePrices(it) ?: return null }.orEmpty()
+        if (cashback.any { (fuel, value) -> value >= (prices[fuel] ?: return null) }) return null
+        return LastReading(FuelPrices(prices, cashback), readAtMillis, appPackage.ifEmpty { null }, source)
     }
+
+    private fun decodePrices(list: String): Map<Fuel, PricePerLiter>? =
+        list.split(PRICE_SEPARATOR).associate { entry -> decodePrice(entry) ?: return null }
 
     private fun decodePrice(entry: String): Pair<Fuel, PricePerLiter>? {
         val fuel = Fuel.entries.firstOrNull { it.name == entry.substringBefore(VALUE_SEPARATOR) } ?: return null
@@ -75,7 +85,10 @@ class LastReadingStore(
         private const val FIELD_SEPARATOR = "|"
         private const val PRICE_SEPARATOR = ","
         private const val VALUE_SEPARATOR = "="
-        private const val FIELD_COUNT = 4
+        private const val CASHBACK_FIELD = 4
+
+        /** O último campo, do cashback, é opcional. */
+        private val FIELD_COUNTS = CASHBACK_FIELD..CASHBACK_FIELD + 1
         private const val LOG_TAG = "TanqueCerto"
 
         fun from(context: Context) = LastReadingStore(

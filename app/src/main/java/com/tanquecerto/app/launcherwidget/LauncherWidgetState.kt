@@ -48,6 +48,10 @@ sealed interface LauncherWidgetState {
     ) : LauncherWidgetState
 }
 
+/**
+ * Tudo aqui parte do preço da bomba: o cashback é do posto da última leitura, e o widget serve de
+ * referência para qualquer posto.
+ */
 fun launcherWidgetState(vehicle: Vehicle?, reading: LastReading?, zone: ZoneId): LauncherWidgetState {
     if (vehicle == null) return LauncherWidgetState.NoVehicle
     return when (val cutoff = carCutoff(vehicle)) {
@@ -71,7 +75,7 @@ private fun runningCost(
     reading: LastReading?,
     zone: ZoneId
 ): LauncherWidgetState {
-    val prices = reading?.prices?.acceptedBy(vehicle.engine) ?: FuelPrices()
+    val prices = FuelPrices(reading?.prices?.byFuel.orEmpty()).acceptedBy(vehicle.engine)
     if (reading == null || prices.isEmpty) return LauncherWidgetState.MissingPrice(vehicle, type)
     // Com preço, consumo e um tipo só, a comparação é sempre o custo de rodar.
     val comparison = FuelComparator.compare(prices, vehicle) as Comparison.SingleFuel

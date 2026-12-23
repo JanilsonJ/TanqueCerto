@@ -69,8 +69,16 @@ class HowSheet : AppSheetFragment() {
     private fun pricesText(reading: LastReading, engine: EngineType): String {
         val context = requireContext()
         val prices = engine.fuels.mapNotNull { fuel ->
-            reading.prices[fuel]?.let {
-                getString(R.string.how_price_line, getString(fuel.fullName), Formatters.price(it))
+            reading.prices[fuel]?.let { price ->
+                val name = getString(fuel.fullName)
+                val cashback = reading.prices.cashback[fuel]
+                if (cashback == null) {
+                    getString(R.string.how_price_line, name, Formatters.price(price))
+                } else {
+                    getString(
+                        R.string.cashback_how_price, name, Formatters.price(price), Formatters.price(cashback)
+                    )
+                }
             }
         }
         return (prices + context.originText(reading)).joinToString("\n")
@@ -106,7 +114,7 @@ class HowSheet : AppSheetFragment() {
             getString(
                 R.string.how_math_line,
                 getString(cost.fuel.fullName),
-                Formatters.price(cost.price),
+                Formatters.price(cost.netPrice),
                 Formatters.consumption(kmPerLiter),
                 text
             )
@@ -114,7 +122,9 @@ class HowSheet : AppSheetFragment() {
         val tie = listOfNotNull(
             getString(R.string.how_tie, percent(FuelRules.TIE_THRESHOLD)).takeIf { explanation.tie }
         )
-        return (listOf(getString(R.string.how_formula)) + lines + tie).joinToString("\n")
+        val hasCashback = explanation.costs.any { it.cashback != null }
+        val formula = getString(if (hasCashback) R.string.cashback_how_formula else R.string.how_formula)
+        return (listOf(formula) + lines + tie).joinToString("\n")
     }
 
     private fun tankText(tank: TankUsed): String = getString(

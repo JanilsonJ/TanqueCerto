@@ -48,7 +48,11 @@ class BudgetSheet : AppSheetFragment() {
             dismissAllowingStateLoss()
             return
         }
-        views.budgetNote.text = getString(R.string.budget_note, car.name, requireContext().originText(reading))
+        views.budgetNote.text = listOfNotNull(
+            getString(R.string.budget_note, car.name, requireContext().originText(reading)),
+            getString(R.string.cashback_budget_note)
+                .takeIf { reading.prices.acceptedBy(car.engine).cashback.isNotEmpty() }
+        ).joinToString(" ")
         views.budgetAmount.editText.doAfterTextChanged { render(views, reading, car) }
         views.budgetAmount.onFocusLost = {
             if (NumberInput.parseAmount(views.budgetAmount.text) == null) showError(views)
