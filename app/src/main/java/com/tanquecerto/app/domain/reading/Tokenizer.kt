@@ -58,19 +58,39 @@ internal object Tokenizer {
     /** Sem "R$" e com ponto, "8.45" tanto pode ser preço quanto hora. */
     private val clockTime = Regex("([01]?\\d|2[0-3])\\.[0-5]\\d")
 
+    private class Source(val text: ScreenText, val isFromList: Boolean = false, val isUnclear: Boolean = false)
+
     fun tokenize(texts: List<ScreenText>): List<Token> {
-        val readable = texts.map { it.copy(text = normalized(it.text)) }.filter { it.text.isNotEmpty() }
+        val sources = sourcesOf(texts.map { it.copy(text = normalized(it.text)) }.filter { it.text.isNotEmpty() })
+        val readable = sources.map { it.text }
         val shortNames = trustedShortNames(readable)
         val clockTimes = clockTimes(readable)
-        val labels = readable.map { FuelNames.labelOf(it.text) ?: shortNames[it.text] }
+        val labels = sources.map {
+            if (it.isUnclear) FuelLabel.Unclear else FuelNames.labelOf(it.text.text) ?: shortNames[it.text.text]
+        }
         val trustsBareDiesel = isAboutFuel(readable, labels)
-        return readable.mapIndexed { index, text ->
+        return sources.mapIndexed { index, source ->
+            val text = source.text
             val label = labels[index]
             // "S10" sem contexto descarta o que vier depois, mas não diz que é diesel.
             val isDoubtful = label is FuelLabel.Known && !trustsBareDiesel && FuelNames.isBareDieselGrade(text.text)
-            token(index, text, if (isDoubtful) FuelLabel.Unsupported else label, text.text in clockTimes)
+            val trusted = if (isDoubtful) FuelLabel.Unsupported else label
+            token(index, text, trusted, isClockTime = text.text in clockTimes, source.isFromList)
         }
     }
+
+    private fun sourcesOf(texts: List<ScreenText>): List<Source> = texts.flatMap { text ->
+        val pieces = FuelListText.split(text)
+        when {
+            pieces.isEmpty() -> listOf(Source(text, isUnclear = true))
+            pieces.size == 1 -> listOf(Source(text))
+            FuelListText.isRepeatedInside(text, pieces, texts) -> emptyList()
+            else -> pieces.map { Source(it, isFromList = true) }
+        }
+    }
+
+    /** Como [FuelNames.labelOf], aceitando também "GAS" e "ETA" sozinhos. */
+    fun labelIn(text: String): FuelLabel? = FuelNames.labelOf(text) ?: FuelNames.shortNameOf(meaningfulWords(text))
 
     /**
      * Outro combustível pelo nome, ou duas variações diferentes ("S10" e "S500", "S10" e "Aditivada").
@@ -81,12 +101,13 @@ internal object Tokenizer {
         return fuels.size > 1 || texts.any { FuelNames.namesFuel(it.text) }
     }
 
-    /** "GAS" e "ETA" só valem quando a tela usa as abreviações dos dois combustíveis. */
+    /** "GAS" e "ETA" só valem quando a tela usa as abreviações dos dois combustíveis, ou "GAS ADT". */
     private fun trustedShortNames(texts: List<ScreenText>): Map<String, FuelLabel> {
         val found = texts.mapNotNull { text ->
             FuelNames.shortNameOf(meaningfulWords(text.text))?.let { text.text to it }
         }.toMap()
-        return if (found.values.distinct().size > 1) found else emptyMap()
+        val isTrusted = found.values.distinct().size > 1 || texts.any { FuelNames.isGradeOfShortName(it.text) }
+        return if (isTrusted) found else emptyMap()
     }
 
     /** Se os preços da tela usam vírgula, um "8.45" solto no meio deles é hora. */
@@ -95,7 +116,9 @@ internal object Tokenizer {
         return if (prices.any { ',' in it }) prices.filter(clockTime::matches).toSet() else emptySet()
     }
 
-    private fun token(index: Int, source: ScreenText, label: FuelLabel?, isClockTime: Boolean): Token {
+    private fun token(
+        index: Int, source: ScreenText, label: FuelLabel?, isClockTime: Boolean, isFromList: Boolean
+    ): Token {
         val text = source.text
         val isPriceText = !isClockTime && isPriceText(text, hasLabel = label != null)
         val numbers = price.findAll(text).map { it.value }.toList()
@@ -111,9 +134,7 @@ internal object Tokenizer {
             else -> TokenKind.OTHER
         }
         val exceeds = isPriceText && numbers.any(::isAbovePriceRange)
-        return Token(
-            index, text, source.box, kind, label, prices, numbers.isNotEmpty(), exceeds
-        )
+        return Token(index, text, source.box, kind, label, prices, numbers.isNotEmpty(), exceeds, isFromList)
     }
 
     private fun isAbovePriceRange(number: String): Boolean {
@@ -136,7 +157,7 @@ internal object Tokenizer {
     private fun meaningfulWords(text: String): List<String> = words(text).filter { it !in priceWords }
 
     /** Verdadeiro quando, tirando número, rótulo e palavras de preço, não sobra nada. */
-    private fun isPriceText(text: String, hasLabel: Boolean): Boolean =
+    fun isPriceText(text: String, hasLabel: Boolean): Boolean =
         !signedAmount.containsMatchIn(text) &&
             words(text).all { it in priceWords || (hasLabel && it in FuelNames.words) }
 

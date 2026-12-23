@@ -21,14 +21,10 @@ internal object ScreenshotText {
     /** A unidade que desceu para a linha do nome: "IL · Gasolina". */
     private val leadingUnit = Regex("^\\s*[/|Il1]{1,2}[Ll][\\s·•.-]+(?=\\p{L})")
 
-    /** "GAS 5,28", em "GAS 5,28 ETA 4,33". */
-    private val namedPrice = Regex("\\p{L}[\\p{L} .]*(?:R\\$ )?\\d{1,2}[.,]\\d{2,3}(?:/L)?(?![.,]?\\d)")
-
     /** As linhas sem posição ficam de fora: sem ela, não há como saber a que preço pertencem. */
     fun prepare(lines: List<ScreenText>): List<ScreenText> {
-        val pieces = lines.filter { it.box?.isEmpty == false }
-            .flatMap { split(it.copy(text = repaired(it.text))) }
-        return inReadingOrder(pieces)
+        val placed = lines.filter { it.box?.isEmpty == false }
+        return inReadingOrder(placed.map { it.copy(text = repaired(it.text)) })
     }
 
     private fun repaired(line: String): String = line
@@ -36,30 +32,6 @@ internal object ScreenshotText {
         .replace(currency, Regex.escapeReplacement("R$ "))
         .replace(slashedUnit, "/L")
         .replace(bareUnit, "/L")
-
-    /**
-     * Separa a linha que lista vários combustíveis, cada um com o seu preço. Quando há mais nela, como em
-     * "Média GAS 5,29 ETA 4,21", nenhum valor é certo, e a linha sai: inteira, ela daria a um combustível
-     * os preços de todos.
-     */
-    private fun split(line: ScreenText): List<ScreenText> {
-        val box = line.box ?: return emptyList()
-        val pieces = namedPrice.findAll(line.text)
-            .map { ScreenText(it.value, box.slice(it.range, line.text.length)) }
-            .toList()
-        val fuels = Tokenizer.tokenize(pieces).count { it.kind == TokenKind.LABEL }
-        return when {
-            fuels <= 1 -> listOf(line)
-            fuels == pieces.size && namedPrice.replace(line.text, "").isBlank() -> pieces
-            else -> emptyList()
-        }
-    }
-
-    /** O pedaço da caixa destes caracteres, como se todos tivessem a mesma largura. */
-    private fun ScreenBox.slice(range: IntRange, length: Int) = copy(
-        left = left + width * range.first / length,
-        right = left + width * (range.last + 1) / length
-    )
 
     /** O reconhecimento devolve blocos em qualquer ordem: aqui, linha a linha, da esquerda para a direita. */
     private fun inReadingOrder(texts: List<ScreenText>): List<ScreenText> {

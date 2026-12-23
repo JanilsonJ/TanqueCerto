@@ -54,6 +54,8 @@ internal object FuelNames {
         shortName = "eta"
     )
 
+    private val ethanolShortName = Regex("\\beta\\b")
+
     private val gasoline = FuelFamily(
         names = Regex("gasolina"),
         fuel = Fuel.REGULAR,
@@ -101,10 +103,24 @@ internal object FuelNames {
 
     private val families = listOf(ethanol, gasoline, diesel, others)
 
+    /** O nome de cada família, sem as variações que valem por ele. */
+    private val familyNames = listOf(ethanol.names, gasoline.names, dieselWord, others.names)
+
     /** Marcas que acompanham o nome do combustível. */
     private val brands = setOf("shell", "petrobras", "ipiranga", "ale", "evolux", "original")
 
     val words: Set<String> = families.flatMap { it.words }.toSet() + brands + families.mapNotNull { it.shortName }
+
+    private val word = Regex("[\\p{L}\\p{N}]+")
+
+    /** Onde começa o nome de combustível que [text] traz. */
+    fun startIn(text: String): Int = word.findAll(text).first { it.value in words }.range.first
+
+    /** "comum etanol": no meio de uma lista, a variação pode ser do combustível anterior. */
+    fun hasGradeBeforeName(text: String): Boolean {
+        val name = familyNames.mapNotNull { it.find(text)?.range?.first }.minOrNull() ?: return false
+        return labelOf(text.substring(0, name)) != null
+    }
 
     fun labelOf(text: String): FuelLabel? {
         if (lookalikes.containsMatchIn(text)) return FuelLabel.Unclear
@@ -116,6 +132,8 @@ internal object FuelNames {
         return when {
             family == null && grades.isEmpty() -> null
             grades.size > 1 -> FuelLabel.Unclear
+            // "ETA ADT" é etanol: a variação sozinha diria gasolina.
+            family == null && ethanolShortName.containsMatchIn(text) -> FuelLabel.Unclear
             else -> labelFor(
                 fuel = if (grades.isEmpty()) family?.fuel else grades.single().fuel,
                 isAdditive = family?.additive?.containsMatchIn(text) == true,
@@ -145,6 +163,10 @@ internal object FuelNames {
      */
     fun shortNameOf(words: List<String>): FuelLabel? =
         families.firstOrNull { it.shortName != null && words == listOf(it.shortName) }?.let { labelFor(it.fuel) }
+
+    /** "GAS ADT": a variação mostra que "GAS", nesta tela, é gasolina. */
+    fun isGradeOfShortName(text: String): Boolean =
+        labelOf(text) is FuelLabel.Known && word.findAll(text).any { it.value == gasoline.shortName }
 
     private fun labelFor(fuel: Fuel?, isAdditive: Boolean = false, isHighOctane: Boolean = false): FuelLabel =
         fuel?.let { FuelLabel.Known(it, isAdditive, isHighOctane) } ?: FuelLabel.Unsupported

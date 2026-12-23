@@ -283,7 +283,7 @@ private class Reading(private val layout: ScreenLayout, private val prices: List
 
     private fun quotesOf(label: Placed, byColumn: Set<Placed>): List<ReadQuote> {
         if (label.token.fuel == null) return emptyList()
-        val own = prices.filter { owners[it] == PriceOwner.Label(label.token) }
+        val own = prices.filter { !label.token.isFromList && owners[it] == PriceOwner.Label(label.token) }
         val (column, row) = own.partition { it in byColumn }
         val rowSources = listOf(label).filter { it.token.prices.isNotEmpty() } + row
         val groups = listOf(rowSources) + columnGroups(column)

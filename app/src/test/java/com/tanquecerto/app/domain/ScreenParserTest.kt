@@ -252,9 +252,8 @@ class ScreenParserTest {
 
     @Test
     fun textNamingTwoFuelsIsNotTrusted() {
-        assertNothingRead("Etanol R$ 4,09 Gasolina R$ 6,19")
-        assertNothingRead("Gasolina comum 6,19 aditivada 6,39")
         assertNothingRead("Etanol ou gasolina?", "4,09")
+        assertNothingRead("Etanol Gasolina R$ 4,09 R$ 6,19")
     }
 
     // Texto de preço

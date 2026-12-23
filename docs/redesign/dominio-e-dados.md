@@ -105,6 +105,7 @@ O Inmetro mede o consumo com gasolina de 22% de etanol (declarado na tabela de 2
 | Passo | Classe |
 | --- | --- |
 | Juntar o que veio em pedaços ("4," + "09", "Gasolina" + "Aditivada") | `TextJoiner` |
+| Separar o texto que lista vários combustíveis | `FuelListText` |
 | Dizer o que é cada texto | `Tokenizer`, com os nomes de combustível em `FuelNames` |
 | Descartar extrato e comprovante | `PurchaseScreen` |
 | Ler pela ordem | `SequenceReader` |
@@ -139,7 +140,7 @@ O Inmetro mede o consumo com gasolina de 22% de etanol (declarado na tabela de 2
    | aditiv, adit, adi, adt, premium e nomes comerciais (V-Power, Podium, Grid, DT Clean, [Ipimax](https://mundodomarketing.com.br/ipiranga-lanca-linha-de-combustiveis-aditivados-ipimax), [Octapro](https://omecanico.com.br/ipiranga-lanca-octapro-com-103-octanas/)) | Aditivada |
    | gasolina, comum, regular | Comum |
 
-   Usar limite de palavra onde houver risco de coincidência. "Etanol comum" é etanol; "gasolina C comum" é comum. Etanol aditivado conta como etanol. "GAS" e "ETA" só valem se as duas abreviações estiverem na tela; siglas de uma letra ("G", "D", "E") não são lidas.
+   Usar limite de palavra onde houver risco de coincidência. "Etanol comum" é etanol; "gasolina C comum" é comum. Etanol aditivado conta como etanol. "GAS" e "ETA" só valem se as duas abreviações estiverem na tela, ou se houver "GAS ADT". "ETA ADT" não é lido, porque a variação sozinha diria gasolina; siglas de uma letra ("G", "D", "E") não são lidas.
 
    O texto precisa **começar** pelo combustível. "Histórico · Gasolina", "Posto de gasolina" e "Etanol ou gasolina?" só falam dele, e o que vem depois não é preço dele.
 3. **Preço aceito:** duas ou três casas, vírgula ou ponto, com ou sem "R$", entre **R$ 1,00 e R$ 15,00**.
@@ -155,6 +156,12 @@ O Inmetro mede o consumo com gasolina de 22% de etanol (declarado na tabela de 2
     A gasolina de alta octanagem (Podium, V-Power Racing, Octapro, "premium") é outro produto, embora o app a trate como aditivada: não se compara com ela, e as duas na tela viram a pergunta "qual preço?".
 12. **Extrato e comprovante.** Nada é lido em três casos: um combustível conhecido ao lado de valor acima de R$ 15,00; "Créditos gerados" ou "Valor pago"; ou "Comprovante", "Sua compra", "Cupom fiscal" e "Finalizar pagamento" junto de um "Total". Sozinhos, estes últimos também são anúncio ou botão da tela do posto. Arla e outros produtos não contam, porque são vendidos por embalagem.
 13. **Nome depois do preço.** Preço logo antes do primeiro rótulo e nenhum depois do último, ou só o de outro texto: a ordem daria a cada um o preço do seguinte, e não lê nada.
+14. **Vários combustíveis no mesmo texto.** "GAS 5,28 ETA 4,33 GAS ADT 5,48", em um nó, na descrição de um cartão ou na linha de um print, vira um par por combustível. A regra é uma só para os dois caminhos:
+    - Cada nome vem seguido dos preços dele, até dois, e não sobra mais nada no texto. "Gasolina 5,99 5,79" continua sendo o normal e o promocional.
+    - Preço antes do primeiro nome, nome sem preço, três preços, distância ou nome de posto no meio: o texto inteiro é descartado, e fecha a cotação aberta.
+    - "Gasolina 5,99 comum etanol 3,99" também cai: "comum" pode ser de qualquer um dos dois.
+    - O combustível tirado de uma lista não recebe preços de outros textos.
+    - A descrição de um cartão cujos nós de dentro trazem os mesmos nomes e preços é ignorada: são eles que têm posição de verdade.
 
 Lista de postos com preços soltos, sem rótulo de combustível, não gera nada. Melhor dizer "Não há preços aqui" do que adivinhar.
 
@@ -218,6 +225,7 @@ A decisão é por tipo, e não pelo motor, que o leitor não conhece. Assim, "Et
 - Um só combustível na tela, **sem preço**, logo acima de outro produto com o preço em cima do nome ("Etanol", "6,50", "Café"): o 6,50 é lido como do etanol. É a mesma disposição de "Gasolina", "5,99" e o endereço do posto, bem mais comum. Com outro combustível sem preço na tela, o valor é descartado.
 - Coluna com o nome **embaixo** do preço, sem o preço do primeiro combustível e com todos os espaços iguais: cada nome fica com o preço de baixo. Ela é idêntica a uma lista com o nome em cima.
 - Lista com o nome **embaixo** do preço que não informa o que está fora da tela: um rótulo inteiro no alto, com o preço já fora, não deixa sinal nenhum. A tela pode não ser lida, ou virar pergunta com opções erradas.
+- "ETA 3,96" ou "GAS 5,28" sem a outra abreviação na tela não é lido, mesmo dentro de uma lista com outros combustíveis.
 - Nome depois do preço e nenhum preço visível: nada é lido até a pessoa rolar.
 - Lista com um combustível só no topo e o primeiro posto sem preço nem "--": o nome fica longe demais do primeiro preço, e nada é lido.
 - Um texto desconhecido entre o nome e o preço, na linha ou à mesma distância dos dois, impede a leitura.

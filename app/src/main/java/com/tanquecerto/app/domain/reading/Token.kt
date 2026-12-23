@@ -46,6 +46,8 @@ internal class Token(
     val hasNumber: Boolean,
     /** Traz um valor acima de qualquer preço por litro. */
     val exceedsPriceRange: Boolean,
+    /** Tirado de um texto que lista vários combustíveis: já tem os preços dele, e não recebe outros. */
+    val isFromList: Boolean = false,
     /** Os combustíveis que interessam a esta leitura. Os rótulos dos outros valem como os do GNV. */
     private val read: Collection<FuelType> = FuelType.entries
 ) {
@@ -63,7 +65,7 @@ internal class Token(
 
     /** O mesmo texto, em uma leitura que só aceita [types]. */
     fun reading(types: Collection<FuelType>) =
-        Token(index, text, bounds, kind, label, prices, hasNumber, exceedsPriceRange, types)
+        Token(index, text, bounds, kind, label, prices, hasNumber, exceedsPriceRange, isFromList, types)
 
     /** Um valor sozinho no texto, seja ou não de preço por litro. */
     val isAmount: Boolean get() = kind == TokenKind.PRICE || kind == TokenKind.AMOUNT

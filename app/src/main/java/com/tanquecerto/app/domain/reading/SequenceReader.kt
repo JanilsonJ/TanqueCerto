@@ -8,15 +8,17 @@ import com.tanquecerto.app.domain.Fuel
  * dele. É a leitura que resta quando as posições não prestam.
  */
 internal object SequenceReader {
-    fun read(tokens: List<Token>): List<ReadQuote> =
-        if (namesComeAfterPrices(tokens)) emptyList() else SequenceReading(tokens).run()
+    fun read(tokens: List<Token>): List<ReadQuote> {
+        val readable = if (namesComeAfterPrices(tokens)) tokens.filter { it.isFromList } else tokens
+        return SequenceReading(readable).run()
+    }
 
     /**
      * Preço logo antes do primeiro rótulo e nenhum depois do último, ou só o de outro texto: a tela
      * põe o nome depois do preço, e a ordem daria a cada combustível o preço do seguinte.
      */
     private fun namesComeAfterPrices(tokens: List<Token>): Boolean {
-        val relevant = tokens.filter { it.kind != TokenKind.PRICE_WORDS }
+        val relevant = tokens.filter { it.kind != TokenKind.PRICE_WORDS && !it.isFromList }
         val firstLabel = relevant.indexOfFirst { it.kind == TokenKind.LABEL }
         if (firstLabel < 1 || relevant[firstLabel - 1].kind != TokenKind.PRICE) return false
         val last = relevant.indexOfLast { it.kind == TokenKind.LABEL }
@@ -94,7 +96,10 @@ private class SequenceReading(private val tokens: List<Token>) {
         skipNextPrice = false
         // Um combustível repetido começa uma lista nova depois dos filtros.
         if (fuel in unpricedLabels) unpricedLabels.clear()
-        if (token.prices.isEmpty()) {
+        if (token.isFromList) {
+            unpricedLabels.clear()
+            if (token.prices.isNotEmpty()) quotes += ReadQuote(token, listOf(token))
+        } else if (token.prices.isEmpty()) {
             unpricedLabels.add(fuel)
             unfinishedName = token.text
             open = ReadQuote(token, emptyList())
