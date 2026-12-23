@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_section">Backup</string>
+    <string name="backup_export">Exportar tudo</string>
+    <string name="backup_export_hint">Veículos, abastecimentos e ajustes em um arquivo. Ele não tem senha.</string>
+    <string name="backup_exporting">Exportando…</string>
+    <string name="backup_restore">Restaurar</string>
+    <string name="backup_restore_hint">De um arquivo exportado ou de um veículo recebido</string>
+    <string name="backup_exported">Arquivo gravado e conferido</string>
+    <string name="backup_no_file_picker">Este celular não tem um app para escolher arquivos.</string>
+
+    <string name="backup_partial_title">Exportado, mas faltou algo</string>
+    <plurals name="backup_left_out_photos">
+        <item quantity="one">%1$d foto não abre ou não coube. O veículo vai com o desenho.</item>
+        <item quantity="other">%1$d fotos não abrem ou não couberam. Os veículos vão com o desenho.</item>
+    </plurals>
+    <plurals name="backup_left_out_unreadable">
+        <item quantity="one">%1$d registro que esta versão do app não entende ficou de fora. Continua no celular.</item>
+        <item quantity="other">%1$d registros que esta versão do app não entende ficaram de fora. Continuam no celular.</item>
+    </plurals>
+    <plurals name="backup_left_out_refuels">
+        <item quantity="one">%1$d abastecimento de um veículo que já não existe ficou de fora.</item>
+        <item quantity="other">%1$d abastecimentos de veículos que já não existem ficaram de fora.</item>
+    </plurals>
+    <string name="backup_failed_title">Não foi possível exportar</string>
+    <string name="backup_failed_history">Os abastecimentos guardados não abriram. Nenhum dado foi alterado. Tente de novo.</string>
+    <string name="backup_failed_write">O arquivo não ficou inteiro. Confira se há espaço livre ou escolha outro lugar.</string>
+    <string name="backup_failed_too_large">Há dados demais para um arquivo só.</string>
+    <string name="backup_failed_invalid">O arquivo não poderia ser restaurado depois. O problema está em: %1$s.</string>
+    <string name="backup_failed_check">O arquivo não passou na conferência e não foi gravado.</string>
+    <string name="backup_understood">Entendi</string>
+
+
+    <string name="backup_import_title">Conferir arquivo</string>
+    <string name="backup_reading">Lendo o arquivo</string>
+    <string name="backup_read">Arquivo lido</string>
+    <string name="backup_file_section">No arquivo</string>
+    <string name="backup_created_at">Criado em</string>
+    <!-- "22/12/2026 às 8h42". -->
+    <string name="backup_moment">%1$s às %2$s</string>
+    <plurals name="backup_vehicles">
+        <item quantity="one">%1$d veículo</item>
+        <item quantity="other">%1$d veículos</item>
+    </plurals>
+    <string name="backup_vehicles_none">Nenhum veículo</string>
+    <plurals name="backup_refuels">
+        <item quantity="one">%1$d abastecimento</item>
+        <item quantity="other">%1$d abastecimentos</item>
+    </plurals>
+    <string name="backup_refuels_none">Nenhum abastecimento</string>
+    <plurals name="backup_prices">
+        <item quantity="one">%1$d preço lido em app de posto</item>
+        <item quantity="other">%1$d preços lidos em apps de posto</item>
+    </plurals>
+    <string name="backup_prices_none">Nenhum preço lido em app de posto</string>
+    <plurals name="backup_unreadable">
+        <item quantity="one">%1$d registro que esta versão não entende</item>
+        <item quantity="other">%1$d registros que esta versão não entende</item>
+    </plurals>
+
+    <string name="backup_mode_section">O que fazer</string>
+    <!-- Mesma ordem do enum ImportMode. -->
+    <string-array name="backup_mode_options">
+        <item>Juntar</item>
+        <item>Substituir tudo</item>
+    </string-array>
+    <string name="backup_merge_hint">O que está no arquivo entra ao lado do que você já tem. Seus ajustes não mudam.</string>
+    <string name="backup_replace_hint">O app fica só com o que está no arquivo, inclusive os ajustes e os apps escolhidos.</string>
+    <string name="backup_into_empty_app">Entra tudo, inclusive os ajustes e os apps escolhidos. Depois, ligue o widget nas Configurações.</string>
+    <string name="backup_erased">Será apagado deste celular: %1$s. Isso não pode ser desfeito.</string>
+    <string name="backup_merge_confirm">Juntar</string>
+    <string name="backup_replace_confirm">Apagar e substituir</string>
+    <string name="backup_restore_confirm">Restaurar</string>
+    <string name="backup_restoring">Restaurando…</string>
+    <string name="backup_notice_changed">Os dados do app mudaram enquanto você conferia. Nada foi gravado: confira de novo.</string>
+    <string name="backup_notice_not_saved">Não foi possível gravar. Seus dados continuam como estavam. Libere espaço no celular e tente de novo.</string>
+
+    <string name="backup_conflicts_section">Já estão no app, com dados diferentes</string>
+    <string name="backup_conflict_stored">No app: %1$s</string>
+    <string name="backup_conflict_incoming">No arquivo: %1$s</string>
+    <string name="backup_conflict_details">A diferença está na foto, na aparência ou no consumo de cidade e estrada.</string>
+    <!-- Mesma ordem do enum ConflictChoice. -->
+    <string-array name="backup_conflict_options">
+        <item>Manter o do app</item>
+        <item>Usar o do arquivo</item>
+        <item>Guardar os dois</item>
+    </string-array>
+
+    <!-- "etanol 9,3 km/L". -->
+    <string name="backup_vehicle_consumption">%1$s %2$s km/L</string>
+    <plurals name="backup_vehicle_tank">
+        <item quantity="one">tanque de %1$d litro</item>
+        <item quantity="other">tanque de %1$d litros</item>
+    </plurals>
+    <plurals name="backup_vehicle_reminder">
+        <item quantity="one">lembrete de gasolina a cada %1$d km</item>
+        <item quantity="other">lembrete de gasolina a cada %1$d km</item>
+    </plurals>
+    <string name="backup_vehicle_photo">com foto</string>
+    <string name="backup_shared_hint">O veículo entra na sua garagem. Os que já estão lá não mudam.</string>
+    <string name="backup_shared_confirm">Adicionar à garagem</string>
+
+    <string name="backup_refused_title">Não dá para usar este arquivo</string>
+    <string name="backup_problem_not_ours">Ele não foi criado pelo TanqueCerto.</string>
+    <string name="backup_problem_newer">Ele foi criado por uma versão mais nova do TanqueCerto. Atualize o app e tente de novo.</string>
+    <string name="backup_problem_damaged">Ele está cortado ou corrompido. Peça ou copie o arquivo de novo.</string>
+    <string name="backup_problem_too_large">Ele é grande demais para ser do TanqueCerto.</string>
+    <string name="backup_problem_invalid">Há um valor inválido em: %1$s. Nada foi gravado.</string>
+    <string name="backup_file_unavailable">O arquivo não abriu. Ele pode ter sido apagado ou o outro app não deixou ler.</string>
+    <string name="backup_stored_unavailable">Os abastecimentos guardados no app não abriram, então não dá para dizer o que mudaria. Tente de novo.</string>
+    <string name="backup_pick_other">Escolher um arquivo</string>
+
+    <string name="backup_section_header">dados gerais</string>
+    <string name="backup_section_vehicle">veículo</string>
+    <string name="backup_section_settings">ajustes</string>
+    <string name="backup_section_app">app escolhido</string>
+    <string name="backup_section_refuel">abastecimento</string>
+    <string name="backup_section_price">preço lido</string>
+    <string name="backup_place_position">%1$s %2$d</string>
+    <string name="backup_place_field">%1$s (%2$s)</string>
+
+    <string name="backup_done_title">Dados restaurados</string>
+    <string name="backup_done_text">O widget usa o veículo e os ajustes de agora. Se ele estiver desligado, ligue nas Configurações.</string>
+    <string name="backup_done_old_history">Tudo do arquivo entrou, mas os abastecimentos antigos não puderam ser apagados. Para tirá-los, restaure de novo.</string>
+    <string name="backup_added_title">Veículo adicionado</string>
+    <string name="backup_added_text">Ele está na sua garagem.</string>
+    <string name="backup_open_app">Abrir o TanqueCerto</string>
+</resources>

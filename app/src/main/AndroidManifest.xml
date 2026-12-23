@@ -91,6 +91,20 @@
                 android:resource="@xml/launcher_widget_info" />
         </receiver>
 
+        <!-- Também abre o que outro app manda: o tipo depende dele, e a tela confere o conteúdo. -->
+        <activity
+            android:name=".ui.backup.ImportActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/json" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+        </activity>
+
         <service
             android:name=".FuelCalculatorAccessibilityService"
             android:exported="true"

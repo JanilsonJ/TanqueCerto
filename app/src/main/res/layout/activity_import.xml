@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <com.tanquecerto.app.ui.main.ContentColumn
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <com.tanquecerto.app.ui.common.HeaderView
+            android:id="@+id/importHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:headerTitle="@string/backup_import_title"
+            app:headerType="screen" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <LinearLayout
+                android:id="@+id/importSkeleton"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/screen_margin"
+                android:visibility="invisible">
+
+                <TextView
+                    style="@style/Widget.TanqueCerto.VehicleHeading"
+                    android:text="@string/backup_file_section" />
+
+                <com.tanquecerto.app.ui.common.ListCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <com.tanquecerto.app.ui.common.SkeletonRowView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:skeletonCaption="true"
+                        app:skeletonTitleWidth="@dimen/backup_bone_medium" />
+
+                    <com.tanquecerto.app.ui.common.SkeletonRowView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:skeletonCaption="true"
+                        app:skeletonTitleWidth="@dimen/backup_bone_medium" />
+
+                    <com.tanquecerto.app.ui.common.SkeletonRowView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:skeletonCaption="true"
+                        app:skeletonTitleWidth="@dimen/backup_bone_long" />
+                </com.tanquecerto.app.ui.common.ListCardView>
+            </LinearLayout>
+
+            <androidx.core.widget.NestedScrollView
+                android:id="@+id/importScroll"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="invisible">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/screen_margin"
+                    android:paddingBottom="@dimen/screen_margin">
+
+                    <TextView
+                        android:id="@+id/importFileSection"
+                        style="@style/Widget.TanqueCerto.VehicleHeading"
+                        android:text="@string/backup_file_section" />
+
+                    <com.tanquecerto.app.ui.common.ListCardView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <com.tanquecerto.app.ui.common.ListRowView
+                            android:id="@+id/importDate"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:rowTitle="@string/backup_created_at"
+                            tools:rowSubtitle="22/12/2026 às 8h42" />
+
+                        <com.tanquecerto.app.ui.common.ListRowView
+                            android:id="@+id/importVehicles"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            tools:rowSubtitle="Onix, CG"
+                            tools:rowTitle="2 veículos" />
+
+                        <com.tanquecerto.app.ui.common.ListRowView
+                            android:id="@+id/importHistory"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            tools:rowSubtitle="40 preços lidos em apps de posto"
+                            tools:rowTitle="12 abastecimentos" />
+                    </com.tanquecerto.app.ui.common.ListCardView>
+
+                    <TextView
+                        android:id="@+id/importModeSection"
+                        style="@style/Widget.TanqueCerto.VehicleHeading"
+                        android:text="@string/backup_mode_section" />
+
+                    <com.tanquecerto.app.ui.common.SegmentedControl
+                        android:id="@+id/importMode"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:segmentOptions="@array/backup_mode_options" />
+
+                    <TextView
+                        android:id="@+id/importExplanation"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/block_spacing"
+                        android:accessibilityLiveRegion="polite"
+                        android:textAppearance="@style/TextAppearance.TanqueCerto.Body"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        tools:text="@string/backup_merge_hint" />
+
+                    <TextView
+                        android:id="@+id/importErased"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/block_spacing"
+                        android:accessibilityLiveRegion="polite"
+                        android:background="@drawable/bg_ds_notice"
+                        android:padding="@dimen/card_padding"
+                        android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+                        android:textColor="?attr/colorOnWarning"
+                        android:visibility="gone"
+                        tools:text="Será apagado deste celular: 2 veículos. Isso não pode ser desfeito." />
+
+                    <TextView
+                        android:id="@+id/importConflictsSection"
+                        style="@style/Widget.TanqueCerto.VehicleHeading"
+                        android:text="@string/backup_conflicts_section"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:id="@+id/importConflicts"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/importNotice"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/block_spacing"
+                        android:accessibilityLiveRegion="polite"
+                        android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
+                        android:textColor="?attr/colorError"
+                        android:visibility="gone"
+                        tools:text="@string/backup_notice_not_saved" />
+
+                    <com.tanquecerto.app.ui.common.BusyButton
+                        android:id="@+id/importConfirm"
+                        style="@style/Widget.TanqueCerto.Button"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/card_padding"
+                        app:busyText="@string/backup_restoring"
+                        tools:text="@string/backup_merge_confirm" />
+
+                    <com.tanquecerto.app.ui.common.BusyButton
+                        android:id="@+id/importReplace"
+                        style="@style/Widget.TanqueCerto.Button.Delete"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/card_padding"
+                        android:text="@string/backup_replace_confirm"
+                        android:visibility="gone"
+                        app:busyText="@string/backup_restoring" />
+                </LinearLayout>
+            </androidx.core.widget.NestedScrollView>
+
+            <androidx.core.widget.NestedScrollView
+                android:id="@+id/importMessageArea"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone">
+
+                <com.tanquecerto.app.ui.common.EmptyStateView
+                    android:id="@+id/importMessage"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+            </androidx.core.widget.NestedScrollView>
+        </FrameLayout>
+    </com.tanquecerto.app.ui.main.ContentColumn>
+</FrameLayout>

@@ -93,6 +93,36 @@
                     app:segmentOptions="@array/settings_theme_options" />
 
                 <TextView
+                    android:id="@+id/backupSection"
+                    style="@style/Widget.TanqueCerto.VehicleHeading"
+                    android:text="@string/backup_section" />
+
+                <com.tanquecerto.app.ui.common.ListCardView
+                    android:id="@+id/backupCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <com.tanquecerto.app.ui.common.ListRowView
+                        android:id="@+id/exportRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:accessibilityLiveRegion="polite"
+                        app:rowIcon="@drawable/ic_export"
+                        app:rowSubtitle="@string/backup_export_hint"
+                        app:rowTitle="@string/backup_export"
+                        app:rowTrailing="arrow" />
+
+                    <com.tanquecerto.app.ui.common.ListRowView
+                        android:id="@+id/restoreRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:rowIcon="@drawable/ic_import"
+                        app:rowSubtitle="@string/backup_restore_hint"
+                        app:rowTitle="@string/backup_restore"
+                        app:rowTrailing="arrow" />
+                </com.tanquecerto.app.ui.common.ListCardView>
+
+                <TextView
                     android:id="@+id/helpSection"
                     style="@style/Widget.TanqueCerto.VehicleHeading"
                     android:text="@string/settings_section_help" />

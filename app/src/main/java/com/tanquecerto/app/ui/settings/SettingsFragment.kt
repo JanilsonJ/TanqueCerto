@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.ViewCompat
 import androidx.fragment.app.Fragment
@@ -12,11 +13,21 @@ import com.tanquecerto.app.AccessibilityAccess
 import com.tanquecerto.app.R
 import com.tanquecerto.app.data.SettingsStore
 import com.tanquecerto.app.data.Subscription
+import com.tanquecerto.app.data.backup.BackupDocuments
+import com.tanquecerto.app.data.backup.BackupExporter
+import com.tanquecerto.app.data.backup.ExportState
 import com.tanquecerto.app.databinding.FragmentSettingsBinding
 import com.tanquecerto.app.domain.AppTheme
 import com.tanquecerto.app.overlay.AUTO_CLOSE_MILLIS
 import com.tanquecerto.app.ui.about.AboutActivity
 import com.tanquecerto.app.ui.apps.AppsActivity
+import com.tanquecerto.app.ui.backup.BACKUP_MIME_TYPE
+import com.tanquecerto.app.ui.backup.ExportNoticeSheet
+import com.tanquecerto.app.ui.backup.ImportActivity
+import com.tanquecerto.app.ui.backup.OpenBackup
+import com.tanquecerto.app.ui.backup.launchCreator
+import com.tanquecerto.app.ui.backup.launchPicker
+import com.tanquecerto.app.ui.common.AppSnackbar
 import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.applySystemInsets
 import com.tanquecerto.app.ui.common.applyTheme
@@ -32,6 +43,13 @@ class SettingsFragment : Fragment(), TabScreen {
     private var scrollMemory: ScrollMemory? = null
 
     private val store by lazy { SettingsStore.from(requireContext()) }
+    private val exporter by lazy { BackupExporter.from(requireContext()) }
+    private val createBackup = registerForActivityResult(ActivityResultContracts.CreateDocument(BACKUP_MIME_TYPE)) { uri ->
+        if (uri != null) exporter.export(BackupDocuments(requireContext().contentResolver).destination(uri))
+    }
+    private val openBackup = registerForActivityResult(OpenBackup()) { uri ->
+        if (uri != null) startActivity(ImportActivity.intent(requireContext(), uri))
+    }
     private val subscriptions = mutableListOf<Subscription>()
 
     // Nomes de apps vêm do PackageManager, fora da thread principal.
@@ -45,10 +63,10 @@ class SettingsFragment : Fragment(), TabScreen {
         val views = requireNotNull(binding)
         view.applySystemInsets(horizontal = false, bottom = false, drawUnderBars = false)
         views.settingsScroll.applyTabInsets(top = false)
-        listOf(views.widgetSection, views.comparisonSection, views.appearanceSection, views.helpSection)
+        listOf(views.widgetSection, views.comparisonSection, views.appearanceSection, views.backupSection, views.helpSection)
             .forEach { ViewCompat.setAccessibilityHeading(it, true) }
         // Recorta o ripple das linhas nos cantos (o atributo XML só existe no Android 12).
-        listOf(views.widgetCard, views.comparisonCard, views.helpCard).forEach { it.clipToOutline = true }
+        listOf(views.widgetCard, views.comparisonCard, views.backupCard, views.helpCard).forEach { it.clipToOutline = true }
         setUpRows(views)
         // Pintar já, antes do primeiro layout, para a rolagem salva ser restaurada.
         render()
@@ -68,6 +86,8 @@ class SettingsFragment : Fragment(), TabScreen {
         super.onStart()
         subscriptions += store.observe(::render)
         subscriptions += AccessibilityAccess.observe(requireContext(), ::render)
+        subscriptions += exporter.observe(::onExportChanged)
+        onExportChanged()
     }
 
     override fun onResume() {
@@ -112,6 +132,8 @@ class SettingsFragment : Fragment(), TabScreen {
             store.theme = theme
             applyTheme(theme)
         }
+        views.exportRow.setOnClickListener { createBackup.launchCreator(views.root, tabBar()) }
+        views.restoreRow.setOnClickListener { openBackup.launchPicker(views.root, tabBar()) }
         views.bankRow.setOnClickListener { BankSheet.show(childFragmentManager) }
         views.aboutRow.setOnClickListener { startActivity(Intent(requireContext(), AboutActivity::class.java)) }
     }
@@ -126,6 +148,26 @@ class SettingsFragment : Fragment(), TabScreen {
                 render()
             }
         }
+    }
+
+    private fun tabBar(): View = requireActivity().findViewById(R.id.tabBar)
+
+    private fun onExportChanged() {
+        renderExport()
+        val finished = exporter.state as? ExportState.Finished ?: return
+        // Com o estado já salvo a gaveta não pode abrir; o resultado espera a volta da tela.
+        if (childFragmentManager.isStateSaved) return
+        exporter.acknowledge()
+        if (!ExportNoticeSheet.show(requireContext(), childFragmentManager, finished.result)) {
+            AppSnackbar.show(requireView(), getString(R.string.backup_exported), tabBar())
+        }
+    }
+
+    private fun renderExport() {
+        val row = binding?.exportRow ?: return
+        val running = exporter.state == ExportState.Running
+        row.isEnabled = !running
+        row.subtitle = getString(if (running) R.string.backup_exporting else R.string.backup_export_hint)
     }
 
     private fun render() {

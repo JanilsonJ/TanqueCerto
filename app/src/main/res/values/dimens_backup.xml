@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="backup_bone_medium">96dp</dimen>
+    <dimen name="backup_bone_long">136dp</dimen>
+    <dimen name="backup_text_gap">4dp</dimen>
+</resources>
