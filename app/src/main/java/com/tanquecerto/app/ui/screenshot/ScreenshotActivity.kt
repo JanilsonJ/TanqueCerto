@@ -30,6 +30,7 @@ import com.tanquecerto.app.overlay.bindChoice
 import com.tanquecerto.app.overlay.resize
 import com.tanquecerto.app.ui.common.SkeletonController
 import com.tanquecerto.app.ui.common.applySystemInsets
+import com.tanquecerto.app.ui.common.launchOrExplain
 import com.tanquecerto.app.ui.main.MainActivity
 import java.util.concurrent.Executors
 import kotlin.math.max
@@ -128,7 +129,13 @@ class ScreenshotActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
-    private fun pick() = pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    private fun pick() {
+        val opened = launchOrExplain(binding.root) {
+            pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }
+        // Sem imagem para escolher, ainda dá para digitar.
+        if (!opened && image == null) skeleton.showError()
+    }
 
     private fun open(uri: Uri) {
         image = uri

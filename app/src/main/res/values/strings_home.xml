@@ -9,6 +9,7 @@
 
     <!-- Resultado -->
     <string name="home_best_option">Melhor opção</string>
+    <string name="home_best_option_price">Melhor opção, a %1$s o litro</string>
     <string name="home_per_km">por km rodado</string>
     <string name="home_savings">Você economiza %1$s por tanque em relação %2$s.</string>
     <string name="home_against_regular">à gasolina comum</string>
@@ -62,8 +63,8 @@
     <string name="widget_apps_none">Nenhum app escolhido ainda</string>
     <string name="widget_apps_one">Aparece em %1$s</string>
     <plurals name="widget_apps_more">
-        <item quantity="one">Aparece em %1$s e mais %2$d</item>
-        <item quantity="other">Aparece em %1$s e mais %2$d</item>
+        <item quantity="one">Aparece em %1$s e mais\u00A0%2$d</item>
+        <item quantity="other">Aparece em %1$s e mais\u00A0%2$d</item>
     </plurals>
     <string name="home_stalled_title">O widget parou</string>
     <string name="home_stalled_text">A chave está ligada, mas o Android encerrou o serviço. Desligue e ligue de novo.</string>

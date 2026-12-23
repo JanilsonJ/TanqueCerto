@@ -11,7 +11,7 @@ import com.tanquecerto.app.ui.common.AppSnackbar
 import com.tanquecerto.app.ui.main.FloatingTabBar
 
 /**
- * O aviso de carro salvo aparece na tela para a qual a pessoa volta, qualquer que seja, sem que
+ * O aviso de como o cadastro terminou aparece na tela para a qual a pessoa volta, qualquer que seja, sem que
  * quem abriu o cadastro precise tratar o resultado. Vale uma vez.
  */
 internal class SavedNotice private constructor(

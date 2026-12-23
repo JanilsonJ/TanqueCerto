@@ -7,7 +7,6 @@
     <string name="backup_restore">Restaurar</string>
     <string name="backup_restore_hint">De um arquivo exportado ou de um veículo recebido</string>
     <string name="backup_exported">Arquivo gravado e conferido</string>
-    <string name="backup_no_file_picker">Este celular não tem um app para escolher arquivos.</string>
 
     <string name="backup_partial_title">Exportado, mas faltou algo</string>
     <plurals name="backup_left_out_photos">

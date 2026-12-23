@@ -10,6 +10,7 @@
     <string name="vehicle_save_motorcycle">Salvar moto</string>
     <string name="vehicle_save_failed">Não foi possível gravar o cadastro. Libere espaço no celular e tente de novo.</string>
     <string name="vehicle_saved">Cadastro salvo</string>
+    <string name="vehicle_gone">Este veículo saiu da garagem durante a edição. Nada foi salvo.</string>
     <string name="vehicle_saved_and_selected">Cadastro salvo. Em uso: %1$s</string>
 
     <!-- Tipo e motor -->
@@ -127,7 +128,7 @@
     <string name="vehicle_change_photo">Trocar foto</string>
     <string name="vehicle_remove_photo">Remover</string>
     <string name="vehicle_no_photo">Sem foto, usamos o desenho.</string>
-    <string name="vehicle_photo_privacy">O app recebe só a foto que você escolher, e ela fica neste celular.</string>
+    <string name="vehicle_photo_privacy">O app recebe só a foto que você escolher, e ela só sai deste celular se você exportar os dados.</string>
     <string name="vehicle_photo_saving">Salvando a foto</string>
     <string name="vehicle_photo_ready">Foto pronta</string>
     <string name="vehicle_photo_failed">Não consegui abrir essa imagem. Escolha outra.</string>

@@ -276,7 +276,10 @@ class VehicleFormActivity : AppCompatActivity() {
                 )
                 finish()
             }
-            SaveResult.Gone -> finish()
+            SaveResult.Gone -> {
+                SavedNotice.announce(application, getString(R.string.vehicle_gone))
+                finish()
+            }
             SaveResult.PhotoLost -> {
                 draft = draft.copy(photoPath = original?.photoPath, photoProblem = PhotoProblem.LOST)
                 renderStep()

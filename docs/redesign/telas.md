@@ -26,7 +26,7 @@ De cima para baixo:
 
 1. Marca e nome do app.
 2. **Seletor de carro**: miniatura, nome e "Uso na cidade", "Uso misto" ou "Uso na estrada". Carro digitado à mão, sem tipo de uso: mostra "Consumo informado por você".
-3. **Resultado**, no bloco `winner`: "Melhor opção", nome do combustível, "R$ 0,44 por km rodado" e "Você economiza R$ 10,49 por tanque em relação à gasolina comum."
+3. **Resultado**, no bloco `winner`: "Melhor opção, a R$ 3,79 o litro", nome do combustível, "R$ 0,44 por km rodado" e "Você economiza R$ 10,49 por tanque em relação à gasolina comum."
 4. **Demais combustíveis**, do menor para o maior custo: letra, nome, "R$ 6,19 o litro", "R$ 0,47/km" e "+ R$ 10,49/tanque".
 5. **"Esse preço está bom?"**: "Etanol abaixo da média de R$ 4,39 das últimas 12 leituras deste app." Só do combustível recomendado e só com preço lido na tela do posto; digitado ou de um print, não. Com poucas leituras, uma linha discreta diz quantas são necessárias. A média é do app, nunca do posto, que o TanqueCerto não identifica.
 6. **Origem dos preços**: "Preços lidos hoje, às 8h42, no app Rede Avenida." Digitados: "Preços digitados hoje, às 8h42." De outro dia: "ontem, às 18h10" e, depois, "em 20/12". O preço antigo continua, sempre com a data.

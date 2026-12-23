@@ -32,8 +32,17 @@ internal object ScreenshotReader {
             }
         )
     } catch (error: ExecutionException) {
+        failed(error)
+    } catch (error: RuntimeException) {
+        // Erro do próprio ML Kit ao iniciar ou ao receber a imagem.
+        failed(error)
+    } catch (error: OutOfMemoryError) {
+        failed(error)
+    }
+
+    private fun failed(error: Throwable): ScreenReading? {
         Log.w(LOG_TAG, "Falha ao reconhecer o print", error)
-        null
+        return null
     }
 
     /** O manifesto tira a inicialização automática; a segunda chamada no mesmo processo seria um erro. */

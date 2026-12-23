@@ -12,7 +12,7 @@
     <string name="screenshot_check_promo">Onde havia dois preços, usei o promocional. Toque em um preço para corrigir.</string>
     <string name="screenshot_nothing_title">Não encontrei preços</string>
     <string name="screenshot_nothing_text">O nome do combustível e o preço precisam aparecer no print. Digite os preços ou escolha outro.</string>
-    <string name="screenshot_other_fuels_text">Só achei preços de outros combustíveis. Digite os do seu carro ou escolha outro print.</string>
+    <string name="screenshot_other_fuels_text">Só achei preços de outros combustíveis. Digite os do seu veículo ou escolha outro print.</string>
     <string name="screenshot_missing_price">Informe ao menos um preço.</string>
     <string name="screenshot_continue">Continuar</string>
     <string name="screenshot_choose_other">Escolher outro print</string>

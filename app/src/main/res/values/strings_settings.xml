@@ -8,8 +8,8 @@
     <string name="settings_widget_on_hint">Botão flutuante nos apps de posto</string>
     <string name="settings_apps_title">Onde ele aparece</string>
     <plurals name="settings_apps_more">
-        <item quantity="one">%1$s e mais %2$d</item>
-        <item quantity="other">%1$s e mais %2$d</item>
+        <item quantity="one">%1$s e mais\u00A0%2$d</item>
+        <item quantity="other">%1$s e mais\u00A0%2$d</item>
     </plurals>
     <string name="settings_auto_close_title">Fechar sozinho</string>
     <plurals name="settings_auto_close_hint">

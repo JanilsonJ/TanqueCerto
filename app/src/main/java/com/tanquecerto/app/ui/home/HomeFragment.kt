@@ -526,8 +526,9 @@ class HomeFragment : Fragment(), TabScreen {
     }
 
     private fun renderWinner(views: FragmentHomeBinding, winner: Comparison.Winner, cost: String) {
-        val label = getString(R.string.home_best_option)
-        val name = getString(winner.ranking.first().fuel.fullName)
+        val best = winner.ranking.first()
+        val label = getString(R.string.home_best_option_price, Formatters.price(best.price))
+        val name = getString(best.fuel.fullName)
         val against = getString(
             when (winner.against) {
                 Fuel.REGULAR -> R.string.home_against_regular
@@ -538,7 +539,7 @@ class HomeFragment : Fragment(), TabScreen {
         )
         val text = listOfNotNull(
             getString(R.string.home_savings, Formatters.money(winner.savingsPerTank), against),
-            winner.ranking.first().cashback?.let {
+            best.cashback?.let {
                 getString(R.string.cashback_in_result, requireContext().cashbackText(it))
             }
         ).joinToString(" ")

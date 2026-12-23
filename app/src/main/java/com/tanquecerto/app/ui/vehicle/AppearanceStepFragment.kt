@@ -28,6 +28,7 @@ import com.tanquecerto.app.ui.common.VehicleSceneDrawable
 import com.tanquecerto.app.ui.common.VehicleSilhouetteDrawable
 import com.tanquecerto.app.ui.common.choose
 import com.tanquecerto.app.ui.common.decodeSampled
+import com.tanquecerto.app.ui.common.launchOrExplain
 import com.tanquecerto.app.ui.common.nameRes
 import com.tanquecerto.app.ui.common.paintworkRes
 import com.tanquecerto.app.ui.common.vehicleDescription
@@ -153,7 +154,9 @@ class AppearanceStepFragment : StepFragment() {
             if (form.draft.savePending && index == DRAWING_SEGMENT) submit()
         }
         val choose = View.OnClickListener {
-            pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            launchOrExplain(views.root) {
+                pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            }
         }
         views.choosePhoto.setOnClickListener(choose)
         views.changePhoto.setOnClickListener(choose)
