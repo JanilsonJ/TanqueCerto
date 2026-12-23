@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Erro do que não é FieldView: some até ter o que dizer e é lido quando aparece. -->
+    <style name="Widget.TanqueCerto.RefuelError" parent="Widget.TanqueCerto.VehicleHint">
+        <item name="android:accessibilityLiveRegion">polite</item>
+        <item name="android:textColor">?attr/colorError</item>
+        <item name="android:visibility">gone</item>
+    </style>
+</resources>

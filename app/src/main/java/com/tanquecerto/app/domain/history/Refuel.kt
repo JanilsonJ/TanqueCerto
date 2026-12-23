@@ -2,6 +2,7 @@ package com.tanquecerto.app.domain.history
 
 import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.PricePerLiter
+import java.io.Serializable
 
 /**
  * A outra opção no dia do abastecimento. Fica guardada junto dele para que corrigir o carro depois
@@ -13,15 +14,14 @@ data class ComparedFuel(
     val price: PricePerLiter,
     /** km/L deste combustível dividido pelo km/L do que foi abastecido. */
     val relativeYield: Double
-) {
+) : Serializable {
     init {
         require(price.thousandths > 0) { "Preço da outra opção precisa ser positivo" }
-        require(relativeYield in MIN_RELATIVE_YIELD..MAX_RELATIVE_YIELD) { "Rendimento relativo impossível" }
+        require(relativeYield in RELATIVE_YIELDS) { "Rendimento relativo impossível" }
     }
 
     companion object {
-        private const val MIN_RELATIVE_YIELD = 0.1
-        private const val MAX_RELATIVE_YIELD = 10.0
+        val RELATIVE_YIELDS: ClosedRange<Double> = 0.1..10.0
 
         /** [kmPerLiter] é o consumo nesta opção; [refueledKmPerLiter], no combustível abastecido. */
         fun of(fuel: Fuel, price: PricePerLiter, kmPerLiter: Double, refueledKmPerLiter: Double) =
@@ -49,7 +49,7 @@ data class Refuel(
     val missedPrevious: Boolean = false,
     /** `null` quando não se sabia o preço ou o consumo da outra opção. */
     val compared: ComparedFuel? = null
-) {
+) : Serializable {
     init {
         require(id.isNotBlank()) { "Abastecimento sem identificador" }
         require(vehicleId.isNotBlank()) { "Abastecimento sem veículo" }

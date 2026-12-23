@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/refuelRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <com.tanquecerto.app.ui.main.ContentColumn
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <com.tanquecerto.app.ui.common.HeaderView
+            android:id="@+id/refuelHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:headerType="screen" />
+
+        <androidx.core.widget.NestedScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/screen_margin">
+
+                <com.tanquecerto.app.ui.common.ListCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <com.tanquecerto.app.ui.common.ListRowView
+                        android:id="@+id/refuelCar"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:rowIcon="@drawable/ic_garage"
+                        app:rowTrailing="value"
+                        tools:rowTitle="Onix 1.0"
+                        tools:rowValue="@string/refuel_change_car" />
+                </com.tanquecerto.app.ui.common.ListCardView>
+
+                <TextView
+                    android:id="@+id/refuelCarError"
+                    style="@style/Widget.TanqueCerto.RefuelError" />
+
+                <TextView
+                    android:id="@+id/refuelFuelLabel"
+                    style="@style/Widget.TanqueCerto.VehicleHeading"
+                    android:text="@string/refuel_fuel" />
+
+                <com.tanquecerto.app.ui.common.SegmentedControl
+                    android:id="@+id/refuelFuel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    android:id="@+id/refuelFuelError"
+                    style="@style/Widget.TanqueCerto.RefuelError" />
+
+                <com.tanquecerto.app.ui.common.FieldView
+                    android:id="@+id/refuelPrice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/block_spacing"
+                    android:imeOptions="actionNext"
+                    android:inputType="numberDecimal"
+                    android:maxLength="6"
+                    app:fieldHint="@string/compare_price_hint"
+                    app:fieldLabel="@string/refuel_price"
+                    app:fieldPrefix="@string/compare_price_prefix"
+                    app:fieldSuffix="@string/compare_price_suffix" />
+
+                <com.tanquecerto.app.ui.common.SegmentedControl
+                    android:id="@+id/refuelAmountKind"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/card_padding" />
+
+                <com.tanquecerto.app.ui.common.FieldView
+                    android:id="@+id/refuelAmount"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/block_spacing"
+                    android:imeOptions="actionNext"
+                    android:inputType="numberDecimal"
+                    android:maxLength="8" />
+
+                <TextView
+                    android:id="@+id/refuelDerived"
+                    style="@style/Widget.TanqueCerto.VehicleHint"
+                    android:accessibilityLiveRegion="polite"
+                    tools:text="Dá 38,521 L." />
+
+                <com.tanquecerto.app.ui.common.FieldView
+                    android:id="@+id/refuelOdometer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/card_padding"
+                    android:imeOptions="actionNext"
+                    android:inputType="number"
+                    android:maxLength="7"
+                    app:fieldLabel="@string/refuel_odometer"
+                    app:fieldSuffix="@string/refuel_odometer_suffix" />
+
+                <TextView
+                    android:id="@+id/refuelOdometerWarning"
+                    style="@style/Widget.TanqueCerto.VehicleHint"
+                    android:accessibilityLiveRegion="polite"
+                    android:background="@drawable/bg_ds_notice"
+                    android:padding="@dimen/ds_field_padding"
+                    android:textColor="?attr/colorOnWarning"
+                    android:visibility="gone"
+                    tools:text="Menor que o km de 12/12/2026 (45.230 km). Confira." />
+
+                <com.tanquecerto.app.ui.common.ListCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/block_spacing">
+
+                    <com.tanquecerto.app.ui.common.ListRowView
+                        android:id="@+id/refuelFullTank"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:rowSubtitle="@string/refuel_full_tank_hint"
+                        app:rowTitle="@string/refuel_full_tank"
+                        app:rowTrailing="toggle" />
+
+                    <com.tanquecerto.app.ui.common.ListRowView
+                        android:id="@+id/refuelMissed"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:rowSubtitle="@string/refuel_missed_hint"
+                        app:rowTitle="@string/refuel_missed"
+                        app:rowTrailing="toggle" />
+                </com.tanquecerto.app.ui.common.ListCardView>
+
+                <com.tanquecerto.app.ui.common.ListCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/block_spacing">
+
+                    <com.tanquecerto.app.ui.common.ListRowView
+                        android:id="@+id/refuelDate"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:rowTitle="@string/refuel_date"
+                        app:rowTrailing="value" />
+
+                    <com.tanquecerto.app.ui.common.ListRowView
+                        android:id="@+id/refuelTime"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:rowTitle="@string/refuel_time"
+                        app:rowTrailing="value" />
+                </com.tanquecerto.app.ui.common.ListCardView>
+
+                <TextView
+                    android:id="@+id/refuelMomentError"
+                    style="@style/Widget.TanqueCerto.RefuelError" />
+
+                <TextView
+                    android:id="@+id/refuelOptional"
+                    style="@style/Widget.TanqueCerto.VehicleHeading"
+                    android:layout_marginTop="@dimen/block_spacing"
+                    android:text="@string/refuel_optional" />
+
+                <com.tanquecerto.app.ui.common.FieldView
+                    android:id="@+id/refuelOtherPrice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionNext"
+                    android:inputType="numberDecimal"
+                    android:maxLength="6"
+                    app:fieldHint="@string/compare_price_hint"
+                    app:fieldPrefix="@string/compare_price_prefix"
+                    app:fieldSuffix="@string/compare_price_suffix" />
+
+                <TextView
+                    android:id="@+id/refuelOtherHint"
+                    style="@style/Widget.TanqueCerto.VehicleHint"
+                    android:layout_marginBottom="@dimen/block_spacing"
+                    tools:text="@string/refuel_other_hint" />
+
+                <com.tanquecerto.app.ui.common.FieldView
+                    android:id="@+id/refuelCashback"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionDone"
+                    android:inputType="numberDecimal"
+                    android:maxLength="6"
+                    app:fieldHint="@string/compare_price_hint"
+                    app:fieldLabel="@string/refuel_cashback"
+                    app:fieldPrefix="@string/compare_price_prefix"
+                    app:fieldSuffix="@string/compare_price_suffix" />
+
+                <TextView
+                    style="@style/Widget.TanqueCerto.VehicleHint"
+                    android:text="@string/refuel_cashback_hint" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/refuelDelete"
+                    style="@style/Widget.TanqueCerto.Button.Text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/card_padding"
+                    android:text="@string/refuel_delete"
+                    android:textColor="?attr/colorError"
+                    app:icon="@drawable/ic_trash"
+                    app:iconTint="?attr/colorError" />
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+
+        <LinearLayout
+            android:id="@+id/refuelFooter"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/screen_margin">
+
+            <TextView
+                android:id="@+id/refuelSaveError"
+                style="@style/Widget.TanqueCerto.RefuelError"
+                android:layout_marginBottom="@dimen/block_spacing"
+                android:text="@string/refuel_save_failed" />
+
+            <com.tanquecerto.app.ui.common.BusyButton
+                android:id="@+id/refuelSave"
+                style="@style/Widget.TanqueCerto.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/refuel_save" />
+        </LinearLayout>
+    </com.tanquecerto.app.ui.main.ContentColumn>
+</FrameLayout>

@@ -1,6 +1,7 @@
 package com.tanquecerto.app.ui.common
 
 import com.tanquecerto.app.domain.PricePerLiter
+import java.time.YearMonth
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -46,6 +47,21 @@ class FormattersTest {
         assertEquals("10,0", Formatters.consumption(10.0))
         assertEquals("30,0", Formatters.consumption(30.0))
         assertEquals("10,15", Formatters.consumption((9.3 + 11.0) / 2))
+    }
+
+    @Test
+    fun editableValuesHaveNoThousandsSeparator() {
+        assertEquals("1250,00", Formatters.centsValue(125_000))
+        assertEquals("0,05", Formatters.centsValue(5))
+        assertEquals("38,521", Formatters.litersValue(38_521))
+        assertEquals("40", Formatters.litersValue(40_000))
+        assertEquals("0,1", Formatters.litersValue(100))
+    }
+
+    @Test
+    fun months() {
+        assertEquals("dezembro", Formatters.monthName(YearMonth.of(2026, 12)))
+        assertEquals("março de 2026", Formatters.month(YearMonth.of(2026, 3)))
     }
 
     @Test

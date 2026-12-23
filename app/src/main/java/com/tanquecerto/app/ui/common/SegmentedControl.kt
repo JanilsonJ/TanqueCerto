@@ -14,7 +14,8 @@ import androidx.core.widget.TextViewCompat
 import com.tanquecerto.app.R
 
 /**
- * Seletor de 2 ou 3 opções curtas. Com fonte grande as opções se empilham em vez de cortar.
+ * Seletor de 2 a 4 opções curtas. Quando não cabem lado a lado, elas se empilham em vez de cortar.
+ * [selectedIndex] fora da lista, como -1, deixa todas desmarcadas.
  *
  * Não guarda a seleção ao recriar a tela: quem manda é o estado de quem usa, via [selectedIndex].
  * Atributos: `app:segmentOptions` (string-array) e `app:selectedSegment`.
@@ -57,7 +58,7 @@ class SegmentedControl @JvmOverloads constructor(
     }
 
     fun setOptions(options: List<CharSequence>) {
-        require(options.size in MIN_OPTIONS..MAX_OPTIONS) { "O seletor aceita 2 ou 3 opções" }
+        require(options.size in MIN_OPTIONS..MAX_OPTIONS) { "O seletor aceita de 2 a 4 opções" }
         removeAllViews()
         val inflater = LayoutInflater.from(context)
         options.forEachIndexed { index, label ->
@@ -107,6 +108,6 @@ class SegmentedControl @JvmOverloads constructor(
 
     private companion object {
         const val MIN_OPTIONS = 2
-        const val MAX_OPTIONS = 3
+        const val MAX_OPTIONS = 4
     }
 }

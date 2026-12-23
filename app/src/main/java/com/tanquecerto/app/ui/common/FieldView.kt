@@ -68,6 +68,20 @@ class FieldView @JvmOverloads constructor(
             binding.fieldLabel.text = value
         }
 
+    var prefix: CharSequence?
+        get() = binding.fieldPrefix.text.takeIf { it.isNotEmpty() }
+        set(value) {
+            binding.fieldPrefix.text = value
+            binding.fieldPrefix.isVisible = !value.isNullOrEmpty()
+        }
+
+    var suffix: CharSequence?
+        get() = binding.fieldSuffix.text.takeIf { it.isNotEmpty() }
+        set(value) {
+            binding.fieldSuffix.text = value
+            binding.fieldSuffix.isVisible = !value.isNullOrEmpty()
+        }
+
     var fuel: Fuel? = null
         set(value) {
             field = value
@@ -113,10 +127,8 @@ class FieldView @JvmOverloads constructor(
         // Sem rótulo na tela (busca), o nome do campo ainda precisa ser falado: vira o texto de exemplo.
         binding.fieldInput.hint = values.getText(R.styleable.FieldView_fieldHint)
             ?: label.takeIf { binding.fieldLabel.isGone }
-        binding.fieldPrefix.text = values.getText(R.styleable.FieldView_fieldPrefix)
-        binding.fieldPrefix.isVisible = binding.fieldPrefix.text.isNotEmpty()
-        binding.fieldSuffix.text = values.getText(R.styleable.FieldView_fieldSuffix)
-        binding.fieldSuffix.isVisible = binding.fieldSuffix.text.isNotEmpty()
+        prefix = values.getText(R.styleable.FieldView_fieldPrefix)
+        suffix = values.getText(R.styleable.FieldView_fieldSuffix)
         val fuelIndex = values.getInt(R.styleable.FieldView_fieldFuel, -1)
         fuel = Fuel.entries.getOrNull(fuelIndex)
         binding.fieldSearchIcon.isVisible = search

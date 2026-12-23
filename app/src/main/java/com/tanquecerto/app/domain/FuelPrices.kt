@@ -1,8 +1,10 @@
 package com.tanquecerto.app.domain
 
+import java.io.Serializable
+
 /** Preço do litro em milésimos de real: 4,09 é 4090 e 4,199 é 4199. */
 @JvmInline
-value class PricePerLiter(val thousandths: Int) : Comparable<PricePerLiter> {
+value class PricePerLiter(val thousandths: Int) : Comparable<PricePerLiter>, Serializable {
     val reais: Double get() = thousandths / 1000.0
 
     override fun compareTo(other: PricePerLiter): Int = thousandths.compareTo(other.thousandths)

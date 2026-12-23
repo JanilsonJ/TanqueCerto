@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Formulário -->
+    <string name="refuel_new_title">Registrar abastecimento</string>
+    <string name="refuel_edit_title">Editar abastecimento</string>
+    <string name="refuel_no_car">Nenhum veículo escolhido</string>
+    <string name="refuel_choose_car">Escolher</string>
+    <string name="refuel_change_car">Trocar</string>
+    <string name="refuel_car_title">Qual veículo foi abastecido?</string>
+    <string name="refuel_fuel">Combustível</string>
+    <string name="refuel_price">Preço por litro na bomba</string>
+    <string name="refuel_by_total">Valor</string>
+    <string name="refuel_by_liters">Litros</string>
+    <string name="refuel_total">Valor pago na bomba</string>
+    <string name="refuel_liters">Litros abastecidos</string>
+    <string name="refuel_liters_suffix" translatable="false">L</string>
+    <string name="refuel_derived_total">Dá %1$s.</string>
+    <string name="refuel_derived_liters">Dá %1$s L.</string>
+    <string name="refuel_derived_net">Com o cashback, sai por %1$s.</string>
+    <string name="refuel_odometer">Km no painel (opcional)</string>
+    <string name="refuel_odometer_suffix" translatable="false">km</string>
+    <string name="refuel_odometer_below">Menor que o km do abastecimento de %1$s (%2$s). Confira; dá para salvar assim mesmo.</string>
+    <string name="refuel_odometer_above">Maior que o km do abastecimento de %1$s (%2$s), que veio depois. Confira; dá para salvar assim mesmo.</string>
+    <string name="refuel_full_tank">Enchi o tanque</string>
+    <string name="refuel_full_tank_hint">O consumo real é medido de um tanque cheio ao outro</string>
+    <string name="refuel_missed">Faltou registrar um antes deste</string>
+    <string name="refuel_missed_hint">O trecho não entra no consumo real</string>
+    <string name="refuel_date">Data</string>
+    <string name="refuel_time">Hora</string>
+    <string name="refuel_today">Hoje</string>
+    <string name="refuel_date_title">Data do abastecimento</string>
+    <string name="refuel_date_confirm">Usar data</string>
+    <string name="refuel_time_title">Hora do abastecimento</string>
+    <string name="refuel_time_confirm">Usar hora</string>
+    <string name="refuel_picker_cancel">Cancelar</string>
+    <string name="refuel_optional">Opcional</string>
+    <string name="refuel_other_ethanol">Preço da outra opção: etanol</string>
+    <string name="refuel_other_regular">Preço da outra opção: gasolina comum</string>
+    <string name="refuel_other_premium">Preço da outra opção: gasolina aditivada</string>
+    <string name="refuel_other_diesel">Preço da outra opção: diesel</string>
+    <string name="refuel_other_hint">Serve para estimar quanto a escolha economizou. Deixe em branco se não souber.</string>
+    <string name="refuel_other_needs_consumption">Para estimar a economia, informe na garagem o consumo do veículo com os dois combustíveis.</string>
+    <string name="refuel_cashback">Cashback por litro</string>
+    <string name="refuel_cashback_hint">O que o app do posto devolve em cada litro.</string>
+    <string name="refuel_save">Salvar abastecimento</string>
+    <string name="refuel_save_failed">Não foi possível salvar o abastecimento. Libere espaço no celular e tente de novo.</string>
+    <string name="refuel_delete">Excluir abastecimento</string>
+    <string name="refuel_delete_title">Excluir este abastecimento?</string>
+    <string name="refuel_delete_text">Ele sai do gasto do mês e do consumo real. Dá para desfazer logo em seguida.</string>
+    <string name="refuel_discard_title">Descartar este abastecimento?</string>
+    <string name="refuel_discard_edit_title">Descartar as alterações?</string>
+    <string name="refuel_discard_text">O que você preencheu não foi salvo.</string>
+    <string name="refuel_keep_editing">Continuar preenchendo</string>
+    <string name="refuel_discard">Descartar</string>
+    <string name="refuel_error_car">Escolha o veículo abastecido.</string>
+    <string name="refuel_error_fuel">Escolha o combustível.</string>
+    <string name="refuel_error_price">Informe o preço por litro.</string>
+    <string name="refuel_error_total_missing">Informe o valor pago.</string>
+    <string name="refuel_error_total">Informe um valor de %1$s a %2$s, com até duas casas.</string>
+    <string name="refuel_error_liters_missing">Informe os litros abastecidos.</string>
+    <string name="refuel_error_liters">Informe de %1$s a %2$s litros, com até três casas.</string>
+    <string name="refuel_error_too_many_liters">Com este preço, o valor daria mais de %1$s litros. Confira os dois.</string>
+    <string name="refuel_error_odometer">Informe só os km inteiros, até %1$s.</string>
+    <string name="refuel_error_future">Escolha uma data e uma hora que já passaram.</string>
+    <string name="refuel_error_cashback">Informe o cashback em reais por litro, como 0,20.</string>
+    <string name="refuel_error_cashback_high">O cashback precisa ser menor que o preço por litro.</string>
+
+</resources>

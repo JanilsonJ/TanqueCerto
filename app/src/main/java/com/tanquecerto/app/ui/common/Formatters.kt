@@ -3,6 +3,8 @@ package com.tanquecerto.app.ui.common
 import com.tanquecerto.app.domain.PricePerLiter
 import java.math.BigDecimal
 import java.math.RoundingMode
+import java.time.YearMonth
+import java.time.format.TextStyle
 import java.util.Locale
 
 /** Texto dos números mostrados na tela, sempre em pt-BR. Arredonda meio para cima. */
@@ -42,7 +44,10 @@ object Formatters {
     fun cutoff(ratio: Double): String = number(percent(ratio), 1) + "%"
 
     /** Razão da estimativa sem carro, inteira: "66%". */
-    fun estimateRatio(ratio: Double): String = number(percent(ratio), 0) + "%"
+    fun estimateRatio(ratio: Double): String = wholePercent(ratio)
+
+    /** "12%". */
+    fun wholePercent(ratio: Double): String = number(percent(ratio), 0) + "%"
 
     /** "13,3"; "10,0"; até duas casas, o que cobre a média do uso misto. */
     fun consumption(kmPerLiter: Double): String {
@@ -55,13 +60,29 @@ object Formatters {
     /** Valor guardado em centavos. */
     fun cents(cents: Long): String = CURRENCY + number(BigDecimal.valueOf(cents, MONEY_DECIMALS), MONEY_DECIMALS)
 
+    /** O valor sem "R$" nem separador de milhar, para campos de edição: "1250,00". */
+    fun centsValue(cents: Long): String = plain(BigDecimal.valueOf(cents, MONEY_DECIMALS))
+
+    /** Litros exatos, sem unidade nem zeros à direita, para campos de edição: "38,521", "40". */
+    fun litersValue(milliliters: Long): String =
+        plain(BigDecimal.valueOf(milliliters, FINE_DECIMALS).stripTrailingZeros())
+
     /** "24,4 L". */
     fun liters(liters: Double): String = number(BigDecimal.valueOf(liters), 1) + " L"
 
     /** "244 km", sem casas: é uma estimativa. */
     fun distance(km: Double): String = number(BigDecimal.valueOf(km), 0) + " km"
 
+    /** "dezembro". */
+    fun monthName(month: YearMonth): String = month.month.getDisplayName(TextStyle.FULL, locale)
+
+    /** "dezembro de 2026". */
+    fun month(month: YearMonth): String = "${monthName(month)} de ${month.year}"
+
     private fun percent(ratio: Double): BigDecimal = BigDecimal.valueOf(ratio).movePointRight(2)
+
+    /** Só o que os leitores de campo aceitam: vírgula e algarismos. */
+    private fun plain(value: BigDecimal): String = value.toPlainString().replace('.', ',')
 
     private fun number(value: BigDecimal, decimals: Int): String =
         String.format(locale, "%,.${decimals}f", value)
