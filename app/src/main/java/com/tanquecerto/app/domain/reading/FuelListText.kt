@@ -29,7 +29,9 @@ internal object FuelListText {
             last != null || names.first() !== gaps.first() -> emptyList()
             names.drop(1).any { (_, gap) -> FuelNames.hasGradeBeforeName(gap) } -> emptyList()
             else -> {
-                val starts = listOf(0) + names.drop(1).map { (start, gap) -> start + FuelNames.startIn(gap) }
+                val starts = listOf(0) + names.drop(1).map { (start, gap) ->
+                    start + (FuelNames.startIn(gap) ?: return emptyList())
+                }
                 val ends = starts.drop(1) + text.length
                 val pieces = starts.zip(ends).map { (start, end) -> source.slice(start, end) }
                 if (pieces.all(::isPair)) pieces else emptyList()

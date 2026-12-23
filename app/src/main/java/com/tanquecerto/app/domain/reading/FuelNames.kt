@@ -113,8 +113,8 @@ internal object FuelNames {
 
     private val word = Regex("[\\p{L}\\p{N}]+")
 
-    /** Onde começa o nome de combustível que [text] traz. */
-    fun startIn(text: String): Int = word.findAll(text).first { it.value in words }.range.first
+    /** Onde começa o nome de combustível de [text]. `null` em "clube" ou "gel", que só parecem um. */
+    fun startIn(text: String): Int? = word.findAll(text).firstOrNull { it.value in words }?.range?.first
 
     /** "comum etanol": no meio de uma lista, a variação pode ser do combustível anterior. */
     fun hasGradeBeforeName(text: String): Boolean {

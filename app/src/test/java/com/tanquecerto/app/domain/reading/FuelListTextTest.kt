@@ -75,6 +75,18 @@ class FuelListTextTest {
         ).forEach { assertReads(nothing, it) }
     }
 
+    /** "Clube" parece nome de combustível, mas não diz de quem é o preço. O resto da tela continua valendo. */
+    @Test
+    fun priceOfAClubDoesNotStopTheReading() {
+        listOf("Gasolina 5,99 Clube 5,79", "Gasolina R$ 5,99 Preço clube R$ 5,79", "Etanol 3,99 Gasolinas 5,99").forEach {
+            assertReads(nothing, it)
+            val screen = arrayOf(at("Etanol", 10, 100), at("3,79", 300, 100), at(it, 10, 300, 400))
+            val ethanol = mapOf(Fuel.ETHANOL to listOf(quote(3790)))
+            assertEquals(ethanol, read(*screen))
+            assertEquals(ethanol, readInOrder(*screen))
+        }
+    }
+
     @Test
     fun descriptionOfACardIsNotAnotherOffer() {
         val card = at("Gasolina 5,99 Aditivada 6,19", 0, 90, 400, 90)
