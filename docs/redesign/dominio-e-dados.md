@@ -136,7 +136,7 @@ O Inmetro mede o consumo com gasolina de 22% de etanol (declarado na tabela de 2
    | s10 | Diesel S10 |
    | diesel, s500 | Diesel (o comum) |
    | etanol, alcool | Etanol |
-   | aditiv, adit, adi, adt, premium e nomes comerciais | Aditivada |
+   | aditiv, adit, adi, adt, premium e nomes comerciais (V-Power, Podium, Grid, DT Clean, [Ipimax](https://mundodomarketing.com.br/ipiranga-lanca-linha-de-combustiveis-aditivados-ipimax), [Octapro](https://omecanico.com.br/ipiranga-lanca-octapro-com-103-octanas/)) | Aditivada |
    | gasolina, comum, regular | Comum |
 
    Usar limite de palavra onde houver risco de coincidência. "Etanol comum" é etanol; "gasolina C comum" é comum. Etanol aditivado conta como etanol. "GAS" e "ETA" só valem se as duas abreviações estiverem na tela; siglas de uma letra ("G", "D", "E") não são lidas.
@@ -150,8 +150,10 @@ O Inmetro mede o consumo com gasolina de 22% de etanol (declarado na tabela de 2
 8. **Repetição de verdade:** duas ou mais cotações diferentes do mesmo combustível levam à escolha no widget.
 9. **Valor que não é por litro.** "Total", "Saldo", "Preço médio", "Distância", "Atualizado às" e textos de desconto levam consigo o valor vizinho. Valor com sinal na frente é crédito ou desconto.
 10. **Hora.** Se os preços da tela usam vírgula, "8.45" solto é hora. Sem outra pista ele é lido como preço, porque é assim que o app conferido escreve.
-11. **Valores incompatíveis.** Dois preços na mesma cotação, o menor entre 40% e 70% do maior: não dá para saber qual vale, e nenhum é lido. Abaixo de 40%, o menor é um desconto. O mesmo combustível variando mais que isso na tela inteira derruba a leitura toda. O mesmo vale se todo etanol lido custa mais que toda gasolina.
-12. **Extrato.** Combustível ao lado de valor acima de R$ 15,00, ou textos como "Créditos gerados" e "Sua compra": são valores pagos, e nada é lido.
+11. **Valores incompatíveis.** Dois preços na mesma cotação, o menor entre 40% e 70% do maior: não dá para saber qual vale, e nenhum é lido. Abaixo de 40%, o menor é um desconto. O mesmo **produto** variando mais que isso na tela inteira derruba a leitura toda, porque costuma ser troca de preços entre os nomes, e ela atinge os outros combustíveis. O mesmo vale se todo etanol lido custa mais que toda gasolina.
+
+    A gasolina de alta octanagem (Podium, V-Power Racing, Octapro, "premium") é outro produto, embora o app a trate como aditivada: não se compara com ela, e as duas na tela viram a pergunta "qual preço?".
+12. **Extrato e comprovante.** Nada é lido em três casos: um combustível conhecido ao lado de valor acima de R$ 15,00; "Créditos gerados" ou "Valor pago"; ou "Comprovante", "Sua compra", "Cupom fiscal" e "Finalizar pagamento" junto de um "Total". Sozinhos, estes últimos também são anúncio ou botão da tela do posto. Arla e outros produtos não contam, porque são vendidos por embalagem.
 13. **Nome depois do preço.** Preço logo antes do primeiro rótulo e nenhum depois do último, ou só o de outro texto: a ordem daria a cada um o preço do seguinte, e não lê nada.
 
 Lista de postos com preços soltos, sem rótulo de combustível, não gera nada. Melhor dizer "Não há preços aqui" do que adivinhar.
@@ -196,6 +198,7 @@ A decisão é por tipo, e não pelo motor, que o leitor não conhece. Assim, "Et
 
 - Texto com caixa vazia fica sem posição, e só a ordem fala dele.
 - Dois textos sem relação no mesmo lugar: há posição velha ou outra tela por baixo, e a tela inteira é lida pela ordem.
+- Mais de 400 textos visíveis: a tela inteira é lida pela ordem. O custo cresce com o quadrado deles, e a leitura roda na thread da interface.
 - Repetições não contam: o nó com `text` e `contentDescription`, o texto repetido no pai e a descrição de um cartão inteiro.
 
 **Quando as duas leituras discordam:**
@@ -216,6 +219,7 @@ A decisão é por tipo, e não pelo motor, que o leitor não conhece. Assim, "Et
 - Coluna com o nome **embaixo** do preço, sem o preço do primeiro combustível e com todos os espaços iguais: cada nome fica com o preço de baixo. Ela é idêntica a uma lista com o nome em cima.
 - Lista com o nome **embaixo** do preço que não informa o que está fora da tela: um rótulo inteiro no alto, com o preço já fora, não deixa sinal nenhum. A tela pode não ser lida, ou virar pergunta com opções erradas.
 - Nome depois do preço e nenhum preço visível: nada é lido até a pessoa rolar.
+- Lista com um combustível só no topo e o primeiro posto sem preço nem "--": o nome fica longe demais do primeiro preço, e nada é lido.
 - Um texto desconhecido entre o nome e o preço, na linha ou à mesma distância dos dois, impede a leitura.
 
 ### Textos reais para os testes

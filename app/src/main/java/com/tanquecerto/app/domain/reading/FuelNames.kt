@@ -4,8 +4,13 @@ import com.tanquecerto.app.domain.Fuel
 
 /** O que um texto com nome de combustível quer dizer. */
 internal sealed interface FuelLabel {
-    /** [isAdditive] só no diesel: nas gasolinas a aditivada é outro [Fuel], e no etanol não há distinção. */
-    data class Known(val fuel: Fuel, val isAdditive: Boolean = false) : FuelLabel
+    /**
+     * [isAdditive] só no diesel: nas gasolinas a aditivada é outro [Fuel], e no etanol não há distinção.
+     * [isHighOctane] é a gasolina premium, que o app trata como aditivada, mas que tem outro preço.
+     */
+    data class Known(
+        val fuel: Fuel, val isAdditive: Boolean = false, val isHighOctane: Boolean = false
+    ) : FuelLabel
 
     /** Combustível reconhecido que o app não lê: os preços dele são dele, e são descartados. */
     data object Unsupported : FuelLabel
@@ -24,6 +29,7 @@ private class FuelFamily(
     val grades: List<FuelGrade> = emptyList(),
     /** Nomes da versão aditivada, quando ela não é um combustível à parte. */
     val additive: Regex? = null,
+    val highOctane: Regex? = null,
     /** Textos que, colados no nome, só o qualificam. */
     val qualifiers: Set<String> = emptySet(),
     /** Palavras que podem estar no mesmo texto do nome sem mudar o que ele diz. */
@@ -55,16 +61,19 @@ internal object FuelNames {
             // Inclui os nomes comerciais da aditivada e da premium.
             FuelGrade(
                 Regex(
-                    "\\b(adi|adt|adit(iv(ad[ao])?)?|premium|podium|dt clean|v-?power)\\b|gasolina grid\\b"
+                    "\\b(adi|adt|adit(iv(ad[ao])?)?|premium|podium|dt clean|v-?power|octapro|ipimax pro)\\b" +
+                        "|gasolina (grid|ipimax)\\b|\\bipimax gasolina\\b"
                 ),
                 Fuel.PREMIUM
             ),
             FuelGrade(Regex("\\b(comum|regular)\\b"), Fuel.REGULAR)
         ),
-        qualifiers = setOf("c", "comum", "regular", "aditivada", "premium", "podium", "grid"),
+        highOctane = Regex("\\b(premium|podium|racing|octapro|ipimax pro)\\b"),
+        qualifiers = setOf("c", "comum", "regular", "aditivada", "premium", "podium", "grid", "ipimax", "octapro"),
         words = setOf(
             "gasolina", "gas", "g", "c", "tipo", "comum", "regular", "adi", "adt", "adit", "aditiv",
-            "aditivada", "aditivado", "premium", "podium", "v", "power", "vpower", "grid", "dt", "clean"
+            "aditivada", "aditivado", "premium", "podium", "v", "power", "vpower", "grid", "dt", "clean",
+            "ipimax", "octapro", "pro", "racing"
         ),
         shortName = "gas"
     )
@@ -93,7 +102,7 @@ internal object FuelNames {
     private val families = listOf(ethanol, gasoline, diesel, others)
 
     /** Marcas que acompanham o nome do combustível. */
-    private val brands = setOf("shell", "petrobras", "ipiranga", "ale", "ipimax", "octapro", "evolux", "original")
+    private val brands = setOf("shell", "petrobras", "ipiranga", "ale", "evolux", "original")
 
     val words: Set<String> = families.flatMap { it.words }.toSet() + brands + families.mapNotNull { it.shortName }
 
@@ -109,7 +118,8 @@ internal object FuelNames {
             grades.size > 1 -> FuelLabel.Unclear
             else -> labelFor(
                 fuel = if (grades.isEmpty()) family?.fuel else grades.single().fuel,
-                isAdditive = family?.additive?.containsMatchIn(text) == true
+                isAdditive = family?.additive?.containsMatchIn(text) == true,
+                isHighOctane = (family ?: gasoline).highOctane?.containsMatchIn(text) == true
             )
         }
     }
@@ -136,6 +146,6 @@ internal object FuelNames {
     fun shortNameOf(words: List<String>): FuelLabel? =
         families.firstOrNull { it.shortName != null && words == listOf(it.shortName) }?.let { labelFor(it.fuel) }
 
-    private fun labelFor(fuel: Fuel?, isAdditive: Boolean = false): FuelLabel =
-        fuel?.let { FuelLabel.Known(it, isAdditive) } ?: FuelLabel.Unsupported
+    private fun labelFor(fuel: Fuel?, isAdditive: Boolean = false, isHighOctane: Boolean = false): FuelLabel =
+        fuel?.let { FuelLabel.Known(it, isAdditive, isHighOctane) } ?: FuelLabel.Unsupported
 }

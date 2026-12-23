@@ -62,6 +62,8 @@ private class SequenceReading(private val tokens: List<Token>) {
         // "Diesel" e "S10" seguidos são um nome só, e não os dois diesel de um cabeçalho.
         if (name != null && token.fuel == Fuel.DIESEL_S10) unpricedLabels -= Fuel.DIESEL
         if (label is FuelLabel.Known && label.isAdditive) open = open?.additive()
+        // "Gasolina" e "Grid": o nome inteiro é de outro combustível, e nenhum dos dois textos o diz.
+        if (unfinishedName != null && label is FuelLabel.Known && label.fuel != open?.label?.fuel) open = null
         return unfinishedName != null
     }
 

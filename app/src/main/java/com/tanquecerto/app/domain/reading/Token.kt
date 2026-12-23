@@ -56,6 +56,9 @@ internal class Token(
     val fuel: Fuel?
         get() = if (kind == TokenKind.LABEL) (label as? FuelLabel.Known)?.fuel?.takeIf { it.type in read } else null
 
+    /** Dá nome a preços de um combustível que o app conhece, aceito ou não nesta leitura. */
+    val isKnownFuel: Boolean get() = kind == TokenKind.LABEL && label is FuelLabel.Known
+
     val isAdditive: Boolean get() = (label as? FuelLabel.Known)?.isAdditive == true
 
     /** O mesmo texto, em uma leitura que só aceita [types]. */

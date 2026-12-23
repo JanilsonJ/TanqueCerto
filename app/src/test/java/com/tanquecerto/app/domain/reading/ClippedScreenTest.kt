@@ -7,9 +7,10 @@ import org.junit.Test
 
 /** Listas que rolam: o que está na borda vem cortado, e o que passou dela, com a caixa invertida. */
 class ClippedScreenTest {
-    /** Posto [index]: nome em cima, e embaixo o etanol e a gasolina em colunas. */
+    /** Nome do posto em cima, e embaixo o etanol e a gasolina em colunas. */
     private fun station(index: Int) = arrayOf(
-        at("Posto $index", 0, index * 100), at("Etanol", 0, index * 100 + 28), at("4,${10 + index}", 0, index * 100 + 50),
+        at("Posto $index", 0, index * 100),
+        at("Etanol", 0, index * 100 + 28), at("4,${10 + index}", 0, index * 100 + 50),
         at("Gasolina", 200, index * 100 + 28), at("5,${70 + index}", 200, index * 100 + 50)
     )
 
@@ -31,8 +32,10 @@ class ClippedScreenTest {
             val partial = (0 until 12).filter { it * 100 + 70 > top && it * 100 < bottom }
             for ((fuel, base) in listOf(Fuel.ETHANOL to 4100, Fuel.REGULAR to 5700)) {
                 val found = quotes[fuel].orEmpty()
-                assertEquals("corte em $top", whole.map { quote(base + it * 10) }, found.filter { it in whole.map { i -> quote(base + i * 10) } })
-                assertEquals("corte em $top", emptyList<PriceQuote>(), found - partial.map { quote(base + it * 10) }.toSet())
+                val required = whole.map { quote(base + it * 10) }
+                val allowed = partial.map { quote(base + it * 10) }
+                assertEquals("corte em $top", required, found.filter { it in required })
+                assertEquals("corte em $top", emptyList<PriceQuote>(), found - allowed.toSet())
             }
         }
     }
@@ -76,7 +79,8 @@ class ClippedScreenTest {
             Fuel.PREMIUM to listOf(quote(6190)), Fuel.DIESEL_S10 to listOf(quote(6290))
         )
         for (bottom in listOf(130, 145, 165, 185, 210, 230, 300)) {
-            assertEquals("corte em $bottom", expected, read(*texts.map { it.clippedTo(ScreenBox(0, 0, 400, bottom)) }.toTypedArray()))
+            val clipped = texts.map { it.clippedTo(ScreenBox(0, 0, 400, bottom)) }.toTypedArray()
+            assertEquals("corte em $bottom", expected, read(*clipped))
         }
     }
 

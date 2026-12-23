@@ -43,9 +43,7 @@ object ScreenParser {
         } else {
             OffscreenQuotes.select(ReadingReconciler(tokens, sequence, position).reconcile())
         }
-        return pricesByFuel(quotes).takeIf { byFuel ->
-            byFuel.values.all(ReadQuote::arePlausibleTogether) && !isEthanolDearer(byFuel)
-        }
+        return pricesByFuel(quotes).takeIf { ReadQuote.arePlausibleTogether(quotes) && !isEthanolDearer(it) }
     }
 
     private fun pricesByFuel(quotes: List<ReadQuote>): Map<Fuel, List<PriceQuote>> =

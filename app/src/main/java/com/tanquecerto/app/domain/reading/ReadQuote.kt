@@ -43,10 +43,16 @@ internal class ReadQuote(val label: Token, val sources: List<Token>, val isAddit
         private fun PricePerLiter.isBelow(ratio: Double, reference: PricePerLiter) =
             thousandths < reference.thousandths * ratio
 
-        /** Falso quando os valores de um combustível variam demais para serem todos preço do litro. */
-        fun arePlausibleTogether(quotes: Collection<PriceQuote>): Boolean {
-            val highest = quotes.maxOfOrNull { it.regularPrice } ?: return true
-            return quotes.none { it.regularPrice.isBelow(MIN_SAME_FUEL_RATIO, highest) }
-        }
+        /**
+         * Falso quando os valores de um produto variam demais para serem todos preço do litro dele. É
+         * sinal de preços trocados entre os nomes, e por isso a tela inteira fica suspeita. A gasolina de
+         * alta octanagem não se compara com a aditivada: custa bem mais.
+         */
+        fun arePlausibleTogether(quotes: List<ReadQuote>): Boolean =
+            quotes.groupBy { it.label.label }.values.all { sameProduct ->
+                val prices = sameProduct.mapNotNull { it.toPriceQuote()?.regularPrice }
+                val highest = prices.maxOrNull()
+                highest == null || prices.none { it.isBelow(MIN_SAME_FUEL_RATIO, highest) }
+            }
     }
 }

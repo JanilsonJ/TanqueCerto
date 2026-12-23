@@ -140,14 +140,11 @@ private class Reading(private val layout: ScreenLayout, private val prices: List
     // Coluna
 
     private fun columnNames(prices: List<Placed>): List<PriceNames> {
-        val allAbove = headers(prices, Side.ABOVE)
-        val allBelow = headers(prices, Side.BELOW)
-        // Em uma lista, os nomes do posto seguinte também parecem um cabeçalho: vale o mais perto.
-        val headersAbove = allAbove.filter { (price, header) -> !isClearlyCloser(allBelow[price], header) }
-        val headersBelow = allBelow.filter { (price, header) -> !isClearlyCloser(allAbove[price], header) }
+        val above = headers(prices, Side.ABOVE)
+        val below = headers(prices, Side.BELOW)
         return lines(prices).flatMap { line ->
-            val before = line.map { headersAbove[it] ?: columnName(Side.ABOVE, it, prices) }
-            val after = line.map { headersBelow[it] ?: columnName(Side.BELOW, it, prices) }
+            val before = line.map { headerName(above[it], below[it]) ?: columnName(Side.ABOVE, it, prices) }
+            val after = line.map { headerName(below[it], above[it]) ?: columnName(Side.BELOW, it, prices) }
             val pairedBefore = namesOfPairs(line, before)
             val pairedAfter = namesOfPairs(line, after)
             line.indices.map { PriceNames(line[it], pairedBefore[it], pairedAfter[it]) }
@@ -166,15 +163,13 @@ private class Reading(private val layout: ScreenLayout, private val prices: List
             val previous = if (isFirst) null else names[index - 1]
             names += when {
                 candidate == null || (previous != null && previous.distance < candidate.distance) -> previous
-                closest != null && isInAnotherLine(candidate, closest) -> NameCandidate(null, candidate.gap, candidate.distance)
+                closest != null && isInAnotherLine(candidate, closest) ->
+                    NameCandidate(null, candidate.gap, candidate.distance)
                 else -> candidate
             }
         }
         return names
     }
-
-    private fun isClearlyCloser(one: NameCandidate?, other: NameCandidate): Boolean =
-        one != null && one.distance * NameMatcher.CLEARLY_CLOSER < other.distance
 
     private fun isInAnotherLine(candidate: NameCandidate, closest: NameCandidate): Boolean =
         candidate.distance - closest.distance > textHeight
@@ -187,7 +182,8 @@ private class Reading(private val layout: ScreenLayout, private val prices: List
         val distance = side.gap(price.box, nearest.box)
         if (gap > textHeight * MAX_COLUMN_GAP) return null
         val label = when {
-            visibleLabels.isEmpty() -> labelOfSubtitle(side, price, nearest, gap) ?: return NameCandidate(nearest, gap, distance)
+            visibleLabels.isEmpty() -> labelOfSubtitle(side, price, nearest, gap)
+                ?: return NameCandidate(nearest, gap, distance)
             visibleLabels.size > 1 -> return NameCandidate(null, gap, distance)
             nearest in rowPriced -> labels.first { owners[nearest] == PriceOwner.Label(it.token) }
             else -> nearest
@@ -222,25 +218,39 @@ private class Reading(private val layout: ScreenLayout, private val prices: List
             .minOrNull()?.coerceAtMost(whole) ?: whole
     }
 
+    /** [gap] é a distância da pilha de preços até o cabeçalho. */
+    private class Header(val name: NameCandidate, val gap: Int)
+
+    /** Em uma lista ou grade, os nomes do cartão seguinte também parecem um cabeçalho: vale o mais perto. */
+    private fun headerName(header: Header?, opposite: Header?): NameCandidate? = header?.name?.takeUnless {
+        opposite != null && opposite.gap * NameMatcher.CLEARLY_CLOSER < header.gap
+    }
+
     /**
      * Cabeçalho de tabela: cada preço da linha cai na coluna de um combustível diferente, e os
      * combustíveis estão na mesma linha. Só aí um nome de posto entre os dois não atrapalha.
      */
-    private fun headers(prices: List<Placed>, side: Side): Map<Placed, NameCandidate> {
+    private fun headers(prices: List<Placed>, side: Side): Map<Placed, Header> {
         val unpriced = labels.filter { !hasRowPrice(it) }
         return lines(prices).flatMap { line -> headersOf(line, side, unpriced, prices) }.toMap()
     }
 
     private fun headersOf(
         line: List<Placed>, side: Side, labels: List<Placed>, prices: List<Placed>
-    ): List<Pair<Placed, NameCandidate>> {
-        val headers = line.map { side.nearest(it.box, reachable(side, it, labels)).singleOrNull() ?: return emptyList() }
+    ): List<Pair<Placed, Header>> {
+        val headers = line.map { price ->
+            side.nearest(price.box, reachable(side, price, labels)).singleOrNull() ?: return emptyList()
+        }
         val isHeader = headers.size > 1 && headers.distinct().size == headers.size &&
-            headers.all { it.box.sharesRowWith(headers.first().box) } &&
-            line.indices.all { gapFromRun(side, line[it], headers[it], prices) <= textHeight * MAX_COLUMN_GAP }
+            headers.all { it.box.sharesRowWith(headers.first().box) }
         if (!isHeader) return emptyList()
-        val name = headers.map { header -> header.takeIf { ethanolIsCheapest(line, headers) } }
-        return line.indices.map { line[it] to NameCandidate(name[it], gap = 0, side.gap(line[it].box, headers[it].box)) }
+        val gaps = line.indices.map { gapFromRun(side, line[it], headers[it], prices) }
+        if (gaps.any { it > textHeight * MAX_COLUMN_GAP }) return emptyList()
+        val isPlausible = ethanolIsCheapest(line, headers)
+        return line.indices.map {
+            val distance = side.gap(line[it].box, headers[it].box)
+            line[it] to Header(NameCandidate(headers[it].takeIf { isPlausible }, gap = 0, distance), gaps[it])
+        }
     }
 
     /** O litro do etanol custa menos que o da gasolina; o contrário é coluna trocada ou outro valor. */
@@ -301,7 +311,7 @@ private class Reading(private val layout: ScreenLayout, private val prices: List
 
     private fun isPaidForFuel(value: Placed): Boolean =
         value.token.kind == TokenKind.AMOUNT && value.token.exceedsPriceRange &&
-            Side.LEFT.nearest(value.box, names + prices).any { it.token.kind == TokenKind.LABEL }
+            Side.LEFT.nearest(value.box, names + prices).any { it.token.isKnownFuel }
 
     private companion object {
         /** Mais longe que isto, na vertical, um nome já não é daquele preço. */

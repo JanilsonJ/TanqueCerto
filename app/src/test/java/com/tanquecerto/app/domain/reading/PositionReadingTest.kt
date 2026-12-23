@@ -253,4 +253,35 @@ class PositionReadingTest {
         )
         assertEquals(emptyMap<Fuel, Any>(), read(at("GÁS 5,99", 0, 100), at("Etanol", 100, 100)))
     }
+
+    /** O cartão sem preço deixa um rótulo sobrando, e os nomes da linha de baixo parecem outro cabeçalho. */
+    @Test
+    fun gridWithACardWithoutPriceKeepsTheOthers() {
+        val expected = mapOf(Fuel.ETHANOL to listOf(quote(4090, 3920)), Fuel.REGULAR to listOf(quote(5990, 5710)))
+        for (cards in listOf("GNV" to "Diesel S10", "Aditivada" to "GNV", "Diesel S500" to "GNV")) {
+            for (gap in listOf(16, 25, 40)) {
+                val below = 168 + gap
+                assertEquals(
+                    "$cards a $gap",
+                    expected,
+                    read(
+                        at("Etanol", 10, 100), at("4,09", 10, 124), at("3,92", 10, 148),
+                        at("Gasolina comum", 270, 100), at("5,99", 270, 124), at("5,71", 270, 148),
+                        at(cards.first, 10, below), at("Indisponível", 10, below + 24),
+                        at(cards.second, 270, below), at("Indisponível", 270, below + 24)
+                    )
+                )
+            }
+        }
+    }
+
+    @Test
+    fun brandedGasolines() {
+        assertEquals(
+            mapOf(Fuel.REGULAR to listOf(quote(6090)), Fuel.PREMIUM to listOf(quote(6290))),
+            read(at("Gasolina Original", 0, 100), at("6,09", 300, 100), at("Gasolina Ipimax", 0, 140), at("6,29", 300, 140))
+        )
+        // Em dois textos distantes, só a ordem junta o nome, e "Ipimax" sozinho não diz o combustível.
+        assertEquals(emptyMap<Fuel, Any>(), readInOrder(at("Gasolina", 0, 0), at("Ipimax", 0, 0), at("6,29", 0, 0)))
+    }
 }
