@@ -16,6 +16,8 @@ import com.google.android.material.color.MaterialColors
 import com.tanquecerto.app.R
 import com.tanquecerto.app.data.Subscription
 import com.tanquecerto.app.data.VehicleStore
+import com.tanquecerto.app.data.history.HistoryRepository
+import com.tanquecerto.app.data.history.HistoryResult
 import com.tanquecerto.app.databinding.FragmentGarageBinding
 import com.tanquecerto.app.databinding.GarageConsumptionBinding
 import com.tanquecerto.app.databinding.GarageFeaturedBinding
@@ -47,6 +49,7 @@ class GarageFragment : Fragment(), TabScreen {
     private var scrollMemory: ScrollMemory? = null
     private lateinit var undo: CarSwitchUndo
     private var subscription: Subscription? = null
+    private var countRequest: Subscription? = null
 
     /** Linhas já criadas, para a foto não ser decodificada de novo a cada mudança. */
     private val rows = mutableMapOf<String, GarageRowBinding>()
@@ -102,6 +105,8 @@ class GarageFragment : Fragment(), TabScreen {
     }
 
     override fun onDestroyView() {
+        countRequest?.cancel()
+        countRequest = null
         binding = null
         rendered = null
         scrollMemory = null
@@ -135,7 +140,20 @@ class GarageFragment : Fragment(), TabScreen {
             GarageOption.USE -> use(id)
             GarageOption.EDIT_CONSUMPTION -> openForm(id, FormStep.CONSUMPTION)
             GarageOption.EDIT_APPEARANCE -> openForm(id, FormStep.APPEARANCE)
-            GarageOption.DELETE -> GarageDeleteSheet.show(childFragmentManager, id)
+            GarageOption.DELETE -> confirmDelete(id)
+        }
+    }
+
+    /** A confirmação diz quantos abastecimentos somem com o carro. */
+    private fun confirmDelete(id: String) {
+        countRequest?.cancel()
+        countRequest = HistoryRepository.from(requireContext()).countRefuelsOf(id) { result ->
+            val refuels = when (result) {
+                is HistoryResult.Success -> result.value
+                is HistoryResult.Failure -> null
+            }
+            // A pessoa saiu do app antes da resposta: ela pede de novo ao voltar.
+            if (!childFragmentManager.isStateSaved) GarageDeleteSheet.show(childFragmentManager, id, refuels)
         }
     }
 

@@ -130,10 +130,23 @@ class HistoryRepositoryTest {
         save(refuel, refuel.copy(id = "b"), other)
         assertEquals(2, countOf("carro"))
 
-        answer { repository.deleteRefuelsOf("carro", it) }
+        answer { repository.deleteVehicleWithRefuels("carro", { true }, it) }
 
         assertEquals(0, countOf("carro"))
         assertEquals(listOf(other), refuels())
+    }
+
+    @Test
+    fun aVehicleThatStaysKeepsItsRefuels() {
+        save(refuel)
+        val direct = Executor { it.run() }
+        val tolerant = HistoryRepository(database, HistoryTasks(direct, direct) { _, _ -> })
+        var result: HistoryResult<Unit>? = null
+
+        tolerant.deleteVehicleWithRefuels("carro", { false }) { result = it }
+
+        assertTrue(result is HistoryResult.Failure)
+        assertEquals(listOf(refuel), refuels())
     }
 
     @Test

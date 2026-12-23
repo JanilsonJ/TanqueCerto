@@ -38,13 +38,13 @@ class VehicleStore(
      * Acrescenta no fim e passa a usar. Repetir o mesmo id não duplica o carro. Como [update] e
      * [delete], devolve `false` quando a gravação em disco falha.
      */
-    fun add(vehicle: Vehicle): Boolean {
+    fun add(vehicle: Vehicle): Boolean = synchronized(writing) {
         val others = readRows().filterNot { it.vehicle?.id == vehicle.id }
-        return write(others + rowOf(vehicle)) { putString(KEY_SELECTED, vehicle.id) }
+        write(others + rowOf(vehicle)) { putString(KEY_SELECTED, vehicle.id) }
     }
 
     /** Mantém a posição na lista e o carro em uso. */
-    fun update(vehicle: Vehicle): Boolean {
+    fun update(vehicle: Vehicle): Boolean = synchronized(writing) {
         val rows = readRows()
         val previous = requireNotNull(rows.firstNotNullOfOrNull { row -> row.vehicle?.takeIf { it.id == vehicle.id } }) {
             "Carro a atualizar não existe"
@@ -52,14 +52,14 @@ class VehicleStore(
         val updated = rows.map { if (it.vehicle?.id == vehicle.id) rowOf(vehicle) else it }
         val saved = write(updated)
         if (saved) deleteIfUnused(previous.photoPath, updated)
-        return saved
+        saved
     }
 
     /** Excluir um carro que já não existe conta como feito. */
-    fun delete(id: String): Boolean {
+    fun delete(id: String): Boolean = synchronized(writing) {
         val rows = readRows()
         val vehicles = rows.mapNotNull { it.vehicle }
-        val removed = vehicles.firstOrNull { it.id == id } ?: return true
+        val removed = vehicles.firstOrNull { it.id == id } ?: return@synchronized true
         val wasSelected = selectedAmong(vehicles)?.id == id
         val remaining = rows.filterNot { it.vehicle?.id == id }
         val saved = write(remaining) {
@@ -69,7 +69,7 @@ class VehicleStore(
             }
         }
         if (saved) deleteIfUnused(removed.photoPath, remaining)
-        return saved
+        saved
     }
 
     fun select(id: String) {
@@ -129,6 +129,12 @@ class VehicleStore(
         private const val KEY_VEHICLES = "vehicles"
         private const val KEY_SELECTED = "selected_vehicle"
         private const val LOG_TAG = "TanqueCerto"
+
+        /**
+         * Gravar é ler a lista, mudar e escrever. A exclusão vem do fundo, junto com a do histórico,
+         * e cada tela tem a sua instância: a trava é uma só para nenhuma desfazer a outra.
+         */
+        private val writing = Any()
 
         fun from(context: Context): VehicleStore {
             val settings = SettingsStore.from(context)

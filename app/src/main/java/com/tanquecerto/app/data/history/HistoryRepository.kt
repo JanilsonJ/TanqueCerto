@@ -58,8 +58,22 @@ class HistoryRepository internal constructor(
     fun deleteRefuel(id: String, onResult: (HistoryResult<Unit>) -> Unit): Subscription =
         tasks.submit(onResult, refuelListeners::notifyChanged) { database.refuels().delete(id) }
 
-    fun deleteRefuelsOf(vehicleId: String, onResult: (HistoryResult<Unit>) -> Unit): Subscription =
-        tasks.submit(onResult, refuelListeners::notifyChanged) { database.refuels().deleteOfVehicle(vehicleId) }
+    /**
+     * Apaga um veículo com os abastecimentos dele. O veículo fica em outro arquivo, então
+     * [deleteVehicle] roda dentro da transação, no fundo: se ele devolver falso ou o processo morrer
+     * no meio, os abastecimentos voltam. Se só a confirmação do banco falhar, o veículo já saiu e eles
+     * sobram. Nenhum abastecimento se perde sem o veículo ter sido excluído.
+     */
+    fun deleteVehicleWithRefuels(
+        vehicleId: String,
+        deleteVehicle: () -> Boolean,
+        onResult: (HistoryResult<Unit>) -> Unit
+    ): Subscription = tasks.submit(onResult, refuelListeners::notifyChanged) {
+        database.runInTransaction {
+            database.refuels().deleteOfVehicle(vehicleId)
+            check(deleteVehicle()) { "O veículo não foi excluído; os abastecimentos dele ficam" }
+        }
+    }
 
     /** Sucesso com `null` quando o registro não existe ou não dá para ler. */
     fun findRefuel(id: String, onResult: (HistoryResult<Refuel?>) -> Unit): Subscription =

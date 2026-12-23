@@ -35,9 +35,12 @@
 
     <string name="garage_delete_title">Excluir %1$s?</string>
     <string name="garage_delete_text">O cadastro e a foto, se houver, serão apagados do celular. Isso não pode ser desfeito.</string>
-    <string name="garage_delete_substitute">%1$s passa a ser o carro em uso.</string>
-    <string name="garage_delete_keep">Manter</string>
-    <string name="garage_delete_confirm">Excluir</string>
-    <string name="garage_delete_failed">Não foi possível gravar a exclusão. Libere espaço no celular e tente de novo.</string>
+    <plurals name="garage_delete_text_refuels">
+        <item quantity="one">O cadastro, a foto, se houver, e %1$d abastecimento registrado serão apagados do celular. Isso não pode ser desfeito.</item>
+        <item quantity="other">O cadastro, a foto, se houver, e %1$d abastecimentos registrados serão apagados do celular. Isso não pode ser desfeito.</item>
+    </plurals>
+    <string name="garage_delete_text_unknown">O cadastro, a foto e os abastecimentos registrados, se houver, serão apagados do celular. Isso não pode ser desfeito.</string>
+    <string name="garage_delete_refuels_kept">O cadastro foi excluído, mas não foi possível apagar os abastecimentos dele. Tente de novo ou exclua cada um em Gastos.</string>
+    <string name="garage_delete_substitute">%1$s passa a ser o veículo em uso.</string>
     <string name="garage_deleted">Cadastro excluído</string>
 </resources>

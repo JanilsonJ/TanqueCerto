@@ -20,7 +20,6 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/block_spacing"
         android:accessibilityLiveRegion="polite"
-        android:text="@string/garage_delete_failed"
         android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
         android:textColor="?attr/colorError"
         android:visibility="gone" />
@@ -36,13 +35,14 @@
             style="@style/Widget.TanqueCerto.Button.Secondary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/garage_delete_keep" />
+            android:text="@string/delete_keep" />
 
-        <com.google.android.material.button.MaterialButton
+        <com.tanquecerto.app.ui.common.BusyButton
             android:id="@+id/deleteConfirm"
             style="@style/Widget.TanqueCerto.Button.Delete"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/garage_delete_confirm" />
+            android:text="@string/delete_confirm"
+            app:busyText="@string/delete_busy" />
     </com.tanquecerto.app.ui.common.EqualColumnsLayout>
 </LinearLayout>

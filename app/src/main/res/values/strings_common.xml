@@ -5,6 +5,10 @@
     <string name="ds_clear">Limpar</string>
     <string name="ds_saving">Salvando…</string>
     <string name="ds_list_loaded">Lista carregada</string>
+    <string name="delete_keep">Manter</string>
+    <string name="delete_confirm">Excluir</string>
+    <string name="delete_busy">Excluindo…</string>
+    <string name="delete_failed">Não foi possível gravar a exclusão. Libere espaço no celular e tente de novo.</string>
     <string name="ds_step_progress">Passo %1$d de %2$d</string>
     <string name="ds_fuel_letter_ethanol" translatable="false">E</string>
     <string name="ds_fuel_letter_regular" translatable="false">C</string>
