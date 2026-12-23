@@ -4,7 +4,7 @@
     <string name="about_version">Versão %1$s</string>
 
     <string name="about_privacy_title">Privacidade</string>
-    <string name="about_privacy_text">Carros, fotos e preços ficam só neste celular. O app não tem permissão de internet.</string>
+    <string name="about_privacy_text">Carros, fotos, preços e abastecimentos ficam só neste celular. O app não tem permissão de internet.</string>
     <string name="about_reads_title">O que o widget lê</string>
     <string name="about_reads_text">O texto da tela aberta no app do posto, só quando você toca no botão ou em “Ler de novo”. Dele, só os preços são guardados.</string>
 
