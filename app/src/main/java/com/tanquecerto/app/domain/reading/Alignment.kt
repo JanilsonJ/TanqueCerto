@@ -27,6 +27,14 @@ internal enum class Side {
         BELOW -> to.top - from.bottom
     }
 
+    /** Distância de [from] até uma linha deste lado; negativa quando ela já ficou para trás. */
+    fun distance(from: ScreenBox, line: Int): Int = when (this) {
+        LEFT -> from.left - line
+        RIGHT -> line - from.right
+        ABOVE -> from.top - line
+        BELOW -> line - from.bottom
+    }
+
     /** Distância de [from] até a borda mais afastada de [to]. */
     private fun reach(from: ScreenBox, to: ScreenBox): Int = when (this) {
         LEFT -> from.left - to.left

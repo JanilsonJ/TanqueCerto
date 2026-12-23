@@ -112,7 +112,7 @@ internal object Tokenizer {
         }
         val exceeds = isPriceText && numbers.any(::isAbovePriceRange)
         return Token(
-            index, text, source.box?.takeUnless(ScreenBox::isEmpty), kind, label, prices, numbers.isNotEmpty(), exceeds
+            index, text, source.box, kind, label, prices, numbers.isNotEmpty(), exceeds
         )
     }
 

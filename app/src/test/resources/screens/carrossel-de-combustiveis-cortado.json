@@ -1,0 +1,34 @@
+{
+  "origem": "sintetica",
+  "descricao": "Dois postos com os combustíveis em um carrossel horizontal: o primeiro cartão está cortado na esquerda, o quarto na direita, e o quinto está fora da tela.",
+  "textos": [
+    { "texto": "aaa aaa", "caixa": [48, 900, 300, 960] },
+    { "texto": "Comum", "caixa": [48, 990, 72, 1040] },
+    { "texto": "R$ 5,99", "caixa": [48, 1050, 152, 1110] },
+    { "texto": "Etanol", "caixa": [342, 990, 522, 1040] },
+    { "texto": "R$ 4,09", "caixa": [342, 1050, 572, 1110] },
+    { "texto": "Aditivada", "caixa": [762, 990, 1032, 1040] },
+    { "texto": "R$ 6,19", "caixa": [762, 1050, 992, 1110] },
+    { "texto": "Diesel S10", "caixa": [1182, 990, 1392, 1040] },
+    { "texto": "R$ 6,29", "caixa": [1182, 1050, 1392, 1110] },
+    { "texto": "Diesel S500", "caixa": [1602, 990, 1392, 1040] },
+    { "texto": "R$ 6,05", "caixa": [1602, 1050, 1392, 1110] },
+    { "texto": "aaa aaa", "caixa": [48, 1300, 300, 1360] },
+    { "texto": "Comum", "caixa": [48, 1390, 72, 1440] },
+    { "texto": "R$ 5,89", "caixa": [48, 1450, 152, 1510] },
+    { "texto": "Etanol", "caixa": [342, 1390, 522, 1440] },
+    { "texto": "R$ 3,99", "caixa": [342, 1450, 572, 1510] },
+    { "texto": "Aditivada", "caixa": [762, 1390, 1032, 1440] },
+    { "texto": "R$ 6,09", "caixa": [762, 1450, 992, 1510] },
+    { "texto": "Diesel S10", "caixa": [1182, 1390, 1392, 1440] },
+    { "texto": "R$ 6,25", "caixa": [1182, 1450, 1392, 1510] },
+    { "texto": "Diesel S500", "caixa": [1602, 1390, 1392, 1440] },
+    { "texto": "R$ 6,05", "caixa": [1602, 1450, 1392, 1510] }
+  ],
+  "esperado": {
+    "ETHANOL": [{ "normal": "4,09" }, { "normal": "3,99" }],
+    "REGULAR": [{ "normal": "5,99" }, { "normal": "5,89" }],
+    "PREMIUM": [{ "normal": "6,19" }, { "normal": "6,09" }],
+    "DIESEL_S10": [{ "normal": "6,29" }, { "normal": "6,25" }]
+  }
+}

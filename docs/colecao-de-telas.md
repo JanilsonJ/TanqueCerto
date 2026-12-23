@@ -81,7 +81,7 @@ O teste falha se faltar `esperado`, se a leitura for diferente dele ou se o anon
 | `origem` | `aparelho` (colhida) ou `sintetica` (montada à mão) |
 | `descricao` | O que a tela testa. Obrigatória nas sintéticas |
 | `app`, `data` | Opcionais |
-| `textos` | Na ordem da árvore. `caixa` é esquerda, topo, direita e base, em pixels; sem ela, a posição é desconhecida |
+| `textos` | Na ordem da árvore. `caixa` é esquerda, topo, direita e base, em pixels, como o Android informa: cortada na borda da lista e invertida fora dela. Sem ela, a posição é desconhecida |
 | `esperado` | Por combustível (nomes de `Fuel`), as cotações na ordem da tela |
 
 As sintéticas "inspiradas em layout real" reproduzem só a disposição vista em capturas públicas de lojas de apps, medida na imagem. A ordem dos textos nelas é suposta: a árvore de verdade pode ser outra, e só uma tela colhida confirma.

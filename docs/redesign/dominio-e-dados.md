@@ -109,7 +109,9 @@ O Inmetro mede o consumo com gasolina de 22% de etanol (declarado na tabela de 2
 | Descartar extrato e comprovante | `PurchaseScreen` |
 | Ler pela ordem | `SequenceReader` |
 | Conferir se as posições prestam e ler por elas | `ScreenLayout`, `PositionReader`, `NameMatcher` |
+| Saber onde a tela corta a lista | `VisibleArea` |
 | Comparar as duas leituras | `ReadingReconciler` |
+| Escolher entre os preços da tela e os de fora dela | `OffscreenQuotes` |
 
 ### Defeitos do leitor da versão 1
 
@@ -173,9 +175,26 @@ Cada preço procura o nome na própria linha, à esquerda ou à direita, e só e
 
 **Quantas cotações?** Preços sem nome na linha, até dois, são o normal e o promocional. Com um texto à esquerda de cada linha, ou mais de duas linhas, cada uma é uma oferta, e a pessoa escolhe.
 
-**Quando a posição não vale.** Depois de rolar, as posições já vieram desatualizadas; fora da tela, vêm vazias.
+**Listas que rolam.** O Android corta cada caixa na borda da área que rola. O texto fora dela vem com a caixa invertida (topo 3044, base 2872), e o da borda vem só com a fatia visível. As caixas invertidas mostram onde fica a borda; sem elas, uma fatia no fim da lista serve.
 
-- Texto com caixa vazia ou invertida fica sem posição, e só a ordem fala dele.
+- O que a borda cortou não vota na direção: o nome de um preço, ou o preço de um rótulo, pode estar do outro lado. Vale para cima, para baixo e para os lados.
+- Preço cujo nome ficou fora da tela é lido só pela ordem.
+- A altura do texto é medida nos preços inteiros.
+- Filtros fixos não dão nome ao preço que passa por baixo deles. O cabeçalho fixo de uma tabela dá, porque nela nenhum nome de combustível rola junto.
+
+**Preços fora da tela.** Quem está vendo um posto vai pagar o preço dele.
+
+| Na tela | Fora dela |
+| --- | --- |
+| O tipo (etanol, gasolina, diesel) tem preço visível | Os preços desse tipo são ignorados |
+| Um posto só, sem combustível repetido | Entram também os outros combustíveis do tipo, até algum se repetir: é o mesmo posto, abaixo da dobra |
+| O tipo não tem preço visível | Todos os de fora valem, e a pessoa escolhe se houver mais de um |
+
+A decisão é por tipo, e não pelo motor, que o leitor não conhece. Assim, "Etanol" visível e "Gasolina" abaixo da dobra continuam dando a comparação do flex. O custo: em uma lista com vários postos na tela, um combustível que só aparece em postos fora dela não é oferecido se o tipo dele estiver visível.
+
+**Quando a posição não vale.** Depois de rolar, as posições já vieram desatualizadas.
+
+- Texto com caixa vazia fica sem posição, e só a ordem fala dele.
 - Dois textos sem relação no mesmo lugar: há posição velha ou outra tela por baixo, e a tela inteira é lida pela ordem.
 - Repetições não contam: o nó com `text` e `contentDescription`, o texto repetido no pai e a descrição de um cartão inteiro.
 
@@ -186,7 +205,8 @@ Cada preço procura o nome na própria linha, à esquerda ou à direita, e só e
 | Concordam, ou só uma opina | Vale o que foi lido |
 | A posição dá a outro texto o preço que a ordem deu ao combustível | Descartado |
 | Preços diferentes para o mesmo rótulo, e só a posição explica a tela (todo preço tem dono, todo rótulo tem preço) | Vale a posição |
-| Preços diferentes, e a ordem também explica a tela, ou nenhuma explica | Os dois viram opções, e a pessoa escolhe. O que só uma das leituras viu é descartado |
+| Preços diferentes, e a ordem também explica a tela, ou nenhuma explica | Os dois viram opções, e a pessoa escolhe. Os outros rótulos são decididos cada um por si |
+| A ordem errou onde dava para conferir | O que só ela viu, inclusive fora da tela, é descartado |
 
 **Limites conhecidos**
 
@@ -194,6 +214,8 @@ Cada preço procura o nome na própria linha, à esquerda ou à direita, e só e
 - Tela com barra fixa por cima da lista cai na leitura pela ordem.
 - Um só combustível na tela, **sem preço**, logo acima de outro produto com o preço em cima do nome ("Etanol", "6,50", "Café"): o 6,50 é lido como do etanol. É a mesma disposição de "Gasolina", "5,99" e o endereço do posto, bem mais comum. Com outro combustível sem preço na tela, o valor é descartado.
 - Coluna com o nome **embaixo** do preço, sem o preço do primeiro combustível e com todos os espaços iguais: cada nome fica com o preço de baixo. Ela é idêntica a uma lista com o nome em cima.
+- Lista com o nome **embaixo** do preço que não informa o que está fora da tela: um rótulo inteiro no alto, com o preço já fora, não deixa sinal nenhum. A tela pode não ser lida, ou virar pergunta com opções erradas.
+- Nome depois do preço e nenhum preço visível: nada é lido até a pessoa rolar.
 - Um texto desconhecido entre o nome e o preço, na linha ou à mesma distância dos dois, impede a leitura.
 
 ### Textos reais para os testes

@@ -38,7 +38,8 @@ internal class Token(
     val index: Int,
     /** Texto normalizado. */
     val text: String,
-    val box: ScreenBox?,
+    /** Como o Android informou, mesmo que não preste. */
+    val bounds: ScreenBox?,
     val kind: TokenKind,
     val label: FuelLabel?,
     val prices: List<PricePerLiter>,
@@ -48,6 +49,9 @@ internal class Token(
     /** Os combustíveis que interessam a esta leitura. Os rótulos dos outros valem como os do GNV. */
     private val read: Collection<FuelType> = FuelType.entries
 ) {
+    /** `null` fora da tela e quando a posição não é conhecida. */
+    val box: ScreenBox? get() = bounds?.takeUnless(ScreenBox::isEmpty)
+
     /** Só nos rótulos de combustível que esta leitura aceita. */
     val fuel: Fuel?
         get() = if (kind == TokenKind.LABEL) (label as? FuelLabel.Known)?.fuel?.takeIf { it.type in read } else null
@@ -56,7 +60,7 @@ internal class Token(
 
     /** O mesmo texto, em uma leitura que só aceita [types]. */
     fun reading(types: Collection<FuelType>) =
-        Token(index, text, box, kind, label, prices, hasNumber, exceedsPriceRange, types)
+        Token(index, text, bounds, kind, label, prices, hasNumber, exceedsPriceRange, types)
 
     /** Um valor sozinho no texto, seja ou não de preço por litro. */
     val isAmount: Boolean get() = kind == TokenKind.PRICE || kind == TokenKind.AMOUNT

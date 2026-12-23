@@ -26,7 +26,9 @@ class ScreenSamplesTest(private val name: String) {
     /** Sem posições, a leitura pode ficar incompleta, mas não pode dar a um combustível o preço de outro. */
     @Test
     fun withoutPositionsNothingWrongIsRead() {
-        val quotes = ScreenParser.parse(sample.texts.map { it.copy(box = null) }).quotes
+        // O que está fora da tela não está em "esperado".
+        val visible = sample.texts.filter { it.box?.isEmpty != true }
+        val quotes = ScreenParser.parse(visible.map { it.copy(box = null) }).quotes
         for ((fuel, found) in quotes) {
             val seen = prices(sample.expected?.get(fuel).orEmpty())
             assertTrue("$name: $fuel lido como $found", seen.containsAll(prices(found)))

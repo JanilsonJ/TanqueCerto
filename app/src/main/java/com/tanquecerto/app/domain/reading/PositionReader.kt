@@ -19,18 +19,22 @@ internal class PositionReading(
  */
 internal object PositionReader {
     /** `null` quando não há rótulo e preço separados para relacionar. */
-    fun read(placed: List<Placed>): PositionReading? {
-        val hasLabel = placed.any { it.token.kind == TokenKind.LABEL }
-        val prices = placed.filter { it.token.kind == TokenKind.PRICE }
-        return if (hasLabel && prices.isNotEmpty()) Reading(placed, prices).run() else null
+    fun read(layout: ScreenLayout): PositionReading? {
+        val hasLabel = layout.placed.any { it.token.kind == TokenKind.LABEL }
+        val prices = layout.placed.filter { it.token.kind == TokenKind.PRICE }
+        return if (hasLabel && prices.isNotEmpty()) Reading(layout, prices).run() else null
     }
 }
 
-private class Reading(private val placed: List<Placed>, private val prices: List<Placed>) {
+private class Reading(private val layout: ScreenLayout, private val prices: List<Placed>) {
+    private val placed = layout.placed
+
     /** Toda distância é medida em alturas de texto: a mesma tela muda de tamanho com a fonte. */
-    private val textHeight = prices.map { it.box.height }.sorted()[prices.size / 2]
+    private val textHeight = prices.filterNot { layout.area.mayCut(it.box) }.ifEmpty { prices }
+        .map { it.box.height }.sorted().let { it[it.size / 2] }
     private val names = placed.filter { givesName(it.token) }
     private val labels = names.filter { it.token.kind == TokenKind.LABEL }
+    private val content = names + prices
     private val owners = mutableMapOf<Placed, PriceOwner>()
 
     /** O que a linha já resolveu: os preços com rótulo e os rótulos com preço. */
@@ -41,12 +45,13 @@ private class Reading(private val placed: List<Placed>, private val prices: List
 
     fun run(): PositionReading {
         takeOtherAmounts()
-        owners += NameMatcher(textHeight = null).match(unowned.map(::rowNames))
+        owners += NameMatcher(Side.LEFT, Side.RIGHT, textHeight = null, ::isCutOff).match(unowned.map(::rowNames))
         closeRows()
         doubtRowsNextToUnpricedLabels()
         closeRows()
         val byColumn = unowned
-        owners += NameMatcher(textHeight).match(columnNames(byColumn), labels.filter { !hasRowPrice(it) }, siblings())
+        owners += NameMatcher(Side.ABOVE, Side.BELOW, textHeight, ::isCutOff)
+            .match(columnNames(byColumn), labels.filter { !hasRowPrice(it) }, siblings())
         markPricesOfOtherTexts()
         return PositionReading(
             quotes = labels.flatMap { quotesOf(it, byColumn.toSet()) },
@@ -85,6 +90,16 @@ private class Reading(private val placed: List<Placed>, private val prices: List
         }
     }
 
+    private fun isCutOff(text: Placed, side: Side): Boolean =
+        layout.area.mayCut(text.box) || layout.area.endsAfter(text.box, side, content)
+
+    /**
+     * Os filtros e títulos fixos não dão nome aos preços de uma lista que rola por baixo deles. O
+     * cabeçalho fixo de uma tabela dá, e aí nenhum nome de combustível rola com os preços.
+     */
+    private fun reachable(side: Side, price: Placed, texts: List<Placed>): List<Placed> =
+        if (layout.hidesLabels) texts.filterNot { layout.area.separates(price.box, it.box, side) } else texts
+
     // Linha
 
     private fun rowNames(price: Placed) =
@@ -92,7 +107,7 @@ private class Reading(private val placed: List<Placed>, private val prices: List
 
     /** Um rótulo ganha dos textos empilhados com ele: "Etanol" sobre "há 7 dias", com o preço ao lado. */
     private fun nameOn(side: Side, price: Placed, among: List<Placed>): NameCandidate? {
-        val visible = side.nearest(price.box, among)
+        val visible = side.nearest(price.box, reachable(side, price, among))
         val visibleLabels = visible.filter { it.token.kind == TokenKind.LABEL }
         val nearest = visibleLabels.ifEmpty { visible }.minByOrNull { side.gap(price.box, it.box) } ?: return null
         return NameCandidate(nearest.takeIf { visibleLabels.size <= 1 }, side.gap(price.box, nearest.box))
@@ -125,8 +140,11 @@ private class Reading(private val placed: List<Placed>, private val prices: List
     // Coluna
 
     private fun columnNames(prices: List<Placed>): List<PriceNames> {
-        val headersAbove = headers(prices, Side.ABOVE)
-        val headersBelow = headers(prices, Side.BELOW)
+        val allAbove = headers(prices, Side.ABOVE)
+        val allBelow = headers(prices, Side.BELOW)
+        // Em uma lista, os nomes do posto seguinte também parecem um cabeçalho: vale o mais perto.
+        val headersAbove = allAbove.filter { (price, header) -> !isClearlyCloser(allBelow[price], header) }
+        val headersBelow = allBelow.filter { (price, header) -> !isClearlyCloser(allAbove[price], header) }
         return lines(prices).flatMap { line ->
             val before = line.map { headersAbove[it] ?: columnName(Side.ABOVE, it, prices) }
             val after = line.map { headersBelow[it] ?: columnName(Side.BELOW, it, prices) }
@@ -155,11 +173,14 @@ private class Reading(private val placed: List<Placed>, private val prices: List
         return names
     }
 
+    private fun isClearlyCloser(one: NameCandidate?, other: NameCandidate): Boolean =
+        one != null && one.distance * NameMatcher.CLEARLY_CLOSER < other.distance
+
     private fun isInAnotherLine(candidate: NameCandidate, closest: NameCandidate): Boolean =
         candidate.distance - closest.distance > textHeight
 
     private fun columnName(side: Side, price: Placed, prices: List<Placed>): NameCandidate? {
-        val visible = side.nearest(price.box, names + rowPriced)
+        val visible = side.nearest(price.box, reachable(side, price, names + rowPriced))
         val visibleLabels = visible.filter { it.token.kind == TokenKind.LABEL || it in rowPriced }
         val nearest = visibleLabels.ifEmpty { visible }.minByOrNull { side.gap(price.box, it.box) } ?: return null
         val gap = gapFromRun(side, price, nearest, prices)
@@ -213,7 +234,7 @@ private class Reading(private val placed: List<Placed>, private val prices: List
     private fun headersOf(
         line: List<Placed>, side: Side, labels: List<Placed>, prices: List<Placed>
     ): List<Pair<Placed, NameCandidate>> {
-        val headers = line.map { side.nearest(it.box, labels).singleOrNull() ?: return emptyList() }
+        val headers = line.map { side.nearest(it.box, reachable(side, it, labels)).singleOrNull() ?: return emptyList() }
         val isHeader = headers.size > 1 && headers.distinct().size == headers.size &&
             headers.all { it.box.sharesRowWith(headers.first().box) } &&
             line.indices.all { gapFromRun(side, line[it], headers[it], prices) <= textHeight * MAX_COLUMN_GAP }

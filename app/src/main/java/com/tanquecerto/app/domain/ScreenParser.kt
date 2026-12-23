@@ -1,5 +1,6 @@
 package com.tanquecerto.app.domain
 
+import com.tanquecerto.app.domain.reading.OffscreenQuotes
 import com.tanquecerto.app.domain.reading.PositionReader
 import com.tanquecerto.app.domain.reading.PurchaseScreen
 import com.tanquecerto.app.domain.reading.ReadQuote
@@ -37,7 +38,11 @@ object ScreenParser {
         if (PurchaseScreen.isShownBy(tokens, position)) return null
 
         val sequence = SequenceReader.read(tokens)
-        val quotes = if (position == null) sequence else ReadingReconciler(tokens, sequence, position).reconcile()
+        val quotes = if (position == null) {
+            sequence
+        } else {
+            OffscreenQuotes.select(ReadingReconciler(tokens, sequence, position).reconcile())
+        }
         return pricesByFuel(quotes).takeIf { byFuel ->
             byFuel.values.all(ReadQuote::arePlausibleTogether) && !isEthanolDearer(byFuel)
         }

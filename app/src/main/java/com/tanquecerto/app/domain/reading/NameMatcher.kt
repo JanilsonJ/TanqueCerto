@@ -33,12 +33,18 @@ internal class PriceNames(val price: Placed, val before: NameCandidate?, val aft
  * rótulo, sem deixar nenhum bem mais perto do rótulo do outro lado. Se nenhuma ou as duas servem, o
  * preço fica sem dono certo.
  *
+ * Um texto cortado pela borda da tela não vota: o par dele pode estar do outro lado.
+ *
  * A mesma tela não põe um nome antes e outro depois: se os grupos provam direções opostas, nenhum
  * prova nada. Se provam uma só, ela também dá o dono dos preços de outros produtos.
  */
 internal class NameMatcher(
+    private val before: Side,
+    private val after: Side,
     /** Altura do texto, para medir distâncias; `null` quando a distância não diz nada (na linha). */
-    private val textHeight: Int?
+    private val textHeight: Int?,
+    /** O que viria deste lado do texto está fora da tela. */
+    private val isCutOff: (Placed, Side) -> Boolean
 ) {
     private enum class Direction(val of: (PriceNames) -> NameCandidate?, val opposite: (PriceNames) -> NameCandidate?) {
         BEFORE(PriceNames::before, PriceNames::after),
@@ -69,11 +75,17 @@ internal class NameMatcher(
         val proven = directions.values.filterNotNull().distinct().singleOrNull()
         val owners = mutableMapOf<Placed, PriceOwner>()
         for ((members, direction) in directions) {
+            val denied = directionDeniedBySpacing(members)
             for (item in members) {
-                owners[item.price] = if (direction != null && direction == proven) owner(item, direction) else unsure(item)
+                when {
+                    direction == null || direction != proven -> owners[item.price] = unsure(item, denied)
+                    // O nome ficou fora da tela: só a ordem sabe qual é.
+                    itsNameIsCutOff(item, direction) -> Unit
+                    else -> owners[item.price] = owner(item, direction)
+                }
             }
         }
-        if (proven != null && isLoneClue(owners, labels)) {
+        if (proven != null && isLoneClue(owners, labels.filterNot { itsPriceIsCutOff(it, proven) })) {
             for (item in prices.filter { owners[it.price] is PriceOwner.Label && isAsCloseToOtherText(it, proven) }) {
                 owners[item.price] = unsure(item)
             }
@@ -103,6 +115,19 @@ internal class NameMatcher(
         }
     }
 
+    /**
+     * A direção que o espaço nega: todo preço entre dois rótulos está bem mais perto do outro. Em uma
+     * lista cortada que não avisa, sobra um preço na ponta, e o único nome à vista dele é o errado.
+     */
+    private fun directionDeniedBySpacing(prices: List<PriceNames>): Direction? {
+        val between = prices.filter { isLabel(it.before) && isLabel(it.after) }
+        return Direction.entries.singleOrNull { direction ->
+            between.isNotEmpty() && between.all { isCloserToOtherLabel(it, direction) }
+        }
+    }
+
+    private fun isLabel(candidate: NameCandidate?): Boolean = candidate?.name?.token?.kind == TokenKind.LABEL
+
     /** O preço está bem mais perto do rótulo do outro lado que do nome desta direção. */
     private fun isCloserToOtherLabel(item: PriceNames, direction: Direction): Boolean {
         val chosen = direction.of(item) ?: return false
@@ -111,10 +136,17 @@ internal class NameMatcher(
             opposite.gap * CLEARLY_CLOSER < chosen.gap
     }
 
+    /** O que está fora da tela não conta: nem o nome de um preço, nem o preço de um rótulo. */
     private fun explains(prices: List<PriceNames>, waiting: Set<Placed>, direction: Direction): Boolean {
-        val names = prices.map { direction.of(it)?.name ?: return false }
-        return names.containsAll(waiting)
+        val names = prices.filterNot { itsNameIsCutOff(it, direction) }.map { direction.of(it)?.name ?: return false }
+        return names.isNotEmpty() && names.containsAll(waiting.filterNot { itsPriceIsCutOff(it, direction) })
     }
+
+    private fun itsNameIsCutOff(item: PriceNames, direction: Direction): Boolean =
+        direction.of(item) == null && isCutOff(item.price, if (direction == Direction.BEFORE) before else after)
+
+    private fun itsPriceIsCutOff(label: Placed, direction: Direction): Boolean =
+        isCutOff(label, if (direction == Direction.BEFORE) after else before)
 
     private fun owner(item: PriceNames, direction: Direction): PriceOwner {
         val chosen = direction.of(item)
@@ -131,9 +163,10 @@ internal class NameMatcher(
         }
     }
 
-    private fun unsure(item: PriceNames): PriceOwner {
+    private fun unsure(item: PriceNames, denied: Direction? = null): PriceOwner {
         val (nearest, other) = listOf(item.before, item.after).sortedBy { it?.gap ?: Int.MAX_VALUE }
-        val isClear = nearest != null && (other == null || nearest.gap * CLEARLY_CLOSER < other.gap)
+        val isClear = nearest != null && nearest !== denied?.of(item) &&
+            (other == null || nearest.gap * CLEARLY_CLOSER < other.gap)
         return PriceOwner.Unsure(nearest?.name?.token?.takeIf { isClear && it.kind == TokenKind.LABEL })
     }
 
