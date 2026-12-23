@@ -469,6 +469,15 @@
                     android:showDividers="middle" />
 
                 <TextView
+                    android:id="@+id/priceLevel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ds_empty_text_gap"
+                    android:paddingHorizontal="@dimen/home_row_padding"
+                    android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
+                    tools:text="Etanol abaixo da média de R$ 4,39 das últimas 12 leituras deste app." />
+
+                <TextView
                     android:id="@+id/origin"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"

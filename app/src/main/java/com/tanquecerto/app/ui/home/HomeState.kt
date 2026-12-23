@@ -10,6 +10,9 @@ import com.tanquecerto.app.domain.FuelPrices
 import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.domain.carCutoff
 import com.tanquecerto.app.domain.engineOrFlex
+import com.tanquecerto.app.domain.history.PriceAssessment
+import com.tanquecerto.app.domain.history.PriceHistory
+import com.tanquecerto.app.domain.history.PriceReading
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -35,8 +38,13 @@ sealed interface HomeBody {
     /** Com carro e sem leitura. */
     data class NoReading(val vehicle: Vehicle, val cutoff: CarCutoff) : HomeBody
 
-    /** [prices] são só os que servem ao motor; a leitura pode não ter nenhum. */
-    data class Comparing(val comparison: Comparison, val prices: FuelPrices) : HomeBody
+    data class Comparing(
+        val comparison: Comparison,
+        /** Só os que servem ao motor; a leitura pode não ter nenhum. */
+        val prices: FuelPrices,
+        /** Como está o preço do primeiro da lista; nulo quando não cabe dizer. */
+        val level: PriceAssessment?
+    ) : HomeBody
 }
 
 sealed interface WidgetCard {
@@ -65,6 +73,8 @@ data class HomeInput(
     val widgetAppNames: List<String>?,
     /** Nome do app de onde veio a leitura; nulo se digitada, desinstalado ou ainda carregando. */
     val readingAppName: String?,
+    /** Os preços já lidos no app da leitura; nulo enquanto não chegam. */
+    val pastPrices: List<PriceReading>?,
     val nowMillis: Long,
     val zone: ZoneId
 )
@@ -72,10 +82,14 @@ data class HomeInput(
 fun homeState(input: HomeInput): HomeState {
     val reading = input.reading?.takeUnless { it.prices.isEmpty }
     val body = when {
-        reading != null -> HomeBody.Comparing(
-            FuelComparator.compare(reading.prices, input.car),
-            reading.prices.acceptedBy(input.car.engineOrFlex)
-        )
+        reading != null -> {
+            val comparison = FuelComparator.compare(reading.prices, input.car)
+            HomeBody.Comparing(
+                comparison,
+                reading.prices.acceptedBy(input.car.engineOrFlex),
+                priceLevel(comparison, reading, input)
+            )
+        }
         input.car != null -> HomeBody.NoReading(input.car, carCutoff(input.car))
         else -> HomeBody.FirstUse(widgetOn = input.widget == WidgetStatus.ON)
     }
@@ -97,6 +111,24 @@ fun homeState(input: HomeInput): HomeState {
             )
         },
         widget = widget
+    )
+}
+
+/** No empate não há um recomendado para avaliar, e preço digitado ou de um print não diz de que app é. */
+private fun priceLevel(comparison: Comparison, reading: LastReading, input: HomeInput): PriceAssessment? {
+    val best = when (comparison) {
+        is Comparison.Winner -> comparison.ranking.first()
+        is Comparison.SingleFuel -> comparison.ranking.first()
+        is Comparison.Tie, is Comparison.Estimate, is Comparison.MissingPrice, is Comparison.MissingConsumption,
+        Comparison.NoPrices -> return null
+    }
+    val appPackage = when (reading.source) {
+        ReadingSource.SCREEN -> reading.appPackage ?: return null
+        ReadingSource.TYPED, ReadingSource.SCREENSHOT -> return null
+    }
+    val past = input.pastPrices ?: return null
+    return PriceHistory.assess(
+        PriceReading(appPackage, best.fuel, best.price, reading.readAtMillis), past, input.zone
     )
 }
 

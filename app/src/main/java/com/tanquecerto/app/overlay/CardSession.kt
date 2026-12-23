@@ -125,6 +125,13 @@ data class CardSession(
         return RememberedPrices(known, source)
     }
 
+    /**
+     * O que entra na média do app: só o que estava na tela e não deixa dúvida. O que a pessoa digitou
+     * pode ser de outro posto.
+     */
+    fun pricesFromScreen(engine: EngineType): Map<Fuel, PricePerLiter> =
+        pricesToRemember(engine)?.prices?.byFuel.orEmpty() - typed.keys
+
     /** O voltar do sistema desfaz um passo dentro do cartão; sem isso, fecha o cartão. */
     val canGoBack: Boolean get() = correction != null || choosingCar
 

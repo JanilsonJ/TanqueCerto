@@ -10,6 +10,10 @@ import com.tanquecerto.app.domain.PricePerLiter
 import com.tanquecerto.app.domain.PriceQuote
 import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.domain.engineOrFlex
+import com.tanquecerto.app.domain.history.PriceAssessment
+import com.tanquecerto.app.domain.history.PriceHistory
+import com.tanquecerto.app.domain.history.PriceReading
+import java.time.ZoneId
 
 /** A linha extra do resultado. Só uma por vez. */
 sealed interface Complement {
@@ -56,14 +60,18 @@ sealed interface WidgetState {
         val car: Vehicle,
         val ranking: List<FuelCost>,
         val savingsPerTank: Double,
-        val complement: Complement?
+        val complement: Complement?,
+        /** Como está o preço do vencedor; `null` sem leituras que bastem. */
+        val level: PriceAssessment.Known? = null
     ) : WidgetState
 
     /** Motor de um tipo só: quanto custa rodar com cada preço, sem vencedor. */
     data class SingleFuel(
         val car: Vehicle,
         val ranking: List<FuelCost>,
-        val complement: Complement?
+        val complement: Complement?,
+        /** Como está o preço do primeiro; `null` sem leituras que bastem. */
+        val level: PriceAssessment.Known? = null
     ) : WidgetState
 
     /** [fuels] são os campos, na ordem da tela: os combustíveis do motor em uso. */
@@ -75,6 +83,14 @@ sealed interface WidgetState {
 /** Com preços só de outros combustíveis, o cartão diz qual é o carro e deixa trocar. */
 val WidgetState.MissingPrice.offersCarSwitch: Boolean get() = known == null && car != null
 
+/** De que app e de quando são os preços do cartão, e o que já foi lido no mesmo app. */
+data class ReadingRecord(
+    val appPackage: String,
+    val readAtMillis: Long,
+    val history: List<PriceReading>,
+    val zone: ZoneId
+)
+
 /** Só estes estados precisam da janela focável. */
 val WidgetState.hasTextField: Boolean
     get() = this is WidgetState.Correcting || this is WidgetState.MissingPrice
@@ -85,12 +101,14 @@ val WidgetState.hasTextField: Boolean
  * carro, carro sem consumo, motor de um tipo só, empate e vencedor.
  *
  * @param premiumWarningTolerance `null` quando o aviso da aditivada está desligado.
+ * @param record `null` enquanto o histórico não chega: o resultado não espera por ele.
  */
 fun widgetState(
     session: CardSession,
     cars: List<Vehicle>,
     carInUse: Vehicle?,
-    premiumWarningTolerance: Double?
+    premiumWarningTolerance: Double?,
+    record: ReadingRecord? = null
 ): WidgetState {
     val engine = carInUse.engineOrFlex
     session.correction?.let { return WidgetState.Correcting(engine.fuels, it) }
@@ -112,6 +130,16 @@ fun widgetState(
             ?.let(Complement::PremiumSurcharge)
     }
 
+    fun level(best: FuelCost): PriceAssessment.Known? {
+        if (record == null) return null
+        val price = session.pricesFromScreen(engine)[best.fuel] ?: return null
+        val current = PriceReading(record.appPackage, best.fuel, price, record.readAtMillis)
+        return when (val assessment = PriceHistory.assess(current, record.history, record.zone)) {
+            is PriceAssessment.Known -> assessment
+            is PriceAssessment.NotEnoughData -> null
+        }
+    }
+
     return when (val comparison = FuelComparator.compare(prices, carInUse)) {
         Comparison.NoPrices -> error("Preços vazios já foram tratados")
         is Comparison.MissingPrice -> WidgetState.MissingPrice(
@@ -129,10 +157,15 @@ fun widgetState(
         is Comparison.Tie -> WidgetState.Tie(
             checkNotNull(carInUse), comparison.ranking, comparison.differencePerTank, complement(comparison)
         )
-        is Comparison.SingleFuel ->
-            WidgetState.SingleFuel(checkNotNull(carInUse), comparison.ranking, complement(comparison))
+        is Comparison.SingleFuel -> WidgetState.SingleFuel(
+            checkNotNull(carInUse), comparison.ranking, complement(comparison), level(comparison.ranking.first())
+        )
         is Comparison.Winner -> WidgetState.Winner(
-            checkNotNull(carInUse), comparison.ranking, comparison.savingsPerTank, complement(comparison)
+            checkNotNull(carInUse),
+            comparison.ranking,
+            comparison.savingsPerTank,
+            complement(comparison),
+            level(comparison.ranking.first())
         )
     }
 }

@@ -134,6 +134,11 @@ class HistoryRepository internal constructor(
         }
     }
 
+    /** O prazo vale também para quem não leu mais nada: quem liga o widget ou abre o app chama. */
+    fun deleteExpiredPriceReadings(nowMillis: Long): Subscription = tasks.submit(onResult = {}) {
+        database.priceReadings().deleteBefore(nowMillis - PriceHistory.RETENTION.toMillis())
+    }
+
     /** Da mais antiga à mais nova, como `PriceHistory.assess` recebe. */
     fun loadPriceReadings(appPackage: String, onResult: (HistoryResult<List<PriceReading>>) -> Unit): Subscription =
         tasks.submit(onResult) {

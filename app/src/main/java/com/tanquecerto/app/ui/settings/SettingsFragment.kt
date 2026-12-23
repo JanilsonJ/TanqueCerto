@@ -126,6 +126,14 @@ class SettingsFragment : Fragment(), TabScreen {
         views.autoCloseRow.subtitle = resources.getQuantityString(R.plurals.settings_auto_close_hint, seconds, seconds)
         views.autoCloseRow.onCheckedChange = { checked -> store.autoCollapse = checked }
         views.premiumRow.setOnClickListener { PremiumSheet.show(childFragmentManager) }
+        views.priceHistoryRow.setOnClickListener { PriceHistoryDeleteSheet.show(childFragmentManager) }
+        childFragmentManager.setFragmentResultListener(
+            PriceHistoryDeleteSheet.RESULT_DELETED, viewLifecycleOwner
+        ) { _, _ ->
+            AppSnackbar.show(
+                views.root, getString(R.string.price_history_deleted), requireActivity().findViewById(R.id.tabBar)
+            )
+        }
         views.theme.onSelectionChange = { index ->
             // As opções seguem a ordem do enum. O widget observa o mesmo ajuste.
             val theme = AppTheme.entries[index]

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- "Esse preço está bom?" A média é do app: ele não diz de que posto é cada preço. -->
+    <plurals name="price_level_below">
+        <item quantity="one">%1$s abaixo da média de %2$s da última leitura deste app.</item>
+        <item quantity="other">%1$s abaixo da média de %2$s das últimas %3$d leituras deste app.</item>
+    </plurals>
+    <plurals name="price_level_average">
+        <item quantity="one">%1$s na média de %2$s da última leitura deste app.</item>
+        <item quantity="other">%1$s na média de %2$s das últimas %3$d leituras deste app.</item>
+    </plurals>
+    <plurals name="price_level_above">
+        <item quantity="one">%1$s acima da média de %2$s da última leitura deste app.</item>
+        <item quantity="other">%1$s acima da média de %2$s das últimas %3$d leituras deste app.</item>
+    </plurals>
+    <plurals name="price_level_not_yet">
+        <item quantity="one">O app diz se o preço está bom depois de %1$d leitura em %2$d dias diferentes.</item>
+        <item quantity="other">O app diz se o preço está bom depois de %1$d leituras em %2$d dias diferentes.</item>
+    </plurals>
+
+    <!-- Configurações -->
+    <string name="price_history_delete">Apagar preços guardados</string>
+    <string name="price_history_delete_hint">Os lidos da tela, usados na média de cada app</string>
+    <string name="price_history_delete_title">Apagar preços guardados?</string>
+    <plurals name="price_history_delete_text">
+        <item quantity="one">Os preços lidos da tela no último dia serão apagados, e as médias começam do zero. Veículos, abastecimentos e a última comparação ficam. Não dá para desfazer.</item>
+        <item quantity="other">Os preços lidos da tela nos últimos %1$d dias serão apagados, e as médias começam do zero. Veículos, abastecimentos e a última comparação ficam. Não dá para desfazer.</item>
+    </plurals>
+    <string name="price_history_deleted">Preços guardados apagados</string>
+</resources>

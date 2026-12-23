@@ -79,6 +79,15 @@
                         app:rowIcon="@drawable/ic_drop"
                         app:rowTitle="@string/settings_premium_title"
                         app:rowTrailing="arrow" />
+
+                    <com.tanquecerto.app.ui.common.ListRowView
+                        android:id="@+id/priceHistoryRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:rowIcon="@drawable/ic_trash"
+                        app:rowSubtitle="@string/price_history_delete_hint"
+                        app:rowTitle="@string/price_history_delete"
+                        app:rowTrailing="arrow" />
                 </com.tanquecerto.app.ui.common.ListCardView>
 
                 <TextView

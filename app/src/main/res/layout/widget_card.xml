@@ -135,17 +135,33 @@
             android:paddingEnd="@dimen/widget_text_inset" />
     </com.tanquecerto.app.ui.common.TrailingValueLayout>
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/widgetRefuel"
-        style="@style/Widget.TanqueCerto.Button.Text"
-        android:layout_width="wrap_content"
+    <com.tanquecerto.app.ui.common.TrailingValueLayout
+        android:id="@+id/widgetRefuelRow"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="end"
-        android:contentDescription="@string/refuel_action_spoken"
-        android:minHeight="@dimen/ds_button_height_compact"
-        android:paddingStart="@dimen/widget_text_inset"
-        android:paddingEnd="@dimen/widget_text_inset"
-        android:text="@string/refuel_action" />
+        app:droppedAtEnd="true"
+        app:keepWords="true">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/widgetPriceLevel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="@dimen/widget_text_inset"
+            android:paddingEnd="@dimen/widget_text_inset"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/widgetRefuel"
+            style="@style/Widget.TanqueCerto.Button.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/refuel_action_spoken"
+            android:minHeight="@dimen/ds_button_height_compact"
+            android:paddingStart="@dimen/widget_text_inset"
+            android:paddingEnd="@dimen/widget_text_inset"
+            android:text="@string/refuel_action" />
+    </com.tanquecerto.app.ui.common.TrailingValueLayout>
 
     <LinearLayout
         android:id="@+id/widgetChoices"

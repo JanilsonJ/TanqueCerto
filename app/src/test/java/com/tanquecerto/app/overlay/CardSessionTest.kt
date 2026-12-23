@@ -206,6 +206,30 @@ class CardSessionTest {
         )
     }
 
+    @Test
+    fun onlyWhatWasOnTheScreenGoesToTheAverage() {
+        fun CardSession.saved() = pricesFromScreen(EngineType.FLEX)
+        assertEquals(read.prices.byFuel, read.saved())
+
+        val corrected = read.after(
+            CardEvent.CorrectionStarted(), typed(Fuel.ETHANOL, "4,19"), CardEvent.PricesSubmitted
+        )
+        assertEquals(mapOf(Fuel.REGULAR to price(6_190)), corrected.saved())
+        val filled = session(ethanol = 4_090).after(typed(Fuel.REGULAR, "6,19"), CardEvent.PricesSubmitted)
+        assertEquals(mapOf(Fuel.ETHANOL to price(4_090)), filled.saved())
+
+        val doubtful = CardSession(
+            reading(Fuel.ETHANOL to listOf(quote(4_090), quote(4_490)), Fuel.REGULAR to listOf(quote(6_190)))
+        )
+        assertEquals(emptyMap<Fuel, Any>(), doubtful.saved())
+        assertEquals(
+            price(4_490),
+            doubtful.after(CardEvent.PriceOptionChosen(Fuel.ETHANOL, 1), CardEvent.PriceOptionsConfirmed)
+                .saved()[Fuel.ETHANOL]
+        )
+        assertEquals(emptyMap<Fuel, Any>(), CardSession(reading = null).saved())
+    }
+
     /** Os de outro motor ficam para o próximo carro, menos o que ninguém escolheu. */
     @Test
     fun remembersOtherEnginesPricesButNeverGuessesBetweenTwo() {

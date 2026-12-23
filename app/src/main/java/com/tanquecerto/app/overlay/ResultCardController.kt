@@ -13,10 +13,15 @@ import com.tanquecerto.app.R
 import com.tanquecerto.app.data.LastReading
 import com.tanquecerto.app.data.LastReadingStore
 import com.tanquecerto.app.data.SettingsStore
+import com.tanquecerto.app.data.Subscription
 import com.tanquecerto.app.data.VehicleStore
+import com.tanquecerto.app.data.history.HistoryRepository
+import com.tanquecerto.app.data.history.HistoryResult
 import com.tanquecerto.app.domain.ScreenReading
 import com.tanquecerto.app.domain.engineOrFlex
+import com.tanquecerto.app.domain.history.PriceReading
 import com.tanquecerto.app.ui.expenses.RefuelPrefill
+import java.time.ZoneId
 
 /** A janela do cartão: onde fica, quando aceita foco, quando fecha sozinha e com que tema. */
 internal class ResultCardController(
@@ -25,6 +30,7 @@ internal class ResultCardController(
     private val settings: SettingsStore,
     private val vehicles: VehicleStore,
     private val lastReading: LastReadingStore,
+    private val history: HistoryRepository,
     private val host: Host
 ) {
     /** O que só o serviço pode fazer. */
@@ -58,6 +64,11 @@ internal class ResultCardController(
     private var session: CardSession? = null
     private var appPackage: String? = null
     private var remembered: RememberedPrices? = null
+    private var readAtMillis = 0L
+
+    /** Os preços já lidos no mesmo app; `null` até chegarem do banco. */
+    private var pastPrices: List<PriceReading>? = null
+    private var pastPricesRequest: Subscription? = null
     private var fingerDown = false
     private var keyboardPending = false
 
@@ -65,10 +76,13 @@ internal class ResultCardController(
 
     /** Mostra o resultado de uma leitura; com o cartão aberto, substitui a anterior. */
     fun show(reading: ScreenReading?, fromPackage: String) {
+        savePriceReadings()
         session = CardSession(reading)
         appPackage = fromPackage
+        readAtMillis = System.currentTimeMillis()
         remembered = null
         rememberPrices()
+        loadPastPrices(fromPackage)
         if (shown != null) {
             render()
             return
@@ -116,15 +130,51 @@ internal class ResultCardController(
         val current = session ?: return
         val tolerance = settings.premiumGasolineTolerance.takeIf { settings.premiumWarningEnabled }
         views.card.render(
-            widgetState(current, vehicles.getVehicles(), vehicles.getSelectedVehicle(), tolerance)
+            widgetState(current, vehicles.getVehicles(), vehicles.getSelectedVehicle(), tolerance, record())
         )
         setFocusable(views, views.card.hasTextField)
         showPendingKeyboard()
         restartAutoClose()
     }
 
+    private fun record(): ReadingRecord? {
+        val from = appPackage ?: return null
+        val past = pastPrices ?: return null
+        return ReadingRecord(from, readAtMillis, past, ZoneId.systemDefault())
+    }
+
+    private fun loadPastPrices(from: String) {
+        pastPricesRequest?.cancel()
+        pastPrices = null
+        pastPricesRequest = history.loadPriceReadings(from) { result ->
+            when (result) {
+                is HistoryResult.Success -> {
+                    pastPrices = result.value
+                    render()
+                }
+                // Já foi registrada; sem o histórico, o cartão só não diz se o preço está bom.
+                is HistoryResult.Failure -> Unit
+            }
+        }
+    }
+
+    /**
+     * Só no fim da sessão: até lá, a pessoa ainda pode corrigir um preço mal lido ou trocar o
+     * promocional pelo normal, e o que ela descartou não deve entrar na média.
+     */
+    private fun savePriceReadings() {
+        val from = appPackage ?: return
+        val prices = session?.pricesFromScreen(vehicles.getSelectedVehicle().engineOrFlex).orEmpty()
+        if (prices.isEmpty()) return
+        history.savePriceReadings(prices.map { (fuel, price) -> PriceReading(from, fuel, price, readAtMillis) })
+    }
+
     private fun forget() {
+        savePriceReadings()
         handler.removeCallbacks(autoClose)
+        pastPricesRequest?.cancel()
+        pastPricesRequest = null
+        pastPrices = null
         shown = null
         session = null
         appPackage = null

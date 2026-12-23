@@ -30,11 +30,13 @@ import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelCost
 import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.Vehicle
+import com.tanquecerto.app.domain.history.PriceAssessment
 import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.VehicleThumbnailView
 import com.tanquecerto.app.ui.common.fullName
 import com.tanquecerto.app.ui.common.missingConsumptionTitle
 import com.tanquecerto.app.ui.common.missingPriceTitle
+import com.tanquecerto.app.ui.common.priceLevelText
 import com.tanquecerto.app.ui.common.shortName
 import com.tanquecerto.app.ui.common.singleFuelNote
 import com.tanquecerto.app.ui.common.singleFuelTitle
@@ -150,7 +152,7 @@ class FuelWidgetView @JvmOverloads constructor(
                     text(R.string.verdict_tie),
                     text(R.string.widget_tie_difference, Formatters.money(state.differencePerTank))
                 )
-                renderResult(state.car, state.ranking, highlightBest = false, state.complement)
+                renderResult(state.car, state.ranking, highlightBest = false, state.complement, level = null)
             }
             is WidgetState.Winner -> {
                 header(
@@ -160,11 +162,11 @@ class FuelWidgetView @JvmOverloads constructor(
                         emphasized(Formatters.money(state.savingsPerTank))
                     )
                 )
-                renderResult(state.car, state.ranking, highlightBest = true, state.complement)
+                renderResult(state.car, state.ranking, highlightBest = true, state.complement, state.level)
             }
             is WidgetState.SingleFuel -> {
                 header(context.singleFuelTitle(state.ranking), singleFuelNote(state.ranking)?.let { text(it) })
-                renderResult(state.car, state.ranking, highlightBest = false, state.complement)
+                renderResult(state.car, state.ranking, highlightBest = false, state.complement, state.level)
             }
             is WidgetState.Correcting -> renderCorrection(state, (previous as? WidgetState.Correcting)?.form)
             is WidgetState.ChoosingCar -> renderCars(state)
@@ -223,14 +225,14 @@ class FuelWidgetView @JvmOverloads constructor(
         }
         with(binding) {
             listOf(
-                widgetCarRow, widgetBlocks, widgetComplement, widgetRefuel, widgetChoices, widgetCorrection,
+                widgetCarRow, widgetBlocks, widgetComplement, widgetRefuelRow, widgetChoices, widgetCorrection,
                 widgetMissing, widgetPrimary, widgetNoPrices, widgetCars
             ).forEach { it.isVisible = it in shown }
         }
     }
 
     private fun resultSections(complement: Complement?): List<View> = with(binding) {
-        listOfNotNull(widgetCarRow, widgetBlocks, widgetComplement.takeIf { complement != null }, widgetRefuel)
+        listOfNotNull(widgetCarRow, widgetBlocks, widgetComplement.takeIf { complement != null }, widgetRefuelRow)
     }
 
     private fun header(title: CharSequence, support: CharSequence?) {
@@ -289,7 +291,13 @@ class FuelWidgetView @JvmOverloads constructor(
         primary(R.string.home_fill_consumption, R.drawable.ic_edit) { listener?.onEditCar(state.car.id) }
     }
 
-    private fun renderResult(car: Vehicle, ranking: List<FuelCost>, highlightBest: Boolean, complement: Complement?) {
+    private fun renderResult(
+        car: Vehicle,
+        ranking: List<FuelCost>,
+        highlightBest: Boolean,
+        complement: Complement?,
+        level: PriceAssessment.Known?
+    ) {
         renderCar(car)
         val costs = Formatters.costsPerKm(ranking.map { it.costPerKm })
         binding.widgetBlocks.resize(ranking.size, R.layout.widget_fuel_block).forEachIndexed { index, block ->
@@ -299,6 +307,7 @@ class FuelWidgetView @JvmOverloads constructor(
             }
         }
         renderComplement(complement)
+        binding.widgetPriceLevel.setIfChanged(level?.let { context.priceLevelText(ranking.first().fuel, it) }.orEmpty())
         binding.widgetRefuel.setOnClickListener { listener?.onRefuel(refuelPrefill(car.id, ranking)) }
     }
 

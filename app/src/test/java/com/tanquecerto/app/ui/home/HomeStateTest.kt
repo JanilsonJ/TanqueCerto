@@ -12,6 +12,9 @@ import com.tanquecerto.app.domain.FuelPrices
 import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.PricePerLiter
 import com.tanquecerto.app.domain.Vehicle
+import com.tanquecerto.app.domain.history.PriceAssessment
+import com.tanquecerto.app.domain.history.PriceLevel
+import com.tanquecerto.app.domain.history.PriceReading
 import com.tanquecerto.app.domain.withKmPerLiter
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -50,8 +53,9 @@ class HomeStateTest {
         reading: LastReading? = null,
         widget: WidgetStatus = WidgetStatus.ON,
         apps: List<String>? = listOf("Rede Avenida"),
-        appName: String? = "Rede Avenida"
-    ) = homeState(HomeInput(car, reading, widget, apps, appName, now, zone))
+        appName: String? = "Rede Avenida",
+        pastPrices: List<PriceReading>? = null
+    ) = homeState(HomeInput(car, reading, widget, apps, appName, pastPrices, now, zone))
 
     @Test
     fun firstUseShowsTheStepsAndNothingElse() {
@@ -138,6 +142,33 @@ class HomeStateTest {
             Comparison.MissingConsumption(FuelType.GASOLINE),
             (noConsumption.body as HomeBody.Comparing).comparison
         )
+    }
+
+    private fun past(fuel: Fuel, vararg prices: Int) = prices.mapIndexed { index, price ->
+        PriceReading("br.rede", fuel, PricePerLiter(price), millis(2026, 12, 1 + index, 9, 0))
+    }
+
+    private fun level(reading: LastReading, past: List<PriceReading>?, car: Vehicle? = onix) =
+        (state(car = car, reading = reading, pastPrices = past).body as HomeBody.Comparing).level
+
+    @Test
+    fun theRecommendedFuelIsComparedWithTheAverageOfItsApp() {
+        val ethanol = past(Fuel.ETHANOL, 4_400, 4_400, 4_500, 4_600, 4_600)
+
+        assertEquals(PriceAssessment.Known(PriceLevel.BELOW, PricePerLiter(4_500), 5), level(example(), ethanol))
+        assertEquals(PriceAssessment.NotEnoughData(0, 0), level(example(), past(Fuel.REGULAR, 6_000)))
+        assertNull(level(example(), past = null))
+    }
+
+    @Test
+    fun thePriceIsOnlyJudgedWhenItWasReadAndOneFuelIsRecommended() {
+        val ethanol = past(Fuel.ETHANOL, 4_400, 4_400, 4_500, 4_600, 4_600)
+
+        assertNull(level(example(ReadingSource.TYPED), ethanol))
+        assertNull(level(example(ReadingSource.SCREENSHOT), ethanol))
+        assertNull(level(reading(Fuel.ETHANOL to 4330, Fuel.REGULAR to 6190), ethanol))
+        assertNull(level(example(), ethanol, car = null))
+        assertNull(level(reading(Fuel.ETHANOL to 4090), ethanol))
     }
 
     @Test

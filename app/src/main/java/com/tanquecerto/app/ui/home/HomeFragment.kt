@@ -19,6 +19,8 @@ import com.tanquecerto.app.data.ReadingSource
 import com.tanquecerto.app.data.SettingsStore
 import com.tanquecerto.app.data.Subscription
 import com.tanquecerto.app.data.VehicleStore
+import com.tanquecerto.app.data.history.HistoryRepository
+import com.tanquecerto.app.data.history.HistoryResult
 import com.tanquecerto.app.databinding.FragmentHomeBinding
 import com.tanquecerto.app.databinding.ViewFuelRowBinding
 import com.tanquecerto.app.domain.CarCutoff
@@ -30,6 +32,9 @@ import com.tanquecerto.app.domain.PricePerLiter
 import com.tanquecerto.app.domain.UsageProfile
 import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.domain.costs
+import com.tanquecerto.app.domain.history.PriceAssessment
+import com.tanquecerto.app.domain.history.PriceHistory
+import com.tanquecerto.app.domain.history.PriceReading
 import com.tanquecerto.app.ui.common.AppSnackbar
 import com.tanquecerto.app.ui.common.CarSwitchUndo
 import com.tanquecerto.app.ui.common.Formatters
@@ -39,6 +44,7 @@ import com.tanquecerto.app.ui.common.cashbackText
 import com.tanquecerto.app.ui.common.fullName
 import com.tanquecerto.app.ui.common.missingConsumptionTitle
 import com.tanquecerto.app.ui.common.missingPriceTitle
+import com.tanquecerto.app.ui.common.priceLevelText
 import com.tanquecerto.app.ui.common.pumpPriceText
 import com.tanquecerto.app.ui.common.singleFuelNote
 import com.tanquecerto.app.ui.common.singleFuelTitle
@@ -72,6 +78,12 @@ class HomeFragment : Fragment(), TabScreen {
     private val vehicles by lazy { VehicleStore.from(requireContext()) }
     private val readings by lazy { LastReadingStore.from(requireContext()) }
     private val settings by lazy { SettingsStore.from(requireContext()) }
+    private val history by lazy { HistoryRepository.from(requireContext()) }
+
+    /** Os preços já lidos no app [pastPricesOf]; nulo até chegarem do banco. */
+    private var pastPrices: List<PriceReading>? = null
+    private var pastPricesOf: String? = null
+    private var pastPricesRequest: Subscription? = null
 
     // Nomes de apps vêm do PackageManager, fora da thread principal; ficam para a próxima pintura.
     private val executor = Executors.newSingleThreadExecutor()
@@ -82,6 +94,7 @@ class HomeFragment : Fragment(), TabScreen {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         undo = CarSwitchUndo(savedInstanceState)
+        history.deleteExpiredPriceReadings(System.currentTimeMillis())
         childFragmentManager.setFragmentResultListener(SwitchCarSheet.RESULT, this) { _, result ->
             announceSwitch(result)
         }
@@ -129,8 +142,12 @@ class HomeFragment : Fragment(), TabScreen {
         subscriptions += settings.observe(::refresh)
         subscriptions += readings.observe {
             loadAppNames()
+            loadPastPrices()
             refresh()
         }
+        subscriptions += history.observePriceReadings(::loadPastPrices)
+        // O widget pode ter lido outros preços com esta tela parada.
+        loadPastPrices()
         subscriptions += AccessibilityAccess.observe(requireContext(), ::refresh)
         // Só aqui a view já está na janela, onde o aviso se prende.
         undo.restore(requireView(), tabBar(), vehicles)
@@ -151,6 +168,7 @@ class HomeFragment : Fragment(), TabScreen {
     }
 
     override fun onDestroyView() {
+        pastPricesRequest?.cancel()
         binding = null
         rendered = null
         scrollMemory = null
@@ -249,6 +267,25 @@ class HomeFragment : Fragment(), TabScreen {
         }
     }
 
+    private fun loadPastPrices() {
+        val from = readings.get()?.appPackage
+        pastPricesRequest?.cancel()
+        // Os de outro app não servem de média nem enquanto os novos não chegam.
+        if (from != pastPricesOf) pastPrices = null
+        pastPricesOf = from
+        if (from == null) return
+        pastPricesRequest = history.loadPriceReadings(from) { result ->
+            when (result) {
+                is HistoryResult.Success -> {
+                    pastPrices = result.value
+                    refresh()
+                }
+                // Já foi registrada; sem o histórico, o Início só não diz se o preço está bom.
+                is HistoryResult.Failure -> Unit
+            }
+        }
+    }
+
     private fun refresh() {
         val views = binding ?: return
         val reading = readings.get()
@@ -259,6 +296,7 @@ class HomeFragment : Fragment(), TabScreen {
                 widget = AccessibilityAccess.status(requireContext()),
                 widgetAppNames = widgetAppNames,
                 readingAppName = readingAppName.takeIf { reading?.appPackage == readingAppPackage },
+                pastPrices = pastPrices.takeIf { reading?.appPackage == pastPricesOf },
                 nowMillis = System.currentTimeMillis(),
                 zone = ZoneId.systemDefault()
             )
@@ -360,6 +398,7 @@ class HomeFragment : Fragment(), TabScreen {
         views.resultHow.isVisible = hasCosts || comparison is Comparison.Estimate
         views.fuelRows.removeAllViews()
         if (hasCosts) showPrimary(views, R.string.refuel_action, R.drawable.ic_receipt)
+        renderPriceLevel(views, body)
 
         when (comparison) {
             is Comparison.Winner -> {
@@ -395,6 +434,33 @@ class HomeFragment : Fragment(), TabScreen {
             }
             Comparison.NoPrices -> error("Leitura sem preço não chega ao Início")
         }
+    }
+
+    private fun renderPriceLevel(views: FragmentHomeBinding, body: HomeBody.Comparing) {
+        val text = when (val level = body.level) {
+            is PriceAssessment.Known ->
+                requireContext().priceLevelText(body.comparison.costs.first().fuel, level)
+            is PriceAssessment.NotEnoughData ->
+                resources.getQuantityString(
+                    R.plurals.price_level_not_yet,
+                    PriceHistory.MIN_READINGS,
+                    PriceHistory.MIN_READINGS,
+                    PriceHistory.MIN_DAYS
+                )
+            null -> null
+        }
+        views.priceLevel.isVisible = text != null
+        views.priceLevel.text = text
+        // Avisar que faltam leituras importa menos que a resposta.
+        views.priceLevel.setTextColor(
+            color(
+                if (body.level is PriceAssessment.Known) {
+                    com.google.android.material.R.attr.colorOnSurface
+                } else {
+                    com.google.android.material.R.attr.colorOnSurfaceVariant
+                }
+            )
+        )
     }
 
     private fun renderWinner(views: FragmentHomeBinding, winner: Comparison.Winner, cost: String) {

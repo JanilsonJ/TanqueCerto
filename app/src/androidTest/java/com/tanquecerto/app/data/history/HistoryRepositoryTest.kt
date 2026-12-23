@@ -190,6 +190,18 @@ class HistoryRepositoryTest {
     }
 
     @Test
+    fun theDeadlineAlsoHoldsWithoutNewReadings() {
+        savePrices(reading)
+        val retention = Duration.ofDays(180).toMillis()
+
+        repository.deleteExpiredPriceReadings(reading.atMillis + retention)
+        assertEquals(listOf(reading), prices())
+
+        repository.deleteExpiredPriceReadings(reading.atMillis + retention + 1)
+        assertTrue(prices().isEmpty())
+    }
+
+    @Test
     fun savingNoPricesChangesNothing() {
         savePrices(reading)
 

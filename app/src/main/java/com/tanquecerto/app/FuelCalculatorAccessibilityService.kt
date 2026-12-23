@@ -16,6 +16,7 @@ import com.tanquecerto.app.data.MonitoredAppsStore
 import com.tanquecerto.app.data.SettingsStore
 import com.tanquecerto.app.data.Subscription
 import com.tanquecerto.app.data.VehicleStore
+import com.tanquecerto.app.data.history.HistoryRepository
 import com.tanquecerto.app.domain.ScreenParser
 import com.tanquecerto.app.domain.ScreenReading
 import com.tanquecerto.app.overlay.AccessibilityTextReader
@@ -123,8 +124,10 @@ class FuelCalculatorAccessibilityService : AccessibilityService(), ResultCardCon
     private fun createWidget(): Widget {
         val windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         val button = FloatingButtonController(this, windowManager, settings, ::readAndShow, ::hideButton)
+        val history = HistoryRepository.from(this)
+        history.deleteExpiredPriceReadings(System.currentTimeMillis())
         val card = ResultCardController(
-            this, windowManager, settings, vehicles, LastReadingStore.from(this), this
+            this, windowManager, settings, vehicles, LastReadingStore.from(this), history, this
         )
         button.showsNoCarDot = vehicles.getVehicles().isEmpty()
         var theme = settings.theme
