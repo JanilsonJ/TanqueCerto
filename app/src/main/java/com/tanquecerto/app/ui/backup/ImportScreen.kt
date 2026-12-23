@@ -58,7 +58,7 @@ private fun reviewScreen(
     busy: Boolean
 ): ImportScreen = when (review) {
     is ImportReview.SharedVehicle ->
-        ImportScreen.SharedVehicle(review.file.origin.createdAtMillis, review.file.vehicle, notice, busy)
+        ImportScreen.SharedVehicle(review.file.origin.createdAtMillis, review.vehicle, notice, busy)
     is ImportReview.Full -> {
         val mode = review.modeFor(chosenMode)
         val content = review.file.content

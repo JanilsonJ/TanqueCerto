@@ -96,7 +96,9 @@ internal object LauncherWidget {
             LauncherWidgetSize.TALL, LauncherWidgetSize.LARGE -> {
                 showText(R.id.launcherWidgetSupport, text.support)
                 showText(R.id.launcherWidgetCar, text.car)
-                showText(R.id.launcherWidgetOrigin, text.origin)
+                // Na largura de duas células a origem seria cortada: fica a data.
+                val origin = if (size == LauncherWidgetSize.LARGE) text.origin else text.origin?.let { text.briefSupport }
+                showText(R.id.launcherWidgetOrigin, origin)
             }
         }
     }

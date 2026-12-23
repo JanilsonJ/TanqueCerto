@@ -55,8 +55,8 @@ fun ImportReview.Full.plan(
 
 fun ImportReview.SharedVehicle.plan() = ImportPlan(
     mode = ImportMode.MERGE,
-    vehicles = listOf(BackupVehicle(file.vehicle)),
-    selectedVehicleId = file.vehicle.id,
+    vehicles = listOf(BackupVehicle(vehicle)),
+    selectedVehicleId = vehicle.id,
     settings = null,
     monitoredApps = emptySet(),
     refuels = emptyList(),
@@ -100,5 +100,5 @@ private fun ImportReview.Full.mergePlan(choices: Map<String, ConflictChoice>, ne
 }
 
 /** "Onix" vira "Onix (2)" ao lado de outro "Onix", para dar para saber qual é qual. */
-private fun distinctName(name: String, taken: Set<String>): String =
+internal fun distinctName(name: String, taken: Set<String>): String =
     if (name !in taken) name else generateSequence(2) { it + 1 }.map { "$name ($it)" }.first { it !in taken }

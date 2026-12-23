@@ -24,15 +24,22 @@ sealed interface ImportReview {
         val conflicts: List<VehicleConflict>
     ) : ImportReview
 
-    data class SharedVehicle(val file: BackupFile.SharedVehicle) : ImportReview
+    /** [vehicle] é o que vai entrar, já com um nome diferente dos que estão na garagem. */
+    data class SharedVehicle(val file: BackupFile.SharedVehicle, val vehicle: Vehicle) : ImportReview
 }
 
 /** @param photoOf a foto atual de um veículo do app; só é pedida quando ela decide se há conflito. */
 fun reviewImport(file: BackupFile, stored: StoredData, photoOf: (Vehicle) -> BackupPhoto?): ImportReview =
     when (file) {
         is BackupFile.Full -> ImportReview.Full(file, stored, conflicts(file, stored, photoOf))
-        is BackupFile.SharedVehicle -> ImportReview.SharedVehicle(file)
+        is BackupFile.SharedVehicle -> ImportReview.SharedVehicle(file, named(file.vehicle, stored.vehicles))
     }
+
+/** Abrir de novo o mesmo arquivo encontra o veículo que ele criou: esse não conta como outro. */
+private fun named(vehicle: Vehicle, stored: List<Vehicle>): Vehicle {
+    val taken = stored.filter { it.id != vehicle.id }.map { it.name }.toSet()
+    return vehicle.copy(name = distinctName(vehicle.name, taken))
+}
 
 private fun conflicts(
     file: BackupFile.Full,

@@ -34,12 +34,14 @@ internal fun backupFileName(today: LocalDate): String =
 /** O que distingue um veículo de outro, em uma linha e sem o nome. */
 internal fun Context.vehicleSummary(vehicle: Vehicle, hasPhoto: Boolean): String {
     val model = listOf(vehicle.brand, vehicle.model, vehicle.version).filter(String::isNotBlank).joinToString(" ")
-    val engine = getString(vehicle.engine.nameRes).lowercase()
     val consumptions = vehicle.engine.fuelTypes.mapNotNull { type ->
         vehicle.kmPerLiter(type)?.let {
             getString(R.string.backup_vehicle_consumption, getString(type.fullName).lowercase(), Formatters.consumption(it))
         }
     }
+    // Com um combustível só, o consumo já diz o motor.
+    val engine = getString(vehicle.engine.nameRes).lowercase()
+        .takeIf { vehicle.engine.fuelTypes.size > 1 || consumptions.isEmpty() }
     val tank = vehicle.tankLiters?.let { resources.getQuantityString(R.plurals.backup_vehicle_tank, it, it) }
     val reminder = vehicle.gasolineReminderKm
         ?.let { resources.getQuantityString(R.plurals.backup_vehicle_reminder, it, it) }

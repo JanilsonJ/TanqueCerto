@@ -137,16 +137,26 @@ class ImportPlanTest {
 
     @Test
     fun sharedVehicleOnlyAddsItself() {
-        val file = BackupFile.SharedVehicle(origin, onix.copy(id = "novo"))
-
-        val plan = (reviewImport(file, stored(onix)) { null } as ImportReview.SharedVehicle).plan()
+        val shared = onix.copy(id = "novo", name = "Recebido")
 
         assertEquals(
             ImportPlan(
-                ImportMode.MERGE, listOf(BackupVehicle(onix.copy(id = "novo"))), "novo",
+                ImportMode.MERGE, listOf(BackupVehicle(shared)), "novo",
                 settings = null, monitoredApps = emptySet(), refuels = emptyList(), priceReadings = emptyList()
             ),
-            plan
+            sharedReview(shared, onix).plan()
         )
     }
+
+    @Test
+    fun sharedVehicleGetsANameOfItsOwn() {
+        val shared = onix.copy(id = "novo")
+
+        assertEquals("${onix.name} (2)", sharedReview(shared, onix).vehicle.name)
+        // O mesmo arquivo aberto de novo, depois de já ter entrado.
+        assertEquals(onix.name, sharedReview(shared, shared).vehicle.name)
+    }
+
+    private fun sharedReview(shared: Vehicle, vararg inApp: Vehicle) =
+        reviewImport(BackupFile.SharedVehicle(origin, shared), stored(*inApp)) { null } as ImportReview.SharedVehicle
 }
