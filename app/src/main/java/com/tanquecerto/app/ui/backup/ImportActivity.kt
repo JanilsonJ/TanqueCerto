@@ -197,9 +197,10 @@ class ImportActivity : AppCompatActivity() {
             conflictViews = conflicts.associateWith(::createConflict)
         }
         rows.forEach { row ->
-            val choice = conflictViews.getValue(row.conflict).conflictChoice
-            choice.selectedIndex = row.choice.ordinal
-            choice.isEnabled = !busy
+            val views = conflictViews.getValue(row.conflict)
+            views.conflictChoice.selectedIndex = row.choice.ordinal
+            views.conflictChoice.isEnabled = !busy
+            views.conflictBothHint.isVisible = row.choice == ConflictChoice.KEEP_BOTH
         }
     }
 

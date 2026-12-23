@@ -5,12 +5,12 @@ import com.tanquecerto.app.domain.Vehicle
 /** O que o app já guarda, para a conferência dizer o que muda. */
 data class StoredData(
     val vehicles: List<Vehicle>,
-    val refuels: Int,
+    val refuelIds: Set<String>,
     val priceReadings: Int,
     /** Veículos e registros que esta versão não entende: ficam ao juntar, somem ao substituir. */
     val unreadable: Int
 ) {
-    val isEmpty: Boolean get() = vehicles.isEmpty() && refuels == 0 && priceReadings == 0 && unreadable == 0
+    val isEmpty: Boolean get() = vehicles.isEmpty() && refuelIds.isEmpty() && priceReadings == 0 && unreadable == 0
 }
 
 /** O mesmo veículo, pelo id, com dados diferentes no app e no arquivo. */

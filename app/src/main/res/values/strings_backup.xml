@@ -93,6 +93,7 @@
         <item>Usar o do arquivo</item>
         <item>Guardar os dois</item>
     </string-array>
+    <string name="backup_conflict_both_hint">Os abastecimentos que já estão no app não se repetem no veículo do arquivo.</string>
 
     <!-- "etanol 9,3 km/L". -->
     <string name="backup_vehicle_consumption">%1$s %2$s\u00A0km/L</string>

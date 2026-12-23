@@ -1,7 +1,6 @@
 package com.tanquecerto.app.domain.backup
 
 import com.tanquecerto.app.domain.Vehicle
-import com.tanquecerto.app.domain.history.Refuel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -12,8 +11,8 @@ class ImportPlanTest {
     private var ids = 0
     private val newId = { "novo${++ids}" }
 
-    private fun stored(vararg vehicles: Vehicle, refuels: Int = 0, unreadable: Int = 0) =
-        StoredData(vehicles.toList(), refuels, priceReadings = 0, unreadable = unreadable)
+    private fun stored(vararg vehicles: Vehicle, refuelIds: Set<String> = emptySet(), unreadable: Int = 0) =
+        StoredData(vehicles.toList(), refuelIds, priceReadings = 0, unreadable = unreadable)
 
     private fun review(stored: StoredData, photoOf: (Vehicle) -> BackupPhoto? = { null }) =
         reviewImport(fullFile, stored, photoOf) as ImportReview.Full
@@ -23,13 +22,11 @@ class ImportPlanTest {
 
     private fun ImportPlan.vehicleIds() = vehicles.map { it.vehicle.id }
 
-    private fun refuelIds(refuels: List<Refuel>) = refuels.map { it.id to it.vehicleId }
-
     @Test
     fun appIsOnlyEmptyWithoutUnreadableRecordsToo() {
         assertTrue(stored().isEmpty)
         assertFalse(stored(onix).isEmpty)
-        assertFalse(stored(refuels = 1).isEmpty)
+        assertFalse(stored(refuelIds = setOf("r1")).isEmpty)
         assertFalse(stored(unreadable = 1).isEmpty)
     }
 
@@ -111,15 +108,18 @@ class ImportPlanTest {
     }
 
     @Test
-    fun keepingBothGivesTheCopyItsOwnIdentifiersAndRefuels() {
-        val plan = review(stored(onix.copy(tankLiters = 50), motorcycle.copy(tankLiters = 9)))
-            .merge("moto" to ConflictChoice.KEEP_BOTH)
+    fun keepingBothGivesTheCopyItsOwnIdentifierAndTheRefuelsTheAppDoesNotHave() {
+        val garage = arrayOf(onix.copy(tankLiters = 50), motorcycle.copy(tankLiters = 9))
+        val plan = review(stored(*garage)).merge("moto" to ConflictChoice.KEEP_BOTH)
 
         val copy = plan.vehicles.single()
         assertEquals(motorcycle.copy(id = "novo1", name = "CG (2)"), copy.vehicle)
         assertEquals("novo1", plan.selectedVehicleId)
-        assertEquals(listOf("r1" to "onix", "novo2" to "novo1"), refuelIds(plan.refuels))
-        assertEquals(simpleRefuel.copy(id = "novo2", vehicleId = "novo1"), plan.refuels.last())
+        // Com o id do arquivo, juntar de novo não repete o abastecimento.
+        assertEquals(listOf(fullRefuel, simpleRefuel.copy(vehicleId = "novo1")), plan.refuels)
+
+        val known = review(stored(*garage, refuelIds = setOf("r2"))).merge("moto" to ConflictChoice.KEEP_BOTH)
+        assertEquals(listOf(fullRefuel), known.refuels)
     }
 
     @Test

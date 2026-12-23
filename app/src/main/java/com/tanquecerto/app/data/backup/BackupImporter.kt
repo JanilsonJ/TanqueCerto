@@ -59,7 +59,7 @@ class BackupImporter(
                 is HistoryResult.Success -> background.execute {
                     val stored = StoredData(
                         vehicles = vehicles.getVehicles(),
-                        refuels = loaded.value.refuels.size,
+                        refuelIds = loaded.value.refuels.map { it.id }.toSet(),
                         priceReadings = loaded.value.priceReadings.size,
                         unreadable = loaded.value.unreadable + vehicles.countUnreadable()
                     )

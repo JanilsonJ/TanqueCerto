@@ -91,9 +91,14 @@ private fun ImportReview.Full.mergePlan(choices: Map<String, ConflictChoice>, ne
         selectedVehicleId = file.content.selectedVehicleId?.let { copies[it] ?: it },
         settings = null,
         monitoredApps = file.content.monitoredApps,
-        refuels = file.content.refuels.map { refuel ->
-            // Os da cópia ganham id próprio: com o antigo, seriam tomados pelos que o app já tem.
-            copies[refuel.vehicleId]?.let { refuel.copy(id = newId(), vehicleId = it) } ?: refuel
+        refuels = file.content.refuels.mapNotNull { refuel ->
+            val copy = copies[refuel.vehicleId]
+            when {
+                copy == null -> refuel
+                // Já está no veículo do app: repetido na cópia, o mesmo gasto seria somado duas vezes.
+                refuel.id in stored.refuelIds -> null
+                else -> refuel.copy(vehicleId = copy)
+            }
         },
         priceReadings = file.content.priceReadings
     )

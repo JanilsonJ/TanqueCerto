@@ -51,4 +51,14 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/block_spacing"
         app:segmentOptions="@array/backup_conflict_options" />
+
+    <TextView
+        android:id="@+id/conflictBothHint"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/backup_text_gap"
+        android:text="@string/backup_conflict_both_hint"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:visibility="gone" />
 </LinearLayout>

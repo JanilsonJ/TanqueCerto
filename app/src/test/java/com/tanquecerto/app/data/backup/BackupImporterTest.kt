@@ -8,6 +8,7 @@ import com.tanquecerto.app.data.VehicleStore
 import com.tanquecerto.app.data.history.RestoreMode
 import com.tanquecerto.app.domain.AppTheme
 import com.tanquecerto.app.domain.backup.BackupVehicle
+import com.tanquecerto.app.domain.backup.ConflictChoice
 import com.tanquecerto.app.domain.backup.ImportMode
 import com.tanquecerto.app.domain.backup.ImportPlan
 import com.tanquecerto.app.domain.backup.ImportReview
@@ -19,9 +20,11 @@ import com.tanquecerto.app.domain.backup.jpeg
 import com.tanquecerto.app.domain.backup.motorcycle
 import com.tanquecerto.app.domain.backup.onix
 import com.tanquecerto.app.domain.backup.photo
+import com.tanquecerto.app.domain.backup.plan
 import com.tanquecerto.app.domain.backup.reading
 import com.tanquecerto.app.domain.backup.simpleRefuel
 import java.io.File
+import java.util.UUID
 import java.util.concurrent.Executor
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -236,6 +239,21 @@ class BackupImporterTest {
         assertEquals(listOf(RestoreMode.MERGE, RestoreMode.REPLACE), modes)
     }
 
+    /** O mesmo gasto nos dois veículos seria somado duas vezes em "Todos os veículos". */
+    @Test
+    fun keepingBothDoesNotRepeatTheRefuelsOfTheApp() {
+        vehicles.add(motorcycle.copy(tankLiters = 9))
+        history.refuels = listOf(simpleRefuel)
+        var review: ImportReview? = null
+        importer.review(fullFile) { review = it }
+
+        val plan = (review as ImportReview.Full)
+            .plan(ImportMode.MERGE, mapOf("moto" to ConflictChoice.KEEP_BOTH)) { UUID.randomUUID().toString() }
+        assertEquals(ImportOutcome.DONE, apply(plan))
+
+        assertEquals(content.refuels.sumOf { it.totalCents }, history.refuels.sumOf { it.totalCents })
+    }
+
     @Test
     fun reviewCountsWhatTheAppHas() {
         garage.edit().putString("vehicles", garage.getString("vehicles", "") + "\nilegivel").apply()
@@ -245,7 +263,7 @@ class BackupImporterTest {
         history.failsToLoad = true
         importer.review(fullFile, answers::add)
 
-        val stored = StoredData(listOf(old), refuels = 1, priceReadings = 1, unreadable = 1)
+        val stored = StoredData(listOf(old), refuelIds = setOf("antigo"), priceReadings = 1, unreadable = 1)
         assertEquals(listOf(ImportReview.Full(fullFile, stored, emptyList()), null), answers)
     }
 }

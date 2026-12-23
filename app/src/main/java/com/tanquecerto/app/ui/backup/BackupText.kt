@@ -72,7 +72,7 @@ internal fun Context.erasedText(erased: StoredData): String = getString(
     R.string.backup_erased,
     listOfNotNull(
         erased.vehicles.size.takeIf { it > 0 }?.let(::vehicleCount),
-        erased.refuels.takeIf { it > 0 }?.let(::refuelCount),
+        erased.refuelIds.size.takeIf { it > 0 }?.let(::refuelCount),
         erased.priceReadings.takeIf { it > 0 }?.let(::priceCount),
         erased.unreadable.takeIf { it > 0 }?.let(::unreadableCount)
     ).joinToString(", ")
