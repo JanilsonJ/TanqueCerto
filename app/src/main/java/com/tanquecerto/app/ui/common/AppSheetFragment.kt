@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import androidx.core.view.ViewCompat
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -30,6 +31,19 @@ abstract class AppSheetFragment : BottomSheetDialogFragment() {
             behavior.skipCollapsed = true
             behavior.state = BottomSheetBehavior.STATE_EXPANDED
         }
+
+    /**
+     * Abre a gaveta com o teclado em [field]. Só vale até o `onViewStateRestored`: o pedido precisa
+     * estar na janela antes de ela aparecer, ou o Android o ignora.
+     */
+    protected fun startTypingIn(field: FieldView) {
+        field.editText.requestFocus()
+        @Suppress("DEPRECATION") // Antes do Android 11, é este modo que entrega a altura do teclado.
+        requireDialog().window?.setSoftInputMode(
+            WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE or
+                WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+        )
+    }
 
     final override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val frame = SheetFrameBinding.inflate(inflater, container, false)

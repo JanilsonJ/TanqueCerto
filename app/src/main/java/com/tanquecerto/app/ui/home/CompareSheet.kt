@@ -6,7 +6,6 @@ import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -41,7 +40,6 @@ import com.tanquecerto.app.ui.vehicle.VehicleFormActivity
 class CompareSheet : AppSheetFragment() {
     private var binding: SheetHomeCompareBinding? = null
     private var estimateShown = false
-    private var firstOpen = false
 
     /** O motor do carro em uso ao abrir; os campos são os combustíveis dele. */
     private var engine = EngineType.FLEX
@@ -59,7 +57,6 @@ class CompareSheet : AppSheetFragment() {
             if (comparesTypes) R.string.compare_hint else R.string.compare_hint_single_fuel
         )
         views.compareSubmit.setText(submitLabel)
-        firstOpen = state == null
         // A estimativa é de quem não tem carro; um pode ter sido cadastrado com a tela fora da memória.
         estimateShown = car == null && state?.getBoolean(KEY_ESTIMATE) == true
         if (state == null) {
@@ -116,19 +113,7 @@ class CompareSheet : AppSheetFragment() {
             if (estimateShown) registerCar() else submit(views)
         }
         if (estimateShown) form().prices()?.let { showEstimate(views, it) }
-    }
-
-    override fun onStart() {
-        super.onStart()
-        if (!firstOpen) return
-        firstOpen = false
-        val target = fields[form().errors().keys.firstOrNull()] ?: return
-        target.editText.requestFocus()
-        @Suppress("DEPRECATION")
-        dialog?.window?.setSoftInputMode(
-            WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE or
-                WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
-        )
+        if (savedInstanceState == null) fields[form().errors().keys.firstOrNull()]?.let(::startTypingIn)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
