@@ -468,19 +468,30 @@
                     android:orientation="vertical"
                     android:showDividers="middle" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/resultPrimary"
-                    style="@style/Widget.TanqueCerto.Button"
-                    android:layout_width="match_parent"
+                <TextView
+                    android:id="@+id/origin"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/block_spacing" />
+                    android:layout_marginTop="@dimen/ds_empty_text_gap"
+                    android:paddingHorizontal="@dimen/home_row_padding"
+                    android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    tools:text="Preços lidos hoje, às 8h42, no app Rede Avenida." />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/resultHow"
                     style="@style/Widget.TanqueCerto.Button.Text"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:minHeight="@dimen/ds_button_height_compact"
                     android:text="@string/how_title" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/resultPrimary"
+                    style="@style/Widget.TanqueCerto.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/ds_empty_text_gap" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/resultCompare"
@@ -491,16 +502,6 @@
                     android:text="@string/home_compare_other"
                     app:icon="@drawable/ic_edit" />
             </LinearLayout>
-
-            <TextView
-                android:id="@+id/origin"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/block_spacing"
-                android:paddingHorizontal="@dimen/ds_field_error_gap"
-                android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                tools:text="Preços lidos hoje, às 8h42, no app Rede Avenida." />
 
             <com.tanquecerto.app.ui.common.ListCardView
                 android:id="@+id/budgetCard"

@@ -20,6 +20,7 @@ import com.tanquecerto.app.overlay.CardSession
 import com.tanquecerto.app.overlay.FuelWidgetView
 import com.tanquecerto.app.overlay.widgetState
 import com.tanquecerto.app.ui.common.AppSnackbar
+import com.tanquecerto.app.ui.expenses.RefuelPrefill
 
 private val catalogCars = listOf(
     Vehicle("onix", "Onix 1.0", EngineType.FLEX, Consumption.of(ethanol = 9.3, gasoline = 13.3), tankLiters = 44),
@@ -99,6 +100,8 @@ private fun addSample(container: ViewGroup, reading: ScreenReading?, cars: List<
         override fun onRegisterCar() = tell(R.string.catalog_widget_register)
 
         override fun onEditCar(vehicleId: String) = tell(R.string.catalog_widget_edit)
+
+        override fun onRefuel(prefill: RefuelPrefill) = tell(R.string.catalog_widget_refuel)
 
         override fun onTouchChanged(touching: Boolean) = Unit
     }

@@ -135,6 +135,18 @@
             android:paddingEnd="@dimen/widget_text_inset" />
     </com.tanquecerto.app.ui.common.TrailingValueLayout>
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/widgetRefuel"
+        style="@style/Widget.TanqueCerto.Button.Text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:contentDescription="@string/refuel_action_spoken"
+        android:minHeight="@dimen/ds_button_height_compact"
+        android:paddingStart="@dimen/widget_text_inset"
+        android:paddingEnd="@dimen/widget_text_inset"
+        android:text="@string/refuel_action" />
+
     <LinearLayout
         android:id="@+id/widgetChoices"
         android:layout_width="match_parent"

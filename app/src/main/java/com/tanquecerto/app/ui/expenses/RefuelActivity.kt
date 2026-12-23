@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.appcompat.app.AppCompatActivity
@@ -176,7 +177,7 @@ class RefuelActivity : AppCompatActivity() {
 
     private fun setUpActions() {
         binding.refuelCar.setOnClickListener { chooseCar() }
-        binding.refuelFuel.onSelectionChange = { index -> edit { it.copy(fuel = shownFuels[index]) } }
+        binding.refuelFuel.onSelectionChange = { index -> edit { it.withFuel(shownFuels[index]) } }
         binding.refuelAmountKind.setOptions(AMOUNT_KINDS.map { getString(it.label) })
         binding.refuelAmountKind.onSelectionChange = { index -> edit { it.copy(amountKind = AMOUNT_KINDS[index]) } }
         binding.refuelFullTank.onCheckedChange = { full -> edit { it.copy(fullTank = full) } }
@@ -244,7 +245,13 @@ class RefuelActivity : AppCompatActivity() {
         saveRequest = history.saveRefuel(refuel) { result ->
             saving = false
             when (result) {
-                is HistoryResult.Success -> finishWith(RefuelOutcome.Saved(refuel, isNew = original == null))
+                is HistoryResult.Success -> {
+                    // Aberto pelo widget, ninguém recebe o resultado, e a tela seguinte é a do app do posto.
+                    if (callingActivity == null) {
+                        Toast.makeText(applicationContext, R.string.expenses_saved, Toast.LENGTH_SHORT).show()
+                    }
+                    finishWith(RefuelOutcome.Saved(refuel, isNew = original == null))
+                }
                 is HistoryResult.Failure -> {
                     saveFailed = true
                     renderSaving()

@@ -1,6 +1,7 @@
 package com.tanquecerto.app.ui.expenses
 
 import com.tanquecerto.app.domain.Fuel
+import com.tanquecerto.app.domain.FuelPrices
 import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.NumberInput
 import com.tanquecerto.app.domain.PricePerLiter
@@ -39,8 +40,27 @@ data class RefuelDraft(
     val otherPrices: Map<FuelType, String> = emptyMap(),
     /** Com qual gasolina o etanol é comparado. */
     val otherGasoline: Fuel = Fuel.REGULAR,
-    val cashback: String = ""
+    val cashback: String = "",
+    /** Os preços que vieram prontos, de onde sai o do combustível escolhido. */
+    val known: FuelPrices = FuelPrices()
 ) : Serializable {
+
+    /**
+     * O preço e o cashback que vieram prontos acompanham a troca: senão, quem escolhe a gasolina
+     * registraria o preço do etanol. O que a pessoa escreveu fica.
+     */
+    fun withFuel(chosen: Fuel?) = copy(
+        fuel = chosen,
+        price = if (price == knownText(fuel, known::get)) knownText(chosen, known::get) else price,
+        cashback = if (cashback == knownText(fuel, known.cashback::get)) {
+            knownText(chosen, known.cashback::get)
+        } else {
+            cashback
+        }
+    )
+
+    private fun knownText(fuel: Fuel?, value: (Fuel) -> PricePerLiter?): String =
+        fuel?.let(value)?.let(Formatters::priceValue).orEmpty()
 
     /** Vazio é o mesmo que não ter: apagar o que se digitou não conta como alteração. */
     fun withOtherPrice(type: FuelType, text: String) =
@@ -106,18 +126,19 @@ fun newRefuelDraft(
     nowMillis: Long
 ): RefuelDraft {
     val car = cars.firstOrNull { it.id == prefill.vehicleId } ?: inUse
-    val fuel = prefill.fuel?.takeIf { car == null || it in car.engine.fuels }
-    val other = prefill.other?.takeIf { fuel != null && it.fuel.type != fuel.type }
+    val prices = prefill.prices
     return RefuelDraft(
         id = id,
         vehicleId = car?.id,
-        fuel = fuel,
-        price = prefill.price?.let(Formatters::priceValue).orEmpty(),
+        fuel = null,
         atMillis = nowMillis,
-        otherPrices = other?.let { mapOf(it.fuel.type to Formatters.priceValue(it.price)) }.orEmpty(),
-        otherGasoline = gasolineOf(other?.fuel),
-        cashback = prefill.cashback?.let(Formatters::priceValue).orEmpty()
-    )
+        // De todos os tipos: qual deles é "a outra opção" depende do combustível escolhido.
+        otherPrices = FuelType.entries.mapNotNull { type ->
+            prices.cheapest(type)?.let(prices::net)?.let { type to Formatters.priceValue(it) }
+        }.toMap(),
+        otherGasoline = gasolineOf(prices.cheapest(FuelType.GASOLINE)),
+        known = prices
+    ).withFuel(prefill.fuel?.takeIf { car == null || it in car.engine.fuels })
 }
 
 fun editRefuelDraft(refuel: Refuel): RefuelDraft {
@@ -168,7 +189,7 @@ fun fuelOptions(draft: RefuelDraft, car: Vehicle?, original: Refuel?): List<Fuel
 /** Troca o carro e solta o combustível que não serve ao novo. */
 fun RefuelDraft.withCar(car: Vehicle, original: Refuel?): RefuelDraft {
     val moved = copy(vehicleId = car.id)
-    return if (fuel in fuelOptions(moved, car, original)) moved else moved.copy(fuel = null)
+    return if (fuel in fuelOptions(moved, car, original)) moved else moved.withFuel(null)
 }
 
 /** [car] é o de [draft], nulo se não existe mais; [original], o registro em edição. */

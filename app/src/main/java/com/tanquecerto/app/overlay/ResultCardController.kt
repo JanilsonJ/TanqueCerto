@@ -16,6 +16,7 @@ import com.tanquecerto.app.data.SettingsStore
 import com.tanquecerto.app.data.VehicleStore
 import com.tanquecerto.app.domain.ScreenReading
 import com.tanquecerto.app.domain.engineOrFlex
+import com.tanquecerto.app.ui.expenses.RefuelPrefill
 
 /** A janela do cartão: onde fica, quando aceita foco, quando fecha sozinha e com que tema. */
 internal class ResultCardController(
@@ -33,6 +34,8 @@ internal class ResultCardController(
         fun onRegisterCar()
 
         fun onEditCar(vehicleId: String)
+
+        fun onRefuel(prefill: RefuelPrefill)
 
         /** [byUser] quando a pessoa continua no app do posto: fechou o cartão ou o tempo acabou. */
         fun onCardClosed(byUser: Boolean)
@@ -227,6 +230,8 @@ internal class ResultCardController(
         override fun onRegisterCar() = host.onRegisterCar()
 
         override fun onEditCar(vehicleId: String) = host.onEditCar(vehicleId)
+
+        override fun onRefuel(prefill: RefuelPrefill) = host.onRefuel(prefill)
 
         override fun onTouchChanged(touching: Boolean) {
             fingerDown = touching

@@ -1,7 +1,8 @@
 package com.tanquecerto.app.ui.expenses
 
 import com.tanquecerto.app.domain.Fuel
-import com.tanquecerto.app.domain.PricePerLiter
+import com.tanquecerto.app.domain.FuelCost
+import com.tanquecerto.app.domain.FuelPrices
 import com.tanquecerto.app.domain.history.Refuel
 import java.io.Serializable
 
@@ -13,19 +14,22 @@ data class RefuelPrefill(
     /** `null`, ou um carro que não existe mais, abre com o carro em uso. */
     val vehicleId: String? = null,
     val fuel: Fuel? = null,
-    /** O da bomba, sem descontar o cashback. */
-    val price: PricePerLiter? = null,
-    val cashback: PricePerLiter? = null,
-    /** O melhor preço do outro tipo de combustível, base da economia. Só vale junto de [fuel]. */
-    val other: OtherOption? = null
+    /**
+     * Os preços do posto. Deles saem o preço e o cashback do combustível escolhido, mesmo que a pessoa
+     * o troque no formulário, e a outra opção, que é o mais barato do outro tipo.
+     */
+    val prices: FuelPrices = FuelPrices()
 ) : Serializable
 
-/** Um combustível que a pessoa podia ter escolhido. */
-data class OtherOption(
-    val fuel: Fuel,
-    /** Já sem o cashback, se havia. */
-    val price: PricePerLiter
-) : Serializable
+/** O registro que nasce de uma comparação: o primeiro de [costs] vem escolhido, e os outros, à mão. */
+fun refuelPrefill(vehicleId: String, costs: List<FuelCost>) = RefuelPrefill(
+    vehicleId = vehicleId,
+    fuel = costs.first().fuel,
+    prices = FuelPrices(
+        costs.associate { it.fuel to it.price },
+        costs.mapNotNull { cost -> cost.cashback?.let { cost.fuel to it } }.toMap()
+    )
+)
 
 /** Como o formulário terminou. Sair sem salvar não tem resultado. */
 sealed interface RefuelOutcome : Serializable {

@@ -29,6 +29,8 @@ import com.tanquecerto.app.domain.FuelPrices
 import com.tanquecerto.app.domain.PricePerLiter
 import com.tanquecerto.app.domain.UsageProfile
 import com.tanquecerto.app.domain.Vehicle
+import com.tanquecerto.app.domain.costs
+import com.tanquecerto.app.ui.common.AppSnackbar
 import com.tanquecerto.app.ui.common.CarSwitchUndo
 import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.ListRowView
@@ -40,6 +42,9 @@ import com.tanquecerto.app.ui.common.missingPriceTitle
 import com.tanquecerto.app.ui.common.pumpPriceText
 import com.tanquecerto.app.ui.common.singleFuelNote
 import com.tanquecerto.app.ui.common.singleFuelTitle
+import com.tanquecerto.app.ui.expenses.RefuelActivity
+import com.tanquecerto.app.ui.expenses.RefuelOutcome
+import com.tanquecerto.app.ui.expenses.refuelPrefill
 import com.tanquecerto.app.ui.main.ScrollMemory
 import com.tanquecerto.app.ui.main.TabScreen
 import com.tanquecerto.app.ui.main.applyTabInsets
@@ -59,6 +64,10 @@ class HomeFragment : Fragment(), TabScreen {
     private var scrollMemory: ScrollMemory? = null
     private lateinit var undo: CarSwitchUndo
     private val subscriptions = mutableListOf<Subscription>()
+
+    /** Dois toques rápidos abririam dois formulários. */
+    private var openingRefuel = false
+    private val refuelForm = registerForActivityResult(RefuelActivity.Contract(), ::onRefuelClosed)
 
     private val vehicles by lazy { VehicleStore.from(requireContext()) }
     private val readings by lazy { LastReadingStore.from(requireContext()) }
@@ -129,6 +138,7 @@ class HomeFragment : Fragment(), TabScreen {
 
     override fun onResume() {
         super.onResume()
+        openingRefuel = false
         // Apps podem ter sido escolhidos ou desinstalados, e o dia pode ter virado.
         loadAppNames()
         refresh()
@@ -187,8 +197,8 @@ class HomeFragment : Fragment(), TabScreen {
                 is Comparison.Estimate -> openVehicleForm(null)
                 is Comparison.MissingPrice -> compare()
                 is Comparison.MissingConsumption -> openVehicleForm(rendered?.car?.id, FormStep.CONSUMPTION)
-                // Nestes o botão fica escondido.
-                is Comparison.Winner, is Comparison.Tie, is Comparison.SingleFuel, Comparison.NoPrices -> Unit
+                is Comparison.Winner, is Comparison.Tie, is Comparison.SingleFuel -> openRefuel(body.comparison)
+                Comparison.NoPrices -> error("Leitura sem preço não chega ao Início")
             }
         }
         views.widgetOnButton.setOnClickListener { openOnboarding() }
@@ -198,6 +208,21 @@ class HomeFragment : Fragment(), TabScreen {
     private fun openVehicleForm(id: String?, step: FormStep? = null) {
         val intent = VehicleFormActivity.intent(requireContext(), id, step)
         startActivity(intent)
+    }
+
+    private fun openRefuel(comparison: Comparison) {
+        val car = rendered?.car ?: return
+        if (openingRefuel) return
+        openingRefuel = true
+        refuelForm.launch(RefuelActivity.newIntent(requireContext(), refuelPrefill(car.id, comparison.costs)))
+    }
+
+    private fun onRefuelClosed(outcome: RefuelOutcome?) {
+        when (outcome) {
+            // Daqui só se abre um registro novo, que não tem o que excluir.
+            null, is RefuelOutcome.Deleted -> Unit
+            is RefuelOutcome.Saved -> AppSnackbar.show(requireView(), getString(R.string.expenses_saved), tabBar())
+        }
     }
 
     private fun announceSwitch(result: Bundle) {
@@ -325,8 +350,7 @@ class HomeFragment : Fragment(), TabScreen {
 
     private fun renderComparison(views: FragmentHomeBinding, body: HomeBody.Comparing) {
         val comparison = body.comparison
-        val hasCosts = comparison is Comparison.Winner || comparison is Comparison.Tie ||
-            comparison is Comparison.SingleFuel
+        val hasCosts = comparison.costs.isNotEmpty()
         views.headline.isVisible = hasCosts
         views.resultEstimate.root.isVisible = comparison is Comparison.Estimate
         views.resultNotice.isVisible =
@@ -335,6 +359,7 @@ class HomeFragment : Fragment(), TabScreen {
         views.resultCompare.isVisible = comparison !is Comparison.MissingPrice
         views.resultHow.isVisible = hasCosts || comparison is Comparison.Estimate
         views.fuelRows.removeAllViews()
+        if (hasCosts) showPrimary(views, R.string.refuel_action, R.drawable.ic_receipt)
 
         when (comparison) {
             is Comparison.Winner -> {

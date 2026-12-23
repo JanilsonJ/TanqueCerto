@@ -39,3 +39,13 @@ sealed interface Comparison {
 
     data object NoPrices : Comparison
 }
+
+/** Do menor para o maior custo por km; vazio quando não deu para calcular. */
+val Comparison.costs: List<FuelCost>
+    get() = when (this) {
+        is Comparison.Winner -> ranking
+        is Comparison.Tie -> ranking
+        is Comparison.SingleFuel -> ranking
+        is Comparison.Estimate, is Comparison.MissingPrice, is Comparison.MissingConsumption, Comparison.NoPrices ->
+            emptyList()
+    }

@@ -1,8 +1,11 @@
 package com.tanquecerto.app.ui.expenses
 
+import com.tanquecerto.app.domain.Comparison
 import com.tanquecerto.app.domain.Consumption
 import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.Fuel
+import com.tanquecerto.app.domain.FuelComparator
+import com.tanquecerto.app.domain.FuelPrices
 import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.PricePerLiter
 import com.tanquecerto.app.domain.UsageProfile
@@ -107,34 +110,66 @@ class RefuelDraftTest {
         assertEquals(LocalDate.of(2026, 12, 1).atTime(8, 42), moved.moment(zone))
     }
 
-    @Test
-    fun prefillIsUsedAsGiven() {
-        val draft = new(
-            RefuelPrefill(
-                vehicleId = "carro",
-                fuel = Fuel.ETHANOL,
-                price = PricePerLiter(4_190),
-                cashback = PricePerLiter(200),
-                other = OtherOption(Fuel.PREMIUM, PricePerLiter(6_290))
-            )
-        )
+    /** A comum sai mais barata só pelo cashback. */
+    private val station = FuelPrices(
+        mapOf(
+            Fuel.ETHANOL to PricePerLiter(4_190),
+            Fuel.REGULAR to PricePerLiter(6_390),
+            Fuel.PREMIUM to PricePerLiter(6_290)
+        ),
+        mapOf(Fuel.ETHANOL to PricePerLiter(200), Fuel.REGULAR to PricePerLiter(300))
+    )
 
-        assertEquals("4,19", draft.price)
+    @Test
+    fun aComparisonGivesThePriceTheCashbackAndTheOtherOption() {
+        val costs = (FuelComparator.compare(station, car) as Comparison.Winner).ranking
+        val draft = new(refuelPrefill("carro", costs))
+
+        assertEquals(Fuel.ETHANOL to "4,19", draft.fuel to draft.price)
         val refuel = check(draft.copy(amount = "100")).refuel!!
         assertEquals(PricePerLiter(200), refuel.cashback)
-        assertEquals(ComparedFuel(Fuel.PREMIUM, PricePerLiter(6_290), 10.0 / 7.0), refuel.compared)
+        assertEquals(ComparedFuel(Fuel.REGULAR, PricePerLiter(6_090), 10.0 / 7.0), refuel.compared)
+    }
+
+    @Test
+    fun changingTheFuelBringsItsOwnPrice() {
+        val ethanol = new(RefuelPrefill("carro", Fuel.ETHANOL, station))
+
+        val premium = ethanol.withFuel(Fuel.PREMIUM)
+        assertEquals("6,29" to "", premium.price to premium.cashback)
+        assertEquals(
+            ComparedFuel(Fuel.ETHANOL, PricePerLiter(3_990), 0.7),
+            check(premium.copy(amount = "100")).refuel!!.compared
+        )
+        assertEquals(ethanol, premium.withFuel(Fuel.ETHANOL))
+    }
+
+    @Test
+    fun changingTheFuelKeepsWhatThePersonWrote() {
+        val corrected = new(RefuelPrefill("carro", Fuel.ETHANOL, station)).copy(price = "4,29")
+
+        val changed = corrected.withFuel(Fuel.REGULAR)
+
+        assertEquals("4,29" to "0,30", changed.price to changed.cashback)
+        assertEquals("6,00", filled.withFuel(Fuel.ETHANOL).price)
     }
 
     @Test
     fun prefillThatDoesNotFitTheCarIsIgnored() {
-        val draft = new(
-            RefuelPrefill("diesel", Fuel.ETHANOL, other = OtherOption(Fuel.REGULAR, PricePerLiter(6_000)))
-        )
+        val draft = new(RefuelPrefill("diesel", Fuel.ETHANOL, station))
 
         assertEquals("diesel", draft.vehicleId)
         assertNull(draft.fuel)
-        assertTrue(draft.otherPrices.isEmpty())
+        assertEquals("" to "", draft.price to draft.cashback)
         assertEquals("carro", new(RefuelPrefill(vehicleId = "sumiu")).vehicleId)
+    }
+
+    @Test
+    fun movingToACarOfAnotherFuelDropsTheKnownPrice() {
+        val draft = new(RefuelPrefill("carro", Fuel.ETHANOL, station)).withCar(truck, original = null)
+
+        assertNull(draft.fuel)
+        assertEquals("", draft.price)
     }
 
     @Test

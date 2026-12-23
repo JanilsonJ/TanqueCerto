@@ -136,4 +136,5 @@
     <string name="catalog_widget_close">Fechar o cartão</string>
     <string name="catalog_widget_register">Abrir o cadastro</string>
     <string name="catalog_widget_edit">Abrir a edição do carro</string>
+    <string name="catalog_widget_refuel">Abrir o registro de abastecimento</string>
 </resources>

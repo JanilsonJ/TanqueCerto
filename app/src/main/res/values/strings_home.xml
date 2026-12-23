@@ -25,6 +25,8 @@
     <string name="home_row_spoken_extra">%1$s, %2$s o litro, %3$s por km, %4$s a mais por tanque</string>
     <string name="home_headline_spoken">%1$s: %2$s, %3$s por km rodado. %4$s</string>
     <string name="home_compare_other">Comparar outros preços</string>
+    <string name="refuel_action">Abasteci</string>
+    <string name="refuel_action_spoken">Abasteci, registrar o abastecimento</string>
     <string name="home_complete_prices">Completar preços</string>
     <string name="home_missing_consumption_text">Com ele, a conta sai em reais por km.</string>
     <string name="home_fill_consumption">Informar o consumo</string>

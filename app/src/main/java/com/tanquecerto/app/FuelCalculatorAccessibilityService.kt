@@ -26,7 +26,10 @@ import com.tanquecerto.app.overlay.ResultCardController
 import com.tanquecerto.app.overlay.createScreenSampler
 import com.tanquecerto.app.overlay.frontApp
 import com.tanquecerto.app.overlay.startForm
+import com.tanquecerto.app.overlay.startOverOtherApp
 import com.tanquecerto.app.ui.common.Formatters
+import com.tanquecerto.app.ui.expenses.RefuelActivity
+import com.tanquecerto.app.ui.expenses.RefuelPrefill
 import com.tanquecerto.app.ui.main.MainActivity
 import com.tanquecerto.app.ui.vehicle.FormStep
 import com.tanquecerto.app.ui.vehicle.VehicleFormActivity
@@ -106,6 +109,11 @@ class FuelCalculatorAccessibilityService : AccessibilityService(), ResultCardCon
 
     override fun onEditCar(vehicleId: String) =
         openForm(VehicleFormActivity.intent(this, vehicleId, FormStep.CONSUMPTION))
+
+    override fun onRefuel(prefill: RefuelPrefill) {
+        widget?.card?.close()
+        open { startOverOtherApp(RefuelActivity.newIntent(this, prefill)) }
+    }
 
     override fun onCardClosed(byUser: Boolean) {
         syncButton()

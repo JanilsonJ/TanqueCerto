@@ -47,6 +47,9 @@ data class FuelPrices(
     /** Quanto o litro custa no fim, sem o cashback: é com este que se compara. */
     fun net(fuel: Fuel): PricePerLiter? = byFuel[fuel]?.minusCashback(cashback[fuel])
 
+    /** O mais barato de um tipo, já sem o cashback. */
+    fun cheapest(type: FuelType): Fuel? = byFuel.keys.filter { it.type == type }.minByOrNull { net(it)!! }
+
     /** Só os preços que o motor aceita. */
     fun acceptedBy(engine: EngineType) =
         FuelPrices(byFuel.filterKeys { it in engine.fuels }, cashback.filterKeys { it in engine.fuels })

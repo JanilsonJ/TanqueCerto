@@ -38,6 +38,8 @@ import com.tanquecerto.app.ui.common.missingPriceTitle
 import com.tanquecerto.app.ui.common.shortName
 import com.tanquecerto.app.ui.common.singleFuelNote
 import com.tanquecerto.app.ui.common.singleFuelTitle
+import com.tanquecerto.app.ui.expenses.RefuelPrefill
+import com.tanquecerto.app.ui.expenses.refuelPrefill
 
 /**
  * O cartão de resultado. Desenha um [WidgetState] e avisa os toques; não conhece serviço nem
@@ -67,6 +69,9 @@ class FuelWidgetView @JvmOverloads constructor(
         fun onRegisterCar()
 
         fun onEditCar(vehicleId: String)
+
+        /** A pessoa abasteceu com um dos preços do resultado. */
+        fun onRefuel(prefill: RefuelPrefill)
 
         /** Dedo no cartão: o tempo de fechar não corre, e recomeça quando ele sai. */
         fun onTouchChanged(touching: Boolean)
@@ -218,14 +223,14 @@ class FuelWidgetView @JvmOverloads constructor(
         }
         with(binding) {
             listOf(
-                widgetCarRow, widgetBlocks, widgetComplement, widgetChoices, widgetCorrection,
+                widgetCarRow, widgetBlocks, widgetComplement, widgetRefuel, widgetChoices, widgetCorrection,
                 widgetMissing, widgetPrimary, widgetNoPrices, widgetCars
             ).forEach { it.isVisible = it in shown }
         }
     }
 
     private fun resultSections(complement: Complement?): List<View> = with(binding) {
-        listOfNotNull(widgetCarRow, widgetBlocks, widgetComplement.takeIf { complement != null })
+        listOfNotNull(widgetCarRow, widgetBlocks, widgetComplement.takeIf { complement != null }, widgetRefuel)
     }
 
     private fun header(title: CharSequence, support: CharSequence?) {
@@ -294,6 +299,7 @@ class FuelWidgetView @JvmOverloads constructor(
             }
         }
         renderComplement(complement)
+        binding.widgetRefuel.setOnClickListener { listener?.onRefuel(refuelPrefill(car.id, ranking)) }
     }
 
     private fun renderCar(car: Vehicle) {
