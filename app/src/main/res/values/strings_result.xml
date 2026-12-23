@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="result_title">Resultado</string>
+    <string name="result_best_option_price">Melhor opção, a %1$s o litro</string>
+    <string name="result_per_km">por km rodado</string>
+    <string name="result_savings">Você economiza %1$s por tanque em relação %2$s.</string>
+    <string name="result_against_regular">à gasolina comum</string>
+    <string name="result_against_premium">à gasolina aditivada</string>
+    <string name="result_against_ethanol">ao etanol</string>
+    <string name="result_headline_spoken">%1$s: %2$s, %3$s por km rodado. %4$s</string>
+    <string name="result_tie_title">Etanol ou gasolina</string>
+    <string name="result_tie_text">A diferença é de só %1$s por tanque. Escolha o que preferir.</string>
+    <string name="result_single_fuel_label">Custo para rodar</string>
+    <string name="result_cost_per_km">%1$s/km</string>
+    <string name="result_extra_per_tank">+ %1$s/tanque</string>
+    <string name="result_row_spoken_price">%1$s, %2$s o litro</string>
+
+    <!-- Estimativa sem carro -->
+    <string name="result_estimate_label">Estimativa pela regra dos %1$s</string>
+    <string name="result_estimate_ethanol_text">Ele está a %1$s do preço da gasolina. Com o seu veículo, a conta sai em reais por km.</string>
+    <string name="result_estimate_gasoline_text">O etanol está a %1$s do preço da gasolina. Com o seu veículo, a conta sai em reais por km.</string>
+
+    <!-- Rodapé -->
+    <string name="result_complete_prices">Completar preços</string>
+    <string name="result_change_prices">Mudar os preços</string>
+    <string name="result_in_history">Esta comparação foi guardada no histórico de preços.</string>
+
+    <!-- Sem preços -->
+    <string name="result_empty_title">Nenhum preço para comparar</string>
+    <string name="result_empty_text">Digite os preços do posto para ver o resultado.</string>
+    <string name="result_type_prices">Digitar preços</string>
+</resources>

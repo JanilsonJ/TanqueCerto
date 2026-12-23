@@ -1,19 +1,20 @@
 package com.tanquecerto.app.ui.home
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
-import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
+import androidx.core.view.updatePaddingRelative
+import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
-import com.google.android.material.color.MaterialColors
 import com.tanquecerto.app.AccessibilityAccess
 import com.tanquecerto.app.R
-import com.tanquecerto.app.WidgetStatus
 import com.tanquecerto.app.data.LastReadingStore
 import com.tanquecerto.app.data.SettingsStore
 import com.tanquecerto.app.data.Subscription
@@ -21,52 +22,36 @@ import com.tanquecerto.app.data.VehicleStore
 import com.tanquecerto.app.data.history.HistoryRepository
 import com.tanquecerto.app.data.history.HistoryResult
 import com.tanquecerto.app.databinding.FragmentHomeBinding
-import com.tanquecerto.app.databinding.ViewFuelRowBinding
+import com.tanquecerto.app.domain.CarColor
 import com.tanquecerto.app.domain.CarCutoff
-import com.tanquecerto.app.domain.Comparison
-import com.tanquecerto.app.domain.Fuel
-import com.tanquecerto.app.domain.FuelCost
-import com.tanquecerto.app.domain.FuelPrices
-import com.tanquecerto.app.domain.PricePerLiter
-import com.tanquecerto.app.domain.ReadingSource
-import com.tanquecerto.app.domain.UsageProfile
-import com.tanquecerto.app.domain.Vehicle
-import com.tanquecerto.app.domain.costs
-import com.tanquecerto.app.domain.history.PriceAssessment
-import com.tanquecerto.app.domain.history.PriceHistory
-import com.tanquecerto.app.domain.history.PriceReading
+import com.tanquecerto.app.domain.VehicleBody
 import com.tanquecerto.app.domain.history.Refuel
+import com.tanquecerto.app.ui.apps.AppsActivity
 import com.tanquecerto.app.ui.common.AppSnackbar
 import com.tanquecerto.app.ui.common.CarSwitchUndo
 import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.ListRowView
+import com.tanquecerto.app.ui.common.VehicleDrawable
 import com.tanquecerto.app.ui.common.applySystemInsets
-import com.tanquecerto.app.ui.common.cashbackText
 import com.tanquecerto.app.ui.common.fullName
 import com.tanquecerto.app.ui.common.missingConsumptionTitle
-import com.tanquecerto.app.ui.common.missingPriceTitle
-import com.tanquecerto.app.ui.common.priceLevelText
-import com.tanquecerto.app.ui.common.pumpPriceText
-import com.tanquecerto.app.ui.common.singleFuelNote
-import com.tanquecerto.app.ui.common.singleFuelTitle
 import com.tanquecerto.app.ui.expenses.RefuelActivity
 import com.tanquecerto.app.ui.expenses.RefuelOutcome
-import com.tanquecerto.app.ui.expenses.refuelPrefill
+import com.tanquecerto.app.ui.history.PriceHistoryActivity
 import com.tanquecerto.app.ui.main.HeaderMenu
 import com.tanquecerto.app.ui.main.ScrollMemory
 import com.tanquecerto.app.ui.main.TabScreen
 import com.tanquecerto.app.ui.main.applyTabInsets
+import com.tanquecerto.app.ui.result.ResultActivity
 import com.tanquecerto.app.ui.screenshot.ScreenshotActivity
 import com.tanquecerto.app.ui.settings.MonitoredApps
-import com.tanquecerto.app.ui.settings.bindWidgetSwitch
 import com.tanquecerto.app.ui.settings.openOnboarding
-import com.tanquecerto.app.ui.settings.renderWidgetStatus
+import com.tanquecerto.app.ui.trip.TripActivity
 import com.tanquecerto.app.ui.vehicle.FormStep
 import com.tanquecerto.app.ui.vehicle.VehicleFormActivity
-import java.time.ZoneId
 import java.util.concurrent.Executors
 
-/** Início: a última comparação, o carro em uso e o estado do widget. */
+/** Início: o carro em uso, por onde comparar preços, os atalhos e o estado do widget. */
 class HomeFragment : Fragment(), TabScreen {
     private var binding: FragmentHomeBinding? = null
     private var rendered: HomeState? = null
@@ -74,37 +59,43 @@ class HomeFragment : Fragment(), TabScreen {
     private lateinit var undo: CarSwitchUndo
     private val subscriptions = mutableListOf<Subscription>()
 
-    /** Dois toques rápidos abririam dois formulários. */
-    private var openingRefuel = false
-    private val refuelForm = registerForActivityResult(RefuelActivity.Contract(), ::onRefuelClosed)
-
     private val vehicles by lazy { VehicleStore.from(requireContext()) }
     private val readings by lazy { LastReadingStore.from(requireContext()) }
     private val settings by lazy { SettingsStore.from(requireContext()) }
     private val history by lazy { HistoryRepository.from(requireContext()) }
-
-    /** Os preços já lidos no app [pastPricesOf]; nulo até chegarem do banco. */
-    private var pastPrices: List<PriceReading>? = null
-    private var pastPricesOf: String? = null
-    private var pastPricesRequest: Subscription? = null
 
     /** Os abastecimentos do veículo [refuelsOf], só com o lembrete dele ligado; nulo até chegarem. */
     private var refuels: List<Refuel>? = null
     private var refuelsOf: String? = null
     private var refuelsRequest: Subscription? = null
 
+    /** Se há preço no histórico; falso até o banco responder. Guardado, a linha não pisca ao girar. */
+    private var hasStoredPrices = false
+    private var storedPricesRequest: Subscription? = null
+    private var storedPricesChanges: Subscription? = null
+
     // Nomes de apps vêm do PackageManager, fora da thread principal; ficam para a próxima pintura.
     private val executor = Executors.newSingleThreadExecutor()
     private var widgetAppNames: List<String>? = null
-    private var readingAppPackage: String? = null
-    private var readingAppName: String? = null
+
+    /** Dois toques rápidos abririam duas telas. */
+    private var openingScreen = false
+    private val refuelForm = registerForActivityResult(RefuelActivity.Contract(), ::onRefuelClosed)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         undo = CarSwitchUndo(savedInstanceState)
+        hasStoredPrices = savedInstanceState?.getBoolean(KEY_STORED_PRICES) ?: false
         history.deleteExpiredPriceReadings(System.currentTimeMillis())
         childFragmentManager.setFragmentResultListener(SwitchCarSheet.RESULT, this) { _, result ->
             announceSwitch(result)
+        }
+        childFragmentManager.setFragmentResultListener(CompareSheet.RESULT, this) { _, result ->
+            val shortcut = HomeShortcut.from(result)
+            if (shortcut == null) openScreen(ResultActivity.intent(requireContext())) else open(shortcut)
+        }
+        childFragmentManager.setFragmentResultListener(ShortcutNeedSheet.RESULT, this) { _, result ->
+            resolve(ShortcutNeedSheet.need(result), ShortcutNeedSheet.shortcut(result))
         }
     }
 
@@ -115,22 +106,16 @@ class HomeFragment : Fragment(), TabScreen {
         val views = requireNotNull(binding)
         view.applySystemInsets(horizontal = false, bottom = false, drawUnderBars = false)
         views.homeScroll.applyTabInsets(top = false)
-        ViewCompat.setAccessibilityHeading(views.firstTitle, true)
-        ViewCompat.setAccessibilityHeading(views.stepCarTitle, true)
-        ViewCompat.setAccessibilityHeading(views.reminderTitle, true)
-        // O selo com o número não é lido: o título diz o passo.
-        views.stepCarTitle.contentDescription = listOf(
-            getString(R.string.home_step_spoken, CAR_STEP),
-            getString(R.string.home_step_car_title)
-        ).joinToString(". ")
-        // Recorta a rua da ilustração nos cantos do bloco.
-        views.hero.clipToOutline = true
-        // Recorta o ripple da linha nos cantos do cartão (o atributo XML só existe no Android 12).
-        views.widgetCard.clipToOutline = true
+        listOf(views.startTitle, views.estimateTitle, views.compareTitle, views.reminderTitle)
+            .forEach { ViewCompat.setAccessibilityHeading(it, true) }
+        views.startCar.setImageDrawable(VehicleDrawable(view.context, VehicleBody.HATCH, CarColor.GRAY))
         setUpCarSelector(views)
         setUpActions(views)
         // Pintar já, antes do primeiro layout, para a rolagem salva ser restaurada.
         refresh()
+        // Mesmo com outra tela na frente: ao voltar, a linha do histórico já está como deve ficar.
+        storedPricesChanges = history.observePriceReadings(::loadStoredPrices)
+        loadStoredPrices()
     }
 
     override fun onViewStateRestored(savedInstanceState: Bundle?) {
@@ -141,6 +126,7 @@ class HomeFragment : Fragment(), TabScreen {
     override fun onSaveInstanceState(outState: Bundle) {
         scrollMemory?.save(outState)
         undo.save(outState)
+        outState.putBoolean(KEY_STORED_PRICES, hasStoredPrices)
         super.onSaveInstanceState(outState)
     }
 
@@ -151,15 +137,9 @@ class HomeFragment : Fragment(), TabScreen {
             refresh()
         }
         subscriptions += settings.observe(::refresh)
-        subscriptions += readings.observe {
-            loadAppNames()
-            loadPastPrices()
-            refresh()
-        }
-        subscriptions += history.observePriceReadings(::loadPastPrices)
+        subscriptions += readings.observe(::refresh)
         subscriptions += history.observeRefuels(::loadRefuels)
         // O widget e as outras telas podem ter gravado com esta parada.
-        loadPastPrices()
         loadRefuels()
         subscriptions += AccessibilityAccess.observe(requireContext(), ::refresh)
         // Só aqui a view já está na janela, onde o aviso se prende.
@@ -168,8 +148,8 @@ class HomeFragment : Fragment(), TabScreen {
 
     override fun onResume() {
         super.onResume()
-        openingRefuel = false
-        // Apps podem ter sido escolhidos ou desinstalados, e o dia pode ter virado.
+        openingScreen = false
+        // Apps podem ter sido escolhidos ou desinstalados.
         loadAppNames()
         refresh()
     }
@@ -181,8 +161,9 @@ class HomeFragment : Fragment(), TabScreen {
     }
 
     override fun onDestroyView() {
-        pastPricesRequest?.cancel()
         refuelsRequest?.cancel()
+        storedPricesRequest?.cancel()
+        storedPricesChanges?.cancel()
         binding = null
         rendered = null
         scrollMemory = null
@@ -216,61 +197,72 @@ class HomeFragment : Fragment(), TabScreen {
 
     private fun setUpActions(views: FragmentHomeBinding) {
         views.header.setOnActionClickListener { HeaderMenu.show(childFragmentManager) }
-        val compare = { CompareSheet.show(childFragmentManager) }
-        views.stepCarButton.setOnClickListener { openVehicleForm(null) }
-        views.onlyCompareButton.setOnClickListener { compare() }
-        views.noReadingState.setOnActionClickListener(compare)
-        views.cutoffFix.setOnClickListener { openVehicleForm(rendered?.car?.id, FormStep.CONSUMPTION) }
-        views.resultCompare.setOnClickListener { compare() }
-        listOf(views.resultScreenshot, views.noReadingScreenshot).forEach { button ->
-            button.setOnClickListener { startActivity(ScreenshotActivity.newIntent(requireContext())) }
-        }
-        views.resultHow.setOnClickListener { HowSheet.show(childFragmentManager) }
-        views.budgetRow.setOnClickListener { BudgetSheet.show(childFragmentManager) }
-        views.detourRow.setOnClickListener { DetourSheet.show(childFragmentManager) }
-        views.reminderEdit.setOnClickListener { openVehicleForm(rendered?.car?.id, FormStep.CONSUMPTION) }
+        views.registerCar.setOnClickListener { openVehicleForm(null) }
+        views.onlyCompare.setOnClickListener { CompareSheet.show(childFragmentManager) }
+        views.historyRow.setOnClickListener { open(HomeShortcut.PRICE_HISTORY) }
+        views.comparePrices.setOnClickListener { CompareSheet.show(childFragmentManager) }
+        views.compareScreenshot.setOnClickListener { openScreen(ScreenshotActivity.newIntent(requireContext())) }
+        views.reminderEdit.setOnClickListener { openVehicleForm(renderedCar?.vehicle?.id, FormStep.CONSUMPTION) }
         views.reminderDismiss.setOnClickListener { dismissReminder() }
-        views.resultPrimary.setOnClickListener {
-            val body = rendered?.body as? HomeBody.Comparing ?: return@setOnClickListener
-            when (body.comparison) {
-                is Comparison.Estimate -> openVehicleForm(null)
-                is Comparison.MissingPrice -> compare()
-                is Comparison.MissingConsumption -> openVehicleForm(rendered?.car?.id, FormStep.CONSUMPTION)
-                is Comparison.Winner, is Comparison.Tie, is Comparison.SingleFuel -> openRefuel(body.comparison)
-                Comparison.NoPrices -> error("Leitura sem preço não chega ao Início")
-            }
+        views.shortcuts.onShortcutClick = { shortcut ->
+            // Um segundo toque pode chegar antes de a tela ou a gaveta do primeiro cobrir a grade.
+            if (!openingScreen && childFragmentManager.fragments.none { it is DialogFragment }) open(shortcut)
         }
-        views.widgetOnButton.setOnClickListener { openOnboarding() }
-        bindWidgetSwitch(views.widgetRow)
+        views.widgetTurnOn.setOnClickListener { openOnce { openOnboarding() } }
     }
 
-    private fun openVehicleForm(id: String?, step: FormStep? = null) {
-        val intent = VehicleFormActivity.intent(requireContext(), id, step)
-        startActivity(intent)
+    /** O que está na tela, com veículo; nulo sem ele. */
+    private val renderedCar: HomeBody.WithCar? get() = rendered?.body as? HomeBody.WithCar
+
+    /** Abre o atalho ou diz o que falta. Decide com o que está guardado agora, e não com o que foi pintado. */
+    private fun open(shortcut: HomeShortcut) {
+        val need = missingFor(shortcut, vehicles.getSelectedVehicle(), readings.get()?.prices)
+        if (need != null) {
+            ShortcutNeedSheet.show(childFragmentManager, shortcut, need)
+            return
+        }
+        when (shortcut) {
+            HomeShortcut.REFUEL -> openOnce { refuelForm.launch(RefuelActivity.newIntent(requireContext())) }
+            HomeShortcut.PRICE_HISTORY -> openScreen(PriceHistoryActivity.intent(requireContext()))
+            HomeShortcut.TRIP -> openScreen(TripActivity.intent(requireContext()))
+            HomeShortcut.BUDGET -> BudgetSheet.show(childFragmentManager)
+            HomeShortcut.MONTHLY -> MonthlySheet.show(childFragmentManager)
+            HomeShortcut.DETOUR -> DetourSheet.show(childFragmentManager)
+        }
     }
 
-    /** A tela é redesenhada pelo aviso dos ajustes. */
-    private fun dismissReminder() {
-        val state = rendered ?: return
-        val car = state.car ?: return
-        val notice = state.reminder ?: return
-        settings.dismissReminder(car.id, notice.dismissal)
-        AppSnackbar.show(requireView(), getString(R.string.reminder_dismissed), tabBar())
+    private fun resolve(need: ShortcutNeed, shortcut: HomeShortcut) = when (need) {
+        ShortcutNeed.VEHICLE -> openVehicleForm(null)
+        ShortcutNeed.PRICES -> CompareSheet.show(childFragmentManager, shortcut.toBundle())
+        ShortcutNeed.CONSUMPTION -> openVehicleForm(vehicles.getSelectedVehicle()?.id, FormStep.CONSUMPTION)
     }
 
-    private fun openRefuel(comparison: Comparison) {
-        val car = rendered?.car ?: return
-        if (openingRefuel) return
-        openingRefuel = true
-        refuelForm.launch(RefuelActivity.newIntent(requireContext(), refuelPrefill(car.id, comparison.costs)))
+    private fun openVehicleForm(id: String?, step: FormStep? = null) =
+        openScreen(VehicleFormActivity.intent(requireContext(), id, step))
+
+    private fun openScreen(intent: Intent) = openOnce { startActivity(intent) }
+
+    private fun openOnce(start: () -> Unit) {
+        if (openingScreen) return
+        openingScreen = true
+        start()
     }
 
     private fun onRefuelClosed(outcome: RefuelOutcome?) {
         when (outcome) {
             // Daqui só se abre um registro novo, que não tem o que excluir.
             null, is RefuelOutcome.Deleted -> Unit
-            is RefuelOutcome.Saved -> AppSnackbar.show(requireView(), getString(R.string.expenses_saved), tabBar())
+            is RefuelOutcome.Saved ->
+                view?.let { AppSnackbar.show(it, getString(R.string.expenses_saved), tabBar()) }
         }
+    }
+
+    /** A tela é redesenhada pelo aviso dos ajustes. */
+    private fun dismissReminder() {
+        val body = renderedCar ?: return
+        val notice = body.reminder ?: return
+        settings.dismissReminder(body.vehicle.id, notice.dismissal)
+        AppSnackbar.show(requireView(), getString(R.string.reminder_dismissed), tabBar())
     }
 
     private fun announceSwitch(result: Bundle) {
@@ -284,34 +276,11 @@ class HomeFragment : Fragment(), TabScreen {
     private fun loadAppNames() {
         val context = requireContext().applicationContext
         val activity = requireActivity()
-        val source = readings.get()?.appPackage
         executor.execute {
             val apps = MonitoredApps.names(context)
-            val label = source?.let { MonitoredApps.label(context, it) }
             activity.runOnUiThread {
                 widgetAppNames = apps
-                readingAppPackage = source
-                readingAppName = label
                 refresh()
-            }
-        }
-    }
-
-    private fun loadPastPrices() {
-        val from = readings.get()?.appPackage
-        pastPricesRequest?.cancel()
-        // Os de outro app não servem de média nem enquanto os novos não chegam.
-        if (from != pastPricesOf) pastPrices = null
-        pastPricesOf = from
-        if (from == null) return
-        pastPricesRequest = history.loadPriceReadings(from) { result ->
-            when (result) {
-                is HistoryResult.Success -> {
-                    pastPrices = result.value
-                    refresh()
-                }
-                // Já foi registrada; sem o histórico, o Início só não diz se o preço está bom.
-                is HistoryResult.Failure -> Unit
             }
         }
     }
@@ -334,25 +303,35 @@ class HomeFragment : Fragment(), TabScreen {
         }
     }
 
+    private fun loadStoredPrices() {
+        storedPricesRequest?.cancel()
+        storedPricesRequest = history.hasPrices { result ->
+            when (result) {
+                is HistoryResult.Success -> {
+                    hasStoredPrices = result.value
+                    refresh()
+                }
+                // Já foi registrada; vale o que se sabia, e a própria tela do histórico mostra o erro.
+                is HistoryResult.Failure -> Unit
+            }
+        }
+    }
+
     private fun refresh() {
         val views = binding ?: return
         val car = vehicles.getSelectedVehicle()
-        val reading = readings.get()
         val state = homeState(
             HomeInput(
                 car = car,
-                reading = reading,
+                hasReading = readings.get() != null,
+                hasStoredPrices = hasStoredPrices,
                 widget = AccessibilityAccess.status(requireContext()),
                 widgetAppNames = widgetAppNames,
-                readingAppName = readingAppName.takeIf { reading?.appPackage == readingAppPackage },
-                pastPrices = pastPrices.takeIf { reading?.appPackage == pastPricesOf },
                 refuels = refuels.takeIf { car?.id == refuelsOf },
-                dismissedReminder = car?.let { settings.dismissedReminder(it.id) },
-                nowMillis = System.currentTimeMillis(),
-                zone = ZoneId.systemDefault()
+                dismissedReminder = car?.let { settings.dismissedReminder(it.id) }
             )
         )
-        // Sem mudança, nada é reescrito: o leitor de tela não repete o resultado.
+        // Sem mudança, nada é reescrito: o leitor de tela não repete o que já disse.
         if (state == rendered) return
         rendered = state
         render(views, state)
@@ -360,21 +339,22 @@ class HomeFragment : Fragment(), TabScreen {
 
     private fun render(views: FragmentHomeBinding, state: HomeState) {
         renderStalled(views, state.stalled)
-        renderCar(views, state.car)
-
-        views.firstUse.isVisible = state.body is HomeBody.FirstUse
-        views.noReading.isVisible = state.body is HomeBody.NoReading
-        views.resultCard.isVisible = state.body is HomeBody.Comparing
+        val withCar = state.body is HomeBody.WithCar
+        views.firstUse.isVisible = !withCar
+        views.carSelector.isVisible = withCar
+        views.compareBlock.isVisible = withCar
+        views.shortcuts.isVisible = withCar
         when (val body = state.body) {
-            is HomeBody.FirstUse -> renderWidgetStep(views, body.widgetOn)
-            is HomeBody.NoReading -> renderCutoff(views, body)
-            is HomeBody.Comparing -> renderComparison(views, body)
+            is HomeBody.FirstUse -> {
+                views.historyCard.isVisible = body.offersHistory
+                renderReminder(views, null)
+            }
+            is HomeBody.WithCar -> {
+                renderCar(views, body)
+                renderCompare(views, body)
+                renderReminder(views, body.reminder)
+            }
         }
-
-        views.origin.isVisible = state.origin != null
-        views.origin.text = state.origin?.let { requireContext().originText(it) }
-        renderReminder(views, state.reminder)
-        renderTools(views, state)
         renderWidgetCard(views, state.widget)
     }
 
@@ -388,13 +368,6 @@ class HomeFragment : Fragment(), TabScreen {
         )
     }
 
-    /** "Quanto rodo" precisa de um carro e dos preços; o desvio, também do consumo. */
-    private fun renderTools(views: FragmentHomeBinding, state: HomeState) {
-        val body = state.body as? HomeBody.Comparing
-        views.toolsCard.isVisible = state.car != null && body != null && !body.prices.isEmpty
-        views.detourRow.isVisible = body != null && body.comparison.costs.isNotEmpty()
-    }
-
     private fun renderStalled(views: FragmentHomeBinding, stalled: Boolean) {
         if (!stalled) {
             views.stalledNotice.isVisible = false
@@ -404,40 +377,13 @@ class HomeFragment : Fragment(), TabScreen {
             getString(R.string.home_stalled_title),
             getString(R.string.home_stalled_text),
             getString(R.string.home_stalled_action)
-        ) { openOnboarding() }
+        ) { openOnce { openOnboarding() } }
     }
 
-    private fun renderCar(views: FragmentHomeBinding, car: Vehicle?) {
-        views.carSelector.isVisible = car != null
-        if (car == null) return
-        views.carThumb.show(car)
-        views.carName.text = car.name
-        views.carSupport.setText(
-            when (car.usage) {
-                UsageProfile.CITY -> R.string.home_usage_city
-                UsageProfile.MIXED -> R.string.home_usage_mixed
-                UsageProfile.ROAD -> R.string.home_usage_road
-                null -> R.string.home_usage_manual
-            }
-        )
-    }
-
-    private fun renderWidgetStep(views: FragmentHomeBinding, done: Boolean) {
-        views.stepWidgetBadge.setBackgroundResource(
-            if (done) R.drawable.home_badge_active else R.drawable.home_badge_idle
-        )
-        views.stepWidgetNumber.isInvisible = done
-        views.stepWidgetCheck.isVisible = done
-        views.stepWidget.contentDescription = listOf(
-            getString(if (done) R.string.home_step_spoken_done else R.string.home_step_spoken, WIDGET_STEP),
-            getString(R.string.home_step_widget_title),
-            getString(R.string.home_step_widget_text)
-        ).joinToString(". ")
-    }
-
-    private fun renderCutoff(views: FragmentHomeBinding, body: HomeBody.NoReading) {
-        views.cutoffCar.text = body.vehicle.name
-        views.cutoffText.text = when (val cutoff = body.cutoff) {
+    private fun renderCar(views: FragmentHomeBinding, body: HomeBody.WithCar) {
+        views.carThumb.show(body.vehicle)
+        views.carName.text = body.vehicle.name
+        views.carSupport.text = when (val cutoff = body.cutoff) {
             is CarCutoff.Known -> getString(R.string.home_cutoff_text, Formatters.cutoff(cutoff.ratio))
             is CarCutoff.SingleFuel -> getString(
                 R.string.home_single_fuel_consumption,
@@ -446,236 +392,46 @@ class HomeFragment : Fragment(), TabScreen {
             )
             is CarCutoff.Missing -> getString(missingConsumptionTitle(cutoff.types))
         }
-        views.cutoffFix.isVisible = body.cutoff is CarCutoff.Missing
     }
 
-    private fun renderComparison(views: FragmentHomeBinding, body: HomeBody.Comparing) {
-        val comparison = body.comparison
-        val hasCosts = comparison.costs.isNotEmpty()
-        views.headline.isVisible = hasCosts
-        views.resultEstimate.root.isVisible = comparison is Comparison.Estimate
-        views.resultNotice.isVisible =
-            comparison is Comparison.MissingPrice || comparison is Comparison.MissingConsumption
-        views.resultPrimary.isVisible = false
-        views.resultCompare.isVisible = comparison !is Comparison.MissingPrice
-        views.resultHow.isVisible = hasCosts || comparison is Comparison.Estimate
-        views.fuelRows.removeAllViews()
-        if (hasCosts) showPrimary(views, R.string.refuel_action, R.drawable.ic_receipt)
-        renderPriceLevel(views, body)
-
-        when (comparison) {
-            is Comparison.Winner -> {
-                val costs = Formatters.costsPerKm(comparison.ranking.map { it.costPerKm })
-                renderWinner(views, comparison, costs.first())
-                comparison.ranking.zip(costs).drop(1).forEach { (cost, text) -> addCostRow(views, cost, text) }
-            }
-            is Comparison.Tie -> {
-                renderTie(views, comparison)
-                addCostRows(views, comparison.ranking)
-            }
-            is Comparison.SingleFuel -> {
-                renderSingleFuel(views, comparison)
-                addCostRows(views, comparison.ranking)
-            }
-            is Comparison.Estimate -> {
-                views.resultEstimate.show(comparison)
-                showPrimary(views, R.string.home_register_car, R.drawable.ic_plus)
-            }
-            is Comparison.MissingPrice -> {
-                views.resultNoticeTitle.setText(comparison.missing.missingPriceTitle)
-                views.resultNoticeText.isVisible = body.prices.isEmpty
-                views.resultNoticeText.setText(R.string.only_other_fuels)
-                addPriceRows(views, body.prices)
-                showPrimary(views, R.string.home_complete_prices, R.drawable.ic_edit)
-            }
-            is Comparison.MissingConsumption -> {
-                views.resultNoticeTitle.setText(comparison.missing.missingConsumptionTitle)
-                views.resultNoticeText.isVisible = true
-                views.resultNoticeText.setText(R.string.home_missing_consumption_text)
-                addPriceRows(views, body.prices)
-                showPrimary(views, R.string.home_fill_consumption, R.drawable.ic_edit)
-            }
-            Comparison.NoPrices -> error("Leitura sem preço não chega ao Início")
-        }
-    }
-
-    private fun renderPriceLevel(views: FragmentHomeBinding, body: HomeBody.Comparing) {
-        val text = when (val level = body.level) {
-            is PriceAssessment.Known ->
-                requireContext().priceLevelText(body.comparison.costs.first().fuel, level)
-            is PriceAssessment.NotEnoughData ->
-                resources.getQuantityString(
-                    R.plurals.price_level_not_yet,
-                    PriceHistory.MIN_READINGS,
-                    PriceHistory.MIN_READINGS,
-                    PriceHistory.MIN_DAYS
-                )
-            null -> null
-        }
-        views.priceLevel.isVisible = text != null
-        views.priceLevel.text = text
-        // Avisar que faltam leituras importa menos que a resposta.
-        views.priceLevel.setTextColor(
-            color(
-                if (body.level is PriceAssessment.Known) {
-                    com.google.android.material.R.attr.colorOnSurface
-                } else {
-                    com.google.android.material.R.attr.colorOnSurfaceVariant
-                }
-            )
-        )
-    }
-
-    private fun renderWinner(views: FragmentHomeBinding, winner: Comparison.Winner, cost: String) {
-        val best = winner.ranking.first()
-        val label = getString(R.string.home_best_option_price, Formatters.price(best.price))
-        val name = getString(best.fuel.fullName)
-        val against = getString(
-            when (winner.against) {
-                Fuel.REGULAR -> R.string.home_against_regular
-                Fuel.PREMIUM -> R.string.home_against_premium
-                Fuel.ETHANOL -> R.string.home_against_ethanol
-                Fuel.DIESEL, Fuel.DIESEL_S10 -> error("Diesel não disputa com outro tipo")
-            }
-        )
-        val text = listOfNotNull(
-            getString(R.string.home_savings, Formatters.money(winner.savingsPerTank), against),
-            best.cashback?.let {
-                getString(R.string.cashback_in_result, requireContext().cashbackText(it))
-            }
-        ).joinToString(" ")
-        paintHeadline(
-            views,
-            R.drawable.home_winner_block,
-            color(R.attr.colorOnWinner),
-            color(R.attr.colorOnWinnerSoft),
-            color(R.attr.colorOnWinner)
-        )
-        views.headlineLabel.text = label
-        views.headlineTitle.text = name
-        views.headlineCost.isVisible = true
-        views.headlineCostValue.text = cost
-        views.headlineText.isVisible = true
-        views.headlineText.text = text
-        views.headline.contentDescription = getString(R.string.home_headline_spoken, label, name, cost, text)
-    }
-
-    private fun renderTie(views: FragmentHomeBinding, tie: Comparison.Tie) = renderPlainHeadline(
-        views,
-        label = getString(R.string.verdict_tie),
-        title = getString(R.string.home_tie_title),
-        text = getString(R.string.home_tie_text, Formatters.money(tie.differencePerTank))
-    )
-
-    private fun renderSingleFuel(views: FragmentHomeBinding, comparison: Comparison.SingleFuel) = renderPlainHeadline(
-        views,
-        label = getString(R.string.home_single_fuel_label),
-        title = requireContext().singleFuelTitle(comparison.ranking),
-        text = singleFuelNote(comparison.ranking)?.let(::getString)
-    )
-
-    /** Sem a cor do vencedor, porque aqui não há um. */
-    private fun renderPlainHeadline(views: FragmentHomeBinding, label: String, title: String, text: String?) {
-        paintHeadline(
-            views,
-            R.drawable.home_tie_block,
-            color(com.google.android.material.R.attr.colorOnSurface),
-            color(com.google.android.material.R.attr.colorOnSurfaceVariant),
-            color(com.google.android.material.R.attr.colorOnSurface)
-        )
-        views.headlineLabel.text = label
-        views.headlineTitle.text = title
-        views.headlineCost.isVisible = false
-        views.headlineText.isVisible = text != null
-        views.headlineText.text = text
-        views.headline.contentDescription = listOfNotNull(label, title, text).joinToString(". ")
-    }
-
-    private fun paintHeadline(views: FragmentHomeBinding, background: Int, title: Int, label: Int, text: Int) {
-        views.headline.setBackgroundResource(background)
-        views.headlineTitle.setTextColor(title)
-        views.headlineLabel.setTextColor(label)
-        views.headlineText.setTextColor(text)
-    }
-
-    private fun color(attribute: Int): Int = MaterialColors.getColor(requireNotNull(binding).root, attribute)
-
-    private fun showPrimary(views: FragmentHomeBinding, label: Int, icon: Int) {
-        views.resultPrimary.isVisible = true
-        views.resultPrimary.setText(label)
-        views.resultPrimary.setIconResource(icon)
-    }
-
-    private fun addCostRows(views: FragmentHomeBinding, ranking: List<FuelCost>) {
-        val costs = Formatters.costsPerKm(ranking.map { it.costPerKm })
-        ranking.zip(costs).forEach { (cost, text) -> addCostRow(views, cost, text) }
-    }
-
-    private fun addCostRow(views: FragmentHomeBinding, cost: FuelCost, costText: String) {
-        val row = addFuelRow(views, cost.fuel, cost.price, cost.cashback)
-        val name = getString(cost.fuel.fullName)
-        val price = Formatters.price(cost.price)
-        row.rowValue.text = getString(R.string.home_cost_per_km, costText)
-        // Zero só no mais barato de um empate: mostrar "+ R$ 0,00" o apontaria como vencedor.
-        val extra = Formatters.money(cost.extraPerTank).takeIf { cost.extraPerTank > 0 }
-        row.rowNote.isVisible = extra != null
-        row.rowNote.text = extra?.let { getString(R.string.home_extra_per_tank, it) }
-        val spoken = if (extra == null) {
-            getString(R.string.home_row_spoken_cost, name, price, costText)
+    private fun renderCompare(views: FragmentHomeBinding, body: HomeBody.WithCar) {
+        val (title, text) = if (body.comparesTypes) {
+            R.string.home_compare_title to R.string.home_compare_text
         } else {
-            getString(R.string.home_row_spoken_extra, name, price, costText, extra)
+            R.string.home_compare_title_single_fuel to R.string.home_compare_text_single_fuel
         }
-        row.root.contentDescription = withCashback(spoken, cost.cashback)
-    }
-
-    private fun withCashback(spoken: String, cashback: PricePerLiter?): String =
-        listOfNotNull(spoken, cashback?.let(requireContext()::cashbackText)).joinToString(", ")
-
-    private fun addPriceRows(views: FragmentHomeBinding, prices: FuelPrices) {
-        Fuel.entries.forEach { fuel ->
-            val price = prices[fuel] ?: return@forEach
-            val cashback = prices.cashback[fuel]
-            val row = addFuelRow(views, fuel, price, cashback)
-            row.rowEnd.isVisible = false
-            row.root.contentDescription = withCashback(
-                getString(R.string.home_row_spoken_price, getString(fuel.fullName), Formatters.price(price)),
-                cashback
-            )
-        }
-    }
-
-    private fun addFuelRow(
-        views: FragmentHomeBinding,
-        fuel: Fuel,
-        price: PricePerLiter,
-        cashback: PricePerLiter?
-    ): ViewFuelRowBinding {
-        val row = ViewFuelRowBinding.inflate(layoutInflater, views.fuelRows, false)
-        row.rowLetter.fuel = fuel
-        row.rowName.setText(fuel.fullName)
-        row.rowDetails.text = requireContext().pumpPriceText(price, cashback)
-        views.fuelRows.addView(row.root)
-        return row
+        views.compareTitle.setText(title)
+        views.compareText.text = getString(text, body.vehicle.name)
     }
 
     private fun renderWidgetCard(views: FragmentHomeBinding, card: WidgetCard) {
         views.widgetCard.isVisible = card != WidgetCard.Hidden
-        views.widgetOnButton.isVisible = card == WidgetCard.Off
+        views.widgetTurnOnArea.isVisible = card == WidgetCard.Off
+        val row = views.widgetRow
         when (card) {
             is WidgetCard.On -> {
-                views.widgetRow.trailing = ListRowView.Trailing.SWITCH
-                views.widgetRow.renderWidgetStatus(WidgetStatus.ON, card.appNames)
+                row.title = getString(R.string.widget_row_on)
+                row.subtitle = card.appNames?.let { MonitoredApps.summary(requireContext(), it) }
+                row.setIcon(AppCompatResources.getDrawable(requireContext(), R.drawable.home_widget_on), tinted = false)
+                row.setOnClickListener { openScreen(Intent(requireContext(), AppsActivity::class.java)) }
+                row.trailing = ListRowView.Trailing.ARROW
             }
             WidgetCard.Off -> {
-                views.widgetRow.trailing = ListRowView.Trailing.NONE
-                views.widgetRow.renderWidgetStatus(WidgetStatus.OFF, null)
+                row.title = getString(R.string.widget_row_off)
+                row.subtitle = getString(R.string.home_widget_off_hint)
+                row.setIcon(AppCompatResources.getDrawable(requireContext(), R.drawable.home_widget_off), tinted = false)
+                row.setOnClickListener(null)
+                row.trailing = ListRowView.Trailing.NONE
             }
             WidgetCard.Hidden -> Unit
         }
+        // Ao lado do botão, o vão entre os dois já é o respiro da linha.
+        row.updatePaddingRelative(
+            end = if (card == WidgetCard.Off) 0 else resources.getDimensionPixelSize(R.dimen.ds_row_padding_horizontal)
+        )
     }
 
     private companion object {
-        const val CAR_STEP = 1
-        const val WIDGET_STEP = 2
+        const val KEY_STORED_PRICES = "stored_prices"
     }
 }

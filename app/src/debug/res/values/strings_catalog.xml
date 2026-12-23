@@ -99,6 +99,18 @@
     <string name="catalog_tag_success">Em uso no widget</string>
     <string name="catalog_tag_neutral">Estimativa</string>
 
+    <string name="catalog_section_stats">Número com legenda</string>
+    <string name="catalog_stat_liters_value" translatable="false">105,3 L</string>
+    <string name="catalog_stat_liters">abastecidos</string>
+    <string name="catalog_stat_price_value" translatable="false">R$ 4,66</string>
+    <string name="catalog_stat_price">preço médio</string>
+    <string name="catalog_stat_savings_value" translatable="false">R$ 38,27</string>
+    <string name="catalog_stat_savings">economia</string>
+    <string name="catalog_stat_marked_value" translatable="false">R$ 4,28</string>
+    <string name="catalog_stat_marked">média</string>
+    <string name="catalog_stat_long_value" translatable="false">1.043.653 km</string>
+    <string name="catalog_stat_long">no último abastecimento registrado</string>
+
     <string name="catalog_section_feedback">Aviso, gaveta e aviso passageiro</string>
     <string name="catalog_notice_title">O widget parou</string>
     <string name="catalog_notice_text">Desligue e ligue de novo na Acessibilidade do Android.</string>

@@ -13,7 +13,6 @@ import android.widget.RemoteViews
 import com.tanquecerto.app.R
 import com.tanquecerto.app.data.LastReadingStore
 import com.tanquecerto.app.data.VehicleStore
-import com.tanquecerto.app.ui.main.MainActivity
 import com.tanquecerto.app.ui.vehicle.FormStep
 import com.tanquecerto.app.ui.vehicle.VehicleFormActivity
 import java.time.ZoneId
@@ -116,9 +115,9 @@ internal object LauncherWidget {
                 VehicleFormActivity.intent(context, state.vehicle.id, FormStep.CONSUMPTION)
             is LauncherWidgetState.MissingPrice,
             is LauncherWidgetState.EthanolLimit,
-            is LauncherWidgetState.RunningCost -> MainActivity.compareIntent(context)
+            is LauncherWidgetState.RunningCost -> Intent(context, LauncherWidgetTapActivity::class.java)
         }
-        // SINGLE_TOP, e não CLEAR_TOP: um cadastro aberto por cima não pode ser fechado sem salvar.
+        // SINGLE_TOP, e não CLEAR_TOP: um cadastro aberto não pode ser fechado sem salvar.
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         return PendingIntent.getActivity(
             context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE

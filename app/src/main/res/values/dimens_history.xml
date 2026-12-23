@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="history_row_min_height">72dp</dimen>
+    <dimen name="history_price_gap">8dp</dimen>
+    <dimen name="history_price_inset">4dp</dimen>
+    <dimen name="history_price_letter_gap">6dp</dimen>
+    <dimen name="history_price_end">10dp</dimen>
+    <dimen name="history_price_radius">12dp</dimen>
+
+    <dimen name="history_chart_plot_height">96dp</dimen>
+    <dimen name="history_chart_line">2.5dp</dimen>
+    <dimen name="history_chart_grid">1dp</dimen>
+    <dimen name="history_chart_average">1.5dp</dimen>
+    <!-- Os mesmos traços de history_average_mark, que é a legenda da média. -->
+    <dimen name="history_chart_dash">4dp</dimen>
+    <dimen name="history_chart_dash_gap">3dp</dimen>
+    <dimen name="history_chart_dot">6dp</dimen>
+    <dimen name="history_chart_ring">2dp</dimen>
+    <dimen name="history_chart_label_gap">12dp</dimen>
+    <dimen name="history_chart_month_gap">18dp</dimen>
+
+    <dimen name="history_bone_price_width">120dp</dimen>
+    <dimen name="history_bone_price_height">32dp</dimen>
+    <dimen name="history_bone_chart_height">148dp</dimen>
+    <dimen name="history_bone_short">72dp</dimen>
+    <dimen name="history_bone_medium">96dp</dimen>
+</resources>

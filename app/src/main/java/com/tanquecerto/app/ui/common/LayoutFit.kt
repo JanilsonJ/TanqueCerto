@@ -16,6 +16,17 @@ object LayoutFit {
     }
 
     /**
+     * Largura de um grupo para nenhuma palavra ser partida, a partir da de cada filho com as margens
+     * dele: lado a lado, somam; um embaixo do outro, vale a maior. [inset] é o preenchimento do grupo.
+     */
+    fun wordsWidth(children: List<Int>, sideBySide: Boolean, inset: Int): Int =
+        inset + if (sideBySide) children.sum() else children.maxOrNull() ?: 0
+
+    /** Verdadeiro se, com o da direita ao lado, sobra ao principal a largura das palavras dele. */
+    fun keepsWordsBeside(available: Int, wordsWidth: Int, endWidth: Int, gap: Int): Boolean =
+        wordsWidth <= available - gap - endWidth
+
+    /**
      * Verdadeiro se o conteúdo da direita fica ao lado do principal: cabem os dois sem quebra, ou o
      * da direita é curto e sobra espaço para o principal quebrar em linhas.
      */

@@ -9,7 +9,7 @@ import androidx.core.os.bundleOf
 import androidx.fragment.app.FragmentManager
 import com.tanquecerto.app.R
 import com.tanquecerto.app.data.backup.ExportResult
-import com.tanquecerto.app.databinding.BackupNoticeSheetBinding
+import com.tanquecerto.app.databinding.SheetMessageBinding
 import com.tanquecerto.app.domain.backup.BackupProblem
 import com.tanquecerto.app.ui.common.AppSheetFragment
 
@@ -19,9 +19,10 @@ class ExportNoticeSheet : AppSheetFragment() {
     override fun sheetTitle(): CharSequence = requireNotNull(requireArguments().getString(KEY_TITLE))
 
     override fun createContent(inflater: LayoutInflater, parent: ViewGroup, state: Bundle?): View {
-        val views = BackupNoticeSheetBinding.inflate(inflater, parent, false)
-        views.noticeText.text = requireArguments().getString(KEY_TEXT)
-        views.noticeClose.setOnClickListener { dismiss() }
+        val views = SheetMessageBinding.inflate(inflater, parent, false)
+        views.messageText.text = requireArguments().getString(KEY_TEXT)
+        views.messageAction.setText(R.string.backup_understood)
+        views.messageAction.setOnClickListener { dismiss() }
         return views.root
     }
 

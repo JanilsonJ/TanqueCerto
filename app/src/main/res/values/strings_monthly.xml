@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="monthly_title">Gasto por mês</string>
+    <string name="monthly_per_week">Por semana</string>
+    <string name="monthly_per_month">Por mês</string>
+    <string name="monthly_distance">Quanto você roda</string>
+    <string name="monthly_distance_suffix" translatable="false">km</string>
+    <string name="monthly_distance_error">Informe de 1 a 20.000 km, com até uma casa.</string>
+    <string name="monthly_price_and_liters">%1$s · %2$s</string>
+    <plurals name="monthly_interval">
+        <item quantity="one">um tanque por dia</item>
+        <item quantity="other">um tanque a cada %1$d dias</item>
+    </plurals>
+    <string name="monthly_saving">Por mês, %1$s sai %2$s mais barato que %3$s.</string>
+    <string name="monthly_same_cost">Por mês, %1$s e %2$s saem pelo mesmo valor.</string>
+    <string name="monthly_note">Estimativa com o consumo salvo (%1$s). %2$s</string>
+</resources>

@@ -1,6 +1,5 @@
 package com.tanquecerto.app.ui.expenses
 
-import com.tanquecerto.app.data.LastReading
 import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.domain.history.MonthlySummary
 import com.tanquecerto.app.domain.history.Refuel
@@ -96,16 +95,3 @@ private fun monthSavings(summary: MonthlySummary, cars: List<Vehicle>): MonthSav
     val savings = RefuelSavings.of(withChoice)
     return if (savings.counted == 0) MonthSavings.Unknown else MonthSavings.Known(savings)
 }
-
-/** As contas que não dependem do histórico. */
-data class ExpensesTools(
-    /** Precisa do consumo de um carro. */
-    val trip: Boolean,
-    /** Precisa também de preços que sirvam a ele. */
-    val monthly: Boolean
-)
-
-fun expensesTools(car: Vehicle?, reading: LastReading?) = ExpensesTools(
-    trip = car != null,
-    monthly = car != null && reading != null && !reading.prices.acceptedBy(car.engine).isEmpty
-)

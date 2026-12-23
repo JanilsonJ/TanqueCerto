@@ -29,13 +29,13 @@ import com.tanquecerto.app.ui.common.shortName
 import kotlin.math.abs
 import kotlin.math.floor
 
-/** "Vale ir até o outro posto?", a partir dos preços que estão no Início. Nada é guardado. */
+/** "Vale ir até o outro posto?", a partir dos preços da última leitura. Nada é guardado. */
 class DetourSheet : AppSheetFragment() {
     private var binding: SheetHomeDetourBinding? = null
     private var reading: LastReading? = null
     private var car: Vehicle? = null
 
-    /** Os combustíveis comparados no Início, do melhor para o pior. */
+    /** Os combustíveis comparados, do melhor para o pior. */
     private var costs: List<FuelCost> = emptyList()
     private var fuel: Fuel? = null
 

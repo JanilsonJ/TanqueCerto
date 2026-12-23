@@ -1,5 +1,6 @@
 package com.tanquecerto.app.ui.main
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -62,8 +63,8 @@ class MainActivity : AppCompatActivity() {
     private fun openRequested(intent: Intent) {
         val replayed = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         if (replayed || !intent.getBooleanExtra(EXTRA_HOME, false)) return
-        // O menu é da aba que o abriu: ficaria por cima do que foi pedido, preso a uma aba oculta.
-        HeaderMenu.dismiss(fragmentOf(binding.tabBar.selected).childFragmentManager)
+        // O que está aberto é da aba que o abriu, e seguiria na frente dela mesmo oculta.
+        CompareSheet.dismissOthers(fragmentOf(binding.tabBar.selected).childFragmentManager)
         showTab(Tab.HOME)
         if (intent.getBooleanExtra(EXTRA_COMPARE, false)) CompareSheet.show(fragmentOf(Tab.HOME).childFragmentManager)
     }
@@ -137,11 +138,19 @@ class MainActivity : AppCompatActivity() {
         private const val EXTRA_HOME = "home"
         private const val EXTRA_COMPARE = "compare"
 
-        /** Abre no Início, mesmo que o app esteja em outra aba. */
+        /**
+         * Volta ao Início já aberto, de qualquer aba, e fecha o que está por cima dele; com o app
+         * fechado, abre. É o intent do ícone: a tarefa que nasce dele é a mesma que o ícone traz de
+         * volta, em vez de empilhar outra tela destas.
+         */
         fun homeIntent(context: Context): Intent =
-            Intent(context, MainActivity::class.java).putExtra(EXTRA_HOME, true)
+            Intent.makeMainActivity(ComponentName(context, MainActivity::class.java))
+                .putExtra(EXTRA_HOME, true)
+                .addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                )
 
-        /** Abre o Início já com os campos de preço. */
+        /** O mesmo que [homeIntent], já com os campos de preço. */
         fun compareIntent(context: Context): Intent = homeIntent(context).putExtra(EXTRA_COMPARE, true)
     }
 }

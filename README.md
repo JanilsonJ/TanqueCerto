@@ -2,7 +2,7 @@
 
 Aplicativo Android nativo que compara preços de combustíveis a partir do texto da tela aberta em apps escolhidos. O usuário cadastra o carro ou a moto (pela tabela PBEV incluída no app ou à mão); ao tocar no botão flutuante, o TanqueCerto lê a tela sob demanda, permite corrigir os preços e mostra qual combustível custa menos por km nesse veículo. No Início, também calcula quantos litros e km um valor em reais rende com os últimos preços.
 
-Na aba Gastos, registra abastecimentos, resume o mês, mede o consumo real entre dois tanques cheios, estima o custo de uma viagem (pedágio, estacionamento, divisão entre as pessoas e comparação entre os veículos da garagem) e o gasto por mês a partir dos km rodados.
+Na aba Gastos, registra abastecimentos, resume o mês e mede o consumo real entre dois tanques cheios. Pelos atalhos do Início, estima o custo de uma viagem (pedágio, estacionamento, divisão entre as pessoas e comparação entre os veículos da garagem) e o gasto por mês a partir dos km rodados.
 
 Os preços também podem vir de um print, compartilhado de outro app ou escolhido na galeria, sempre conferidos antes de comparar. Na tela inicial do celular, um widget mostra até quanto pagar no etanol com o último preço da gasolina.
 
@@ -26,7 +26,7 @@ O APK de debug fica em `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Configuração no aparelho
 
-1. No **Início**, toque em **Ligar o widget**, leia a tela de ativação e toque em **Concordo, abrir Acessibilidade**.
+1. No **Início**, toque em **Ligar**, no cartão do widget, leia a tela de ativação e toque em **Concordo, abrir Acessibilidade**.
 2. Ligue o TanqueCerto (em aparelhos Samsung, dentro de **Aplicativos instalados**). O app volta sozinho.
 3. Na aba **Garagem**, cadastre o carro e confira os consumos.
 4. No menu do alto da tela, em **Onde o widget aparece**, escolha os apps (os da rede PostoAki são detectados automaticamente).
@@ -38,10 +38,10 @@ A acessibilidade é a única permissão especial: o widget é desenhado pelo pr�
 
 - **APK instalado manualmente:** o Android pode exibir "Configuração restrita". Libere em Informações do app > ⋮ > Permitir configurações restritas. A tela de ativação explica esse passo.
 - **Serviço ligado mas parado:** após reinstalar o app, o Android pode manter a chave ligada sem rodar o serviço. O app avisa e pede para desligar e ligar.
-- **Apps de banco:** alguns bloqueiam o acesso quando há um serviço de acessibilidade ativo de app instalado fora da Play Store. Desligue a chave do widget no Início antes de abrir o banco e religue depois.
+- **Apps de banco:** alguns bloqueiam o acesso quando há um serviço de acessibilidade ativo de app instalado fora da Play Store. Desligue a chave do widget no menu de atalhos, no alto da tela, antes de abrir o banco e religue depois.
 - **Proteção Avançada (Android 17):** bloqueia serviços de acessibilidade de apps que não são ferramentas de acessibilidade, caso deste.
 
-A leitura de tela acontece somente após o toque no botão flutuante ou em “Ler de novo”. Um print é lido no próprio aparelho, pelo ML Kit com o modelo incluído no app, e nem a imagem nem o texto dela são guardados. Os últimos preços lidos ou digitados ficam salvos no celular, com o horário e o app em que foram obtidos. Os preços lidos, digitados ou de um print também ficam em um histórico de comparações de até 180 dias, com a data e a origem. Os lidos da tela do posto, e só eles, servem ainda para dizer se um preço está abaixo ou acima da média daquele app. Esses dois históricos podem ser apagados em Configurações; a última comparação fica. O restante do texto da tela não é guardado. Os dados só saem do aparelho quando a pessoa exporta um backup, que leva também as fotos e o histórico de preços, ou compartilha um veículo. O app não declara a permissão de internet: as que o ML Kit traz são retiradas no manifesto, o envio de estatísticas dele é desligado e a tarefa `checkNoNetworkPermission<Variante>`, que roda em todo `assemble`, falha se alguma voltar. Para diagnóstico local, ligue o registro detalhado (sete toques na versão, em Sobre) e use `adb logcat -s FUEL_PARSER`.
+A leitura de tela acontece somente após o toque no botão flutuante ou em “Ler de novo”. Um print é lido no próprio aparelho, pelo ML Kit com o modelo incluído no app, e nem a imagem nem o texto dela são guardados. Os últimos preços lidos ou digitados ficam salvos no celular, com o horário e o app em que foram obtidos. Os preços lidos, digitados ou de um print também ficam em um histórico de comparações de até 180 dias, com a data e a origem. Os lidos da tela do posto, e só eles, servem ainda para dizer se um preço está abaixo ou acima da média daquele app. Esses dois históricos podem ser apagados em Histórico de preços, no Início; a última comparação fica. O restante do texto da tela não é guardado. Os dados só saem do aparelho quando a pessoa exporta um backup, que leva também as fotos e o histórico de preços, ou compartilha um veículo. O app não declara a permissão de internet: as que o ML Kit traz são retiradas no manifesto, o envio de estatísticas dele é desligado e a tarefa `checkNoNetworkPermission<Variante>`, que roda em todo `assemble`, falha se alguma voltar. Para diagnóstico local, ligue o registro detalhado (sete toques na versão, em Sobre) e use `adb logcat -s FUEL_PARSER`.
 
 ## Arquitetura
 
@@ -49,7 +49,7 @@ O projeto é um único módulo Android, organizado por responsabilidades dentro 
 
 - `FuelCalculatorAccessibilityService`: eventos de acessibilidade, app na frente e ciclo de vida. `AccessibilityAccess`: estado do serviço.
 - `overlay/`: botão flutuante, cartão de resultado e leitura da tela depois do toque.
-- `ui/main/`, `ui/home/`, `ui/expenses/`, `ui/garage/`: as três abas e o menu do cabeçalho. `ui/settings/`: Configurações. `ui/vehicle/`, `ui/trip/`, `ui/backup/`, `ui/apps/`, `ui/onboarding/`, `ui/about/`: cadastro, viagem, restauração, apps monitorados, ativação e Sobre.
+- `ui/main/`, `ui/home/`, `ui/expenses/`, `ui/garage/`: as três abas e o menu do cabeçalho. `ui/settings/`: Configurações. `ui/result/`, `ui/history/`: resultado da comparação e histórico de preços. `ui/vehicle/`, `ui/trip/`, `ui/backup/`, `ui/apps/`, `ui/onboarding/`, `ui/about/`: cadastro, viagem, restauração, apps monitorados, ativação e Sobre.
 - `ui/screenshot/`: leitura de preços de um print (`domain/ScreenshotParser` conserta os erros do reconhecimento). `launcherwidget/`: widget da tela inicial.
 - `ui/common/`: componentes, desenho do carro, formatação e insets.
 - `domain/`: modelos, comparação tipada e validação do que é digitado, sem dependências Android. `domain/reading/`: leitor de preços da tela. `domain/history/`: abastecimentos, consumo real, economia, média e histórico de preços. `domain/backup/`: formato do backup.

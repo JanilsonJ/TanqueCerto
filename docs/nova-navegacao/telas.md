@@ -140,7 +140,7 @@ Imagem: `Primeiro-Uso`. Vale sempre que não há veículo, com ou sem preço gua
 
 1. "Comece pelo seu veículo", "Consumo pela tabela do Inmetro" e "Cadastrar carro ou moto".
 2. "Etanol ou gasolina?", "Sem veículo, a conta é uma estimativa" e "Só comparar preços".
-3. "Histórico de preços", em uma linha com seta, só se já houver uma última leitura.
+3. "Histórico de preços", em uma linha com seta, se houver uma última leitura ou algum preço guardado no histórico (comparação ou leitura da tela). Um backup restaurado traz o histórico sem a última leitura. A linha some quando não há nenhum dos dois.
 4. Cartão do widget.
 
 ## Digitar preços

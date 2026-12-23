@@ -1,6 +1,7 @@
 package com.tanquecerto.app.ui.common
 
 import com.tanquecerto.app.domain.PricePerLiter
+import java.time.LocalDate
 import java.time.YearMonth
 import java.util.Locale
 import org.junit.Assert.assertEquals
@@ -62,6 +63,14 @@ class FormattersTest {
     fun months() {
         assertEquals("dezembro", Formatters.monthName(YearMonth.of(2026, 12)))
         assertEquals("março de 2026", Formatters.month(YearMonth.of(2026, 3)))
+    }
+
+    @Test
+    fun shortDates() {
+        assertEquals("dez", Formatters.shortMonth(YearMonth.of(2026, 12)))
+        assertEquals("mai", Formatters.shortMonth(YearMonth.of(2026, 5)))
+        assertEquals("13 dez", Formatters.shortDate(LocalDate.of(2026, 12, 13), showYear = false))
+        assertEquals("4 dez 2025", Formatters.shortDate(LocalDate.of(2025, 12, 4), showYear = true))
     }
 
     @Test

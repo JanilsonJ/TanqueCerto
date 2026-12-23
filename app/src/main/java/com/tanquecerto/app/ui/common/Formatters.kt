@@ -3,6 +3,7 @@ package com.tanquecerto.app.ui.common
 import com.tanquecerto.app.domain.PricePerLiter
 import java.math.BigDecimal
 import java.math.RoundingMode
+import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle
 import java.util.Locale
@@ -81,6 +82,16 @@ object Formatters {
 
     /** "dezembro de 2026". */
     fun month(month: YearMonth): String = "${monthName(month)} de ${month.year}"
+
+    /** "dez". O Android e o Java discordam sobre o ponto da abreviatura. */
+    fun shortMonth(month: YearMonth): String =
+        month.month.getDisplayName(TextStyle.SHORT, locale).removeSuffix(".")
+
+    /** "13 dez", ou "13 dez 2025" para uma data de outro ano. */
+    fun shortDate(date: LocalDate, showYear: Boolean): String {
+        val day = "${date.dayOfMonth} ${shortMonth(YearMonth.from(date))}"
+        return if (showYear) "$day ${date.year}" else day
+    }
 
     private fun percent(ratio: Double): BigDecimal = BigDecimal.valueOf(ratio).movePointRight(2)
 

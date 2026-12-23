@@ -54,6 +54,13 @@ class HeaderView @JvmOverloads constructor(
             binding.headerStep.isVisible = !value.isNullOrEmpty()
         }
 
+    /** Falso enquanto não há sobre o que agir. */
+    var isActionVisible: Boolean
+        get() = binding.headerAction.isVisible
+        set(value) {
+            binding.headerAction.isVisible = value
+        }
+
     init {
         orientation = HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL

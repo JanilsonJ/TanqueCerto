@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="@dimen/ds_section_title_start"
+    android:paddingTop="@dimen/block_spacing"
+    android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+    android:textColor="?attr/colorOnSurfaceVariant"
+    tools:text="Os preços ficam só neste celular, por até 180 dias." />

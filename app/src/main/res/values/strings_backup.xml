@@ -74,7 +74,7 @@
         <item>Substituir tudo</item>
     </string-array>
     <string name="backup_merge_hint">O que está no arquivo entra ao lado do que você já tem. Seus ajustes não mudam.</string>
-    <string name="backup_replace_hint">O app fica só com o que está no arquivo, inclusive os ajustes e os apps escolhidos. Só a última leitura continua no Início e no widget da tela inicial.</string>
+    <string name="backup_replace_hint">O app fica só com o que está no arquivo, inclusive os ajustes e os apps escolhidos. Só a última comparação continua em Resultado e no widget da tela inicial.</string>
     <string name="backup_into_empty_app">Entra tudo, inclusive os ajustes e os apps escolhidos. Depois, ligue o widget no menu de atalhos, no alto da tela.</string>
     <string name="backup_erased">Será apagado deste celular: %1$s. Isso não pode ser desfeito.</string>
     <string name="backup_merge_confirm">Juntar</string>

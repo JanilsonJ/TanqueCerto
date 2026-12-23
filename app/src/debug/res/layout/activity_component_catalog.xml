@@ -812,6 +812,63 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_section_stats"
+            android:accessibilityHeading="true"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+            android:textColor="?attr/colorOnSurface"
+            tools:targetApi="28" />
+
+        <!-- Lado a lado, com e sem desenho. -->
+        <com.tanquecerto.app.ui.common.EqualColumnsLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:columnGap="@dimen/block_spacing">
+
+            <com.tanquecerto.app.ui.common.StatView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:statCaption="@string/catalog_stat_marked"
+                app:statMark="@drawable/history_average_mark"
+                app:statValue="@string/catalog_stat_marked_value" />
+
+            <com.tanquecerto.app.ui.common.StatView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:statCaption="@string/catalog_stat_price"
+                app:statValue="@string/catalog_stat_price_value" />
+
+            <com.tanquecerto.app.ui.common.StatView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:statCaption="@string/catalog_stat_savings"
+                app:statValue="@string/catalog_stat_savings_value" />
+        </com.tanquecerto.app.ui.common.EqualColumnsLayout>
+
+        <!-- Uma legenda comprida: as colunas se empilham. -->
+        <com.tanquecerto.app.ui.common.EqualColumnsLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:columnGap="@dimen/block_spacing">
+
+            <com.tanquecerto.app.ui.common.StatView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:statCaption="@string/catalog_stat_liters"
+                app:statValue="@string/catalog_stat_liters_value" />
+
+            <com.tanquecerto.app.ui.common.StatView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:statCaption="@string/catalog_stat_long"
+                app:statValue="@string/catalog_stat_long_value" />
+        </com.tanquecerto.app.ui.common.EqualColumnsLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
             android:text="@string/catalog_section_feedback"
             android:accessibilityHeading="true"
             android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"

@@ -9,7 +9,7 @@
     <string name="onboarding_read_title">Lê a tela quando você toca</string>
     <string name="onboarding_read_text">O texto da tela aberta nesses apps, só quando você toca no botão flutuante ou em “Ler de novo”, para encontrar os preços.</string>
     <string name="onboarding_data_title">Nada sai do celular sozinho</string>
-    <string name="onboarding_data_text">Os preços lidos ou digitados ficam salvos neste celular, com a data e o app em que foram obtidos: os da última comparação e um histórico de até 180 dias, para você acompanhar os preços e o app dizer se um deles está bom. Dá para apagar o histórico quando quiser, em Configurações. O restante do texto da tela não é guardado. Os abastecimentos que você registrar também ficam aqui. Esses dados só saem deste celular se você exportar ou compartilhar. O app não tem permissão de internet.</string>
+    <string name="onboarding_data_text">Os preços lidos ou digitados ficam salvos neste celular, com a data e o app em que foram obtidos: os da última comparação e um histórico de até 180 dias, para você acompanhar os preços e o app dizer se um deles está bom. Dá para apagar o histórico quando quiser. O restante do texto da tela não é guardado. Os abastecimentos que você registrar também ficam aqui. Esses dados só saem deste celular se você exportar ou compartilhar. O app não tem permissão de internet.</string>
 
     <string name="onboarding_next_title">Na próxima tela</string>
     <string name="onboarding_step_number">%1$d.</string>

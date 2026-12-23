@@ -100,6 +100,7 @@ class ComponentCatalogActivity : AppCompatActivity() {
             R.style.TextAppearance_TanqueCerto_Segment,
             R.style.TextAppearance_TanqueCerto_Segment_Selected,
             R.style.TextAppearance_TanqueCerto_FuelLetter,
+            R.style.TextAppearance_TanqueCerto_Stat,
             R.style.TextAppearance_TanqueCerto_Snackbar,
             R.style.TextAppearance_TanqueCerto_SnackbarAction
         ).forEach { style ->
@@ -149,13 +150,16 @@ class ComponentCatalogActivity : AppCompatActivity() {
 
     private fun addIcons() {
         val icons = listOf(
-            R.drawable.ic_apps, R.drawable.ic_arrow_back, R.drawable.ic_bank, R.drawable.ic_check,
+            R.drawable.ic_apps, R.drawable.ic_arrow_back, R.drawable.ic_bank,
+            R.drawable.ic_calendar, R.drawable.ic_chart, R.drawable.ic_check,
             R.drawable.ic_chevron_down, R.drawable.ic_chevron_left, R.drawable.ic_chevron_right,
-            R.drawable.ic_close, R.drawable.ic_database,
-            R.drawable.ic_drop, R.drawable.ic_edit, R.drawable.ic_garage, R.drawable.ic_help,
+            R.drawable.ic_close, R.drawable.ic_database, R.drawable.ic_detour,
+            R.drawable.ic_drop, R.drawable.ic_edit, R.drawable.ic_garage,
+            R.drawable.ic_gauge, R.drawable.ic_help,
             R.drawable.ic_home, R.drawable.ic_image, R.drawable.ic_info,
             R.drawable.ic_lock, R.drawable.ic_moon, R.drawable.ic_more_vert, R.drawable.ic_phone,
-            R.drawable.ic_plus, R.drawable.ic_receipt, R.drawable.ic_refresh, R.drawable.ic_search,
+            R.drawable.ic_plus, R.drawable.ic_pump, R.drawable.ic_receipt, R.drawable.ic_refresh,
+            R.drawable.ic_route, R.drawable.ic_search,
             R.drawable.ic_settings,
             R.drawable.ic_sun, R.drawable.ic_tap,
             R.drawable.ic_timer, R.drawable.ic_trash, R.drawable.ic_warning

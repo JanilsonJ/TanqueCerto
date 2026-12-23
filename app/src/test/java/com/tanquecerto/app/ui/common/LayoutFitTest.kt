@@ -21,6 +21,25 @@ class LayoutFitTest {
     }
 
     @Test
+    fun sideBySideWordsAddUpAndStackedOnesDoNot() {
+        assertEquals(170, LayoutFit.wordsWidth(listOf(54, 100), sideBySide = true, inset = 16))
+        assertEquals(116, LayoutFit.wordsWidth(listOf(54, 100), sideBySide = false, inset = 16))
+        assertEquals(16, LayoutFit.wordsWidth(emptyList(), sideBySide = false, inset = 16))
+    }
+
+    /** O cartão do widget em 360 dp com fonte 200%: só a palavra caberia ao lado; com o ícone, não. */
+    @Test
+    fun theIconOfARowCountsWhenKeepingItsWords() {
+        val word = 150
+        val texts = LayoutFit.wordsWidth(listOf(word, 90), sideBySide = false, inset = 0)
+        val row = LayoutFit.wordsWidth(listOf(ICON_AND_GAP, texts), sideBySide = true, inset = 16)
+
+        assertTrue(LayoutFit.keepsWordsBeside(available = 328, word, endWidth = 128, gap = 14))
+        assertFalse(LayoutFit.keepsWordsBeside(available = 328, row, endWidth = 128, gap = 14))
+        assertTrue(LayoutFit.keepsWordsBeside(available = 362, row, endWidth = 128, gap = 14))
+    }
+
+    @Test
     fun shortValueStaysBesideEvenWhenTitleWraps() {
         assertTrue(LayoutFit.fitsBeside(300, 600, 80, 14))
     }
@@ -29,5 +48,9 @@ class LayoutFitTest {
     fun wideValueStaysBesideOnlyIfNothingWraps() {
         assertTrue(LayoutFit.fitsBeside(300, 100, 160, 14))
         assertFalse(LayoutFit.fitsBeside(300, 140, 160, 14))
+    }
+
+    private companion object {
+        const val ICON_AND_GAP = 40 + 14
     }
 }

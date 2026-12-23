@@ -3,7 +3,6 @@
     <dimen name="expenses_card_padding">8dp</dimen>
     <!-- Com a margem da própria linha de combustível, dá a mesma dos outros cartões. -->
     <dimen name="expenses_row_inset">10dp</dimen>
-    <dimen name="expenses_bottom_space">8dp</dimen>
     <dimen name="expenses_bone_short">72dp</dimen>
     <dimen name="expenses_bone_medium">96dp</dimen>
     <dimen name="expenses_bone_long">128dp</dimen>

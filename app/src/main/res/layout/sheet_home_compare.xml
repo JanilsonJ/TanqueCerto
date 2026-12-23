@@ -60,13 +60,14 @@
             android:orientation="vertical" />
     </LinearLayout>
 
-    <include
-        android:id="@+id/compareEstimate"
-        layout="@layout/home_estimate"
-        android:layout_width="match_parent"
+    <TextView
+        android:id="@+id/compareOrigin"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/block_spacing"
-        android:visibility="gone" />
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="Preços digitados hoje, às 8h42." />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/compareSubmit"

@@ -1,4 +1,4 @@
-package com.tanquecerto.app.ui.settings
+package com.tanquecerto.app.ui.history
 
 import androidx.fragment.app.FragmentManager
 import com.tanquecerto.app.R

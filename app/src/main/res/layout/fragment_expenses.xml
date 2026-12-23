@@ -169,43 +169,6 @@
                     </LinearLayout>
                 </LinearLayout>
             </FrameLayout>
-
-            <!-- Não dependem do histórico: continuam à mão no vazio e na falha. -->
-            <LinearLayout
-                android:id="@+id/tools"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingHorizontal="@dimen/screen_margin"
-                android:paddingBottom="@dimen/expenses_bottom_space"
-                android:visibility="gone">
-
-                <TextView
-                    android:id="@+id/toolsTitle"
-                    style="@style/Widget.TanqueCerto.VehicleHeading"
-                    android:text="@string/expenses_tools" />
-
-                <com.tanquecerto.app.ui.common.ListCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <com.tanquecerto.app.ui.common.ListRowView
-                        android:id="@+id/tripRow"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        app:rowSubtitle="@string/expenses_trip_hint"
-                        app:rowTitle="@string/trip_title"
-                        app:rowTrailing="arrow" />
-
-                    <com.tanquecerto.app.ui.common.ListRowView
-                        android:id="@+id/monthlyRow"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        app:rowSubtitle="@string/expenses_monthly_hint"
-                        app:rowTitle="@string/monthly_title"
-                        app:rowTrailing="arrow" />
-                </com.tanquecerto.app.ui.common.ListCardView>
-            </LinearLayout>
         </com.tanquecerto.app.ui.main.ContentColumn>
     </androidx.core.widget.NestedScrollView>
 </FrameLayout>

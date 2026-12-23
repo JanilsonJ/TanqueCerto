@@ -57,6 +57,9 @@ interface PriceReadingDao {
     )
     fun ofApp(appPackage: String): List<PriceReadingEntity>
 
+    @Query("SELECT EXISTS(SELECT 1 FROM price_readings)")
+    fun hasAny(): Boolean
+
     /** A repetição do dia é descartada pela chave da tabela: fica a primeira leitura. */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     fun addMissing(readings: List<PriceReadingEntity>)
@@ -82,6 +85,9 @@ interface ComparisonDao {
     @Transaction
     @Query("SELECT * FROM comparisons WHERE at_millis = :atMillis ORDER BY id DESC")
     fun at(atMillis: Long): List<ComparisonWithPrices>
+
+    @Query("SELECT EXISTS(SELECT 1 FROM comparisons)")
+    fun hasAny(): Boolean
 
     /** Inclui ou atualiza, pelo id. Os preços passam a ser só os de agora. */
     @Transaction

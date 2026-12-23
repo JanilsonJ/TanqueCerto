@@ -1,12 +1,9 @@
 package com.tanquecerto.app.ui.expenses
 
-import com.tanquecerto.app.data.LastReading
 import com.tanquecerto.app.domain.Consumption
 import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.Fuel
-import com.tanquecerto.app.domain.FuelPrices
 import com.tanquecerto.app.domain.PricePerLiter
-import com.tanquecerto.app.domain.ReadingSource
 import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.domain.history.ComparedFuel
 import com.tanquecerto.app.domain.history.Refuel
@@ -119,16 +116,5 @@ class ExpensesStateTest {
 
         assertEquals(MonthSavings.Unknown, month(listOf(december)).savings)
         assertEquals(MonthSavings.NotApplicable, month(listOf(noChoice)).savings)
-    }
-
-    @Test
-    fun toolsNeedACarAndMonthlyAlsoNeedsUsablePrices() {
-        val reading =
-            LastReading(FuelPrices(mapOf(Fuel.REGULAR to PricePerLiter(6_000))), 1L, null, ReadingSource.TYPED)
-
-        assertEquals(ExpensesTools(trip = false, monthly = false), expensesTools(null, reading))
-        assertEquals(ExpensesTools(trip = true, monthly = false), expensesTools(flex, null))
-        assertEquals(ExpensesTools(trip = true, monthly = true), expensesTools(flex, reading))
-        assertEquals(ExpensesTools(trip = true, monthly = false), expensesTools(diesel, reading))
     }
 }

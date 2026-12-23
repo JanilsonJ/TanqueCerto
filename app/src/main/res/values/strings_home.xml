@@ -1,41 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Seletor de carro -->
-    <string name="home_usage_city">Uso na cidade</string>
-    <string name="home_usage_mixed">Uso misto</string>
-    <string name="home_usage_road">Uso na estrada</string>
     <string name="home_usage_manual">Consumo informado por você</string>
     <string name="home_switch_car_action">trocar de veículo</string>
 
-    <!-- Resultado -->
+    <!-- Comparação: também em Resultado e no cartão do widget -->
     <string name="home_best_option">Melhor opção</string>
-    <string name="home_best_option_price">Melhor opção, a %1$s o litro</string>
-    <string name="home_per_km">por km rodado</string>
-    <string name="home_savings">Você economiza %1$s por tanque em relação %2$s.</string>
-    <string name="home_against_regular">à gasolina comum</string>
-    <string name="home_against_premium">à gasolina aditivada</string>
-    <string name="home_against_ethanol">ao etanol</string>
-    <string name="home_single_fuel_label">Custo para rodar</string>
-    <string name="home_tie_title">Etanol ou gasolina</string>
-    <string name="home_tie_text">A diferença é de só %1$s por tanque. Escolha o que preferir.</string>
     <string name="home_price_per_liter">%1$s o litro</string>
-    <string name="home_cost_per_km">%1$s/km</string>
-    <string name="home_extra_per_tank">+ %1$s/tanque</string>
-    <string name="home_row_spoken_price">%1$s, %2$s o litro</string>
     <string name="home_row_spoken_cost">%1$s, %2$s o litro, %3$s por km</string>
     <string name="home_row_spoken_extra">%1$s, %2$s o litro, %3$s por km, %4$s a mais por tanque</string>
-    <string name="home_headline_spoken">%1$s: %2$s, %3$s por km rodado. %4$s</string>
-    <string name="home_compare_other">Comparar outros preços</string>
     <string name="refuel_action">Abasteci</string>
     <string name="refuel_action_spoken">Abasteci, registrar o abastecimento</string>
-    <string name="home_complete_prices">Completar preços</string>
     <string name="home_missing_consumption_text">Com ele, a conta sai em reais por km.</string>
     <string name="home_fill_consumption">Informar o consumo</string>
-
-    <!-- Estimativa sem carro -->
-    <string name="home_estimate_label">Estimativa pela regra dos %1$s</string>
-    <string name="home_estimate_ethanol_text">Ele está a %1$s do preço da gasolina. Com o seu veículo, a conta sai em reais por km.</string>
-    <string name="home_estimate_gasoline_text">O etanol está a %1$s do preço da gasolina. Com o seu veículo, a conta sai em reais por km.</string>
     <string name="home_register_car">Cadastrar meu veículo</string>
 
     <!-- Origem dos preços -->
@@ -47,12 +24,22 @@
     <string name="home_moment_yesterday">ontem, às %1$s</string>
     <string name="home_moment_date">em %1$s</string>
 
-    <!-- Sem leitura -->
-    <string name="home_no_reading_title">Nenhum preço lido ainda</string>
-    <string name="home_no_reading_text">Abra o app do posto e toque no botão flutuante. A comparação também aparece aqui.</string>
-    <string name="home_compare_by_hand">Comparar preços à mão</string>
-    <string name="home_cutoff_text">Etanol compensa até %1$s do preço da gasolina</string>
+    <!-- Com veículo -->
+    <string name="home_cutoff_text">Etanol compensa até %1$s</string>
     <string name="home_single_fuel_consumption">%1$s: %2$s\u00A0km/L</string>
+    <string name="home_compare_title">Etanol ou gasolina?</string>
+    <string name="home_compare_text">Compare pelo consumo do %1$s</string>
+    <string name="home_compare_title_single_fuel">Quanto custa rodar?</string>
+    <string name="home_compare_text_single_fuel">Veja o custo por km do %1$s</string>
+    <string name="home_compare_screenshot">Ler um print</string>
+
+    <!-- Atalhos: os outros nomes são os títulos das telas que eles abrem -->
+    <string name="home_shortcut_budget">Quanto rodo</string>
+    <string name="home_shortcut_detour">Vale o desvio?</string>
+    <string name="home_need_vehicle">Cadastre um carro ou uma moto para fazer esta conta.</string>
+    <string name="home_need_prices">Digite os preços do posto para fazer esta conta.</string>
+    <string name="home_need_consumption">Informe o consumo do veículo para fazer esta conta.</string>
+    <string name="home_need_consumption_action">Informar consumo</string>
 
     <!-- Widget -->
     <string name="widget_row_on">Widget ligado</string>
@@ -60,6 +47,8 @@
     <string name="widget_row_off_hint">Ligue para comparar no app do posto</string>
     <string name="widget_row_stalled_hint">Parou. Toque para religar.</string>
     <string name="widget_turn_on">Ligar o widget</string>
+    <string name="home_widget_off_hint">Compare no app do posto</string>
+    <string name="home_widget_turn_on">Ligar</string>
     <string name="widget_apps_none">Nenhum app escolhido ainda</string>
     <string name="widget_apps_one">Aparece em %1$s</string>
     <plurals name="widget_apps_more">
@@ -74,16 +63,11 @@
     <string name="widget_off_confirm">Desligar o widget</string>
     <string name="widget_off_keep">Manter ligado</string>
 
-    <!-- Primeiro uso -->
-    <string name="home_first_title">Etanol ou gasolina? Veja o custo por km.</string>
-    <string name="home_first_text">Faltam dois passos para ver a resposta direto no app do posto.</string>
-    <string name="home_step_car_title">Cadastre seu veículo</string>
-    <string name="home_step_car_text">O consumo dos carros flex já vem da tabela do Inmetro.</string>
-    <string name="home_step_widget_title">Ligue o widget</string>
-    <string name="home_step_widget_text">O botão aparece sozinho no app do posto.</string>
-    <string name="home_step_spoken">Passo %1$d</string>
-    <string name="home_step_spoken_done">Passo %1$d, concluído</string>
-    <string name="home_only_compare">Só quero comparar preços</string>
+    <!-- Sem veículo -->
+    <string name="home_start_title">Comece pelo seu veículo</string>
+    <string name="home_start_text">Consumo pela tabela do Inmetro</string>
+    <string name="home_estimate_text">Sem veículo, a conta é uma estimativa</string>
+    <string name="home_only_compare">Só comparar preços</string>
 
     <!-- Comparar à mão -->
     <string name="compare_title">Comparar preços</string>
@@ -125,7 +109,6 @@
     <string name="how_rule">Sem veículo cadastrado, comparo só os preços: o etanol está a %1$s do preço da gasolina. Abaixo de cerca de %2$s ele tende a compensar. É a regra dos 70%% ajustada para a gasolina com %3$s de etanol, e é uma estimativa.</string>
 
     <!-- Quanto rodo -->
-    <string name="budget_open">Quanto rodo com R$\u00A0100?</string>
     <string name="budget_title">Quanto rodo?</string>
     <string name="budget_amount">Valor do abastecimento</string>
     <string name="budget_amount_error">Informe um valor entre R$ 1 e R$ 10.000.</string>

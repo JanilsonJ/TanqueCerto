@@ -56,6 +56,14 @@
         <activity
             android:name=".ui.settings.SettingsActivity"
             android:exported="false" />
+        <!-- singleTop: dois toques no envio dos preços não empilham dois resultados. -->
+        <activity
+            android:name=".ui.result.ResultActivity"
+            android:exported="false"
+            android:launchMode="singleTop" />
+        <activity
+            android:name=".ui.history.PriceHistoryActivity"
+            android:exported="false" />
         <activity
             android:name=".ui.about.AboutActivity"
             android:exported="false" />
@@ -81,6 +89,14 @@
                 <data android:mimeType="image/*" />
             </intent-filter>
         </activity>
+
+        <!-- Sem afinidade: não entra na tarefa do app, nem como a primeira tela dela. -->
+        <activity
+            android:name=".launcherwidget.LauncherWidgetTapActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
 
         <receiver
             android:name=".launcherwidget.LauncherWidgetProvider"

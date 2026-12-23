@@ -22,7 +22,7 @@ import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.fullName
 import kotlin.math.roundToInt
 
-/** "Como calculei": os preços, o consumo e a conta do resultado que está no Início. */
+/** "Como calculei": os preços, o consumo e a conta do que está em Resultado. */
 class HowSheet : AppSheetFragment() {
 
     override fun sheetTitle(): CharSequence = getString(R.string.how_title)

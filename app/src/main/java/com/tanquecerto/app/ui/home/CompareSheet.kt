@@ -9,11 +9,13 @@ import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import androidx.annotation.IdRes
 import androidx.annotation.StringRes
+import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
+import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import com.tanquecerto.app.R
 import com.tanquecerto.app.data.LastReadingStore
@@ -21,11 +23,8 @@ import com.tanquecerto.app.data.VehicleStore
 import com.tanquecerto.app.data.history.HistoryRepository
 import com.tanquecerto.app.databinding.ItemHomeCompareFieldBinding
 import com.tanquecerto.app.databinding.SheetHomeCompareBinding
-import com.tanquecerto.app.domain.Comparison
 import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.Fuel
-import com.tanquecerto.app.domain.FuelComparator
-import com.tanquecerto.app.domain.FuelPrices
 import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.PricePerLiter
 import com.tanquecerto.app.domain.engineOrFlex
@@ -34,16 +33,18 @@ import com.tanquecerto.app.ui.common.FieldView
 import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.fullName
 import com.tanquecerto.app.ui.common.priceRangeError
-import com.tanquecerto.app.ui.vehicle.VehicleFormActivity
 import java.time.ZoneId
 
 /**
- * Preços digitados. Vale como última leitura; sem carro, a estimativa aparece aqui mesmo. O que foi
- * digitado e os erros sobrevivem à rotação (estado dos próprios campos).
+ * Preços digitados, que passam a valer como última leitura. Ao terminar, quem abriu a gaveta recebe
+ * [RESULT] com o pedido que passou a [show] e decide o que vem depois; fechar sem enviar não avisa. O
+ * que foi digitado e os erros sobrevivem à rotação (estado dos próprios campos).
  */
 class CompareSheet : AppSheetFragment() {
     private var binding: SheetHomeCompareBinding? = null
-    private var estimateShown = false
+
+    /** De quando são os preços que já vieram nos campos; nulo quando nenhum veio. */
+    private var origin: String? = null
 
     /** O motor do carro em uso ao abrir; os campos são os combustíveis dele. */
     private var engine = EngineType.FLEX
@@ -55,8 +56,7 @@ class CompareSheet : AppSheetFragment() {
     override fun createContent(inflater: LayoutInflater, parent: ViewGroup, state: Bundle?): View {
         val views = SheetHomeCompareBinding.inflate(inflater, parent, false)
         binding = views
-        val car = VehicleStore.from(requireContext()).getSelectedVehicle()
-        engine = car.engineOrFlex
+        engine = VehicleStore.from(requireContext()).getSelectedVehicle().engineOrFlex
         fields = createFields(inflater, views)
         cashbackFields = createCashbackFields(inflater, views)
         ViewCompat.setAccessibilityHeading(views.compareCashbackTitle, true)
@@ -64,13 +64,18 @@ class CompareSheet : AppSheetFragment() {
             if (comparesTypes) R.string.compare_hint else R.string.compare_hint_single_fuel
         )
         views.compareSubmit.setText(submitLabel)
-        // A estimativa é de quem não tem carro; um pode ter sido cadastrado com a tela fora da memória.
-        estimateShown = car == null && state?.getBoolean(KEY_ESTIMATE) == true
         if (state == null) {
-            val last = LastReadingStore.from(requireContext()).get()?.prices
-            fields.forEach { (fuel, field) -> field.text = priceText(last?.get(fuel)) }
-            cashbackFields.forEach { (fuel, field) -> field.text = priceText(last?.cashback?.get(fuel)) }
+            val last = LastReadingStore.from(requireContext()).get()
+            fields.forEach { (fuel, field) -> field.text = priceText(last?.prices?.get(fuel)) }
+            cashbackFields.forEach { (fuel, field) -> field.text = priceText(last?.prices?.cashback?.get(fuel)) }
+            origin = last?.takeUnless { it.prices.acceptedBy(engine).isEmpty }?.let(requireContext()::originText)
+        } else {
+            // A última leitura pode ter mudado com a gaveta aberta; os campos são os de antes.
+            origin = state.getString(KEY_ORIGIN)
         }
+        views.compareHint.isVisible = origin == null
+        views.compareOrigin.isVisible = origin != null
+        views.compareOrigin.text = origin
         showCashback(views, state?.getBoolean(KEY_CASHBACK) ?: cashbackFields.values.any { it.text.isNotEmpty() })
         return views.root
     }
@@ -156,29 +161,25 @@ class CompareSheet : AppSheetFragment() {
         super.onViewStateRestored(savedInstanceState)
         val views = binding ?: return
         fields.forEach { (fuel, field) ->
-            watch(views, field) { form().formatError(fuel)?.let(::message) }
+            watch(field) { form().formatError(fuel)?.let(::message) }
         }
         cashbackFields.forEach { (fuel, field) ->
-            watch(views, field) { form().cashbackError(fuel)?.let(::message) }
+            watch(field) { form().cashbackError(fuel)?.let(::message) }
         }
         listOf(fields, cashbackFields).forEach { group ->
             group.values.last().editText.setOnEditorActionListener { _, action, _ ->
                 val done = action == EditorInfo.IME_ACTION_DONE
-                // "Concluído" faz a ação principal, que muda quando a estimativa está na tela.
-                if (done) views.compareSubmit.performClick()
+                if (done) submit()
                 done
             }
         }
         views.compareAddCashback.setOnClickListener { addCashback(views) }
-        views.compareSubmit.setOnClickListener {
-            if (estimateShown) registerCar() else submit(views)
-        }
-        if (estimateShown) form().prices()?.let { showEstimate(views, it) }
+        views.compareSubmit.setOnClickListener { submit() }
         if (savedInstanceState == null) fields[form().errors().keys.firstOrNull()]?.let(::startTypingIn)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
-        outState.putBoolean(KEY_ESTIMATE, estimateShown)
+        outState.putString(KEY_ORIGIN, origin)
         binding?.let { outState.putBoolean(KEY_CASHBACK, it.compareCashback.isVisible) }
         super.onSaveInstanceState(outState)
     }
@@ -194,9 +195,8 @@ class CompareSheet : AppSheetFragment() {
         CompareForm(fields.mapValues { it.value.text }, engine, cashbackFields.mapValues { it.value.text })
 
     /** [formatError] é o que já dá para apontar ao sair do campo. */
-    private fun watch(views: SheetHomeCompareBinding, field: FieldView, formatError: () -> String?) {
+    private fun watch(field: FieldView, formatError: () -> String?) {
         field.editText.doAfterTextChanged {
-            if (estimateShown) hideEstimate(views)
             // Depois do primeiro erro, a mensagem some assim que o valor fica certo.
             errorMessages().forEach { (view, message) -> if (view.error != null) view.error = message }
         }
@@ -231,7 +231,7 @@ class CompareSheet : AppSheetFragment() {
         PriceError.OutOfRange -> requireContext().priceRangeError()
     }
 
-    private fun submit(views: SheetHomeCompareBinding) {
+    private fun submit() {
         val prices = form().prices()
         if (prices == null) {
             showErrors()
@@ -240,14 +240,12 @@ class CompareSheet : AppSheetFragment() {
         val car = VehicleStore.from(requireContext()).getSelectedVehicle()
         val store = LastReadingStore.from(requireContext())
         readingWith(prices, store.get(), engine, System.currentTimeMillis(), ZoneId.systemDefault())?.let {
-            store.save(it)
+            // Pedida antes: quem observa a última leitura e lê o histórico já encontra a comparação lá.
             HistoryRepository.from(requireContext()).saveComparison(it, car)
+            store.save(it)
         }
-        if (car != null) {
-            dismiss()
-        } else {
-            showEstimate(views, prices)
-        }
+        parentFragmentManager.setFragmentResult(RESULT, arguments?.getBundle(KEY_REQUEST) ?: Bundle.EMPTY)
+        dismiss()
     }
 
     private fun showErrors() {
@@ -260,43 +258,34 @@ class CompareSheet : AppSheetFragment() {
         first.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
     }
 
-    private fun showEstimate(views: SheetHomeCompareBinding, prices: FuelPrices) {
-        // Sem carro e com etanol e gasolina, a comparação é sempre uma estimativa.
-        val estimate = FuelComparator.compare(prices, null) as Comparison.Estimate
-        estimateShown = true
-        views.compareEstimate.show(estimate)
-        views.compareEstimate.root.isVisible = true
-        views.compareSubmit.setText(R.string.home_register_car)
-        views.compareSubmit.setIconResource(R.drawable.ic_plus)
-        dialog?.window?.let {
-            WindowCompat.getInsetsController(it, views.root).hide(WindowInsetsCompat.Type.ime())
-        }
-        views.compareSubmit.post {
-            views.compareSubmit.requestRectangleOnScreen(
-                Rect(0, 0, views.compareSubmit.width, views.compareSubmit.height)
-            )
-        }
-    }
-
-    private fun hideEstimate(views: SheetHomeCompareBinding) {
-        estimateShown = false
-        views.compareEstimate.root.isVisible = false
-        views.compareSubmit.setText(submitLabel)
-        views.compareSubmit.icon = null
-    }
-
-    private fun registerCar() {
-        startActivity(VehicleFormActivity.intent(requireContext()))
-        dismiss()
-    }
-
     companion object {
+        /** Chega a quem abriu, pelo mesmo gerenciador que passou a [show], quando os preços foram enviados. */
+        const val RESULT = "compare"
         private const val TAG = "compare"
-        private const val KEY_ESTIMATE = "estimate"
+        private const val KEY_ORIGIN = "origin"
         private const val KEY_CASHBACK = "cashback"
+        private const val KEY_REQUEST = "request"
 
-        fun show(manager: FragmentManager) {
-            if (manager.findFragmentByTag(TAG) == null) CompareSheet().show(manager, TAG)
+        /**
+         * Fecha as outras gavetas e o menu que estiverem abertos: ficariam por cima ou por baixo do que foi
+         * pedido, e as contas, com os preços de antes. Esta fica, com o que já foi digitado nela.
+         */
+        fun dismissOthers(manager: FragmentManager) = manager.fragments
+            .filterIsInstance<DialogFragment>()
+            .filterNot { it is CompareSheet }
+            .forEach(DialogFragment::dismiss)
+
+        /**
+         * @param request o que quem abre quer receber de volta em [RESULT]. Fica nos argumentos: gira com
+         * a tela e some com a gaveta. Se ela já estiver aberta, vale o pedido mais novo.
+         */
+        fun show(manager: FragmentManager, request: Bundle = Bundle.EMPTY) {
+            val open = manager.findFragmentByTag(TAG)
+            if (open == null) {
+                CompareSheet().apply { arguments = bundleOf(KEY_REQUEST to request) }.show(manager, TAG)
+            } else {
+                open.arguments?.putBundle(KEY_REQUEST, request)
+            }
         }
     }
 }

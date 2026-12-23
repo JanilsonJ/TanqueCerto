@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quadro com um gráfico de preço e o último ponto marcado. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="116dp"
+    android:viewportWidth="224"
+    android:viewportHeight="130">
+    <path
+        android:fillColor="?attr/colorSurfaceVariant"
+        android:pathData="M44,6h136a8,8 0,0 1,8 8v110h-152v-110a8,8 0,0 1,8 -8z" />
+    <path
+        android:pathData="M54,32h116M54,58h116M54,84h116M54,106h18M90,106h18M126,106h18"
+        android:strokeColor="?attr/colorOutlineVariant"
+        android:strokeLineCap="round"
+        android:strokeWidth="4" />
+    <path
+        android:pathData="M56,48l24,-10l24,34l26,-12l30,18"
+        android:strokeColor="?attr/colorPrimary"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="5" />
+    <path
+        android:fillColor="@color/attention"
+        android:pathData="M150,78a10,10 0,1 0,20 0a10,10 0,1 0,-20 0z" />
+    <path
+        android:fillColor="?attr/colorOutlineVariant"
+        android:pathData="M23,124h178a3,3 0,0 1,0 6h-178a3,3 0,0 1,0 -6z" />
+</vector>

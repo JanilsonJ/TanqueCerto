@@ -120,6 +120,10 @@ class HistoryRepository internal constructor(
             readable(database.priceReadings().ofApp(appPackage).decode(PriceReadingEntity::toDomain))
         }
 
+    /** Se há alguma leitura ou comparação, sem ler nenhuma. Conta também as linhas que não dá para ler. */
+    fun hasPrices(onResult: (HistoryResult<Boolean>) -> Unit): Subscription =
+        tasks.submit(onResult) { database.comparisons().hasAny() || database.priceReadings().hasAny() }
+
     /** Apaga as leituras e as comparações. */
     fun deletePriceReadings(onResult: (HistoryResult<Unit>) -> Unit): Subscription =
         tasks.submit(onResult, priceListeners::notifyChanged) {

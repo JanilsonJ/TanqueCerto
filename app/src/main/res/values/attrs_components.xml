@@ -14,7 +14,7 @@
         <attr name="besideShare" format="float" />
         <!-- Ao descer, o valor continua alinhado à direita. -->
         <attr name="droppedAtEnd" format="boolean" />
-        <!-- Desce o valor antes de partir uma palavra do principal. -->
+        <!-- Desce o valor antes de partir uma palavra do principal e, se ele for um texto, diminui a letra quando nem assim couber. -->
         <attr name="keepWords" format="boolean" />
     </declare-styleable>
     <declare-styleable name="BusyButton">
@@ -97,6 +97,12 @@
             <enum name="toggle" value="2" />
         </attr>
         <attr name="skeletonTitleWidth" format="dimension" />
+    </declare-styleable>
+    <declare-styleable name="StatView">
+        <attr name="statValue" format="string" />
+        <attr name="statCaption" format="string" />
+        <!-- Desenho antes da legenda, que a liga a um gráfico. -->
+        <attr name="statMark" format="reference" />
     </declare-styleable>
     <declare-styleable name="StepProgressView">
         <attr name="currentStep" format="integer" />

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Uma comparação, no seu pedaço do cartão. Não é tocável; o leitor de tela ouve a linha de uma vez. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:screenReaderFocusable="true"
+    tools:targetApi="28">
+
+    <View
+        android:id="@+id/rowDivider"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/ds_divider"
+        android:background="?attr/colorOutlineVariant" />
+
+    <LinearLayout
+        android:id="@+id/rowContent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:importantForAccessibility="noHideDescendants"
+        android:minHeight="@dimen/history_row_min_height"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/ds_row_padding_horizontal"
+        android:paddingVertical="@dimen/ds_row_padding_vertical">
+
+        <!-- Cabem dois preços ao lado; com três ou fonte grande, eles descem. -->
+        <com.tanquecerto.app.ui.common.TrailingValueLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:besideShare="0.6"
+            app:keepWords="true">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/rowMoment"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+                    android:textColor="?attr/colorOnSurface"
+                    tools:text="Hoje, 8h42" />
+
+                <TextView
+                    android:id="@+id/rowOrigin"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    tools:text="Rede Avenida" />
+            </LinearLayout>
+
+            <!-- Quebra a linha se nem três preços couberem na largura toda. -->
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/rowPrices"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingVertical="@dimen/history_price_inset"
+                app:chipSpacing="@dimen/history_price_gap" />
+        </com.tanquecerto.app.ui.common.TrailingValueLayout>
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <com.tanquecerto.app.ui.main.ContentColumn
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <com.tanquecerto.app.ui.common.HeaderView
+            android:id="@+id/header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:headerActionIcon="@drawable/ic_trash"
+            app:headerActionLabel="@string/price_history_delete"
+            app:headerTitle="@string/price_history_title"
+            app:headerType="screen" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <LinearLayout
+                android:id="@+id/historySkeleton"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/screen_margin"
+                android:paddingTop="@dimen/block_spacing"
+                android:visibility="invisible">
+
+                <com.tanquecerto.app.ui.common.SkeletonView
+                    style="@style/Widget.TanqueCerto.Skeleton"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/ds_header_height"
+                    android:layout_marginBottom="@dimen/block_spacing"
+                    app:boneRadius="@dimen/radius_control" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_ds_card"
+                    android:divider="@drawable/history_card_gap"
+                    android:orientation="vertical"
+                    android:padding="@dimen/card_padding"
+                    android:showDividers="middle">
+
+                    <com.tanquecerto.app.ui.common.SkeletonView style="@style/Widget.TanqueCerto.Skeleton.Caption" />
+
+                    <com.tanquecerto.app.ui.common.SkeletonView
+                        style="@style/Widget.TanqueCerto.Skeleton"
+                        android:layout_width="@dimen/history_bone_price_width"
+                        android:layout_height="@dimen/history_bone_price_height" />
+
+                    <com.tanquecerto.app.ui.common.SkeletonView
+                        style="@style/Widget.TanqueCerto.Skeleton"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/history_bone_chart_height" />
+                </LinearLayout>
+
+                <!-- O título já é conhecido: só as linhas viram ossos. -->
+                <include layout="@layout/history_list_title" />
+
+                <com.tanquecerto.app.ui.common.ListCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <com.tanquecerto.app.ui.common.SkeletonRowView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:skeletonCaption="true"
+                        app:skeletonTitleWidth="@dimen/history_bone_medium"
+                        app:skeletonTrailing="none" />
+
+                    <com.tanquecerto.app.ui.common.SkeletonRowView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:skeletonCaption="true"
+                        app:skeletonTitleWidth="@dimen/history_bone_short"
+                        app:skeletonTrailing="none" />
+
+                    <com.tanquecerto.app.ui.common.SkeletonRowView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:skeletonCaption="true"
+                        app:skeletonTitleWidth="@dimen/history_bone_medium"
+                        app:skeletonTrailing="none" />
+                </com.tanquecerto.app.ui.common.ListCardView>
+            </LinearLayout>
+
+            <FrameLayout
+                android:id="@+id/historyContent"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/historyList"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:paddingHorizontal="@dimen/screen_margin"
+                    android:paddingTop="@dimen/block_spacing"
+                    android:paddingBottom="@dimen/screen_margin"
+                    android:scrollbars="vertical"
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+                <androidx.core.widget.NestedScrollView
+                    android:id="@+id/historyEmptyArea"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:paddingHorizontal="@dimen/screen_margin"
+                    android:paddingVertical="@dimen/block_spacing"
+                    android:visibility="gone">
+
+                    <com.tanquecerto.app.ui.common.EmptyStateView
+                        android:id="@+id/historyEmpty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_ds_card"
+                        app:emptyAction="@string/price_history_type"
+                        app:emptyIllustration="@drawable/history_ill_empty"
+                        app:emptyText="@string/price_history_empty_text"
+                        app:emptyTitle="@string/price_history_empty_title" />
+                </androidx.core.widget.NestedScrollView>
+            </FrameLayout>
+
+            <androidx.core.widget.NestedScrollView
+                android:id="@+id/historyErrorArea"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:paddingHorizontal="@dimen/screen_margin"
+                android:paddingVertical="@dimen/block_spacing"
+                android:visibility="gone">
+
+                <com.tanquecerto.app.ui.common.EmptyStateView
+                    android:id="@+id/historyError"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_ds_card"
+                    app:emptyAction="@string/price_history_retry"
+                    app:emptyActionIcon="@drawable/ic_refresh"
+                    app:emptyActionSoft="true"
+                    app:emptyText="@string/price_history_error_text"
+                    app:emptyTitle="@string/price_history_error_title" />
+            </androidx.core.widget.NestedScrollView>
+        </FrameLayout>
+    </com.tanquecerto.app.ui.main.ContentColumn>
+</FrameLayout>

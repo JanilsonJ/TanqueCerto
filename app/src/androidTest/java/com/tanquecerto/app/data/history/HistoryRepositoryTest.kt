@@ -21,6 +21,7 @@ import java.time.ZoneId
 import java.util.concurrent.Executor
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -366,6 +367,23 @@ class HistoryRepositoryTest {
 
         assertTrue(comparisons().isEmpty())
         assertEquals(0, storedPriceRows())
+    }
+
+    @Test
+    fun thereArePricesWithAReadingOrAComparisonAlone() {
+        fun hasPrices() = answer { repository.hasPrices(it) }
+        save(refuel)
+        assertFalse(hasPrices())
+
+        savePrices(reading)
+        assertTrue(hasPrices())
+        answer { repository.deletePriceReadings(it) }
+        assertFalse(hasPrices())
+
+        saveComparisons(comparison)
+        assertTrue(hasPrices())
+        answer { repository.deletePriceReadings(it) }
+        assertFalse(hasPrices())
     }
 
     @Test

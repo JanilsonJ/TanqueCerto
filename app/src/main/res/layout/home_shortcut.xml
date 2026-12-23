@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:orientation="vertical"
+    tools:parentTag="android.widget.LinearLayout">
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/shortcutIcon"
+        android:layout_width="@dimen/home_shortcut_icon_box"
+        android:layout_height="@dimen/home_shortcut_icon_box"
+        android:background="@drawable/home_shortcut_icon"
+        android:importantForAccessibility="no"
+        android:scaleType="center"
+        app:tint="?attr/colorOnPrimaryContainer"
+        tools:src="@drawable/ic_pump" />
+
+    <!-- Ocupa a sobra: um nome curto fica no meio dela, e não encostado no ícone. -->
+    <TextView
+        android:id="@+id/shortcutLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/home_shortcut_label_gap"
+        android:layout_weight="1"
+        android:breakStrategy="balanced"
+        android:gravity="center"
+        android:hyphenationFrequency="none"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Shortcut"
+        android:textColor="?attr/colorOnSurface"
+        tools:text="@string/refuel_new_title" />
+</merge>

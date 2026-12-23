@@ -1,5 +1,6 @@
 package com.tanquecerto.app.ui.common
 
+import com.tanquecerto.app.domain.PricePerLiter
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -14,6 +15,15 @@ class HeaderTitleFitTest {
     fun shrinksUntilTheWidestWordFits() {
         assertEquals(42f, sizeThatKeepsWords(56f, widestWord = 400f, available = 300), 0f)
         assertEquals(41f, sizeThatKeepsWords(56f, widestWord = 400f, available = 299), 0f)
+    }
+
+    /** "R$ 4,099" no cartão do histórico, em 320 dp com fonte 200%. */
+    @Test
+    fun aPriceIsOneWordAndShrinksWhole() {
+        val price = Formatters.price(PricePerLiter(4_099))
+
+        assertEquals(listOf(price), price.split(' ', '\n'))
+        assertEquals(60f, sizeThatKeepsWords(64f, widestWord = 268f, available = 252), 0f)
     }
 
     @Test

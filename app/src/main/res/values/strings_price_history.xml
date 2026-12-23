@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- "Esse preço está bom?" A média é do app: ele não diz de que posto é cada preço. -->
     <plurals name="price_level_below">
         <item quantity="one">%1$s abaixo da média de %2$s da última leitura deste app.</item>
@@ -18,9 +18,57 @@
         <item quantity="other">O app diz se o preço está bom depois de %1$d leituras em %2$d dias diferentes.</item>
     </plurals>
 
-    <!-- Configurações -->
+    <!-- Histórico de preços -->
+    <string name="price_history_title">Histórico de preços</string>
+    <string name="price_history_loading">Carregando os preços guardados</string>
+    <string name="price_history_error_title">Não foi possível abrir o histórico</string>
+    <string name="price_history_error_text">Nada foi apagado do celular. Tente de novo; se não funcionar, libere espaço e reabra o app.</string>
+    <string name="price_history_retry">Tentar de novo</string>
+    <string name="price_history_empty_title">Nenhum preço guardado</string>
+    <!-- O lint corrige em inglês e lê "eles" como erro de "eels". -->
+    <string name="price_history_empty_text" tools:ignore="Typos">Compare preços ou leia a tela do app do posto, e eles aparecem aqui.</string>
+    <string name="price_history_type">Digitar preços</string>
+    <plurals name="price_history_footer">
+        <item quantity="one">Os preços ficam só neste celular, por até %1$d dia.</item>
+        <item quantity="other">Os preços ficam só neste celular, por até %1$d dias.</item>
+    </plurals>
+
+    <!-- Cartão do combustível -->
+    <string name="price_history_last_today">Último preço, hoje</string>
+    <string name="price_history_last_yesterday">Último preço, ontem</string>
+    <string name="price_history_last_date">Último preço, em %1$s</string>
+    <string name="price_history_below">%1$d%% abaixo da média</string>
+    <string name="price_history_average">Na média</string>
+    <string name="price_history_above">%1$d%% acima da média</string>
+    <string name="price_history_stat_average">média</string>
+    <string name="price_history_stat_lowest">menor</string>
+    <string name="price_history_stat_highest">maior</string>
+    <string name="price_history_few_days">O gráfico aparece com preços de dois dias diferentes.</string>
+    <string name="price_history_no_ethanol">Nenhum preço de etanol guardado.</string>
+    <string name="price_history_no_regular">Nenhum preço de gasolina comum guardado.</string>
+    <string name="price_history_no_premium">Nenhum preço de gasolina aditivada guardado.</string>
+    <string name="price_history_no_diesel">Nenhum preço de diesel guardado.</string>
+    <string name="price_history_no_diesel_s10">Nenhum preço de diesel S10 guardado.</string>
+    <!-- "Etanol nos últimos 90 dias: de R$ 4,29 a R$ 4,09, média de R$ 4,28" -->
+    <plurals name="price_history_chart">
+        <item quantity="one">%1$s no último dia: de %3$s a %4$s</item>
+        <item quantity="other">%1$s nos últimos %2$d dias: de %3$s a %4$s</item>
+    </plurals>
+    <string name="price_history_chart_average">%1$s, média de %2$s</string>
+
+    <!-- Lista -->
+    <string name="price_history_list">Comparações</string>
+    <string name="price_history_row_today">Hoje, %1$s</string>
+    <string name="price_history_row_yesterday">Ontem, %1$s</string>
+    <string name="price_history_typed">Digitado</string>
+    <string name="price_history_screenshot">Print</string>
+    <!-- No lugar do nome de um app que não está mais instalado. -->
+    <string name="price_history_read">Lido da tela</string>
+    <!-- Só para o leitor de tela, depois do preço que venceu. -->
+    <string name="price_history_best">melhor opção</string>
+
+    <!-- Apagar -->
     <string name="price_history_delete">Apagar preços guardados</string>
-    <string name="price_history_delete_hint">Os lidos, os digitados e os de prints</string>
     <string name="price_history_delete_title">Apagar preços guardados?</string>
     <plurals name="price_history_delete_text">
         <item quantity="one">Os preços lidos, digitados e de prints do último dia serão apagados, e as médias começam do zero. Veículos, abastecimentos e a última comparação ficam. Não dá para desfazer.</item>

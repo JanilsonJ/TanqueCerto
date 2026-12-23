@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Letra e preço de um combustível; o que venceu ganha o fundo history_best_price. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingVertical="@dimen/history_price_inset"
+    android:paddingStart="@dimen/history_price_inset"
+    android:paddingEnd="@dimen/history_price_end">
+
+    <com.tanquecerto.app.ui.common.FuelLetterView
+        android:id="@+id/priceLetter"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/history_price_letter_gap"
+        tools:fuel="ethanol" />
+
+    <TextView
+        android:id="@+id/priceValue"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.HistoryPrice"
+        tools:text="4,09" />
+</LinearLayout>

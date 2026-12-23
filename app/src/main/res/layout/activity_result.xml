@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <com.tanquecerto.app.ui.main.ContentColumn
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <com.tanquecerto.app.ui.common.HeaderView
+            android:id="@+id/resultHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:headerTitle="@string/result_title"
+            app:headerType="screen" />
+
+        <!-- O conteúdo ocupa a altura toda, com o rodapé embaixo; quando não cabe, rola inteiro. -->
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/resultScroll"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fillViewport="true">
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="@dimen/screen_margin"
+                android:paddingTop="@dimen/block_spacing"
+                android:paddingBottom="@dimen/screen_margin">
+
+                <com.tanquecerto.app.ui.common.EmptyStateView
+                    android:id="@+id/resultEmpty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_ds_card"
+                    android:visibility="gone"
+                    app:emptyAction="@string/result_type_prices"
+                    app:emptyActionIcon="@drawable/ic_edit"
+                    app:emptyIllustration="@drawable/home_ill_reading"
+                    app:emptyText="@string/result_empty_text"
+                    app:emptyTitle="@string/result_empty_title" />
+
+                <LinearLayout
+                    android:id="@+id/resultContent"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/resultHeadline"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/block_spacing"
+                        android:accessibilityLiveRegion="polite"
+                        android:orientation="vertical"
+                        android:padding="@dimen/home_block_padding"
+                        android:screenReaderFocusable="true"
+                        tools:background="@drawable/result_block_winner"
+                        tools:targetApi="28">
+
+                        <TextView
+                            android:id="@+id/resultHeadlineLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:importantForAccessibility="no"
+                            android:textAppearance="@style/TextAppearance.TanqueCerto.Caption.Label"
+                            tools:text="Melhor opção, a R$ 4,09 o litro" />
+
+                        <com.tanquecerto.app.ui.common.TrailingValueLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:droppedAtEnd="true">
+
+                            <TextView
+                                android:id="@+id/resultHeadlineTitle"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:importantForAccessibility="no"
+                                android:textAppearance="@style/TextAppearance.TanqueCerto.CardTitle"
+                                tools:text="Etanol" />
+
+                            <LinearLayout
+                                android:id="@+id/resultHeadlineCost"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="end"
+                                android:importantForAccessibility="noHideDescendants"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/resultHeadlineCostValue"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:textAppearance="@style/TextAppearance.TanqueCerto.Display"
+                                    android:textColor="?attr/colorOnWinner"
+                                    tools:text="R$ 0,53" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/result_per_km"
+                                    android:textAppearance="@style/TextAppearance.TanqueCerto.Caption.Label"
+                                    android:textColor="?attr/colorOnWinnerSoft" />
+                            </LinearLayout>
+                        </com.tanquecerto.app.ui.common.TrailingValueLayout>
+
+                        <TextView
+                            android:id="@+id/resultHeadlineText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/ds_empty_text_gap"
+                            android:importantForAccessibility="no"
+                            android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+                            tools:text="Você economiza R$ 21,61 por tanque em relação à gasolina comum." />
+                    </LinearLayout>
+
+                    <include
+                        android:id="@+id/resultEstimate"
+                        layout="@layout/home_estimate"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/block_spacing" />
+
+                    <com.tanquecerto.app.ui.common.ListCardView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <LinearLayout
+                            android:id="@+id/resultNotice"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:accessibilityLiveRegion="polite"
+                            android:orientation="vertical"
+                            android:padding="@dimen/ds_row_padding_horizontal"
+                            android:screenReaderFocusable="true"
+                            tools:targetApi="28">
+
+                            <TextView
+                                android:id="@+id/resultNoticeTitle"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+                                android:textColor="?attr/colorOnSurface"
+                                tools:text="Falta o preço da gasolina" />
+
+                            <TextView
+                                android:id="@+id/resultNoticeText"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                tools:text="@string/home_missing_consumption_text" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/resultFuels"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:divider="@drawable/bg_ds_divider"
+                            android:orientation="vertical"
+                            android:showDividers="middle" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:paddingHorizontal="@dimen/ds_row_padding_horizontal"
+                            android:paddingVertical="@dimen/ds_row_padding_vertical">
+
+                            <TextView
+                                android:id="@+id/resultPriceLevel"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="@dimen/ds_empty_text_gap"
+                                android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
+                                tools:text="Etanol abaixo da média de R$ 4,39 das últimas 12 leituras deste app." />
+
+                            <TextView
+                                android:id="@+id/resultOrigin"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+                                android:textColor="?attr/colorOnSurfaceVariant"
+                                tools:text="Preços digitados hoje, às 8h42." />
+                        </LinearLayout>
+
+                        <com.tanquecerto.app.ui.common.ListRowView
+                            android:id="@+id/resultHow"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:rowIcon="@drawable/ic_info"
+                            app:rowTitle="@string/how_title"
+                            app:rowTrailing="arrow" />
+                    </com.tanquecerto.app.ui.common.ListCardView>
+
+                    <Space
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/resultNext"
+                        style="@style/Widget.TanqueCerto.Button"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/card_padding"
+                        tools:icon="@drawable/ic_pump"
+                        tools:text="@string/refuel_action" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/resultChange"
+                        style="@style/Widget.TanqueCerto.Button.Secondary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/ds_empty_text_gap"
+                        android:text="@string/result_change_prices" />
+
+                    <TextView
+                        android:id="@+id/resultInHistory"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/block_spacing"
+                        android:gravity="center"
+                        android:text="@string/result_in_history"
+                        android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
+            </FrameLayout>
+        </androidx.core.widget.NestedScrollView>
+    </com.tanquecerto.app.ui.main.ContentColumn>
+</FrameLayout>

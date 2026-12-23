@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- O nome de um atalho da grade. -->
+    <style name="TextAppearance.TanqueCerto.Shortcut" parent="TextAppearance.TanqueCerto.Small.Tag">
+        <item name="android:textSize">13.5sp</item>
+        <item name="lineHeight">17sp</item>
+        <item name="android:lineHeight" tools:targetApi="28">17sp</item>
+    </style>
+
+    <!-- Os botões sobre a cor do vencedor. O respiro menor mantém os dois lado a lado em 390 dp. -->
+    <style name="Widget.TanqueCerto.Button.OnWinner">
+        <item name="android:paddingLeft">@dimen/home_compare_button_padding</item>
+        <item name="android:paddingRight">@dimen/home_compare_button_padding</item>
+        <item name="android:textColor">?attr/colorWinner</item>
+        <item name="backgroundTint">?attr/colorOnWinner</item>
+        <item name="rippleColor">@color/ds_ripple_primary</item>
+        <item name="iconTint">?attr/colorWinner</item>
+    </style>
+    <style name="Widget.TanqueCerto.Button.OnWinner.Outline">
+        <item name="android:textColor">?attr/colorOnWinner</item>
+        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="rippleColor">@color/ds_ripple_on_primary</item>
+        <item name="iconTint">?attr/colorOnWinner</item>
+        <item name="strokeColor">?attr/colorOnWinner</item>
+        <item name="strokeWidth">@dimen/ds_button_outline_width</item>
+    </style>
+
+    <!-- Um componente sobre a cor do vencedor: o anel de foco acompanha o texto do bloco. -->
+    <style name="ThemeOverlay.TanqueCerto.OnWinner" parent="">
+        <item name="colorOnSurface">?attr/colorOnWinner</item>
+    </style>
+</resources>

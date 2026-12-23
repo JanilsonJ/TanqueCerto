@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O seletor e o cartão do combustível escolhido. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <com.tanquecerto.app.ui.common.SegmentedControl
+        android:id="@+id/fuels"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/block_spacing" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_ds_card"
+        android:divider="@drawable/history_card_gap"
+        android:orientation="vertical"
+        android:padding="@dimen/card_padding"
+        android:showDividers="middle">
+
+        <!-- Título, preço e etiqueta são lidos de uma vez. -->
+        <LinearLayout
+            android:id="@+id/lastPrice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:screenReaderFocusable="true"
+            tools:targetApi="28">
+
+            <TextView
+                android:id="@+id/lastTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="Último preço, hoje" />
+
+            <com.tanquecerto.app.ui.common.TrailingValueLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:keepWords="true">
+
+                <TextView
+                    android:id="@+id/lastValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.TanqueCerto.HistoryLastPrice"
+                    android:textColor="?attr/colorOnSurface"
+                    tools:text="R$ 4,09" />
+
+                <TextView
+                    android:id="@+id/tag"
+                    style="@style/Widget.TanqueCerto.Tag.Neutral"
+                    tools:text="4% abaixo da média" />
+            </com.tanquecerto.app.ui.common.TrailingValueLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/message"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="@string/price_history_few_days" />
+
+        <com.tanquecerto.app.ui.history.PriceChartView
+            android:id="@+id/chart"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:importantForAccessibility="yes"
+            tools:ignore="ContentDescription" />
+
+        <View
+            android:id="@+id/statsDivider"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/ds_divider"
+            android:background="?attr/colorOutlineVariant" />
+
+        <com.tanquecerto.app.ui.common.EqualColumnsLayout
+            android:id="@+id/stats"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:columnGap="@dimen/block_spacing">
+
+            <com.tanquecerto.app.ui.common.StatView
+                android:id="@+id/average"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:statCaption="@string/price_history_stat_average"
+                app:statMark="@drawable/history_average_mark" />
+
+            <com.tanquecerto.app.ui.common.StatView
+                android:id="@+id/lowest"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:statCaption="@string/price_history_stat_lowest" />
+
+            <com.tanquecerto.app.ui.common.StatView
+                android:id="@+id/highest"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:statCaption="@string/price_history_stat_highest" />
+        </com.tanquecerto.app.ui.common.EqualColumnsLayout>
+    </LinearLayout>
+</LinearLayout>

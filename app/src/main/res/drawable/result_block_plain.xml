@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <corners android:radius="@dimen/home_block_radius" />
-    <solid android:color="?attr/colorWinner" />
+    <corners android:radius="@dimen/radius_card" />
+    <solid android:color="?attr/colorSurfaceVariant" />
 </shape>

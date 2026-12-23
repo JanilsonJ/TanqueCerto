@@ -174,10 +174,5 @@ class HeaderMenu : DialogFragment() {
         fun show(manager: FragmentManager) {
             if (manager.findFragmentByTag(TAG) == null) HeaderMenu().show(manager, TAG)
         }
-
-        /** Fecha sem animação o menu que estiver aberto. @param manager o mesmo de [show]. */
-        fun dismiss(manager: FragmentManager) {
-            (manager.findFragmentByTag(TAG) as HeaderMenu?)?.dismiss()
-        }
     }
 }

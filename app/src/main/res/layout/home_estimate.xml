@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Bloco de estimativa: a regra sem carro, no Início e na gaveta de comparar, e o saldo do desvio. -->
+<!-- Bloco de estimativa: a regra sem carro, em Resultado, e o saldo do desvio. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"

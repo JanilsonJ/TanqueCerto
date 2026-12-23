@@ -168,6 +168,11 @@
         <item name="android:lineSpacingMultiplier">1</item>
     </style>
 
+    <!-- Número com legenda (StatView). -->
+    <style name="TextAppearance.TanqueCerto.Stat" parent="TextAppearance.TanqueCerto.Input">
+        <item name="android:textFontWeight" tools:targetApi="28">800</item>
+    </style>
+
     <!-- A aparência traz a cor junto: aplicada em execução, a herdada seria a do fundo do aviso. -->
     <style name="TextAppearance.TanqueCerto.Snackbar" parent="TextAppearance.TanqueCerto.Support">
         <item name="android:textColor">?attr/colorOnSurfaceInverse</item>

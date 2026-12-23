@@ -32,7 +32,8 @@ import com.tanquecerto.app.overlay.resize
 import com.tanquecerto.app.ui.common.SkeletonController
 import com.tanquecerto.app.ui.common.applySystemInsets
 import com.tanquecerto.app.ui.common.launchOrExplain
-import com.tanquecerto.app.ui.main.MainActivity
+import com.tanquecerto.app.ui.main.leaveForResult
+import com.tanquecerto.app.ui.result.ResultActivity
 import java.util.concurrent.Executors
 import kotlin.math.max
 
@@ -197,14 +198,13 @@ class ScreenshotActivity : AppCompatActivity() {
         val reading = LastReading(approved.prices, System.currentTimeMillis(), null, approved.source)
         LastReadingStore.from(this).save(reading)
         HistoryRepository.from(this).saveComparison(reading, VehicleStore.from(this).getSelectedVehicle())
-        // Aberta por outro app, esta tela está na tarefa dele: o resultado precisa ser aberto no nosso.
+        // Aberta por outro app, esta tela pode estar na tarefa dele: o resultado é mostrado na nossa.
         if (isShared) {
-            startActivity(
-                MainActivity.homeIntent(this)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            )
+            leaveForResult()
+        } else {
+            startActivity(ResultActivity.intent(this))
+            finish()
         }
-        finish()
     }
 
     private fun render() {

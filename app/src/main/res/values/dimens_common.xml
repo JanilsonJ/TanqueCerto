@@ -61,6 +61,8 @@
     <!-- Maior que metade de qualquer etiqueta: as pontas ficam sempre redondas. -->
     <dimen name="ds_tag_radius">100dp</dimen>
 
+    <dimen name="ds_stat_mark_gap">6dp</dimen>
+
     <dimen name="ds_fuel_letter_size">28dp</dimen>
     <dimen name="ds_fuel_letter_padding">4dp</dimen>
 

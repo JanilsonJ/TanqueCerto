@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Espaço entre as partes do cartão: só existe entre as que aparecem. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <size android:height="@dimen/block_spacing" />
+    <solid android:color="@android:color/transparent" />
+</shape>

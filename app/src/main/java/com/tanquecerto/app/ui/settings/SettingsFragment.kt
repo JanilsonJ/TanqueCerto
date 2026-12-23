@@ -21,7 +21,6 @@ import com.tanquecerto.app.ui.backup.BackupExport
 import com.tanquecerto.app.ui.backup.ImportActivity
 import com.tanquecerto.app.ui.backup.OpenBackup
 import com.tanquecerto.app.ui.backup.launchPicker
-import com.tanquecerto.app.ui.common.AppSnackbar
 import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.applySystemInsets
 import java.util.concurrent.Executors
@@ -96,10 +95,6 @@ class SettingsFragment : Fragment() {
         views.autoCloseRow.onCheckedChange = { checked -> store.autoCollapse = checked }
         views.bankRow.setOnClickListener { BankSheet.show(childFragmentManager) }
         views.premiumRow.setOnClickListener { PremiumSheet.show(childFragmentManager) }
-        views.priceHistoryRow.setOnClickListener { PriceHistoryDeleteSheet.show(childFragmentManager) }
-        childFragmentManager.setFragmentResultListener(
-            PriceHistoryDeleteSheet.RESULT_DELETED, viewLifecycleOwner
-        ) { _, _ -> AppSnackbar.show(views.root, getString(R.string.price_history_deleted)) }
         views.theme.bindTheme(store)
         views.exportRow.setOnClickListener { export.start() }
         views.restoreRow.setOnClickListener { openBackup.launchPicker(views.root) }
