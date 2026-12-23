@@ -128,6 +128,12 @@
                 android:resource="@xml/accessibility_service_config" />
         </service>
 
+        <!-- O ML Kit só é carregado ao ler um print (ScreenshotReader), e não em todo início do serviço. -->
+        <provider
+            android:name="com.google.mlkit.common.internal.MlKitInitProvider"
+            android:authorities="${applicationId}.mlkitinitprovider"
+            tools:node="remove" />
+
         <!-- O envio de estatísticas do ML Kit. Sem o destino registrado, ele desiste antes de guardar ou
              agendar qualquer coisa. -->
         <service

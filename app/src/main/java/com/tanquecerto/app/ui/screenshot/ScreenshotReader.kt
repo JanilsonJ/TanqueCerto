@@ -1,8 +1,10 @@
 package com.tanquecerto.app.ui.screenshot
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.util.Log
 import com.google.android.gms.tasks.Tasks
+import com.google.mlkit.common.MlKit
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
@@ -16,8 +18,11 @@ import java.util.concurrent.ExecutionException
 internal object ScreenshotReader {
     private const val LOG_TAG = "TanqueCerto"
 
+    private var initialized = false
+
     /** Espera o reconhecimento: fora da thread principal. `null` se ele falhar. */
-    fun read(image: Bitmap): ScreenReading? = try {
+    fun read(context: Context, image: Bitmap): ScreenReading? = try {
+        initialize(context)
         val text = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).use { recognizer ->
             Tasks.await(recognizer.process(InputImage.fromBitmap(image, 0)))
         }
@@ -29,5 +34,13 @@ internal object ScreenshotReader {
     } catch (error: ExecutionException) {
         Log.w(LOG_TAG, "Falha ao reconhecer o print", error)
         null
+    }
+
+    /** O manifesto tira a inicialização automática; a segunda chamada no mesmo processo seria um erro. */
+    @Synchronized
+    private fun initialize(context: Context) {
+        if (initialized) return
+        MlKit.initialize(context)
+        initialized = true
     }
 }

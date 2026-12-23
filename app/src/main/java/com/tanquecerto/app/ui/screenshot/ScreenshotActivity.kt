@@ -146,7 +146,7 @@ class ScreenshotActivity : AppCompatActivity() {
         val resolver = applicationContext.contentResolver
         executor.execute {
             val decoded = ScreenshotDecoder(resolver::openInputStream).decode(uri)
-            val reading = if (read) decoded?.let(ScreenshotReader::read) else null
+            val reading = if (read) decoded?.let { ScreenshotReader.read(applicationContext, it) } else null
             val thumbnail = decoded?.let(::thumbnailOf)
             runOnUiThread {
                 if (!isDestroyed && current == generation) {

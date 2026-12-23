@@ -138,7 +138,7 @@ class ScreenshotReaderTest {
     /** A promessa do app, conferida no que foi instalado, e não só no manifesto montado. */
     @Test
     fun installedAppHasNoNetworkPermission() {
-        assertNotNull(ScreenshotReader.read(drawn { }))
+        assertNotNull(ScreenshotReader.read(context, drawn { }))
         listOf(Manifest.permission.INTERNET, Manifest.permission.ACCESS_NETWORK_STATE).forEach {
             assertTrue(it, context.checkSelfPermission(it) == PackageManager.PERMISSION_DENIED)
         }
@@ -152,7 +152,7 @@ class ScreenshotReaderTest {
     }
 
     private fun pricesOf(image: Bitmap): Map<Fuel, List<Int>>? =
-        ScreenshotReader.read(image)?.quotes?.mapValues { (_, quotes) ->
+        ScreenshotReader.read(context, image)?.quotes?.mapValues { (_, quotes) ->
             quotes.map(PriceQuote::lowest).map(PricePerLiter::thousandths)
         }
 
