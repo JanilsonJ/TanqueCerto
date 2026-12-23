@@ -9,23 +9,23 @@ import org.junit.Test
 class FormattersTest {
     @Test
     fun priceShowsThirdDecimalOnlyWhenPresent() {
-        assertEquals("R$ 4,09", Formatters.price(PricePerLiter(4090)))
-        assertEquals("R$ 4,199", Formatters.price(PricePerLiter(4199)))
+        assertEquals("R$\u00A04,09", Formatters.price(PricePerLiter(4090)))
+        assertEquals("R$\u00A04,199", Formatters.price(PricePerLiter(4199)))
         assertEquals("6,00", Formatters.priceValue(PricePerLiter(6000)))
     }
 
     @Test
     fun moneyHasTwoDecimalsAndThousandsSeparator() {
-        assertEquals("R$ 10,49", Formatters.money(10.4872))
-        assertEquals("R$ 16,64", Formatters.money(16.6406))
-        assertEquals("R$ 0,00", Formatters.money(0.0))
-        assertEquals("R$ 1.250,50", Formatters.money(1250.5))
+        assertEquals("R$\u00A010,49", Formatters.money(10.4872))
+        assertEquals("R$\u00A016,64", Formatters.money(16.6406))
+        assertEquals("R$\u00A00,00", Formatters.money(0.0))
+        assertEquals("R$\u00A01.250,50", Formatters.money(1250.5))
     }
 
     @Test
     fun costsPerKmUseTwoDecimalsWhenAllDiffer() {
         assertEquals(
-            listOf("R$ 0,44", "R$ 0,47", "R$ 0,48"),
+            listOf("R$\u00A00,44", "R$\u00A00,47", "R$\u00A00,48"),
             Formatters.costsPerKm(listOf(0.43978, 0.46541, 0.48045))
         )
     }
@@ -33,7 +33,7 @@ class FormattersTest {
     @Test
     fun costsPerKmAllUseThreeDecimalsWhenTwoCollide() {
         assertEquals(
-            listOf("R$ 0,401", "R$ 0,404", "R$ 0,480"),
+            listOf("R$\u00A00,401", "R$\u00A00,404", "R$\u00A00,480"),
             Formatters.costsPerKm(listOf(0.4012, 0.4039, 0.48))
         )
     }
@@ -69,7 +69,7 @@ class FormattersTest {
         val previous = Locale.getDefault()
         Locale.setDefault(Locale.US)
         try {
-            assertEquals("R$ 4,09", Formatters.price(PricePerLiter(4090)))
+            assertEquals("R$\u00A04,09", Formatters.price(PricePerLiter(4090)))
             assertEquals("13,3", Formatters.consumption(13.3))
         } finally {
             Locale.setDefault(previous)

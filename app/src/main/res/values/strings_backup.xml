@@ -92,7 +92,7 @@
     </string-array>
 
     <!-- "etanol 9,3 km/L". -->
-    <string name="backup_vehicle_consumption">%1$s %2$s km/L</string>
+    <string name="backup_vehicle_consumption">%1$s %2$s\u00A0km/L</string>
     <plurals name="backup_vehicle_tank">
         <item quantity="one">tanque de %1$d litro</item>
         <item quantity="other">tanque de %1$d litros</item>

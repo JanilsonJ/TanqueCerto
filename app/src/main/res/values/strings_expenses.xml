@@ -78,14 +78,14 @@
     <string name="consumption_reason_missed">Faltou registrar um abastecimento no meio, então os litros não fecham com os km.</string>
     <string name="consumption_reason_mixed">Houve mais de um combustível no tanque, e não dá para separar o consumo de cada um.</string>
     <string name="consumption_reason_odometer">O km do fim não é maior que o do começo. Confira o km dos dois registros.</string>
-    <string name="consumption_reason_range">Daria %1$s km/L, fora do possível para este veículo (de %2$d a %3$d km/L). Confira o km e os litros.</string>
-    <string name="consumption_reason_far">Daria %1$s km/L, longe demais dos %2$s km/L esperados pelo cadastro. Confira o km, os litros e o consumo do cadastro.</string>
+    <string name="consumption_reason_range">Daria %1$s\u00A0km/L, fora do possível para este veículo (de %2$d a %3$d km/L). Confira o km e os litros.</string>
+    <string name="consumption_reason_far">Daria %1$s\u00A0km/L, longe demais dos %2$s\u00A0km/L esperados pelo cadastro. Confira o km, os litros e o consumo do cadastro.</string>
     <string name="consumption_use_title">Usar o consumo medido?</string>
     <string name="consumption_use_text">O consumo de %1$s com %2$s passa a ser o medido nos seus abastecimentos. As comparações do app usam o novo valor.</string>
     <string name="consumption_use_current">Hoje no cadastro</string>
     <string name="consumption_use_new">Medido</string>
     <string name="consumption_use_leaves_table">O veículo deixa de seguir a tabela do Inmetro e a escolha de cidade ou estrada: o medido já é o seu uso.</string>
-    <string name="consumption_use_adjusted">%1$s passa a mostrar %2$s km/L, já com o desconto do combustível do posto.</string>
+    <string name="consumption_use_adjusted">%1$s passa a mostrar %2$s\u00A0km/L, já com o desconto do combustível do posto.</string>
     <string name="consumption_use_keep">Manter o atual</string>
     <string name="consumption_use_confirm">Usar o medido</string>
     <string name="consumption_use_failed">Não foi possível salvar o consumo. Libere espaço no celular e tente de novo.</string>

@@ -11,7 +11,7 @@
     <string name="trip_route">Consumo</string>
     <string name="trip_consumption">Consumo para esta viagem</string>
     <string name="trip_consumption_suffix" translatable="false">km/L</string>
-    <string name="trip_consumption_used">%1$s km/L</string>
+    <string name="trip_consumption_used">%1$s\u00A0km/L</string>
     <string name="trip_consumption_missing">Este consumo não está no cadastro. Informe o valor; ele vale só nesta conta.</string>
     <string name="trip_toll">Pedágio, somando tudo (opcional)</string>
     <string name="trip_parking">Estacionamento (opcional)</string>

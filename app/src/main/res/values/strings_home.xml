@@ -52,7 +52,7 @@
     <string name="home_no_reading_text">Abra o app do posto e toque no botão flutuante. A comparação também aparece aqui.</string>
     <string name="home_compare_by_hand">Comparar preços à mão</string>
     <string name="home_cutoff_text">Etanol compensa até %1$s do preço da gasolina</string>
-    <string name="home_single_fuel_consumption">%1$s: %2$s km/L</string>
+    <string name="home_single_fuel_consumption">%1$s: %2$s\u00A0km/L</string>
 
     <!-- Widget -->
     <string name="widget_row_on">Widget ligado</string>
@@ -112,9 +112,9 @@
     <string name="how_prices">Preços</string>
     <string name="how_price_line">%1$s: %2$s por litro</string>
     <string name="how_consumption">Consumo usado</string>
-    <string name="how_from_table">%1$s: %2$s km/L, da tabela do Inmetro.</string>
-    <string name="how_typed">%1$s: %2$s km/L, informado por você e usado sem correção.</string>
-    <string name="how_adjusted">%1$s: %2$s km/L, estimados. A tabela do Inmetro traz %3$s km/L com %4$s de etanol na mistura; a do posto tem %5$s.</string>
+    <string name="how_from_table">%1$s: %2$s\u00A0km/L, da tabela do Inmetro.</string>
+    <string name="how_typed">%1$s: %2$s\u00A0km/L, informado por você e usado sem correção.</string>
+    <string name="how_adjusted">%1$s: %2$s\u00A0km/L, estimados. A tabela do Inmetro traz %3$s\u00A0km/L com %4$s de etanol na mistura; a do posto tem %5$s.</string>
     <string name="how_math">A conta</string>
     <string name="how_formula">Custo por km = preço do litro ÷ km por litro.</string>
     <string name="how_math_line">%1$s: %2$s ÷ %3$s = %4$s por km</string>
@@ -125,7 +125,7 @@
     <string name="how_rule">Sem veículo cadastrado, comparo só os preços: o etanol está a %1$s do preço da gasolina. Abaixo de cerca de %2$s ele tende a compensar. É a regra dos 70%% ajustada para a gasolina com %3$s de etanol, e é uma estimativa.</string>
 
     <!-- Quanto rodo -->
-    <string name="budget_open">Quanto rodo com R$ 100?</string>
+    <string name="budget_open">Quanto rodo com R$\u00A0100?</string>
     <string name="budget_title">Quanto rodo?</string>
     <string name="budget_amount">Valor do abastecimento</string>
     <string name="budget_amount_error">Informe um valor entre R$ 1 e R$ 10.000.</string>

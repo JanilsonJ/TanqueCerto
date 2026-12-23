@@ -7,11 +7,9 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import androidx.core.widget.doAfterTextChanged
-import com.tanquecerto.app.R
 import com.tanquecerto.app.domain.Fuel
-import com.tanquecerto.app.domain.NumberInput
 import com.tanquecerto.app.ui.common.FieldView
-import com.tanquecerto.app.ui.common.Formatters
+import com.tanquecerto.app.ui.common.priceRangeError
 
 // O texto, o erro e o foco dos campos vêm do [PriceForm]; aqui só se avisa o que a pessoa fez.
 
@@ -84,20 +82,9 @@ private fun EditText.submitOnDone(send: (CardEvent) -> Unit) {
 /** O texto só é reposto quando difere, para o cursor não pular a cada tecla. */
 private fun FieldView.bind(fuel: Fuel, form: PriceForm) {
     if (text != form.text(fuel)) text = form.text(fuel)
-    val message = if (fuel in form.invalid) {
-        context.getString(
-            R.string.error_price_range,
-            unbroken(Formatters.price(NumberInput.PRICE_RANGE.start)),
-            unbroken(Formatters.price(NumberInput.PRICE_RANGE.endInclusive))
-        )
-    } else {
-        null
-    }
+    val message = if (fuel in form.invalid) context.priceRangeError() else null
     if (error?.toString() != message) error = message
 }
-
-/** Na coluna estreita, "R$" não pode ficar numa linha e o valor na outra. */
-private fun unbroken(money: String) = money.replace(' ', '\u00A0')
 
 /** Foco ao abrir os campos e a cada envio recusado; nos demais redesenhos, fica onde está. */
 private fun FieldView.focusIfNeeded(form: PriceForm, previous: PriceForm?) {

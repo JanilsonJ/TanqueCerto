@@ -11,7 +11,10 @@ import java.util.Locale
 object Formatters {
     private val locale = Locale.forLanguageTag("pt-BR")
 
-    private const val CURRENCY = "R$ "
+    // O espaço é do que não quebra: "R$" e o valor, ou o número e a unidade, ficam na mesma linha.
+    private const val CURRENCY = "R$\u00A0"
+    private const val LITERS = "\u00A0L"
+    private const val KILOMETERS = "\u00A0km"
     private const val MONEY_DECIMALS = 2
     private const val FINE_DECIMALS = 3
     private const val THOUSANDTHS_PER_CENT = 10
@@ -68,10 +71,10 @@ object Formatters {
         plain(BigDecimal.valueOf(milliliters, FINE_DECIMALS).stripTrailingZeros())
 
     /** "24,4 L". */
-    fun liters(liters: Double): String = number(BigDecimal.valueOf(liters), 1) + " L"
+    fun liters(liters: Double): String = number(BigDecimal.valueOf(liters), 1) + LITERS
 
     /** "244 km", sem casas: é uma estimativa. */
-    fun distance(km: Double): String = number(BigDecimal.valueOf(km), 0) + " km"
+    fun distance(km: Double): String = number(BigDecimal.valueOf(km), 0) + KILOMETERS
 
     /** "dezembro". */
     fun monthName(month: YearMonth): String = month.month.getDisplayName(TextStyle.FULL, locale)
