@@ -26,7 +26,6 @@ data class MonthlySummary(
      * algum dos veículos do mês.
      */
     val km: Int?,
-    val savings: RefuelSavings,
     /** `null` sem abastecimento no mês imediatamente anterior. */
     val change: MonthlyChange?
 ) {
@@ -53,7 +52,6 @@ data class MonthlySummary(
             cashbackCents = refuels.sumOf { it.cashbackCents },
             milliliters = refuels.sumOf { it.milliliters },
             km = drivenKm(refuels, previous),
-            savings = RefuelSavings.of(refuels),
             change = if (previous.isEmpty()) null else change(refuels.netCents(), previous.netCents())
         )
 

@@ -88,11 +88,13 @@ private fun closest(months: List<MonthlySummary>, wanted: YearMonth?): MonthlySu
     if (wanted == null) months.first() else months.firstOrNull { it.month <= wanted } ?: months.last()
 
 private fun monthSavings(summary: MonthlySummary, cars: List<Vehicle>): MonthSavings {
-    if (summary.savings.counted > 0) return MonthSavings.Known(summary.savings)
-    val hadChoice = summary.refuels.any { refuel ->
-        cars.any { it.id == refuel.vehicleId && it.engine.fuelTypes.size > 1 }
+    // Moto e carro de um tipo só não tinham outra opção: não são preços que faltou informar.
+    val withChoice = summary.refuels.filter { refuel ->
+        refuel.compared != null || cars.any { it.id == refuel.vehicleId && it.engine.fuelTypes.size > 1 }
     }
-    return if (hadChoice) MonthSavings.Unknown else MonthSavings.NotApplicable
+    if (withChoice.isEmpty()) return MonthSavings.NotApplicable
+    val savings = RefuelSavings.of(withChoice)
+    return if (savings.counted == 0) MonthSavings.Unknown else MonthSavings.Known(savings)
 }
 
 /** As contas que não dependem do histórico. */

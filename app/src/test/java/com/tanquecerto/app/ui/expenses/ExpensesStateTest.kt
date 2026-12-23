@@ -111,13 +111,13 @@ class ExpensesStateTest {
     @Test
     fun savingsSayWhenTheyAreUnknownAndWhenTheyDoNotApply() {
         val compared = ComparedFuel(Fuel.ETHANOL, PricePerLiter(4_990), 0.7)
-        val known = month(listOf(december, refuel("2026-12-12", vehicle = "flex", compared = compared)))
+        val noChoice = refuel("2026-12-11", vehicle = "diesel", fuel = Fuel.DIESEL)
+        val known = month(listOf(december, noChoice, refuel("2026-12-12", vehicle = "flex", compared = compared)))
         val savings = (known.savings as MonthSavings.Known).savings
         assertEquals(1, savings.counted)
-        assertEquals(2, savings.total)
+        assertEquals("O diesel não tinha outra opção", 2, savings.total)
 
         assertEquals(MonthSavings.Unknown, month(listOf(december)).savings)
-        val noChoice = refuel("2026-12-11", vehicle = "diesel", fuel = Fuel.DIESEL)
         assertEquals(MonthSavings.NotApplicable, month(listOf(noChoice)).savings)
     }
 

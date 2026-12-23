@@ -1,7 +1,5 @@
 package com.tanquecerto.app.domain.history
 
-import com.tanquecerto.app.domain.Fuel
-import com.tanquecerto.app.domain.PricePerLiter
 import java.time.Instant
 import java.time.YearMonth
 import java.time.ZoneOffset
@@ -37,10 +35,9 @@ class MonthlySummaryTest {
     }
 
     @Test
-    fun addsSpendingCashbackLitersAndSavings() {
-        val compared = ComparedFuel(Fuel.ETHANOL, PricePerLiter(4_900), relativeYield = 0.7)
+    fun addsSpendingCashbackAndLiters() {
         val summary = months(
-            refuel("2026-12-01", liters = 40.0, price = 6_000, cashback = 250, compared = compared),
+            refuel("2026-12-01", liters = 40.0, price = 6_000, cashback = 250),
             refuel("2026-12-20", liters = 10.0, price = 6_500)
         ).single()
 
@@ -48,8 +45,6 @@ class MonthlySummaryTest {
         assertEquals(1_000L, summary.cashbackCents)
         assertEquals(29_500L, summary.netCents)
         assertEquals(50_000L, summary.milliliters)
-        // 40 L a 7,00 equivalentes = 280,00 contra 230,00 líquidos.
-        assertEquals(RefuelSavings(5_000, counted = 1, total = 2), summary.savings)
     }
 
     @Test
