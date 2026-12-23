@@ -6,6 +6,9 @@ import org.junit.Test
 
 /** Posições que mentem: a leitura volta para a ordem ou pergunta, mas não troca preço em silêncio. */
 class UnreliablePositionsTest {
+    private val station = arrayOf(
+        at("Etanol", 0, 100), at("4,09", 200, 100), at("Gasolina", 0, 140), at("5,99", 200, 140)
+    )
     private val expected = mapOf(Fuel.ETHANOL to listOf(quote(4090)), Fuel.REGULAR to listOf(quote(5990)))
 
     @Test
@@ -101,10 +104,32 @@ class UnreliablePositionsTest {
 
     @Test(timeout = 10_000)
     fun aHugeScreenIsReadQuickly() {
-        val rows = (0 until 700).flatMap { row ->
-            val top = row * 40
-            listOf(at("Posto $row", 0, top), at("Etanol", 200, top), at("4,09", 300, top))
+        for (count in listOf(ScreenLayout.MAX_TEXTS / 3, 3_000)) {
+            val rows = (0 until count).flatMap { row ->
+                val top = row * 40
+                listOf(at("Posto $row", 0, top), at("Etanol", 200, top), at("4,09", 300, top))
+            }
+            assertEquals(mapOf(Fuel.ETHANOL to listOf(quote(4090))), read(*rows.toTypedArray()))
         }
-        assertEquals(mapOf(Fuel.ETHANOL to listOf(quote(4090))), read(*rows.toTypedArray()))
+    }
+
+    /** Todos os pares destes textos se sobrepõem: guardá-los esgotava a memória do processo. */
+    @Test(timeout = 10_000)
+    fun manyTextsInTheSamePlaceDoNotExhaustTheMemory() {
+        for (count in listOf(ScreenLayout.MAX_TEXTS / 2, 10_000)) {
+            for (name in listOf<(Int) -> String>({ "Item $it" }, { "Item" })) {
+                val pile = Array(count) { at(name(it), 0, 1000, 400, 40) }
+                assertEquals(expected, read(*station, *pile))
+            }
+        }
+    }
+
+    @Test
+    fun aScreenWithTooManyTextsUsesTheOrder() {
+        // O nome fica à direita: a posição leria, e a ordem não tem como.
+        val names = arrayOf(at("4,09", 0, 100), at("Etanol", 100, 100), at("5,99", 0, 140), at("Gasolina", 100, 140))
+        fun filler(count: Int) = Array(count) { at("Texto", 0, 200 + it * 40) }
+        assertEquals(expected, read(*names, *filler(ScreenLayout.MAX_TEXTS - names.size)))
+        assertEquals(emptyMap<Fuel, Any>(), read(*names, *filler(ScreenLayout.MAX_TEXTS)))
     }
 }

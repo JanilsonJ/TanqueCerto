@@ -8,8 +8,9 @@ package com.tanquecerto.app.domain.reading
 internal class VisibleArea private constructor(private val edges: Map<Side, Set<Int>>) {
 
     /** Nada visível separa a caixa da borda deste lado: o que viria depois dela está fora da tela. */
-    fun endsAfter(box: ScreenBox, side: Side, among: List<Placed>): Boolean = edgesOn(side, box).any { distance ->
-        among.none { it.box !== box && side.holds(box, it.box) && side.gap(box, it.box) < distance }
+    fun endsAfter(box: ScreenBox, side: Side, among: List<Placed>): Boolean {
+        val edge = edgesOn(side, box).minOrNull() ?: return false
+        return among.none { it.box !== box && side.holds(box, it.box) && side.gap(box, it.box) < edge }
     }
 
     /** A caixa encosta em uma borda: pode ser só uma fatia do texto. */

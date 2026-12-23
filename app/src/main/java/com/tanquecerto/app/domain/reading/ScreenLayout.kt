@@ -17,6 +17,12 @@ internal class ScreenLayout private constructor(
         /** A partir desta fração do menor, um texto está em cima do outro, e não só encostado. */
         private const val MAX_OVERLAP = 0.3
 
+        /**
+         * Uma tela cheia tem umas poucas centenas de textos. O custo cresce com o quadrado deles, e a
+         * leitura roda na thread da interface: acima disto, só a ordem é usada.
+         */
+        const val MAX_TEXTS = 400
+
         /** Quantas vezes mais alta que o texto é a caixa que o contém. */
         private const val CONTAINER_HEIGHT_RATIO = 2
 
@@ -30,9 +36,10 @@ internal class ScreenLayout private constructor(
          */
         fun of(tokens: List<Token>): ScreenLayout? {
             val placed = tokens.mapNotNull { token -> token.box?.let { Placed(token, it) } }
+            if (placed.size > MAX_TEXTS) return null
             val repeated = mutableSetOf<Placed>()
             val partsOf = mutableMapOf<Placed, MutableList<Placed>>()
-            for ((one, other) in overlaps(placed)) {
+            forEachOverlap(placed) { one, other ->
                 val outer = if (one.area >= other.area) one else other
                 val inner = if (outer === one) other else one
                 val longer = if (one.token.text.length >= other.token.text.length) one else other
@@ -53,13 +60,14 @@ internal class ScreenLayout private constructor(
         }
 
         /** Percorre de cima para baixo, comparando só com quem ainda está na mesma altura. */
-        private fun overlaps(placed: List<Placed>): List<Pair<Placed, Placed>> {
+        private inline fun forEachOverlap(placed: List<Placed>, action: (Placed, Placed) -> Unit) {
             val sorted = placed.sortedBy { it.box.top }
-            return sorted.flatMapIndexed { index, one ->
-                sorted.subList(index + 1, sorted.size)
-                    .takeWhile { it.box.top < one.box.bottom }
-                    .filter { overlap(one.box, it.box) >= min(one.area, it.area) * MAX_OVERLAP }
-                    .map { one to it }
+            for ((index, one) in sorted.withIndex()) {
+                for (next in index + 1 until sorted.size) {
+                    val other = sorted[next]
+                    if (other.box.top >= one.box.bottom) break
+                    if (overlap(one.box, other.box) >= min(one.area, other.area) * MAX_OVERLAP) action(one, other)
+                }
             }
         }
 

@@ -78,8 +78,8 @@ internal object TextJoiner {
         // Em uma lista de combustíveis, "Etanol" e "Comum" também ficam um sobre o outro, mas cada
         // um tem o seu preço na linha.
         return isRightBelow && texts.none { text ->
-            text.box != null && Tokenizer.price.containsMatchIn(text.text) &&
-                text.box.sharesRowWith(name) != text.box.sharesRowWith(next)
+            text.box != null && text.box.sharesRowWith(name) != text.box.sharesRowWith(next) &&
+                Tokenizer.price.containsMatchIn(text.text)
         }
     }
 
