@@ -40,6 +40,24 @@ class LayoutFitTest {
     }
 
     @Test
+    fun thePaddingOfTheMainContentIsPartOfTheGap() {
+        assertEquals(14, LayoutFit.gapBeside(gap = 14, mainPaddingEnd = 0))
+        assertEquals(6, LayoutFit.gapBeside(gap = 14, mainPaddingEnd = 8))
+        assertEquals(0, LayoutFit.gapBeside(gap = 14, mainPaddingEnd = 14))
+        assertEquals("nunca sobrepõe", 0, LayoutFit.gapBeside(gap = 14, mainPaddingEnd = 16))
+    }
+
+    /** Uma linha com 16 dp de cada lado: o respiro da direita já está na largura dela, e não conta duas vezes. */
+    @Test
+    fun aPaddedRowDoesNotPayForTheGapTwice() {
+        val row = LayoutFit.wordsWidth(listOf(ICON_AND_GAP, 150), sideBySide = true, inset = 16 + 16)
+        val gap = LayoutFit.gapBeside(gap = 14, mainPaddingEnd = 16)
+
+        assertTrue(LayoutFit.keepsWordsBeside(available = row + 128, row, endWidth = 128, gap))
+        assertFalse(LayoutFit.keepsWordsBeside(available = row + 127, row, endWidth = 128, gap))
+    }
+
+    @Test
     fun shortValueStaysBesideEvenWhenTitleWraps() {
         assertTrue(LayoutFit.fitsBeside(300, 600, 80, 14))
     }

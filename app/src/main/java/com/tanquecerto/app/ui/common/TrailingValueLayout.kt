@@ -17,7 +17,8 @@ import kotlin.math.ceil
 
 /**
  * Dois filhos: o principal e o da direita (valor ou etiqueta). Quando os dois não cabem lado a lado,
- * o da direita desce para a linha de baixo. Atributos: `app:besideShare`, `app:droppedAtEnd` e
+ * o da direita desce para a linha de baixo. O preenchimento do principal vale nos dois casos e, lado a
+ * lado, conta como parte do vão. Atributos: `app:besideShare`, `app:droppedAtEnd` e
  * `app:keepWords` (desce também quando ao lado alguma palavra do principal seria partida; se ele for um
  * texto e a palavra não couber nem na linha inteira, a letra diminui).
  */
@@ -63,6 +64,7 @@ class TrailingValueLayout @JvmOverloads constructor(
         } else {
             main.measure(unspecified, unspecified)
             val mainNatural = main.measuredWidth
+            val gap = LayoutFit.gapBeside(gap, main.paddingEnd)
             end.measure(bounded, unspecified)
             beside = LayoutFit.fitsBeside(width, mainNatural, end.measuredWidth, gap, besideShare) &&
                 (!keepWords || LayoutFit.keepsWordsBeside(width, wordsWidth(main), end.measuredWidth, gap))

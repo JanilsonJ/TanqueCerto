@@ -13,5 +13,4 @@
     </plurals>
     <string name="monthly_saving">Por mês, %1$s sai %2$s mais barato que %3$s.</string>
     <string name="monthly_same_cost">Por mês, %1$s e %2$s saem pelo mesmo valor.</string>
-    <string name="monthly_note">Estimativa com o consumo salvo (%1$s). %2$s</string>
 </resources>

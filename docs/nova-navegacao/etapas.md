@@ -48,16 +48,18 @@ Tudo de [dados.md](dados.md), ainda sem tela.
 
 ## Etapa 3: Início, Resultado e Histórico
 
-- [ ] `ResultActivity` com todos os casos de `Comparison`. O estado sai de `HomeState` para um próprio, com os testes de `HomeStateTest` que falam de resultado.
-- [ ] Início novo, com a grade, a gaveta do que falta e o estado sem veículo.
-- [ ] `CompareSheet` avisando quem a abriu; estimativa interna removida.
-- [ ] Print abrindo Resultado, inclusive o compartilhado. `MainActivity.compareIntent`, usado pelo widget da tela inicial, continua abrindo a gaveta.
-- [ ] `PriceHistoryActivity`, com gráfico, lista e apagar, que sai de Configurações. Textos de privacidade apontando para lá.
-- [ ] "Custo de viagem" e "Gasto por mês" saem de Gastos.
-- [ ] `backup_replace_hint` diz que a última leitura "continua no Início": corrigir.
-- [ ] Remover o que sobrou do Início antigo: layout, strings, drawables e dimensões.
+- [x] `ResultActivity` com todos os casos de `Comparison`. O estado sai de `HomeState` para um próprio, com os testes de `HomeStateTest` que falam de resultado.
+- [x] Início novo, com a grade, a gaveta do que falta e o estado sem veículo.
+- [x] `CompareSheet` avisando quem a abriu; estimativa interna removida.
+- [x] Print abrindo Resultado, inclusive o compartilhado. `MainActivity.compareIntent`, usado pelo widget da tela inicial, continua abrindo a gaveta.
+- [x] `PriceHistoryActivity`, com gráfico, lista e apagar, que sai de Configurações. Textos de privacidade apontando para lá.
+- [x] "Custo de viagem" e "Gasto por mês" saem de Gastos.
+- [x] `backup_replace_hint` diz que a última leitura "continua no Início": corrigir.
+- [x] Remover o que sobrou do Início antigo: layout, strings, drawables e dimensões.
 
 **Pronto quando:** nenhum preço aparece no Início; os seis atalhos funcionam sem veículo, sem preço e sem consumo; compartilhar um print de outro app leva a Resultado, e voltar leva ao Início; o exemplo de [dados.md](dados.md#contas-da-tela) sai igual na tela; a grade não corta palavra em 360 dp com fonte em 200%.
+
+**Validado no SM-N975F (Android 12) em 23/12/2026.** Conferido: Início sem preço; os seis atalhos com veículo, sem preço e sem consumo (os dois últimos numa cópia do app com outro identificador, apagada depois); depois de digitar, abre o atalho pedido; sem veículo; primeiro uso; Resultado com e sem veículo; print compartilhado pela Galeria; gráfico igual ao exemplo de `dados.md`; apagar; juntar e substituir backup; widget da tela inicial com o app fechado, com Viagem e com Configurações na frente (disparado por um APK temporário, sem widget colocado no lançador); 360 e 320 dp com fonte em 200%, paisagem e tema claro. **Não conferido:** toque em um widget realmente colocado na tela inicial, TalkBack, janela dividida, widget ligado no Início e Android 13 ou mais novo.
 
 ## Etapa 4: Garagem
 
@@ -70,6 +72,7 @@ Tudo de [dados.md](dados.md), ainda sem tela.
 
 ## Etapa 5: Gastos
 
+- [ ] A 320 dp com fonte em 200%, o título do estado vazio de Gastos parte "abastecimento" no meio (visto na validação da etapa 3).
 - [ ] Filtro em botões, cartão do mês, gráfico, divisão por combustível e lista.
 - [ ] `ExpensesState` com a série de meses, a média e a divisão, com testes. `older` e `newer` saem.
 - [ ] `changeText` com a frase nova do mês em curso.

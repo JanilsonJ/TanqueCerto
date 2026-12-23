@@ -331,7 +331,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content" />
 
-                        <!-- O preenchimento fica aqui: o TrailingValueLayout não o considera. -->
+                        <!-- O respiro do botão até a borda do cartão. -->
                         <FrameLayout
                             android:id="@+id/widgetTurnOnArea"
                             android:layout_width="wrap_content"

@@ -27,6 +27,12 @@ object LayoutFit {
         wordsWidth <= available - gap - endWidth
 
     /**
+     * O que falta para o [gap] entre o principal e o da direita: o respiro que o principal já tem desse
+     * lado conta como parte dele.
+     */
+    fun gapBeside(gap: Int, mainPaddingEnd: Int): Int = (gap - mainPaddingEnd).coerceAtLeast(0)
+
+    /**
      * Verdadeiro se o conteúdo da direita fica ao lado do principal: cabem os dois sem quebra, ou o
      * da direita é curto e sobra espaço para o principal quebrar em linhas.
      */

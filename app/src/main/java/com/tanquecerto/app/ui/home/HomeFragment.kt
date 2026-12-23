@@ -10,7 +10,6 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.isVisible
-import androidx.core.view.updatePaddingRelative
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
 import com.tanquecerto.app.AccessibilityAccess
@@ -425,10 +424,6 @@ class HomeFragment : Fragment(), TabScreen {
             }
             WidgetCard.Hidden -> Unit
         }
-        // Ao lado do botão, o vão entre os dois já é o respiro da linha.
-        row.updatePaddingRelative(
-            end = if (card == WidgetCard.Off) 0 else resources.getDimensionPixelSize(R.dimen.ds_row_padding_horizontal)
-        )
     }
 
     private companion object {

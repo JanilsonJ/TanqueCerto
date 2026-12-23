@@ -49,7 +49,7 @@ class BudgetSheet : AppSheetFragment() {
             return
         }
         views.budgetNote.text = listOfNotNull(
-            getString(R.string.budget_note, car.name, requireContext().originText(reading)),
+            requireContext().estimateNote(car, reading),
             getString(R.string.cashback_budget_note)
                 .takeIf { reading.prices.acceptedBy(car.engine).cashback.isNotEmpty() }
         ).joinToString(" ")

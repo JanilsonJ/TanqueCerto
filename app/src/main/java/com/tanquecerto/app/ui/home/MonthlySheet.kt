@@ -57,7 +57,7 @@ class MonthlySheet : AppSheetFragment() {
             dismissAllowingStateLoss()
             return
         }
-        views.monthlyNote.text = getString(R.string.monthly_note, car.name, requireContext().originText(reading))
+        views.monthlyNote.text = requireContext().estimateNote(car, reading)
         views.monthlyDistance.editText.doAfterTextChanged { render(views, reading, car) }
         views.monthlyPeriod.onSelectionChange = { index ->
             period = DistancePeriod.entries[index]

@@ -39,7 +39,7 @@ enum class ShortcutNeed { VEHICLE, PRICES, CONSUMPTION }
 fun missingFor(shortcut: HomeShortcut, car: Vehicle?, prices: FuelPrices?): ShortcutNeed? = when (shortcut) {
     HomeShortcut.PRICE_HISTORY -> null
     HomeShortcut.REFUEL, HomeShortcut.TRIP -> ShortcutNeed.VEHICLE.takeIf { car == null }
-    // Sem o consumo, as duas contas mostram os litros e dizem o que falta.
+    // Sem o consumo as duas abrem: cada linha diz que ele falta, e "Quanto rodo" ainda mostra os litros.
     HomeShortcut.BUDGET, HomeShortcut.MONTHLY -> when {
         car == null -> ShortcutNeed.VEHICLE
         prices == null || prices.acceptedBy(car.engine).isEmpty -> ShortcutNeed.PRICES
