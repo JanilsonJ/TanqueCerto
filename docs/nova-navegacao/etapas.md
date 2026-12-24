@@ -86,12 +86,14 @@ Tudo de [dados.md](dados.md), ainda sem tela.
 
 ## Etapa 6: fechamento
 
-- [ ] Revisão em todas as telas mudadas: dois temas, fonte em 200%, paisagem, 320 dp, animações desligadas e rotação.
-- [ ] Busca por sobras: strings, layouts, cores, ícones e classes sem uso. Lint sem aviso novo.
-- [ ] Validação completa no Android conectado, passando por todas as telas novas de uma vez, e não só pelas da última etapa.
+- [x] Revisão em todas as telas mudadas: dois temas, fonte em 200%, paisagem, 320 dp, animações desligadas e rotação.
+- [x] Busca por sobras: strings, layouts, cores, ícones e classes sem uso. Lint sem aviso novo.
+- [x] Validação completa no Android conectado, passando por todas as telas novas de uma vez, e não só pelas da última etapa.
 - [ ] `CLAUDE.md`, `AGENTS.md` e `README.md` descrevendo o app novo.
 - [ ] Número da versão, **só com o usuário confirmando**.
 - [ ] [Limpeza dos documentos](#limpeza-dos-documentos), por último e em um commit só dela.
+
+**Validado no SM-N975F (Android 12) em 23/12/2026.** Três revisões de leitura, por área, e as correções delas. No aparelho: telas principais, Resultado, Histórico (apagar e reenviar), Configurações, Sobre, 320 dp com fonte em 200%, tema claro, paisagem, animações desligadas, fechamento de gaveta por pedido de fora e 48 testes instrumentados. **Não conferido:** TalkBack, Android 13 ou mais novo, janela dividida, árabe ou hebraico, leitura em app de posto, toque no widget da tela inicial com as últimas correções, print compartilhado com gaveta aberta e o aviso passageiro com fonte por volta de 150%.
 
 ### Limpeza dos documentos
 
