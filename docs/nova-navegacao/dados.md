@@ -62,9 +62,11 @@ Tudo passa pelo `HistoryRepository`. Operações novas: guardar uma comparação
 
 **Só o cashback.** Pôr ou tirar o cashback de uma leitura já guardada (mesma hora, origem, app e preços de bomba) atualiza o registro dela; não cria uma segunda linha.
 
-**Enviar a gaveta sem mudar nada.** Hoje `readingWith` transforma os preços repetidos em "digitados agora", e isso apagaria a origem verdadeira e criaria uma comparação falsa. Passa a ser: iguais à última leitura **e** do mesmo dia, nada é gravado, e Resultado abre com ela. Em outro dia, vale como preço novo, digitado agora.
+**Enviar a gaveta sem mudar nada.** Hoje `readingWith` transforma os preços repetidos em "digitados agora", e isso apagaria a origem verdadeira e criaria uma comparação falsa. Passa a ser: iguais à última leitura **e** do mesmo dia, ela continua valendo, com a origem e a hora dela, e Resultado abre com ela. A comparação dela é pedida ao histórico assim mesmo: se já está lá, é a mesma linha; se foi apagada ou não chegou a ser gravada, volta. Em outro dia, vale como preço novo, digitado agora.
 
-**Prazo.** 180 dias (`PriceHistory.RETENTION`), apagado ao gravar e ao abrir o app, junto com `price_readings`.
+**Prazo.** 180 dias (`PriceHistory.RETENTION`), apagado ao gravar, ao ligar o serviço e quando o Início ou o Histórico voltam à frente, antes de lerem, junto com `price_readings`.
+
+**Data futura.** Mais de um dia além de agora (`PriceHistory.FUTURE_TOLERANCE`) é relógio adiantado ou arquivo editado. Não conta como a mais recente nem nas contas da tela, e não entra pela restauração.
 
 **Apagar.** "Apagar preços guardados" limpa as duas tabelas. A última leitura e os abastecimentos ficam.
 
@@ -91,7 +93,7 @@ Dado novo exige decisão explícita: **as comparações entram no backup complet
 - Chave nova `comparisons`, lista **opcional**: arquivo da versão 3.0 não a tem e precisa continuar abrindo. `JsonFields.items` recusa lista ausente, então é preciso uma leitura opcional.
 - `BackupKeys.VERSION` continua 1: campo novo opcional não muda o sentido dos outros. A versão 3.0, ao abrir um arquivo novo, ignora as comparações sem avisar.
 - O decodificador trata o arquivo como hostil: origem, combustível, preço, data, nome de pacote e id repetido são conferidos. `BackupSection` ganha um valor, e `BackupText` o nome dele.
-- **Juntar** acrescenta as que faltam, pelo id. **Substituir** troca tudo. As com mais de 180 dias não entram.
+- **Juntar** acrescenta as que faltam, pelo id. **Substituir** troca tudo. As com mais de 180 dias ou de data futura não entram, nem as leituras da tela.
 - A tela de conferência conta as comparações, `ImportReview.isEmpty` as considera, e a restauração interrompida (`PendingHistory`) as leva.
 
 ## Textos de privacidade

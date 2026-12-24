@@ -113,6 +113,18 @@ class PriceTrendTest {
         assertEquals(PriceTrend.Outdated::class, trend(listOf(inside.copy(atMillis = limit - 1)))::class)
     }
 
+    /** De um relógio adiantado ou de um backup editado: nunca venceria e ficaria como o último. */
+    @Test
+    fun priceFromTheFutureIsIgnoredAfterOneDay() {
+        val today = comparison(now, 4_100)
+        val limit = comparison(now + Duration.ofDays(1).toMillis(), 4_200)
+        val beyond = comparison(limit.atMillis + 1, 9_000)
+
+        assertEquals(listOf(4_100, 4_200), recent(listOf(beyond, limit, today)).points.map { it.price.thousandths })
+        assertEquals(PricePerLiter(4_100), recent(listOf(beyond, today)).last.price)
+        assertEquals(PriceTrend.NoPrice, trend(listOf(beyond)))
+    }
+
     @Test
     fun onlyOldPricesShowTheLastOne() {
         val old = listOf(comparison("2026-08-01", 4_500), comparison("2026-08-10", 4_300))

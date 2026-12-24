@@ -1,5 +1,6 @@
 package com.tanquecerto.app.ui.settings
 
+import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -20,9 +21,10 @@ import com.tanquecerto.app.ui.apps.AppsActivity
 import com.tanquecerto.app.ui.backup.BackupExport
 import com.tanquecerto.app.ui.backup.ImportActivity
 import com.tanquecerto.app.ui.backup.OpenBackup
-import com.tanquecerto.app.ui.backup.launchPicker
 import com.tanquecerto.app.ui.common.Formatters
+import com.tanquecerto.app.ui.common.OpenOnce
 import com.tanquecerto.app.ui.common.applySystemInsets
+import com.tanquecerto.app.ui.common.launchOrExplain
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
@@ -36,6 +38,7 @@ class SettingsFragment : Fragment() {
     private val openBackup = registerForActivityResult(OpenBackup()) { uri ->
         if (uri != null) startActivity(ImportActivity.intent(requireContext(), uri))
     }
+    private val opening = OpenOnce()
     private val subscriptions = mutableListOf<Subscription>()
 
     // Nomes de apps vêm do PackageManager, fora da thread principal.
@@ -66,6 +69,7 @@ class SettingsFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        opening.release()
         // Apps podem ter sido escolhidos ou desinstalados.
         loadAppNames()
         render()
@@ -88,18 +92,23 @@ class SettingsFragment : Fragment() {
     }
 
     private fun setUpRows(views: FragmentSettingsBinding) {
-        bindWidgetSwitch(views.widgetRow)
-        views.appsRow.setOnClickListener { startActivity(Intent(requireContext(), AppsActivity::class.java)) }
+        bindWidgetSwitch(views.widgetRow, opening)
+        views.appsRow.setOnClickListener { openScreen(AppsActivity::class.java) }
         val seconds = TimeUnit.MILLISECONDS.toSeconds(AUTO_CLOSE_MILLIS).toInt()
         views.autoCloseRow.subtitle = resources.getQuantityString(R.plurals.settings_auto_close_hint, seconds, seconds)
         views.autoCloseRow.onCheckedChange = { checked -> store.autoCollapse = checked }
         views.bankRow.setOnClickListener { BankSheet.show(childFragmentManager) }
         views.premiumRow.setOnClickListener { PremiumSheet.show(childFragmentManager) }
         views.theme.bindTheme(store)
-        views.exportRow.setOnClickListener { export.start() }
-        views.restoreRow.setOnClickListener { openBackup.launchPicker(views.root) }
-        views.aboutRow.setOnClickListener { startActivity(Intent(requireContext(), AboutActivity::class.java)) }
+        views.exportRow.setOnClickListener { opening.openIf(export::start) }
+        views.restoreRow.setOnClickListener {
+            opening.openIf { launchOrExplain(views.root) { openBackup.launch(Unit) } }
+        }
+        views.aboutRow.setOnClickListener { openScreen(AboutActivity::class.java) }
     }
+
+    private fun openScreen(screen: Class<out Activity>) =
+        opening.open { startActivity(Intent(requireContext(), screen)) }
 
     private fun loadAppNames() {
         val context = requireContext().applicationContext

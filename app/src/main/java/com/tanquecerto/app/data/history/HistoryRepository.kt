@@ -102,7 +102,7 @@ class HistoryRepository internal constructor(
         }
     }
 
-    /** O prazo vale também para quem não leu mais nada: quem liga o widget ou abre o app chama. */
+    /** O prazo vale também para quem não leu mais nada: chame ao ligar o widget e antes de mostrar os preços. */
     fun deleteExpiredPriceReadings(nowMillis: Long): Subscription = tasks.submit(onResult = {}) {
         database.runInTransaction { deleteExpired(nowMillis) }
     }
@@ -147,13 +147,14 @@ class HistoryRepository internal constructor(
         onResult: (HistoryResult<Unit>) -> Unit = {}
     ): Subscription = tasks.submit(onResult, priceListeners::notifyChanged) {
         val dao = database.comparisons()
+        val nowMillis = now()
         database.runInTransaction {
             // A mesma leitura pode não ser a mais recente: a restauração de um backup acrescenta outras.
             val saved = dao.at(comparison.atMillis).mapNotNull(ComparisonWithPrices::toDomain)
                 .firstOrNull(comparison::isSameReadingAs)
-                ?: dao.latest()?.toDomain()
+                ?: dao.latest(PriceHistory.latestCredible(nowMillis))?.toDomain()
             dao.save(comparison.toSaveAfter(saved, zone()).toEntity())
-            deleteExpired(now())
+            deleteExpired(nowMillis)
         }
     }
 

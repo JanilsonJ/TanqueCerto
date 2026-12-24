@@ -125,9 +125,7 @@ class FloatingTabBar @JvmOverloads constructor(
 
     /** Os nomes são medidos no peso da aba atual, o mais largo, para o encaixe não mudar ao trocar de aba. */
     private fun tabFit(): TabFit {
-        val density = resources.displayMetrics.density
-        val scaled = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, LABEL_SP, resources.displayMetrics)
-        val largest = min(scaled, LABEL_MAX_DP * density)
+        val largest = min(resources.getDimension(R.dimen.tab_label), resources.getDimension(R.dimen.tab_label_max))
         val paint = TextPaint(tabs.values.first().tabLabel.paint).apply {
             typeface = typefaceOf(WEIGHT_SELECTED)
             textSize = largest
@@ -135,7 +133,7 @@ class FloatingTabBar @JvmOverloads constructor(
         return TabFit(
             widestLabel = tabs.values.maxOf { paint.measureText(it.tabLabel.text.toString()) },
             // Quem usa fonte menor que a normal já tem nomes abaixo do mínimo do desenho.
-            sizes = min(LABEL_SP * density, largest)..largest,
+            sizes = min(resources.getDimension(R.dimen.tab_label_min), largest)..largest,
             minPadding = resources.getDimensionPixelSize(R.dimen.tab_padding_min)
         )
     }
@@ -221,10 +219,6 @@ class FloatingTabBar @JvmOverloads constructor(
     }
 
     private companion object {
-        const val LABEL_SP = 13f
-
-        /** O nome para de crescer com a fonte aqui, para as abas caberem em 360 dp. */
-        const val LABEL_MAX_DP = 15f
         const val WEIGHT_IDLE = 600
         const val WEIGHT_SELECTED = 800
 

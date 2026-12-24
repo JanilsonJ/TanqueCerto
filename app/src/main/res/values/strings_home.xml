@@ -55,7 +55,6 @@
         <item quantity="one">Aparece em %1$s e mais\u00A0%2$d</item>
         <item quantity="other">Aparece em %1$s e mais\u00A0%2$d</item>
     </plurals>
-    <string name="home_stalled_title">O widget parou</string>
     <string name="home_stalled_text">A chave está ligada, mas o Android encerrou o serviço. Desligue e ligue de novo.</string>
     <string name="home_stalled_action">Religar o widget</string>
     <string name="widget_off_title">Desligar o widget?</string>

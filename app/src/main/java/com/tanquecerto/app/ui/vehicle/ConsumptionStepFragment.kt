@@ -18,7 +18,6 @@ import com.tanquecerto.app.databinding.VehicleStepConsumptionBinding
 import com.tanquecerto.app.domain.Consumption
 import com.tanquecerto.app.domain.ConsumptionCheck
 import com.tanquecerto.app.domain.EngineType
-import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelComparator
 import com.tanquecerto.app.domain.FuelType
 import com.tanquecerto.app.domain.UsageProfile

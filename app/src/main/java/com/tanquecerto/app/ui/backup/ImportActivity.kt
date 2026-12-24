@@ -266,12 +266,8 @@ class ImportActivity : AppCompatActivity() {
 
     /** Aberta por outro app, esta tela está na tarefa dele. */
     private fun openApp() {
-        startActivity(
-            Intent(this, MainActivity::class.java).addFlags(
-                Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            )
-        )
         finish()
+        startActivity(MainActivity.homeIntent(this))
     }
 
     companion object {

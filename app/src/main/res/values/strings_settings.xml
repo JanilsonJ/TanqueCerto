@@ -45,7 +45,7 @@
     </array>
 
     <string name="settings_export">Exportar backup</string>
-    <string name="settings_export_hint">Veículos, abastecimentos e ajustes</string>
+    <string name="settings_export_hint">Veículos com fotos, abastecimentos, histórico de preços, ajustes e apps escolhidos. O arquivo não tem senha.</string>
     <string name="settings_restore_hint">De um arquivo do TanqueCerto</string>
 
     <string name="settings_bank_row">Banco não abre?</string>

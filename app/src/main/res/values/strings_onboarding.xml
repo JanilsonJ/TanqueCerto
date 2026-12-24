@@ -22,7 +22,6 @@
     <string name="onboarding_agree">Concordo, abrir Acessibilidade</string>
     <string name="onboarding_later">Agora não</string>
 
-    <string name="onboarding_stalled_title">O widget parou</string>
     <string name="onboarding_stalled_text">A chave está ligada, mas o Android encerrou o serviço. Na próxima tela, desligue e ligue de novo.</string>
     <string name="onboarding_stalled_action">Concordo, religar o widget</string>
 

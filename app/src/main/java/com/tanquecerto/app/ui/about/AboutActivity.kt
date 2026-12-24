@@ -95,7 +95,7 @@ class AboutActivity : AppCompatActivity() {
         // Só a falha tem o que tocar.
         if (status == CatalogStatus.Failed) {
             row.trailing = ListRowView.Trailing.VALUE
-            row.value = getString(R.string.about_retry)
+            row.value = getString(R.string.retry)
             row.setOnClickListener { loadCatalog() }
         } else {
             row.trailing = ListRowView.Trailing.NONE

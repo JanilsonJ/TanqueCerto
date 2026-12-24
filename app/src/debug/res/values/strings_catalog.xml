@@ -92,6 +92,8 @@
     <string name="catalog_row_disabled_switch">Desabilitada com chave</string>
     <string name="catalog_row_subtitle">Texto de apoio da linha</string>
 
+    <string name="catalog_section_trailing">Texto com valor ao lado</string>
+
     <string name="catalog_section_headers">Cabeçalhos</string>
     <string name="catalog_header_tab">Garagem</string>
     <string name="catalog_header_screen">Novo carro</string>
@@ -150,6 +152,8 @@
 
     <string name="catalog_section_cars">Carros: 6 carrocerias e 8 cores</string>
     <string name="catalog_section_scene">Cena</string>
+    <string name="catalog_section_thumbnails">Miniatura e imagem do cartão</string>
+    <string name="catalog_thumbnail_photo">Foto</string>
 
     <string name="catalog_section_widget">Widget</string>
     <string name="catalog_widget_close">Fechar o cartão</string>

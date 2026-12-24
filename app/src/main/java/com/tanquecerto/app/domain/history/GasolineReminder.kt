@@ -7,7 +7,6 @@ sealed interface GasolineReminder {
     /** [kmSince] vai até o último hodômetro registrado, não até hoje. */
     data class Known(val kmSince: Int, val intervalKm: Int) : GasolineReminder {
         val isDue: Boolean get() = kmSince >= intervalKm
-        val remainingKm: Int get() = (intervalKm - kmSince).coerceAtLeast(0)
     }
 
     data class Unknown(val reason: Reason) : GasolineReminder

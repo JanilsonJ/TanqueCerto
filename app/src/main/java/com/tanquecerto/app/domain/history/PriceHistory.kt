@@ -41,10 +41,19 @@ object PriceHistory {
     /** Até onde as leituras entram na média. */
     val WINDOW: Duration = Duration.ofDays(90)
 
-    /** Leituras mais antigas que isto são apagadas. */
+    /** Leituras e comparações mais antigas que isto são apagadas. */
     val RETENTION: Duration = Duration.ofDays(180)
+
+    /** Quanto a data de um preço pode passar de agora: cobre um acerto de relógio ou de fuso. */
+    val FUTURE_TOLERANCE: Duration = Duration.ofDays(1)
     const val MIN_READINGS = 5
     const val MIN_DAYS = 3
+
+    /**
+     * A última data em que se acredita. Além dela, o relógio estava adiantado ou o arquivo foi editado:
+     * o preço nunca venceria e ficaria como o último.
+     */
+    fun latestCredible(nowMillis: Long): Long = nowMillis + FUTURE_TOLERANCE.toMillis()
 
     /**
      * Compara [current] com as leituras anteriores do mesmo app e combustível em [history], que

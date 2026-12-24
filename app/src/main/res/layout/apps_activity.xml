@@ -152,7 +152,7 @@
                     android:id="@+id/appsError"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:emptyAction="@string/apps_retry"
+                    app:emptyAction="@string/retry"
                     app:emptyText="@string/apps_error_text"
                     app:emptyTitle="@string/apps_error_title" />
             </androidx.core.widget.NestedScrollView>

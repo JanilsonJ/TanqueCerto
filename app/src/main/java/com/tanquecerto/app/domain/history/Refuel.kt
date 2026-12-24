@@ -76,6 +76,7 @@ data class Refuel(
     val netCents: Long get() = totalCents - cashbackCents
 
     companion object {
+        const val MILLILITERS_PER_LITER = 1_000L
         const val MAX_MILLILITERS = 500_000L
         const val MAX_TOTAL_CENTS = 1_000_000L
         const val MAX_ODOMETER_KM = 1_999_999

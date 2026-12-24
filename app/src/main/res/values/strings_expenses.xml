@@ -4,7 +4,6 @@
     <string name="expenses_loading">Carregando abastecimentos</string>
     <string name="expenses_error_title">Não foi possível abrir os abastecimentos</string>
     <string name="expenses_error_text">Nada foi apagado do celular. Tente de novo; se não funcionar, libere espaço e reabra o app.</string>
-    <string name="expenses_retry">Tentar de novo</string>
     <string name="expenses_empty_title">Nenhum abastecimento registrado</string>
     <string name="expenses_empty_text">Registre cada abastecimento para ver o gasto do mês. O consumo real aparece na Garagem.</string>
     <string name="expenses_empty_no_car">Cadastre um veículo para registrar os abastecimentos dele e ver o gasto do mês.</string>

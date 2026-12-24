@@ -17,9 +17,11 @@ import com.tanquecerto.app.databinding.ActivityPriceHistoryBinding
 import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.history.PriceComparison
 import com.tanquecerto.app.ui.common.AppSnackbar
+import com.tanquecerto.app.ui.common.OpenOnce
 import com.tanquecerto.app.ui.common.SkeletonController
 import com.tanquecerto.app.ui.common.applySystemInsets
 import com.tanquecerto.app.ui.home.CompareSheet
+import com.tanquecerto.app.ui.result.ResultActivity
 import com.tanquecerto.app.ui.settings.MonitoredApps
 import java.time.ZoneId
 import java.util.concurrent.Executors
@@ -44,6 +46,7 @@ class PriceHistoryActivity : AppCompatActivity() {
     private val executor = Executors.newSingleThreadExecutor()
     private val subscriptions = mutableListOf<Subscription>()
     private var loading: Subscription? = null
+    private val opening = OpenOnce()
 
     /** Nulo até a primeira leitura dar certo. */
     private var loaded: Loaded? = null
@@ -66,6 +69,9 @@ class PriceHistoryActivity : AppCompatActivity() {
         supportFragmentManager.setFragmentResultListener(PriceHistoryDeleteSheet.RESULT_DELETED, this) { _, _ ->
             AppSnackbar.show(binding.root, getString(R.string.price_history_deleted))
         }
+        supportFragmentManager.setFragmentResultListener(CompareSheet.RESULT, this) { _, _ ->
+            opening.open { startActivity(ResultActivity.intent(this)) }
+        }
         // A rolagem salva só é aplicada quando a lista tiver chegado.
         adapter.stateRestorationPolicy = RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
         binding.historyList.adapter = adapter
@@ -87,7 +93,14 @@ class PriceHistoryActivity : AppCompatActivity() {
         super.onStart()
         subscriptions += history.observePriceReadings(::load)
         subscriptions += vehicles.observe(::render)
+        // Com o app aberto por dias, o prazo dos preços também vence. O histórico atende em ordem.
+        history.deleteExpiredPriceReadings(System.currentTimeMillis())
         load()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        opening.release()
     }
 
     override fun onStop() {

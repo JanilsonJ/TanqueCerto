@@ -13,5 +13,4 @@
     <string name="apps_empty_action">Limpar busca</string>
     <string name="apps_error_title">Não deu para listar os apps</string>
     <string name="apps_error_text">O Android não respondeu como esperado.</string>
-    <string name="apps_retry">Tentar de novo</string>
 </resources>

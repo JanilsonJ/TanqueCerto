@@ -11,6 +11,11 @@
     <dimen name="tab_height">56dp</dimen>
     <!-- Folga de cada lado do maior nome. Menos que isto e um encosta no outro: aí é a letra que diminui. -->
     <dimen name="tab_padding_min">4dp</dimen>
+    <dimen name="tab_label">13sp</dimen>
+    <!-- O nome para de crescer com a fonte aqui, para as abas caberem em 360 dp. -->
+    <dimen name="tab_label_max">15dp</dimen>
+    <!-- Até onde a letra diminui para caber: o tamanho do desenho, sem a escala da fonte. -->
+    <dimen name="tab_label_min">13dp</dimen>
     <dimen name="tab_icon">24dp</dimen>
     <dimen name="launch_mark">96dp</dimen>
 </resources>

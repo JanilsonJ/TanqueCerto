@@ -23,11 +23,13 @@ class HeaderMenuHost(private val activity: AppCompatActivity, tabBar: () -> View
         }
     }
 
-    private fun open(action: HeaderMenuAction) = when (action) {
-        HeaderMenuAction.TURN_WIDGET_ON -> activity.openOnboarding()
-        HeaderMenuAction.TURN_WIDGET_OFF -> WidgetOffSheet.show(activity.supportFragmentManager)
-        HeaderMenuAction.CHOOSE_APPS -> activity.startActivity(Intent(activity, AppsActivity::class.java))
-        HeaderMenuAction.EXPORT_BACKUP -> export.start()
-        HeaderMenuAction.OPEN_SETTINGS -> activity.startActivity(Intent(activity, SettingsActivity::class.java))
+    private fun open(action: HeaderMenuAction) {
+        when (action) {
+            HeaderMenuAction.TURN_WIDGET_ON -> activity.openOnboarding()
+            HeaderMenuAction.TURN_WIDGET_OFF -> WidgetOffSheet.show(activity.supportFragmentManager)
+            HeaderMenuAction.CHOOSE_APPS -> activity.startActivity(Intent(activity, AppsActivity::class.java))
+            HeaderMenuAction.EXPORT_BACKUP -> export.start()
+            HeaderMenuAction.OPEN_SETTINGS -> activity.startActivity(Intent(activity, SettingsActivity::class.java))
+        }
     }
 }

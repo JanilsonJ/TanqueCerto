@@ -11,7 +11,6 @@ import kotlin.math.abs
 
 // Os textos da aba Gastos, montados a partir do estado.
 
-private const val MILLILITERS_PER_LITER = 1_000.0
 private const val PERCENT = 100.0
 
 /** "Dezembro, até agora" no mês em curso; "Novembro de 2026" nos outros. */
@@ -48,7 +47,8 @@ internal fun Context.spokenMonth(bar: MonthBar): String {
     }
 }
 
-internal fun litersText(milliliters: Long): String = Formatters.liters(milliliters / MILLILITERS_PER_LITER)
+internal fun litersText(milliliters: Long): String =
+    Formatters.liters(milliliters / Refuel.MILLILITERS_PER_LITER.toDouble())
 
 internal fun percentText(share: FuelShare): String = Formatters.wholePercent(share.percent / PERCENT)
 

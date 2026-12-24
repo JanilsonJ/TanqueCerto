@@ -1,6 +1,7 @@
 package com.tanquecerto.app.ui.home
 
 import com.tanquecerto.app.data.LastReading
+import com.tanquecerto.app.data.history.toComparison
 import com.tanquecerto.app.domain.EngineType
 import com.tanquecerto.app.domain.Fuel
 import com.tanquecerto.app.domain.FuelPrices
@@ -12,6 +13,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Test
 
 class CompareFormTest {
@@ -134,11 +136,21 @@ class CompareFormTest {
     }
 
     @Test
-    fun sendingWithoutChangesOnTheSameDaySavesNothing() {
-        assertNull(after(withCashback(), read))
+    fun sendingWithoutChangesOnTheSameDayKeepsTheLastReading() {
+        assertSame(read, after(withCashback(), read))
 
         val withCashback = after(withCashback(Fuel.ETHANOL to "0,20"), read)
-        assertNull(after(withCashback(Fuel.ETHANOL to "0,20"), withCashback))
+        assertSame(withCashback, after(withCashback(Fuel.ETHANOL to "0,20"), withCashback))
+    }
+
+    /** Depois de apagar o histórico, ou se a gravação falhou, reenviar é o que a põe de volta. */
+    @Test
+    fun sendingWithoutChangesStoresTheComparisonOnlyIfItIsMissing() {
+        fun sent(id: String) = requireNotNull(after(withCashback(), read).toComparison(id, vehicle = null))
+        val stored = requireNotNull(read.toComparison("a", vehicle = null))
+
+        assertEquals(stored, sent("b").toSaveAfter(stored, ZoneOffset.UTC))
+        assertEquals(stored.copy(id = "b"), sent("b").toSaveAfter(null, ZoneOffset.UTC))
     }
 
     /** Em outro dia, mandar os mesmos preços é confirmá-los agora. */
@@ -154,8 +166,8 @@ class CompareFormTest {
     fun theDayIsTheOneInTheGivenZone() {
         val evening = millis("2026-12-21T01:00:00Z")
 
-        assertNull(after(withCashback(), read, evening, ZoneId.of("America/Sao_Paulo")))
-        assertEquals(evening, after(withCashback(), read, evening)?.readAtMillis)
+        assertSame(read, after(withCashback(), read, evening, ZoneId.of("America/Sao_Paulo")))
+        assertEquals(evening, after(withCashback(), read, evening).readAtMillis)
     }
 
     @Test

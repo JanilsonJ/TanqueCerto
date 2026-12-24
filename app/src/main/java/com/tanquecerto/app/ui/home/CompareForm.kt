@@ -84,8 +84,8 @@ data class CompareForm(
 }
 
 /**
- * A leitura que passa a valer com os preços do formulário; `null` se a [last] continua valendo, porque
- * é do mesmo dia e nada mudou. Em outro dia, mandar os mesmos preços é confirmá-los agora.
+ * A leitura que vale com os preços do formulário: a própria [last], se é do mesmo dia e nada mudou. Em
+ * outro dia, mandar os mesmos preços é confirmá-los agora.
  *
  * Pôr ou tirar só o cashback não torna "digitados agora" os preços da [last], que continuam com o app
  * e a hora deles.
@@ -96,12 +96,12 @@ fun readingWith(
     engine: EngineType,
     nowMillis: Long,
     zone: ZoneId
-): LastReading? {
+): LastReading {
     val typed = LastReading(prices, nowMillis, null, ReadingSource.TYPED)
     val before = last?.prices?.acceptedBy(engine)
     if (last == null || before?.byFuel != prices.byFuel) return typed
     if (before.cashback == prices.cashback) {
-        return typed.takeIf { localDay(last.readAtMillis, zone) != localDay(nowMillis, zone) }
+        return if (localDay(last.readAtMillis, zone) == localDay(nowMillis, zone)) last else typed
     }
     val others = last.prices.cashback.filterKeys { it !in engine.fuels }
     return last.copy(prices = last.prices.copy(cashback = others + prices.cashback))

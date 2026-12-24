@@ -111,10 +111,8 @@ private fun monthChange(summary: MonthlySummary, current: YearMonth): MonthChang
     }
 }
 
-private const val MILLILITERS_PER_LITER = 1_000L
-
 private fun averagePriceCents(summary: MonthlySummary): Long =
-    roundedDivision(summary.netCents * MILLILITERS_PER_LITER, summary.milliliters)
+    roundedDivision(summary.netCents * Refuel.MILLILITERS_PER_LITER, summary.milliliters)
 
 /** Arredonda meio para cima. Só para valores que não são negativos. */
 internal fun roundedDivision(value: Long, by: Long): Long = (value + by / 2) / by

@@ -62,7 +62,7 @@ A economia do bloco compara com o melhor combustível do **outro tipo**: "em rel
 | Sem carro, com leitura | Leu preços antes de cadastrar | Cartão com a estimativa dos 70% e "Cadastrar meu carro" |
 | `Inicio-Sem-Leitura` | Com carro, sem leitura | "Nenhum preço lido ainda. Abra o app do posto e toque no botão flutuante. A comparação também aparece aqui.", botão "Comparar preços à mão" e o corte do carro |
 | `Inicio-Widget-Desligado` | Serviço desligado | A linha vira "Widget desligado", "Ligue para comparar no app do posto" e botão "Ligar o widget" |
-| `Inicio-Widget-Parado` | `AccessibilityAccess.isStalled` | Aviso no alto: "O widget parou. A chave está ligada, mas o Android encerrou o serviço. Desligue e ligue de novo.", com "Religar o widget" |
+| `Inicio-Widget-Parado` | `WidgetStatus.STALLED` | Aviso no alto: "O widget parou. A chave está ligada, mas o Android encerrou o serviço. Desligue e ligue de novo.", com "Religar o widget" |
 
 ### Primeiro uso
 

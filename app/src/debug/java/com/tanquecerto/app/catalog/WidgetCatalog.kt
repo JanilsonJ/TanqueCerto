@@ -22,14 +22,14 @@ import com.tanquecerto.app.overlay.widgetState
 import com.tanquecerto.app.ui.common.AppSnackbar
 import com.tanquecerto.app.ui.expenses.RefuelPrefill
 
-private val catalogCars = listOf(
+internal val catalogCars = listOf(
     Vehicle("onix", "Onix 1.0", EngineType.FLEX, Consumption.of(ethanol = 9.3, gasoline = 13.3), tankLiters = 44),
     Vehicle("hb20", "HB20X 1.6", EngineType.FLEX, Consumption.of(ethanol = 7.7, gasoline = 11.0))
 )
 
-private val gasolineOnly =
+internal val gasolineOnly =
     Vehicle("biz", "Biz 125", EngineType.GASOLINE, Consumption.of(gasoline = 50.0), body = VehicleBody.SCOOTER)
-private val diesel = Vehicle(
+internal val diesel = Vehicle(
     "hilux", "Hilux", EngineType.DIESEL, Consumption.of(diesel = 10.2), tankLiters = 80, body = VehicleBody.PICKUP
 )
 

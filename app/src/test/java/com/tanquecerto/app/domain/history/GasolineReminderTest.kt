@@ -32,10 +32,8 @@ class GasolineReminderTest {
         val passed = GasolineReminder.Known(kmSince = 12_000, intervalKm = 10_000)
 
         assertFalse(before.isDue)
-        assertEquals(1, before.remainingKm)
         assertTrue(reached.isDue)
         assertTrue(passed.isDue)
-        assertEquals(0, passed.remainingKm)
     }
 
     @Test

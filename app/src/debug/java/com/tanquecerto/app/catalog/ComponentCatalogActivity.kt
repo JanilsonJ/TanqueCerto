@@ -1,5 +1,6 @@
 package com.tanquecerto.app.catalog
 
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -11,6 +12,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.graphics.drawable.toBitmap
 import androidx.core.widget.TextViewCompat
 import com.google.android.material.color.MaterialColors
 import com.tanquecerto.app.R
@@ -22,8 +24,10 @@ import com.tanquecerto.app.ui.common.BusyButton
 import com.tanquecerto.app.ui.common.SkeletonController
 import com.tanquecerto.app.ui.common.VehicleDrawable
 import com.tanquecerto.app.ui.common.VehicleSceneDrawable
+import com.tanquecerto.app.ui.common.VehicleThumbnailView
 import com.tanquecerto.app.ui.common.applySystemInsets
 import com.tanquecerto.app.ui.common.vehicleDescription
+import java.io.File
 
 /**
  * Todos os componentes e recursos do design em todos os estados, só na versão de desenvolvimento:
@@ -53,6 +57,7 @@ class ComponentCatalogActivity : AppCompatActivity() {
         setUpSkeleton()
         addCars()
         addScenes()
+        addThumbnails()
         addWidgetSamples(binding.catalogWidget)
     }
 
@@ -77,6 +82,7 @@ class ComponentCatalogActivity : AppCompatActivity() {
     private fun addTextStyles() {
         val surface = com.google.android.material.R.attr.colorSurface
         val inverse = com.google.android.material.R.attr.colorSurfaceInverse
+        val container = com.google.android.material.R.attr.colorPrimaryContainer
         listOf(
             R.style.TextAppearance_TanqueCerto,
             R.style.TextAppearance_TanqueCerto_Display,
@@ -102,19 +108,28 @@ class ComponentCatalogActivity : AppCompatActivity() {
             R.style.TextAppearance_TanqueCerto_FuelLetter,
             R.style.TextAppearance_TanqueCerto_Stat,
             R.style.TextAppearance_TanqueCerto_Snackbar,
-            R.style.TextAppearance_TanqueCerto_SnackbarAction
+            R.style.TextAppearance_TanqueCerto_SnackbarAction,
+            R.style.TextAppearance_TanqueCerto_Shortcut,
+            R.style.TextAppearance_TanqueCerto_ExpensesTotal,
+            R.style.TextAppearance_TanqueCerto_ExpensesMonth,
+            R.style.TextAppearance_TanqueCerto_ExpensesMonth_Selected,
+            R.style.TextAppearance_TanqueCerto_HistoryLastPrice,
+            R.style.TextAppearance_TanqueCerto_HistoryPrice,
+            R.style.TextAppearance_TanqueCerto_HistoryPrice_Best
         ).forEach { style ->
             binding.catalogType.addView(label(resources.getResourceEntryName(style)))
             val sample = TextView(this)
             TextViewCompat.setTextAppearance(sample, style)
             sample.setText(R.string.catalog_type_sample)
-            // Estes três têm cor própria e só aparecem sobre o fundo em que são usados.
+            // Estes quatro têm cor própria e só aparecem sobre o fundo em que são usados.
             when (style) {
                 R.style.TextAppearance_TanqueCerto_FuelLetter ->
                     sample.setBackgroundResource(R.color.fuel_ethanol)
                 R.style.TextAppearance_TanqueCerto_Snackbar,
                 R.style.TextAppearance_TanqueCerto_SnackbarAction ->
                     sample.setBackgroundColor(MaterialColors.getColor(sample, inverse))
+                R.style.TextAppearance_TanqueCerto_HistoryPrice_Best ->
+                    sample.setBackgroundColor(MaterialColors.getColor(sample, container))
                 else -> sample.setBackgroundColor(MaterialColors.getColor(sample, surface))
             }
             binding.catalogType.addView(sample)
@@ -130,13 +145,15 @@ class ComponentCatalogActivity : AppCompatActivity() {
             R.color.on_warning, R.color.error, R.color.error_soft, R.color.on_error,
             R.color.success, R.color.success_soft, R.color.snackbar_action, R.color.fuel_ethanol,
             R.color.fuel_regular, R.color.fuel_premium, R.color.fuel_diesel, R.color.fuel_diesel_s10,
-            R.color.on_fuel, R.color.scrim, R.color.chart_bar,
+            R.color.on_fuel, R.color.scrim, R.color.text_highlight, R.color.chart_bar,
+            R.color.expenses_split_outline,
             R.color.car_paint_white, R.color.car_paint_silver, R.color.car_paint_gray,
             R.color.car_paint_black, R.color.car_paint_red, R.color.car_paint_blue,
             R.color.car_paint_green, R.color.car_paint_brown, R.color.car_glass,
             R.color.car_glass_on_black, R.color.car_outline, R.color.car_outline_dark_theme,
             R.color.car_lower_band, R.color.car_door, R.color.car_headlight,
-            R.color.car_tail_light, R.color.car_tire, R.color.car_hub, R.color.car_scene_sky,
+            R.color.car_tail_light, R.color.car_tire, R.color.car_hub,
+            R.color.motorcycle_frame, R.color.motorcycle_metal, R.color.car_scene_sky,
             R.color.car_scene_road, R.color.car_scene_building, R.color.car_scene_window,
             R.color.car_scene_tree, R.color.car_scene_trunk, R.color.car_scene_shadow
         ).map { color ->
@@ -154,13 +171,13 @@ class ComponentCatalogActivity : AppCompatActivity() {
             R.drawable.ic_calendar, R.drawable.ic_chart, R.drawable.ic_check,
             R.drawable.ic_chevron_down, R.drawable.ic_chevron_right,
             R.drawable.ic_close, R.drawable.ic_database, R.drawable.ic_detour,
-            R.drawable.ic_drop, R.drawable.ic_edit, R.drawable.ic_garage,
+            R.drawable.ic_drop, R.drawable.ic_edit, R.drawable.ic_export, R.drawable.ic_garage,
             R.drawable.ic_gauge, R.drawable.ic_help,
-            R.drawable.ic_home, R.drawable.ic_image, R.drawable.ic_info,
+            R.drawable.ic_home, R.drawable.ic_image, R.drawable.ic_import, R.drawable.ic_info,
             R.drawable.ic_lock, R.drawable.ic_moon, R.drawable.ic_more_vert, R.drawable.ic_phone,
             R.drawable.ic_plus, R.drawable.ic_pump, R.drawable.ic_receipt, R.drawable.ic_refresh,
             R.drawable.ic_route, R.drawable.ic_search,
-            R.drawable.ic_settings,
+            R.drawable.ic_settings, R.drawable.ic_share,
             R.drawable.ic_sun, R.drawable.ic_tap,
             R.drawable.ic_timer, R.drawable.ic_trash, R.drawable.ic_warning
         ).map { icon ->
@@ -299,6 +316,34 @@ class ComponentCatalogActivity : AppCompatActivity() {
             params.topMargin = dimen(R.dimen.block_spacing)
             binding.catalogScene.addView(view, params)
         }
+    }
+
+    /** Miniaturas com o desenho e com foto e, embaixo, a imagem grande do cartão. */
+    private fun addThumbnails() {
+        val drawn = listOf(catalogCars.first(), gasolineOnly, diesel)
+        val withPhoto = drawn.first().copy(name = getString(R.string.catalog_thumbnail_photo), photoPath = samplePhoto())
+        val thumbnails = (drawn + withPhoto).map { vehicle ->
+            val view = VehicleThumbnailView(this)
+            view.layoutParams =
+                LinearLayout.LayoutParams(dimen(R.dimen.garage_thumb_width), dimen(R.dimen.garage_thumb_height))
+            view.show(vehicle)
+            cell(view, vehicle.name)
+        }
+        addGrid(binding.catalogThumbnails, thumbnails, thumbnails.size)
+        val cover = VehicleThumbnailView(this)
+        cover.isCover = true
+        cover.layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, dimen(R.dimen.garage_cover_height))
+        cover.show(drawn.first())
+        binding.catalogThumbnails.addView(cover)
+    }
+
+    /** O componente só abre foto de arquivo: a de exemplo é a cena, gravada no cache. */
+    private fun samplePhoto(): String {
+        val photo = File(cacheDir, "catalog_photo.png")
+        val scene = VehicleSceneDrawable(this, VehicleBody.SUV, CarColor.GREEN)
+        val bitmap = scene.toBitmap(dimen(R.dimen.garage_cover_height) * 2, dimen(R.dimen.garage_cover_height))
+        photo.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        return photo.path
     }
 
     private fun label(text: CharSequence) = TextView(this).apply {

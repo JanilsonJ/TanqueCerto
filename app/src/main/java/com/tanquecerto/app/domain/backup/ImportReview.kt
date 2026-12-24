@@ -3,6 +3,7 @@ package com.tanquecerto.app.domain.backup
 import com.tanquecerto.app.domain.Vehicle
 import com.tanquecerto.app.domain.history.PriceComparison
 import com.tanquecerto.app.domain.history.PriceHistory
+import com.tanquecerto.app.domain.history.PriceReading
 
 /** O que o app já guarda, para a conferência dizer o que muda. */
 data class StoredData(
@@ -36,6 +37,8 @@ sealed interface ImportReview {
         val stored: StoredData,
         val conflicts: List<VehicleConflict>,
         /** As do arquivo que ainda estão no prazo: são as que a tela conta e as que entram. */
+        val priceReadings: List<PriceReading>,
+        /** Também só as que ainda estão no prazo. */
         val comparisons: List<PriceComparison>
     ) : ImportReview
 
@@ -50,15 +53,18 @@ fun reviewImport(
     nowMillis: Long,
     photoOf: (Vehicle) -> BackupPhoto?
 ): ImportReview = when (file) {
-    is BackupFile.Full ->
-        ImportReview.Full(file, stored, conflicts(file, stored, photoOf), comparisonsInTime(file.content, nowMillis))
+    is BackupFile.Full -> {
+        // Um backup antigo traz preços que o app já teria apagado, e um editado, de datas que não chegaram.
+        val inTime = nowMillis - PriceHistory.RETENTION.toMillis()..PriceHistory.latestCredible(nowMillis)
+        ImportReview.Full(
+            file = file,
+            stored = stored,
+            conflicts = conflicts(file, stored, photoOf),
+            priceReadings = file.content.priceReadings.filter { it.atMillis in inTime },
+            comparisons = file.content.comparisons.filter { it.atMillis in inTime }
+        )
+    }
     is BackupFile.SharedVehicle -> ImportReview.SharedVehicle(file, named(file.vehicle, stored.vehicles))
-}
-
-/** Um backup antigo traz comparações que o app já teria apagado. */
-private fun comparisonsInTime(content: BackupContent, nowMillis: Long): List<PriceComparison> {
-    val oldest = nowMillis - PriceHistory.RETENTION.toMillis()
-    return content.comparisons.filter { it.atMillis >= oldest }
 }
 
 /** Abrir de novo o mesmo arquivo encontra o veículo que ele criou: esse não conta como outro. */

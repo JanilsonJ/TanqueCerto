@@ -30,6 +30,7 @@ import com.tanquecerto.app.ui.common.AppSnackbar
 import com.tanquecerto.app.ui.common.CarSwitchUndo
 import com.tanquecerto.app.ui.common.Formatters
 import com.tanquecerto.app.ui.common.ListRowView
+import com.tanquecerto.app.ui.common.OpenOnce
 import com.tanquecerto.app.ui.common.VehicleDrawable
 import com.tanquecerto.app.ui.common.applySystemInsets
 import com.tanquecerto.app.ui.common.fullName
@@ -77,15 +78,13 @@ class HomeFragment : Fragment(), TabScreen {
     private val executor = Executors.newSingleThreadExecutor()
     private var widgetAppNames: List<String>? = null
 
-    /** Dois toques rápidos abririam duas telas. */
-    private var openingScreen = false
+    private val opening = OpenOnce()
     private val refuelForm = registerForActivityResult(RefuelActivity.Contract(), ::onRefuelClosed)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         undo = CarSwitchUndo(savedInstanceState)
         hasStoredPrices = savedInstanceState?.getBoolean(KEY_STORED_PRICES) ?: false
-        history.deleteExpiredPriceReadings(System.currentTimeMillis())
         childFragmentManager.setFragmentResultListener(SwitchCarSheet.RESULT, this) { _, result ->
             announceSwitch(result)
         }
@@ -114,7 +113,6 @@ class HomeFragment : Fragment(), TabScreen {
         refresh()
         // Mesmo com outra tela na frente: ao voltar, a linha do histórico já está como deve ficar.
         storedPricesChanges = history.observePriceReadings(::loadStoredPrices)
-        loadStoredPrices()
     }
 
     override fun onViewStateRestored(savedInstanceState: Bundle?) {
@@ -140,6 +138,9 @@ class HomeFragment : Fragment(), TabScreen {
         subscriptions += history.observeRefuels(::loadRefuels)
         // O widget e as outras telas podem ter gravado com esta parada.
         loadRefuels()
+        // Com o app aberto por dias, o prazo dos preços também vence. O histórico atende em ordem.
+        history.deleteExpiredPriceReadings(System.currentTimeMillis())
+        loadStoredPrices()
         subscriptions += AccessibilityAccess.observe(requireContext(), ::refresh)
         // Só aqui a view já está na janela, onde o aviso se prende.
         undo.restore(requireView(), tabBar(), vehicles)
@@ -147,7 +148,7 @@ class HomeFragment : Fragment(), TabScreen {
 
     override fun onResume() {
         super.onResume()
-        openingScreen = false
+        opening.release()
         // Apps podem ter sido escolhidos ou desinstalados.
         loadAppNames()
         refresh()
@@ -205,9 +206,9 @@ class HomeFragment : Fragment(), TabScreen {
         views.reminderDismiss.setOnClickListener { dismissReminder() }
         views.shortcuts.onShortcutClick = { shortcut ->
             // Um segundo toque pode chegar antes de a tela ou a gaveta do primeiro cobrir a grade.
-            if (!openingScreen && childFragmentManager.fragments.none { it is DialogFragment }) open(shortcut)
+            if (!opening.isOpening && childFragmentManager.fragments.none { it is DialogFragment }) open(shortcut)
         }
-        views.widgetTurnOn.setOnClickListener { openOnce { openOnboarding() } }
+        views.widgetTurnOn.setOnClickListener { opening.open { openOnboarding() } }
     }
 
     /** O que está na tela, com veículo; nulo sem ele. */
@@ -221,7 +222,7 @@ class HomeFragment : Fragment(), TabScreen {
             return
         }
         when (shortcut) {
-            HomeShortcut.REFUEL -> openOnce { refuelForm.launch(RefuelActivity.newIntent(requireContext())) }
+            HomeShortcut.REFUEL -> opening.open { refuelForm.launch(RefuelActivity.newIntent(requireContext())) }
             HomeShortcut.PRICE_HISTORY -> openScreen(PriceHistoryActivity.intent(requireContext()))
             HomeShortcut.TRIP -> openScreen(TripActivity.intent(requireContext()))
             HomeShortcut.BUDGET -> BudgetSheet.show(childFragmentManager)
@@ -239,13 +240,7 @@ class HomeFragment : Fragment(), TabScreen {
     private fun openVehicleForm(id: String?, step: FormStep? = null) =
         openScreen(VehicleFormActivity.intent(requireContext(), id, step))
 
-    private fun openScreen(intent: Intent) = openOnce { startActivity(intent) }
-
-    private fun openOnce(start: () -> Unit) {
-        if (openingScreen) return
-        openingScreen = true
-        start()
-    }
+    private fun openScreen(intent: Intent) = opening.open { startActivity(intent) }
 
     private fun onRefuelClosed(outcome: RefuelOutcome?) {
         when (outcome) {
@@ -373,10 +368,10 @@ class HomeFragment : Fragment(), TabScreen {
             return
         }
         views.stalledNotice.show(
-            getString(R.string.home_stalled_title),
+            getString(R.string.widget_stalled_title),
             getString(R.string.home_stalled_text),
             getString(R.string.home_stalled_action)
-        ) { openOnce { openOnboarding() } }
+        ) { opening.open { openOnboarding() } }
     }
 
     private fun renderCar(views: FragmentHomeBinding, body: HomeBody.WithCar) {

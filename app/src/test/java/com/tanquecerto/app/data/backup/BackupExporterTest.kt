@@ -19,6 +19,7 @@ import com.tanquecerto.app.domain.backup.simpleRefuel
 import java.util.concurrent.Executor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BackupExporterTest {
@@ -72,20 +73,39 @@ class BackupExporterTest {
         assertEquals(listOf(fullComparison), file.content.comparisons)
     }
 
-    /** Dois toques, ou a tela recriada no meio, não gravam dois arquivos. */
+    /** O seletor já criou o arquivo do segundo pedido: ignorado, ele ficaria vazio. */
     @Test
-    fun secondRequestWhileRunningIsIgnoredAndTheResultWaitsToBeSeen() {
+    fun secondRequestWhileRunningIsAlsoWrittenAndTheResultWaitsToBeSeen() {
+        val first = FakeDestination()
         val second = FakeDestination()
-        exporter.export(FakeDestination())
+        exporter.export(first)
         assertEquals(ExportState.Running, exporter.state)
         exporter.acknowledge()
         assertEquals(ExportState.Running, exporter.state)
 
         assertEquals(ExportResult.Success(LeftOut()), export(second))
 
-        assertEquals("", second.content)
+        listOf(first, second).forEach {
+            val written = requireNotNull(it.content).toByteArray()
+            assertTrue(BackupDecoder.decode(written, "") is BackupDecoding.Success)
+        }
         exporter.acknowledge()
         assertEquals(ExportState.Idle, exporter.state)
+    }
+
+    @Test
+    fun aFileThatWorkedDoesNotHideTheOneThatDidNot() {
+        val failure = ExportResult.NotWritten(overOldFile = false)
+
+        exporter.export(FakeDestination(outcome = WriteOutcome.BROKEN))
+        assertEquals(failure, export(FakeDestination()))
+        exporter.acknowledge()
+
+        exporter.export(FakeDestination())
+        assertEquals(failure, export(FakeDestination(outcome = WriteOutcome.BROKEN)))
+        exporter.acknowledge()
+
+        assertEquals(ExportResult.Success(LeftOut()), export(FakeDestination()))
     }
 
     private val unrestorable = ExportResult.NotRestorable(

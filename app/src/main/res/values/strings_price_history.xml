@@ -23,7 +23,6 @@
     <string name="price_history_loading">Carregando os preços guardados</string>
     <string name="price_history_error_title">Não foi possível abrir o histórico</string>
     <string name="price_history_error_text">Nada foi apagado do celular. Tente de novo; se não funcionar, libere espaço e reabra o app.</string>
-    <string name="price_history_retry">Tentar de novo</string>
     <string name="price_history_empty_title">Nenhum preço guardado</string>
     <!-- O lint corrige em inglês e lê "eles" como erro de "eels". -->
     <string name="price_history_empty_text" tools:ignore="Typos">Compare preços ou leia a tela do app do posto, e eles aparecem aqui.</string>

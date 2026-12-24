@@ -239,11 +239,12 @@ class CompareSheet : AppSheetFragment() {
         }
         val car = VehicleStore.from(requireContext()).getSelectedVehicle()
         val store = LastReadingStore.from(requireContext())
-        readingWith(prices, store.get(), engine, System.currentTimeMillis(), ZoneId.systemDefault())?.let {
-            // Pedida antes: quem observa a última leitura e lê o histórico já encontra a comparação lá.
-            HistoryRepository.from(requireContext()).saveComparison(it, car)
-            store.save(it)
-        }
+        val last = store.get()
+        val reading = readingWith(prices, last, engine, System.currentTimeMillis(), ZoneId.systemDefault())
+        // Pedida antes: quem observa a última leitura e lê o histórico já encontra a comparação lá. Vai
+        // mesmo sem mudança: a da última leitura pode ter sido apagada ou nem ter chegado a ser gravada.
+        HistoryRepository.from(requireContext()).saveComparison(reading, car)
+        if (reading != last) store.save(reading)
         parentFragmentManager.setFragmentResult(RESULT, arguments?.getBundle(KEY_REQUEST) ?: Bundle.EMPTY)
         dismiss()
     }
@@ -267,12 +268,15 @@ class CompareSheet : AppSheetFragment() {
         private const val KEY_REQUEST = "request"
 
         /**
-         * Fecha as outras gavetas e o menu que estiverem abertos: ficariam por cima ou por baixo do que foi
-         * pedido, e as contas, com os preços de antes. Esta fica, com o que já foi digitado nela.
+         * Fecha as gavetas e o menu que estiverem abertos: ficariam por cima ou por baixo do que foi
+         * pedido, e as contas, com os preços de antes.
+         *
+         * @param keepsThis se o pedido é justamente esta gaveta: aberta, ela fica, com o que já foi
+         * digitado nela.
          */
-        fun dismissOthers(manager: FragmentManager) = manager.fragments
+        fun dismissOpen(manager: FragmentManager, keepsThis: Boolean) = manager.fragments
             .filterIsInstance<DialogFragment>()
-            .filterNot { it is CompareSheet }
+            .filterNot { keepsThis && it is CompareSheet }
             .forEach(DialogFragment::dismiss)
 
         /**

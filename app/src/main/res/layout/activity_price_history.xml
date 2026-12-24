@@ -141,7 +141,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_ds_card"
-                    app:emptyAction="@string/price_history_retry"
+                    app:emptyAction="@string/retry"
                     app:emptyActionIcon="@drawable/ic_refresh"
                     app:emptyActionSoft="true"
                     app:emptyText="@string/price_history_error_text"

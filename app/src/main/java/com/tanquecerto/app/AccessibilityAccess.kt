@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.security.advancedprotection.AdvancedProtectionManager
+import android.util.Log
 import android.view.accessibility.AccessibilityManager
 import com.tanquecerto.app.data.Subscription
 
@@ -18,11 +19,16 @@ enum class WidgetStatus { ON, OFF, STALLED }
 
 /** Estado e atalhos da única permissão especial do app: o serviço de acessibilidade. */
 object AccessibilityAccess {
+    private const val LOG_TAG = "TanqueCerto"
+
     private val observers = mutableSetOf<Runnable>()
 
     fun status(context: Context): WidgetStatus = widgetStatus(isEnabled(context), isSwitchedOn(context))
 
-    /** A decisão, sem Android: chave ligada sem o serviço rodando é o estado "parado". */
+    /**
+     * A decisão, sem Android: chave ligada sem o serviço rodando é o estado "parado". Acontece, por
+     * exemplo, após uma reinstalação; desligar e ligar resolve.
+     */
     internal fun widgetStatus(running: Boolean, switchedOn: Boolean): WidgetStatus = when {
         running -> WidgetStatus.ON
         switchedOn -> WidgetStatus.STALLED
@@ -59,12 +65,6 @@ object AccessibilityAccess {
         }
     }
 
-    /**
-     * A chave está ligada nas configurações, mas o Android não está rodando o serviço. Acontece,
-     * por exemplo, após uma reinstalação; desligar e ligar resolve.
-     */
-    fun isStalled(context: Context): Boolean = status(context) == WidgetStatus.STALLED
-
     private fun isSwitchedOn(context: Context): Boolean {
         val target = component(context)
         return Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
@@ -77,7 +77,7 @@ object AccessibilityAccess {
     fun isAdvancedProtectionOn(context: Context): Boolean =
         Build.VERSION.SDK_INT >= 36 && runCatching {
             context.getSystemService(AdvancedProtectionManager::class.java)?.isAdvancedProtectionEnabled == true
-        }.getOrDefault(false)
+        }.onFailure { Log.w(LOG_TAG, "Falha ao consultar a Proteção Avançada", it) }.getOrDefault(false)
 
     fun openSystemSettings(context: Context) {
         // Extras não documentados do AOSP que destacam o serviço na lista; outros aparelhos os ignoram.

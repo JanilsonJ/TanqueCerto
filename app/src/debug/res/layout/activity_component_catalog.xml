@@ -722,6 +722,124 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_section_trailing"
+            android:accessibilityHeading="true"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+            android:textColor="?attr/colorOnSurface"
+            tools:targetApi="28" />
+
+        <!-- Cabem lado a lado. -->
+        <com.tanquecerto.app.ui.common.TrailingValueLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/catalog_row_value"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Body"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/catalog_row_value_text"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+                android:textColor="?attr/colorOnSurface" />
+        </com.tanquecerto.app.ui.common.TrailingValueLayout>
+
+        <!-- O da direita não cabe e desce. -->
+        <com.tanquecerto.app.ui.common.TrailingValueLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/catalog_row_long_value"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Body"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/catalog_row_long_value_text"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+                android:textColor="?attr/colorOnSurface" />
+        </com.tanquecerto.app.ui.common.TrailingValueLayout>
+
+        <!-- Desce e continua à direita. -->
+        <com.tanquecerto.app.ui.common.TrailingValueLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:droppedAtEnd="true">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/catalog_row_long_value"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Body"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/catalog_row_long_value_text"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+                android:textColor="?attr/colorOnSurface" />
+        </com.tanquecerto.app.ui.common.TrailingValueLayout>
+
+        <!-- Pode ocupar mais da linha: o principal é que quebra. -->
+        <com.tanquecerto.app.ui.common.TrailingValueLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:besideShare="0.7">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/catalog_row_long_value"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Body"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/catalog_row_long_value_text"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+                android:textColor="?attr/colorOnSurface" />
+        </com.tanquecerto.app.ui.common.TrailingValueLayout>
+
+        <!-- Desce para não partir a palavra; se nem assim couber, a letra diminui. -->
+        <com.tanquecerto.app.ui.common.TrailingValueLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:keepWords="true">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/catalog_header_long_word"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Display"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/catalog_row_value_text"
+                android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+                android:textColor="?attr/colorOnSurface" />
+        </com.tanquecerto.app.ui.common.TrailingValueLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
             android:text="@string/catalog_section_headers"
             android:accessibilityHeading="true"
             android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
@@ -1187,6 +1305,22 @@
 
         <LinearLayout
             android:id="@+id/catalogScene"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_section_thumbnails"
+            android:accessibilityHeading="true"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+            android:textColor="?attr/colorOnSurface"
+            tools:targetApi="28" />
+
+        <LinearLayout
+            android:id="@+id/catalogThumbnails"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical" />

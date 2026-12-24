@@ -8,6 +8,7 @@ import com.tanquecerto.app.FuelCalculatorAccessibilityService
 import com.tanquecerto.app.R
 import com.tanquecerto.app.WidgetStatus
 import com.tanquecerto.app.ui.common.ListRowView
+import com.tanquecerto.app.ui.common.OpenOnce
 import com.tanquecerto.app.ui.onboarding.OnboardingActivity
 
 /**
@@ -22,8 +23,8 @@ fun ListRowView.onWidgetSwitch(onRequest: (wantsOn: Boolean) -> Unit) {
 }
 
 /** Desligar passa pela gaveta de explicação e ligar, pela ativação. */
-fun Fragment.bindWidgetSwitch(row: ListRowView) = row.onWidgetSwitch { wantsOn ->
-    if (wantsOn) openOnboarding() else WidgetOffSheet.show(childFragmentManager)
+fun Fragment.bindWidgetSwitch(row: ListRowView, opening: OpenOnce) = row.onWidgetSwitch { wantsOn ->
+    if (wantsOn) opening.open { openOnboarding() } else WidgetOffSheet.show(childFragmentManager)
 }
 
 fun Fragment.openOnboarding() = requireContext().openOnboarding()

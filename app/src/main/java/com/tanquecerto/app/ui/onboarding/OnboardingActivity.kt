@@ -90,7 +90,7 @@ class OnboardingActivity : AppCompatActivity() {
      * foi fechado: sem nada embaixo, a volta é para as abas.
      */
     private fun leave() {
-        if (isTaskRoot) startActivity(Intent(this, MainActivity::class.java))
+        if (isTaskRoot) startActivity(MainActivity.homeIntent(this))
         finish()
     }
 
@@ -109,7 +109,7 @@ class OnboardingActivity : AppCompatActivity() {
         binding.agreeButton.isVisible = !state.stalled
         if (state.stalled) {
             binding.stalledNotice.show(
-                getString(R.string.onboarding_stalled_title),
+                getString(R.string.widget_stalled_title),
                 getString(R.string.onboarding_stalled_text),
                 getString(R.string.onboarding_stalled_action),
                 ::openAccessibilitySettings

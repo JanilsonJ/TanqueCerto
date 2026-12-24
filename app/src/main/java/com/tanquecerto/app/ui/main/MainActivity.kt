@@ -63,10 +63,13 @@ class MainActivity : AppCompatActivity() {
     private fun openRequested(intent: Intent) {
         val replayed = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         if (replayed || !intent.getBooleanExtra(EXTRA_HOME, false)) return
-        // O que está aberto é da aba que o abriu, e seguiria na frente dela mesmo oculta.
-        CompareSheet.dismissOthers(fragmentOf(binding.tabBar.selected).childFragmentManager)
+        val compares = intent.getBooleanExtra(EXTRA_COMPARE, false)
+        // O que está aberto é da aba que o abriu, e seguiria na frente dela mesmo oculta, ou da própria
+        // tela, como o que se escolhe no menu.
+        listOf(fragmentOf(binding.tabBar.selected).childFragmentManager, supportFragmentManager)
+            .forEach { CompareSheet.dismissOpen(it, keepsThis = compares) }
         showTab(Tab.HOME)
-        if (intent.getBooleanExtra(EXTRA_COMPARE, false)) CompareSheet.show(fragmentOf(Tab.HOME).childFragmentManager)
+        if (compares) CompareSheet.show(fragmentOf(Tab.HOME).childFragmentManager)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

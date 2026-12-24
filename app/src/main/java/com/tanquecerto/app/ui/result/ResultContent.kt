@@ -41,7 +41,7 @@ internal class ResultContent(private val views: ActivityResultBinding) {
 
     init {
         // Aqui a estimativa é o bloco principal, com o canto dos cartões; na gaveta do desvio, um detalhe.
-        views.resultEstimate.root.setBackgroundResource(R.drawable.result_block_estimate)
+        views.resultEstimate.root.setBackgroundResource(R.drawable.bg_block_primary)
     }
 
     fun show(state: ResultState) {
@@ -141,7 +141,7 @@ internal class ResultContent(private val views: ActivityResultBinding) {
     /** Sem a cor do vencedor, porque aqui não há um. */
     private fun showPlainHeadline(label: String, title: String, text: String?) {
         paintHeadline(
-            R.drawable.result_block_plain,
+            R.drawable.bg_block_variant,
             title = com.google.android.material.R.attr.colorOnSurface,
             label = com.google.android.material.R.attr.colorOnSurfaceVariant,
             text = com.google.android.material.R.attr.colorOnSurface

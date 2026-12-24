@@ -78,9 +78,10 @@ interface ComparisonDao {
     @Query("SELECT * FROM comparisons ORDER BY at_millis DESC, id DESC")
     fun all(): List<ComparisonWithPrices>
 
+    /** A mais recente até [untilMillis], inclusive. */
     @Transaction
-    @Query("SELECT * FROM comparisons ORDER BY at_millis DESC, id DESC LIMIT 1")
-    fun latest(): ComparisonWithPrices?
+    @Query("SELECT * FROM comparisons WHERE at_millis <= :untilMillis ORDER BY at_millis DESC, id DESC LIMIT 1")
+    fun latest(untilMillis: Long): ComparisonWithPrices?
 
     @Transaction
     @Query("SELECT * FROM comparisons WHERE at_millis = :atMillis ORDER BY id DESC")

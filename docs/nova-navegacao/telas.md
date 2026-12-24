@@ -150,7 +150,7 @@ Imagem: `Comparar`. A `CompareSheet` atual, com cashback, erros e teclado como h
 - Título "Comparar preços" e botão "Ver a melhor opção" (ou "Ver o custo por km") continuam.
 - Vem com os últimos preços, e o apoio diz de quando são, pelo `originText`.
 - **Enviar abre Resultado**, com ou sem veículo. A estimativa dentro da gaveta sai, com o código dela (`estimateShown`, `showEstimate`, `hideEstimate`, `registerCar`).
-- Quem abriu a gaveta decide o que vem depois: o Início abre Resultado, Resultado só se redesenha e um atalho abre a conta dele. A gaveta apenas avisa que terminou.
+- Quem abriu a gaveta decide o que vem depois: o Início e o Histórico abrem Resultado, Resultado só se redesenha e um atalho abre a conta dele. A gaveta apenas avisa que terminou.
 
 ## Resultado
 

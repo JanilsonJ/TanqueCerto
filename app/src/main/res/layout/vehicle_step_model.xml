@@ -133,7 +133,7 @@
                         android:id="@+id/modelFailedState"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        app:emptyAction="@string/vehicle_retry"
+                        app:emptyAction="@string/retry"
                         app:emptyText="@string/vehicle_catalog_failed_text"
                         app:emptyTitle="@string/vehicle_catalog_failed_title" />
                 </androidx.core.widget.NestedScrollView>

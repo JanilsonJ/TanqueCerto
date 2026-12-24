@@ -48,7 +48,7 @@ The `domain/` package and the pure classes in `data/` must stay free of Android 
 
 ### Activation
 
-Accessibility is the only special permission. `OnboardingActivity` holds the disclosure and consent that Google Play requires before opening system settings; keep it in sync with what the service actually does. `AccessibilityAccess.isStalled` covers the state where the toggle is on but the service is not bound.
+Accessibility is the only special permission. `OnboardingActivity` holds the disclosure and consent that Google Play requires before opening system settings; keep it in sync with what the service actually does. `WidgetStatus.STALLED` covers the state where the toggle is on but the service is not bound.
 
 ### Persistence
 

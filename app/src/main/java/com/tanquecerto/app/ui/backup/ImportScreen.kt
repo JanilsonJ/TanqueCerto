@@ -67,7 +67,7 @@ private fun reviewScreen(
             createdAtMillis = review.file.origin.createdAtMillis,
             vehicleNames = content.vehicles.map { it.vehicle.name },
             refuels = content.refuels.size,
-            priceReadings = content.priceReadings.size,
+            priceReadings = review.priceReadings.size,
             comparisons = review.comparisons.size,
             asksMode = !review.stored.isEmpty,
             mode = mode,

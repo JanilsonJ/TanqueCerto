@@ -119,9 +119,7 @@ data class RealConsumption(
     }
 }
 
-private const val MILLILITERS_PER_LITER = 1_000.0
-
 /** Cheio sem km não fecha a conta: vale como mais um abastecimento no meio do trecho. */
 private val Refuel.closesTank: Boolean get() = fullTank && odometerKm != null
 
-private fun kmPerLiter(km: Int, milliliters: Long): Double = km * MILLILITERS_PER_LITER / milliliters
+private fun kmPerLiter(km: Int, milliliters: Long): Double = km * Refuel.MILLILITERS_PER_LITER.toDouble() / milliliters

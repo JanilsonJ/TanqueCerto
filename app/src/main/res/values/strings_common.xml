@@ -5,6 +5,8 @@
     <string name="ds_clear">Limpar</string>
     <string name="ds_saving">Salvando…</string>
     <string name="ds_list_loaded">Lista carregada</string>
+    <string name="retry">Tentar de novo</string>
+    <string name="widget_stalled_title">O widget parou</string>
     <string name="delete_keep">Manter</string>
     <string name="delete_confirm">Excluir</string>
     <string name="delete_busy">Excluindo…</string>

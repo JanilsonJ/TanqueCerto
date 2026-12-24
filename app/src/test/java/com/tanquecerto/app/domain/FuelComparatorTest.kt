@@ -268,14 +268,6 @@ class FuelComparatorTest {
         )
     }
 
-    @Test
-    fun ratioUsesRegularAndFallsBackToPremium() {
-        assertEquals(0.8, FuelComparator.ethanolRatio(prices(ethanol = 4000, regular = 5000, premium = 8000))!!, 1e-9)
-        assertEquals(0.5, FuelComparator.ethanolRatio(prices(ethanol = 4000, premium = 8000))!!, 1e-9)
-        assertNull(FuelComparator.ethanolRatio(prices(ethanol = 4000)))
-        assertNull(FuelComparator.ethanolRatio(prices(regular = 5000)))
-    }
-
     private fun surcharge(regular: Int, premium: Int, tolerance: Double, ethanol: Int = 5000): Double? {
         val prices = prices(ethanol = ethanol, regular = regular, premium = premium)
         return FuelComparator.premiumSurcharge(prices, FuelComparator.compare(prices, round), tolerance)

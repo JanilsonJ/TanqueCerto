@@ -6,10 +6,12 @@ import com.tanquecerto.app.domain.backup.ImportMode
 import com.tanquecerto.app.domain.backup.ImportReview
 import com.tanquecerto.app.domain.backup.StoredData
 import com.tanquecerto.app.domain.backup.VehicleConflict
+import com.tanquecerto.app.domain.backup.content
 import com.tanquecerto.app.domain.backup.fullComparison
 import com.tanquecerto.app.domain.backup.fullFile
 import com.tanquecerto.app.domain.backup.motorcycle
 import com.tanquecerto.app.domain.backup.onix
+import com.tanquecerto.app.domain.backup.reading
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -22,7 +24,9 @@ class ImportScreenTest {
     private val empty = StoredData(emptyList(), refuelIds = emptySet(), priceReadings = 0, comparisons = 0, unreadable = 0)
     private val stored = empty.copy(vehicles = listOf(conflict.stored), refuelIds = setOf("1", "2", "3"))
 
-    /** Uma das duas do arquivo já passou do prazo. */
+    /** Uma das duas comparações e uma das duas leituras do arquivo já passaram do prazo. */
+    private val file =
+        fullFile.copy(content = content.copy(priceReadings = listOf(reading, reading.copy(atMillis = 1))))
     private val inTime = listOf(fullComparison)
 
     private fun full(
@@ -31,7 +35,7 @@ class ImportScreenTest {
         choices: Map<String, ConflictChoice> = emptyMap(),
         notice: ImportNotice? = null
     ) = importScreen(
-        ImportStage.Reviewing(ImportReview.Full(fullFile, stored, listOf(conflict), inTime), notice), mode, choices
+        ImportStage.Reviewing(ImportReview.Full(file, stored, listOf(conflict), listOf(reading), inTime), notice), mode, choices
     ) as ImportScreen.Full
 
     @Test
@@ -49,7 +53,7 @@ class ImportScreenTest {
     }
 
     @Test
-    fun countsWhatIsInTheFileAndOnlyTheComparisonsThatEnter() {
+    fun countsWhatIsInTheFileAndOnlyThePricesThatEnter() {
         val screen = full(stored, ImportMode.MERGE)
 
         assertEquals(listOf(2, 1, 1), listOf(screen.refuels, screen.priceReadings, screen.comparisons))
@@ -84,7 +88,7 @@ class ImportScreenTest {
 
     @Test
     fun writingKeepsTheReviewOnScreenAndBusy() {
-        val review = ImportReview.Full(fullFile, stored, emptyList(), inTime)
+        val review = ImportReview.Full(file, stored, emptyList(), listOf(reading), inTime)
 
         assertTrue((importScreen(ImportStage.Applying(review), ImportMode.MERGE, emptyMap()) as ImportScreen.Full).busy)
         assertEquals(

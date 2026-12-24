@@ -44,7 +44,7 @@
                         android:id="@+id/carScene"
                         android:layout_width="match_parent"
                         android:layout_height="@dimen/vehicle_preview_height"
-                        android:background="@drawable/vehicle_bg_preview"
+                        android:background="@drawable/bg_block_variant"
                         android:scaleType="fitXY"
                         tools:ignore="ContentDescription" />
 
@@ -52,7 +52,7 @@
                         android:id="@+id/photo"
                         android:layout_width="match_parent"
                         android:layout_height="@dimen/vehicle_preview_height"
-                        android:background="@drawable/vehicle_bg_preview"
+                        android:background="@drawable/bg_block_variant"
                         android:contentDescription="@string/car_photo_description"
                         android:scaleType="centerCrop" />
 

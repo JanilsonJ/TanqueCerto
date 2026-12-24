@@ -26,6 +26,7 @@ data class ImportPlan(
     val settings: UserSettings?,
     val monitoredApps: Set<String>,
     val refuels: List<Refuel>,
+    /** Só as que ainda estão no prazo. */
     val priceReadings: List<PriceReading>,
     /** Só as que ainda estão no prazo. As que o app já tem, pelo id, ficam como estão. */
     val comparisons: List<PriceComparison>
@@ -51,7 +52,7 @@ fun ImportReview.Full.plan(
         settings = file.content.settings,
         monitoredApps = file.content.monitoredApps,
         refuels = file.content.refuels,
-        priceReadings = file.content.priceReadings,
+        priceReadings = priceReadings,
         comparisons = comparisons
     )
     ImportMode.MERGE -> mergePlan(choices, newId)
@@ -105,7 +106,7 @@ private fun ImportReview.Full.mergePlan(choices: Map<String, ConflictChoice>, ne
                 else -> refuel.copy(vehicleId = copy)
             }
         },
-        priceReadings = file.content.priceReadings,
+        priceReadings = priceReadings,
         comparisons = comparisons
     )
 }

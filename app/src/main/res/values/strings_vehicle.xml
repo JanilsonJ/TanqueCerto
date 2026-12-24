@@ -58,7 +58,6 @@
     <string name="vehicle_catalog_failed_text">Tente de novo ou informe o consumo à mão.</string>
     <string name="vehicle_motorcycle_title">Moto é informada à mão</string>
     <string name="vehicle_motorcycle_text">A tabela do Inmetro não traz motos, por isso o consumo é você quem informa.</string>
-    <string name="vehicle_retry">Tentar de novo</string>
 
     <!-- Passo 2 -->
     <string name="vehicle_usage_label">Onde você mais roda?</string>

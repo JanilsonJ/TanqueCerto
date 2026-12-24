@@ -13,6 +13,8 @@ import com.tanquecerto.app.data.backup.BackupDocuments
 import com.tanquecerto.app.data.backup.BackupExporter
 import com.tanquecerto.app.data.backup.ExportState
 import com.tanquecerto.app.ui.common.AppSnackbar
+import com.tanquecerto.app.ui.common.launchOrExplain
+import java.time.LocalDate
 
 /**
  * Exportar backup a partir de uma tela: pergunta onde gravar, exporta e conta o resultado. O exportador
@@ -57,10 +59,12 @@ class BackupExport(
         })
     }
 
-    /** Com um resultado ainda por contar, ele aparece primeiro: outra exportação o apagaria. */
-    fun start() {
-        if (exporter.state == ExportState.Idle) destination.launchCreator(content(), above())
-    }
+    /**
+     * Pergunta onde gravar e devolve se a pergunta abriu. Com um resultado ainda por contar, ele aparece
+     * primeiro: outra exportação o apagaria.
+     */
+    fun start(): Boolean = exporter.state == ExportState.Idle &&
+        launchOrExplain(content(), above()) { destination.launch(backupFileName(LocalDate.now())) }
 
     private fun showResult() {
         val screen = activity()

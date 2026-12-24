@@ -377,6 +377,7 @@ class BackupImporterTest {
 
         val stored =
             StoredData(listOf(old), refuelIds = setOf("antigo"), priceReadings = 1, comparisons = 1, unreadable = 1)
-        assertEquals(listOf(ImportReview.Full(fullFile, stored, emptyList(), content.comparisons), null), answers)
+        val review = ImportReview.Full(fullFile, stored, emptyList(), content.priceReadings, content.comparisons)
+        assertEquals(listOf(review, null), answers)
     }
 }

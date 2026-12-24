@@ -111,7 +111,7 @@
                     android:layout_marginHorizontal="@dimen/screen_margin"
                     android:background="@drawable/bg_ds_card"
                     android:visibility="gone"
-                    app:emptyAction="@string/expenses_retry"
+                    app:emptyAction="@string/retry"
                     app:emptyActionIcon="@drawable/ic_refresh"
                     app:emptyActionSoft="true"
                     app:emptyText="@string/expenses_error_text"

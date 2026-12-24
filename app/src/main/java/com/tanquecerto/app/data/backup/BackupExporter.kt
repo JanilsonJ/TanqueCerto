@@ -60,6 +60,12 @@ class BackupExporter internal constructor(
 ) {
     private val listeners = ChangeListeners()
 
+    /** Os destinos escolhidos e ainda não gravados. O seletor já criou o arquivo de cada um, vazio. */
+    private val waiting = ArrayDeque<BackupDestination>()
+
+    /** O que contar quando não houver mais destino. */
+    private var pendingResult: ExportResult? = null
+
     var state: ExportState = ExportState.Idle
         private set(value) {
             field = value
@@ -68,9 +74,17 @@ class BackupExporter internal constructor(
 
     fun observe(listener: () -> Unit): Subscription = listeners.add(listener)
 
+    /** Com outra exportação em andamento, espera a vez: ignorado, o arquivo ficaria vazio. */
     fun export(destination: BackupDestination) {
+        waiting += destination
         if (state == ExportState.Running) return
+        pendingResult = null
         state = ExportState.Running
+        exportNext()
+    }
+
+    private fun exportNext() {
+        val destination = waiting.removeFirst()
         history.loadEverything { loaded ->
             when (loaded) {
                 is HistoryResult.Failure -> finish(destination) { ExportResult.HistoryUnavailable }
@@ -87,7 +101,14 @@ class BackupExporter internal constructor(
     private fun finish(destination: BackupDestination, export: () -> ExportResult) = background.execute {
         val result = export()
         if (leavesUselessFile(destination, result)) destination.discard()
-        main.execute { state = ExportState.Finished(result) }
+        main.execute { onExported(result) }
+    }
+
+    /** O aviso é um só: um arquivo que saiu bem não esconde o que não saiu. */
+    private fun onExported(result: ExportResult) {
+        val told = pendingResult?.takeUnless { it is ExportResult.Success } ?: result
+        pendingResult = told
+        if (waiting.isEmpty()) state = ExportState.Finished(told) else exportNext()
     }
 
     /**

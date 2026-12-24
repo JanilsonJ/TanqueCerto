@@ -121,7 +121,8 @@ androidComponents.onVariants { variant ->
 }
 
 tasks.withType<Test>().configureEach {
-    // Há teste que lê o XML de cores do carro: sem isto, mudar só a cor não o executa de novo.
-    inputs.file("src/main/res/values/colors_car.xml")
+    // Há testes que leem o XML de cores do carro e o catálogo: sem isto, mudar só eles não os executa de novo.
+    inputs.files("src/main/res/values/colors_car.xml", "src/main/res/values-night/colors_car.xml")
+    inputs.file("src/main/assets/inmetro_veiculos.json")
     maxParallelForks = (Runtime.getRuntime().availableProcessors() / 4).coerceAtLeast(1)
 }

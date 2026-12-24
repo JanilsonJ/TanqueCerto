@@ -8,7 +8,6 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
 import com.tanquecerto.app.ui.common.launchOrExplain
-import java.time.LocalDate
 
 internal const val BACKUP_MIME_TYPE = "application/json"
 
@@ -26,10 +25,6 @@ internal class OpenBackup : ActivityResultContract<Unit, Uri?>() {
     override fun parseResult(resultCode: Int, intent: Intent?): Uri? = document.parseResult(resultCode, intent)
 }
 
-internal fun ActivityResultLauncher<Unit>.launchPicker(host: View, above: View? = null) {
-    launchOrExplain(host, above) { launch(Unit) }
-}
-
-internal fun ActivityResultLauncher<String>.launchCreator(host: View, above: View? = null) {
-    launchOrExplain(host, above) { launch(backupFileName(LocalDate.now())) }
+internal fun ActivityResultLauncher<Unit>.launchPicker(host: View) {
+    launchOrExplain(host) { launch(Unit) }
 }

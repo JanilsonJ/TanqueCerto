@@ -102,18 +102,9 @@ object FuelComparator {
         return if (difference in 1..limit) PricePerLiter(difference).reais else null
     }
 
-    /** Preço do etanol dividido pelo da gasolina, sem os cashbacks: a comum ou, sem ela, a aditivada. */
-    fun ethanolRatio(prices: FuelPrices): Double? {
-        val ethanol = prices.net(Fuel.ETHANOL) ?: return null
-        val gasoline = referenceGasoline(prices) ?: return null
-        return ethanol.reais / gasoline.reais
-    }
-
-    private fun referenceGasoline(prices: FuelPrices): PricePerLiter? = prices.referenceGasoline?.let(prices::net)
-
     private fun estimate(prices: FuelPrices): Comparison {
         val ethanol = requireNotNull(prices.net(Fuel.ETHANOL)) { "Estimativa sem etanol" }
-        val gasoline = requireNotNull(referenceGasoline(prices)) { "Estimativa sem gasolina" }
+        val gasoline = requireNotNull(prices.referenceGasoline?.let(prices::net)) { "Estimativa sem gasolina" }
         val belowRule = ethanol.thousandths.toBigDecimal() < gasoline.thousandths.toBigDecimal() * ruleOfThumb
         return Comparison.Estimate(
             likely = if (belowRule) FuelType.ETHANOL else FuelType.GASOLINE,

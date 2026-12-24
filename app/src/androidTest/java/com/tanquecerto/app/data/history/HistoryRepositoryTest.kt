@@ -283,6 +283,33 @@ class HistoryRepositoryTest {
         assertEquals(2, storedPriceRows())
     }
 
+    /** Apagado o histórico, reenviar a última leitura a põe de volta; reenviar de novo não a repete. */
+    @Test
+    fun resendingTheLastReadingStoresItOnce() {
+        val last = LastReading(comparison.prices, comparison.atMillis, "posto", ReadingSource.SCREEN)
+        repository.saveComparison(last, vehicle = null)
+        answer { repository.deletePriceReadings(it) }
+
+        repository.saveComparison(last, vehicle = null)
+        val stored = comparisons().single()
+        repository.saveComparison(last, vehicle = null)
+
+        assertEquals(comparison.copy(id = stored.id, best = null), stored)
+        assertEquals(listOf(stored), comparisons())
+    }
+
+    /** Uma data que ainda não chegou não pode ser a mais recente para sempre. */
+    @Test
+    fun aComparisonFromTheFutureDoesNotHideTheRepetition() {
+        val future = comparison.copy(id = "futura", atMillis = NOW + Duration.ofDays(1).toMillis() + 1)
+        val again = comparison.copy(id = "b", atMillis = NOW)
+        database.comparisons().addMissing(listOf(future.toEntity()))
+
+        saveComparisons(comparison, again)
+
+        assertEquals(listOf(future, again.copy(id = "a")), comparisons())
+    }
+
     /** Mesmo sem ser a mais recente: a restauração de um backup pode ter trazido outras. */
     @Test
     fun changingTheCashbackUpdatesTheReadingAlreadySaved() {

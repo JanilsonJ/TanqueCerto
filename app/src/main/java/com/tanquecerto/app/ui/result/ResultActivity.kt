@@ -17,6 +17,7 @@ import com.tanquecerto.app.domain.costs
 import com.tanquecerto.app.domain.history.PriceComparison
 import com.tanquecerto.app.domain.history.PriceReading
 import com.tanquecerto.app.ui.common.AppSnackbar
+import com.tanquecerto.app.ui.common.OpenOnce
 import com.tanquecerto.app.ui.common.applySystemInsets
 import com.tanquecerto.app.ui.expenses.RefuelActivity
 import com.tanquecerto.app.ui.expenses.RefuelOutcome
@@ -36,8 +37,7 @@ class ResultActivity : AppCompatActivity() {
     private var rendered: ResultState? = null
     private val subscriptions = mutableListOf<Subscription>()
 
-    /** Dois toques rápidos abririam dois formulários. */
-    private var openingRefuel = false
+    private val opening = OpenOnce()
     private val refuelForm = registerForActivityResult(RefuelActivity.Contract(), ::onRefuelClosed)
 
     private val vehicles by lazy { VehicleStore.from(this) }
@@ -76,15 +76,17 @@ class ResultActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        CompareSheet.dismissOthers(supportFragmentManager)
+        CompareSheet.dismissOpen(supportFragmentManager, keepsThis = intent.asksToCompare)
         // Com outros preços, a resposta é outra, e ela fica no alto.
         binding.resultScroll.scrollTo(0, 0)
         openRequested(intent)
     }
 
     private fun openRequested(intent: Intent) {
-        if (intent.getBooleanExtra(EXTRA_COMPARE, false)) changePrices()
+        if (intent.asksToCompare) changePrices()
     }
+
+    private val Intent.asksToCompare: Boolean get() = getBooleanExtra(EXTRA_COMPARE, false)
 
     override fun onStart() {
         super.onStart()
@@ -97,7 +99,7 @@ class ResultActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        openingRefuel = false
+        opening.release()
     }
 
     override fun onStop() {
@@ -135,9 +137,7 @@ class ResultActivity : AppCompatActivity() {
 
     private fun openRefuel(state: ResultState.Comparing) {
         val carId = state.carId ?: return
-        if (openingRefuel) return
-        openingRefuel = true
-        refuelForm.launch(RefuelActivity.newIntent(this, refuelPrefill(carId, state.comparison.costs)))
+        opening.open { refuelForm.launch(RefuelActivity.newIntent(this, refuelPrefill(carId, state.comparison.costs))) }
     }
 
     private fun onRefuelClosed(outcome: RefuelOutcome?) {

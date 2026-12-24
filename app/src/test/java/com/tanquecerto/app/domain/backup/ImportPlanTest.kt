@@ -104,18 +104,27 @@ class ImportPlanTest {
         )
     }
 
-    /** Um backup antigo traz comparações que o app já teria apagado. */
+    /** Um backup antigo traz preços que o app já teria apagado, e um editado, de datas que não chegaram. */
     @Test
-    fun comparisonsOutOfTimeAreNeitherCountedNorEnter() {
-        val limit = now - PriceHistory.RETENTION.toMillis()
-        val last = fullComparison.copy(id = "última", atMillis = limit)
-        val expired = fullComparison.copy(id = "vencida", atMillis = limit - 1)
-        val file = BackupFile.Full(origin, content.copy(comparisons = listOf(fullComparison, last, expired)))
+    fun pricesOutOfTimeAreNeitherCountedNorEnter() {
+        val oldest = now - PriceHistory.RETENTION.toMillis()
+        val newest = now + PriceHistory.FUTURE_TOLERANCE.toMillis()
+        fun comparisonAt(atMillis: Long) = fullComparison.copy(id = "$atMillis", atMillis = atMillis)
+        fun readingAt(atMillis: Long) = reading.copy(atMillis = atMillis)
+        val moments = listOf(oldest - 1, oldest, now, newest, newest + 1)
+        val file = BackupFile.Full(
+            origin,
+            content.copy(comparisons = moments.map(::comparisonAt), priceReadings = moments.map(::readingAt))
+        )
         val review = review(stored(onix), file)
 
-        assertEquals(listOf(fullComparison, last), review.comparisons)
+        val inTime = listOf(oldest, now, newest)
+        assertEquals(inTime.map(::comparisonAt), review.comparisons)
+        assertEquals(inTime.map(::readingAt), review.priceReadings)
         ImportMode.entries.forEach { mode ->
-            assertEquals(mode.name, review.comparisons, review.plan(mode, emptyMap(), newId).comparisons)
+            val plan = review.plan(mode, emptyMap(), newId)
+            assertEquals(mode.name, review.comparisons, plan.comparisons)
+            assertEquals(mode.name, review.priceReadings, plan.priceReadings)
         }
     }
 

@@ -39,9 +39,13 @@ sealed interface PriceTrend {
     }
 
     companion object {
-        /** [comparisons] vem em qualquer ordem e pode ter as que não trazem [fuel]. */
+        /**
+         * [comparisons] vem em qualquer ordem e pode ter as que não trazem [fuel]. As de depois de
+         * [PriceHistory.latestCredible] não contam.
+         */
         fun of(fuel: Fuel, comparisons: List<PriceComparison>, nowMillis: Long, zone: ZoneId): PriceTrend {
-            val points = dailyPoints(fuel, comparisons, zone)
+            val latest = PriceHistory.latestCredible(nowMillis)
+            val points = dailyPoints(fuel, comparisons.filter { it.atMillis <= latest }, zone)
             val last = points.lastOrNull() ?: return NoPrice
             val since = nowMillis - PriceHistory.WINDOW.toMillis()
             val recent = points.filter { it.atMillis >= since }
