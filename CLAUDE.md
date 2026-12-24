@@ -19,7 +19,7 @@ The import above covers build/install commands, code style, commit format and pr
 
 - The `FUEL_PARSER` logcat tag shows parsed prices only when detailed logging is enabled on the About screen, after seven taps on the version (`SettingsStore.detailedLogging`). Failures are logged under the `TanqueCerto` tag regardless of that setting.
 - `checkNoNetworkPermission<Variant>` runs in every `assemble` and fails if a library brings `INTERNET` or `ACCESS_NETWORK_STATE` back (ML Kit declares both; the manifest removes them).
-- Debug and release are signed with the same key when `tanquecerto.signing.*` exists in the user's own `gradle.properties`, so either installs over the other without losing data. Without it, release is unsigned and debug uses the default key. The key is not in the repository.
+- Debug and release are signed with the same key when `tanquecerto.signing.*` exists in the user's own `gradle.properties`, so either installs over the other without losing data. Without it, release is unsigned and debug uses the default key. The key is not in the repository, and losing it means an installed app can only be replaced by uninstalling, which erases its data.
 - Kotlin comes from AGP itself (built-in Kotlin); do not reapply the `org.jetbrains.kotlin.android` plugin. Room generates code with KSP and its schemas go to `app/schemas/`, committed. Tests, lint and build run in parallel and cached: call them in a single Gradle command.
 
 ## Architecture
@@ -74,4 +74,4 @@ Vehicle photos are copied to `filesDir/vehicle_images` and referenced by `Vehicl
 - Before changing calculation, screen reading, storage, history or backup: `docs/dominio-e-leitor.md`. These documents describe the app as it is: a change in behavior updates them in the same commit.
 - Before changing the overlay or the home screen widget: `docs/overlay-maintenance.md` (card states, privacy, themed inflation, view cleanup, window animations only: in-process ones can be stopped by the system and left the card invisible).
 - Before changing `inmetro_veiculos.json`: `docs/inmetro-pbev-data.md` (source and format). `CatalogParser` reports rejected records and `CatalogFileTest` fails on any.
-- What is still pending or was never checked on a device: `docs/evolucao.md`.
+- The project is a finished portfolio piece (version 0.4), never published. What was not checked on a device is in the README, under "Limitações".

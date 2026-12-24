@@ -1,75 +1,104 @@
+<div align="center">
+
 # TanqueCerto
 
-Aplicativo Android nativo que compara preços de combustíveis a partir do texto da tela aberta em apps escolhidos. O usuário cadastra o carro ou a moto (pela tabela PBEV incluída no app ou à mão); ao tocar no botão flutuante, o TanqueCerto lê a tela sob demanda, permite corrigir os preços e mostra qual combustível custa menos por km nesse veículo. Os preços também podem ser digitados ou vir de um print, compartilhado de outro app ou escolhido na galeria e sempre conferido antes de comparar.
+**Controle de combustível para carro e moto: quanto você gasta, quanto o veículo consome e o que vale mais na hora de abastecer.**
 
-Pelos atalhos do Início:
+[![Verificação](https://github.com/JanilsonJ/TanqueCerto/actions/workflows/verificacao.yml/badge.svg)](https://github.com/JanilsonJ/TanqueCerto/actions/workflows/verificacao.yml)
+![Kotlin](https://img.shields.io/badge/Kotlin-nativo-7F52FF?logo=kotlin&logoColor=white)
+![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
+![Claude Code](https://img.shields.io/badge/codifica%C3%A7%C3%A3o-100%25%20assistida%20por%20IA-0B5563)
 
-- **Quanto rodo:** litros e km que um valor em reais rende com os últimos preços.
-- **Custo de viagem:** com pedágio, estacionamento, divisão entre as pessoas e comparação entre os veículos da garagem.
-- **Gasto por mês:** estimado a partir dos km rodados.
-- **Vale o desvio?:** se compensa ir até outro posto, descontado o combustível gasto no caminho.
-- **Histórico de preços:** as comparações dos últimos 180 dias, com um gráfico dos últimos 90 e a média de cada combustível.
+<a href="docs/imagens/demonstracao.mp4"><img src="docs/imagens/demonstracao.gif" width="760" alt="Um toque lê os preços no app do posto, o abastecimento é registrado e o total do mês é atualizado"></a>
 
-Na aba Gastos, registra abastecimentos e mostra o total de cada mês em um gráfico, com a média, o preço por litro, a economia estimada e a divisão por combustível, de todos os veículos ou de um só. Na Garagem, mostra o consumo real do veículo em uso, medido entre dois tanques cheios, ao lado do cadastrado. Em veículo flex, pode lembrar de encher o tanque com gasolina a cada tantos km, para quem tem um manual que pede isso; a contagem usa só o que foi registrado.
+**[▶ Ver o vídeo completo (41 s)](docs/imagens/demonstracao.mp4)**
 
-Na tela inicial do celular, um widget mostra até quanto pagar no etanol com o último preço da gasolina.
+</div>
 
-Em **Configurações > Seus dados**, dá para exportar um arquivo JSON com veículos, fotos, abastecimentos, histórico de preços, ajustes e apps escolhidos, e restaurá-lo, juntando ou substituindo. A última comparação fica de fora. Um veículo da garagem pode ser compartilhado sozinho, sem foto e sem abastecimentos. **O arquivo não tem senha:** quem o tiver lê o que está nele.
+> **Projeto de portfólio, concluído na versão 0.4.** Não está na Play Store e não há novas versões previstas. As imagens usam um posto e dados fictícios.
 
-## Requisitos
+## Objetivo
 
-- JDK 17
-- Android SDK instalado
-- Android 8.0 (API 26) ou superior
+Combustível é um gasto frequente e difícil de acompanhar: o preço muda, o consumo real raramente é o da tabela, e as contas ficam para depois. O TanqueCerto reúne isso em um só lugar e usa os dados do próprio veículo para responder a três perguntas:
 
-## Compilar e validar
+- **Quanto estou gastando?** Abastecimentos, total do mês, preço médio e economia.
+- **Quanto meu veículo consome de verdade?** Medição entre tanques cheios, comparada com a do cadastro.
+- **Qual é a melhor escolha agora?** Combustível mais barato por km, preço frente à média, custo de uma viagem e se vale ir até outro posto.
+
+Funciona sem internet, sem conta e sem anúncios.
+
+## Recursos
+
+<table>
+  <tr>
+    <td align="center" width="25%"><img src="docs/imagens/gastos.webp" width="190" alt="Gastos do mês, com gráfico e divisão por combustível"><br><b>Gastos</b><br>Total do mês, economia e divisão por combustível.</td>
+    <td align="center" width="25%"><img src="docs/imagens/garagem.webp" width="190" alt="Garagem com o consumo do cadastro ao lado do medido"><br><b>Garagem</b><br>Carros e motos, com o consumo cadastrado e o medido.</td>
+    <td align="center" width="25%"><img src="docs/imagens/viagem.webp" width="190" alt="Custo de uma viagem de 860 km dividido entre duas pessoas"><br><b>Viagem</b><br>Custo com pedágio e estacionamento, dividido entre as pessoas.</td>
+    <td align="center" width="25%"><img src="docs/imagens/historico.webp" width="190" alt="Gráfico do histórico de preços do etanol"><br><b>Histórico</b><br>O último preço comparado com a média recente.</td>
+  </tr>
+  <tr>
+    <td align="center" width="25%"><img src="docs/imagens/widget.webp" width="190" alt="Cartão flutuante sobre o app do posto"><br><b>No app do posto</b><br>Um toque no botão flutuante lê os preços da tela.</td>
+    <td align="center" width="25%"><img src="docs/imagens/resultado.webp" width="190" alt="Resultado com o custo por km de cada combustível"><br><b>Comparação</b><br>Custo por km no seu veículo, com a conta aberta.</td>
+    <td align="center" width="25%"><img src="docs/imagens/desvio.webp" width="190" alt="Cálculo mostra que ir até o outro posto economiza R$ 6,29"><br><b>Desvio</b><br>Se o outro posto compensa, já contando o combustível até lá.</td>
+    <td align="center" width="25%"><img src="docs/imagens/inicio.webp" width="190" alt="Início com a comparação e seis atalhos"><br><b>Início</b><br>Os cálculos do dia a dia a um toque.</td>
+  </tr>
+</table>
+
+Os preços podem ser digitados, lidos de um print ou lidos da tela do app do posto. Há ainda quanto um valor rende em km, estimativa de gasto por mês, lembrete do tanque de gasolina, widget para a tela inicial, temas claro e escuro e backup em arquivo.
+
+## Destaques técnicos
+
+- **Leitor de preços próprio.** Interpreta o texto da tela pela ordem e pela posição e concilia as duas leituras. Na dúvida, descarta: preço errado é pior que nenhum.
+- **Privacidade conferida na compilação.** A tela só é lida depois de um toque, e o texto dela não é guardado. O app não tem permissão de internet, e o build falha se uma biblioteca a trouxer de volta.
+- **Conta ajustada ao posto.** A tabela do Inmetro mede com 22% de etanol na gasolina; a dos postos tem 32%. O consumo da tabela é corrigido por uma estimativa, e "Como calculei" mostra isso.
+- **Catálogo no app.** São 5.185 registros de carros flex, das edições de 2009 a 2026 do PBEV, do Inmetro. Motos e carros de outros motores têm o consumo informado à mão.
+- **Dados tratados com cuidado.** Migrações do banco testadas, e um backup que confere o arquivo antes de gravar e desfaz se algo falhar.
+- **Regras separadas do Android.** O domínio é Kotlin puro, coberto por 1.106 testes que rodam sem aparelho.
+- **Texto que não quebra.** As telas escolhem entre linhas e colunas medindo as palavras, pensadas para fonte a 200% e telas de 320 dp.
+
+## Tecnologias
+
+| Área | Uso |
+| --- | --- |
+| Linguagem e interface | Kotlin, Views em XML com view binding, Material Components |
+| Leitura da tela | `AccessibilityService`, com botão e cartão sobrepostos |
+| Leitura de prints | ML Kit Text Recognition, com o modelo dentro do app |
+| Dados | Room e `SharedPreferences`, só no aparelho |
+| Qualidade | JUnit, testes instrumentados, Android Lint e GitHub Actions |
+
+## Desenvolvimento com IA
+
+A codificação foi 100% assistida por IA, com o [Claude Code](https://claude.com/claude-code). A definição do produto, as decisões e a validação no aparelho foram do autor.
+
+O método está no repositório: [CLAUDE.md](CLAUDE.md) e [AGENTS.md](AGENTS.md) trazem as instruções e os limites dados à IA, e [docs/](docs/) registra as regras que o código precisa seguir.
+
+**Como a ideia mudou.** O projeto começou como FuelFloat, um botão flutuante que só comparava etanol e gasolina em outros apps. Com a garagem, o registro de abastecimentos, o consumo medido e os cálculos de viagem e desvio, virou um controle de combustível completo, e a comparação passou a ser um dos recursos.
+
+## Compilar
+
+Requer JDK 17 e o Android SDK.
 
 ```powershell
-.\gradlew.bat testDebugUnitTest
-.\gradlew.bat lintDebug
-.\gradlew.bat assembleDebug
+.\gradlew.bat testDebugUnitTest lintDebug assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-O APK de debug fica em `app/build/outputs/apk/debug/app-debug.apk`.
+Para usar o botão flutuante, toque em **Ligar** no Início, aceite a divulgação e ative o TanqueCerto na Acessibilidade. Depois, escolha os apps em **Onde o widget aparece**. Se o Android mostrar "Configuração restrita", a tela de ativação explica como liberar.
 
-## Configuração no aparelho
+## Limitações
 
-1. No **Início**, toque em **Ligar**, no cartão do widget, leia a tela de ativação e toque em **Concordo, abrir Acessibilidade**.
-2. Ligue o TanqueCerto (em aparelhos Samsung, dentro de **Aplicativos instalados**). O app volta sozinho.
-3. Na aba **Garagem**, cadastre o carro e confira os consumos.
-4. No menu do alto da tela, em **Onde o widget aparece**, escolha os apps (os da rede PostoAki são detectados automaticamente).
-5. Abra um app monitorado e toque no botão flutuante.
+- **Leitura da tela:** depende de como cada app de posto monta a página. O leitor atual foi conferido com posto simulado, não com um app real, e em um teste não achou os preços de uma página no Chrome. [Outros casos conhecidos](docs/dominio-e-leitor.md#limites-conhecidos).
+- **Proteção Avançada do Android 17:** bloqueia o botão flutuante. Digitar e usar um print continuam funcionando.
+- **Apps de banco:** alguns não abrem com um serviço de acessibilidade ativo. O menu do app tem a chave para desligá-lo.
+- **Mistura da gasolina:** os 32% de etanol valem até o fim de janeiro de 2027. Se mudarem, a conta precisa de ajuste no código.
+- **Backup sem senha:** quem tiver o arquivo lê o que está nele.
+- **Não conferido no aparelho:** TalkBack, tela dividida, idiomas da direita para a esquerda e passagem para um celular novo.
 
-A acessibilidade é a única permissão especial: o widget é desenhado pelo próprio serviço, sem "Exibir sobre outros apps".
+## Documentação
 
-### Limitações da ativação
-
-- **APK instalado manualmente:** o Android pode exibir "Configuração restrita". Libere em Informações do app > ⋮ > Permitir configurações restritas. A tela de ativação explica esse passo.
-- **Serviço ligado mas parado:** após reinstalar o app, o Android pode manter a chave ligada sem rodar o serviço. O app avisa e pede para desligar e ligar.
-- **Apps de banco:** alguns bloqueiam o acesso quando há um serviço de acessibilidade ativo de app instalado fora da Play Store. Desligue a chave do widget no menu de atalhos, no alto da tela, antes de abrir o banco e religue depois.
-- **Proteção Avançada (Android 17):** bloqueia serviços de acessibilidade de apps que não são ferramentas de acessibilidade, caso deste.
-
-A leitura de tela acontece somente após o toque no botão flutuante ou em “Ler de novo”. Um print é lido no próprio aparelho, pelo ML Kit com o modelo incluído no app, e nem a imagem nem o texto dela são guardados. Os últimos preços lidos ou digitados ficam salvos no celular, com o horário e o app em que foram obtidos. Os preços lidos, digitados ou de um print também ficam em um histórico de comparações de até 180 dias, com a data e a origem. Os lidos da tela do posto, e só eles, servem ainda para dizer se um preço está abaixo ou acima da média daquele app. Esses dois históricos podem ser apagados em Histórico de preços, no Início; a última comparação fica. O restante do texto da tela não é guardado. Os dados só saem do aparelho quando a pessoa exporta um backup ou compartilha um veículo. O app não declara a permissão de internet: as que o ML Kit traz são retiradas no manifesto, o envio de estatísticas dele é desligado e a tarefa `checkNoNetworkPermission<Variante>`, que roda em todo `assemble`, falha se alguma voltar. Para diagnóstico local, ligue o registro detalhado (sete toques na versão, em Sobre) e use `adb logcat -s FUEL_PARSER`.
-
-## Arquitetura
-
-O projeto é um único módulo Android, organizado por responsabilidades dentro do namespace `com.tanquecerto.app`:
-
-- `FuelCalculatorAccessibilityService`: eventos de acessibilidade, app na frente e ciclo de vida. `AccessibilityAccess`: estado do serviço.
-- `overlay/`: botão flutuante, cartão de resultado e leitura da tela depois do toque.
-- `ui/main/`, `ui/home/`, `ui/expenses/`, `ui/garage/`: as três abas e o menu do cabeçalho. `ui/settings/`: Configurações. `ui/result/`, `ui/history/`: resultado da comparação e histórico de preços. `ui/vehicle/`, `ui/trip/`, `ui/backup/`, `ui/apps/`, `ui/onboarding/`, `ui/about/`: cadastro, viagem, restauração, apps monitorados, ativação e Sobre.
-- `ui/screenshot/`: leitura de preços de um print (`domain/ScreenshotParser` conserta os erros do reconhecimento). `launcherwidget/`: widget da tela inicial.
-- `ui/common/`: componentes, desenho do carro, formatação e insets.
-- `domain/`: modelos, comparação tipada e validação do que é digitado, sem dependências Android. `domain/reading/`: leitor de preços da tela. `domain/history/`: abastecimentos, consumo real, economia, média e histórico de preços, comparações, desvio e lembrete da gasolina. `domain/backup/`: formato do backup.
-- `data/`: carros (`VehicleStore`, `VehicleCodec`), ajustes, última leitura e fotos. `data/history/`: banco dos abastecimentos, dos preços lidos e das comparações. `data/backup/`: exportação e restauração. `data/catalog/`: catálogo PBEV incluído em `assets`.
-- `app/src/test`: testes JVM. `app/src/androidTest`: testes no aparelho. `app/src/debug`: catálogo de componentes e coleta de telas, só na versão de desenvolvimento.
-
-Documentos:
-
-- [Design system](docs/design-system.md): cores, letras, medidas, componentes, movimento, UX e acessibilidade.
-- [Domínio e leitor](docs/dominio-e-leitor.md): cálculo, leitura de preços, armazenamento, histórico e backup.
-- [Sobreposições](docs/overlay-maintenance.md): cartão, botão flutuante e widget da tela inicial.
-- [Catálogo do Inmetro](docs/inmetro-pbev-data.md), [coleção de telas](docs/colecao-de-telas.md) e [assinatura do app](docs/assinatura.md).
-- [Evolução](docs/evolucao.md): o que falta e o que não foi conferido.
+- [Domínio e leitor](docs/dominio-e-leitor.md): cálculo, leitura de preços, armazenamento e backup.
+- [Design system](docs/design-system.md): cores, tipografia, componentes e acessibilidade.
+- [Sobreposições](docs/overlay-maintenance.md): botão, cartão flutuante e widget da tela inicial.
+- [Catálogo do Inmetro](docs/inmetro-pbev-data.md) e [coleção de telas de teste](docs/colecao-de-telas.md).
 
 A fonte Figtree é distribuída sob a licença OFL, incluída em `app/src/main/assets/licenses`.

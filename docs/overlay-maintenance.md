@@ -106,6 +106,12 @@ Para copiar e devolver os dados do app num aparelho (build de depuração, com `
 - No Windows, `adb exec-in` pode terminar sem erro e sem gravar o conteúdo. Use `adb shell -T "run-as com.tanquecerto.app sh -c 'cat > <arquivo>'"`; para binários, envie em base64 e decodifique no aparelho.
 - O app guarda as preferências em memória. Depois de restaurar, reinicie o processo com `adb install -r`.
 
+## Limites conhecidos
+
+- Com o cartão aberto em tela dividida, pôr o cashback no app e depois digitar lá outros preços faz o cartão regravar a leitura dele sem o cashback. Corrigir um preço no cartão depois do cashback deixa duas linhas no histórico.
+- Com o celular deitado e o teclado aberto, a base dos campos de correção pode ficar cortada.
+- Em um teste, o cartão não achou os preços de uma página aberta no Chrome. A causa não foi apurada.
+
 ## Widget da tela inicial
 
 É outro widget, em `launcherwidget/`, sem relação com o serviço: não lê nada e responde com o veículo em uso e a última leitura.
