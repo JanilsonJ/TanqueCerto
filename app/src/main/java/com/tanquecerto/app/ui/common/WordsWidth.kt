@@ -15,13 +15,17 @@ import kotlin.math.ceil
 import kotlin.math.floor
 
 /**
- * A menor largura da view sem partir palavra. O que não é texto (ícone, chave, letra do combustível)
- * ocupa a largura natural: precisa ter sido medido sem limite antes.
+ * A menor largura da view sem partir palavra, com a letra do desenho mesmo onde a da tela já diminuiu.
+ * O que não é texto (ícone, chave, letra do combustível) ocupa a largura natural: precisa ter sido
+ * medido sem limite antes.
  */
 internal fun View.wordsWidth(): Int = when (this) {
     // A letra é um quadrado que cresce com a fonte: vale o tamanho dele, e não o da letra.
     is FuelLetterView -> measuredWidth
-    is TextView -> ceil(widestWord()).toInt() + compoundPaddingLeft + compoundPaddingRight
+    is TextView -> {
+        val word = if (this is FittingTextView) widestWord(rulerAt(designSize)) else widestWord()
+        ceil(word).toInt() + compoundPaddingLeft + compoundPaddingRight
+    }
     is ViewGroup -> LayoutFit.wordsWidth(
         children.filterNot { it.isGone }.map { it.wordsWidth() + it.marginLeft + it.marginRight }.toList(),
         sideBySide = this is LinearLayout && orientation == LinearLayout.HORIZONTAL,
@@ -39,13 +43,16 @@ internal fun TextView.widestWord(paint: Paint = this.paint): Float = text.split(
  * letra em toda medida.
  */
 internal fun TextView.fitWords(designSize: Float, width: Int) {
-    val ruler = TextPaint(paint)
+    val ruler = rulerAt(designSize)
     val size = sizeThatKeepsWords(designSize, width - compoundPaddingLeft - compoundPaddingRight) { candidate ->
         ruler.textSize = candidate
         widestWord(ruler)
     }
     if (size != textSize) setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
 }
+
+/** A letra do texto, em outro tamanho e sem mexer na da tela. */
+private fun TextView.rulerAt(size: Float) = TextPaint(paint).apply { textSize = size }
 
 /**
  * [designSize], ou o maior tamanho inteiro com que a palavra mais larga cabe em [available].

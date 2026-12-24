@@ -14,7 +14,8 @@ import com.tanquecerto.app.R
  * o da direita desce para a linha de baixo. O preenchimento do principal vale nos dois casos e, lado a
  * lado, conta como parte do vão. Atributos: `app:besideShare`, `app:droppedAtEnd` e
  * `app:keepWords` (desce também quando ao lado alguma palavra do principal seria partida; se ele for um
- * texto e a palavra não couber nem na linha inteira, a letra diminui).
+ * texto e a palavra não couber nem na linha inteira, a letra diminui). Dentro de um grupo e à direita,
+ * quem diminui a letra é o [FittingTextView].
  */
 class TrailingValueLayout @JvmOverloads constructor(
     context: Context,

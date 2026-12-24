@@ -24,7 +24,7 @@
         android:paddingEnd="@dimen/ds_header_end"
         android:paddingBottom="@dimen/ds_field_label_gap">
 
-        <TextView
+        <com.tanquecerto.app.ui.common.FittingTextView
             android:id="@+id/sheetTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"

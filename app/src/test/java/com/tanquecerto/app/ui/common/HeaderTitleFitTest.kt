@@ -32,6 +32,16 @@ class HeaderTitleFitTest {
         assertEquals(37f, fittedSize(42f, widestWord = 290f, available = 256), 0f)
     }
 
+    /** "abastecimentos,", no apoio de "Exportar backup", entre o ícone e a seta: só encolhe com fonte grande. */
+    @Test
+    fun theSubtitleOfARowShrinksOnlyWithALargeFont() {
+        val available = 180
+
+        assertEquals("fonte 100%", 14f, fittedSize(14f, widestWord = 104f, available), 0f)
+        assertEquals("fonte 150%", 21f, fittedSize(21f, widestWord = 156f, available), 0f)
+        assertEquals("fonte 200%", 24f, fittedSize(28f, widestWord = 208f, available), 0f)
+    }
+
     @Test
     fun withoutAWidthThereIsNothingToFit() {
         assertEquals(56f, fittedSize(56f, widestWord = 400f, available = 0), 0f)

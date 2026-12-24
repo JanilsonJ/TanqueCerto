@@ -20,6 +20,7 @@ import com.tanquecerto.app.databinding.ViewListRowBinding
 /**
  * Linha de lista. À direita: seta (abre tela), valor (abre gaveta), chave (muda na hora), etiqueta
  * ou nada. Com chave, a linha inteira alterna; nos outros casos o toque vem de `setOnClickListener`.
+ * Com fonte grande, o valor desce e a letra diminui antes de uma palavra ser partida.
  *
  * Atributos: `app:rowIcon`, `app:rowTitle`, `app:rowSubtitle`, `app:rowTrailing`, `app:rowValue`
  * (texto do valor ou da etiqueta) e `android:checked`.

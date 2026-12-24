@@ -67,6 +67,14 @@ class LayoutFitTest {
         assertFalse(LayoutFit.keepsWordsBeside(available = row + 127, row, endWidth = 128, gap))
     }
 
+    /** "Estacionamento" e "R$ 5,00" na viagem, em 320 dp: com fonte 150% o valor é curto, mas parte o nome. */
+    @Test
+    fun aShortValueStillDropsWhenItWouldBreakTheLabel() {
+        assertTrue(LayoutFit.fitsBeside(available = 252, mainWidth = 176, endWidth = 86, gap = 14))
+        assertFalse(LayoutFit.keepsWordsBeside(available = 252, wordsWidth = 176, endWidth = 86, gap = 14))
+        assertTrue("fonte 100%", LayoutFit.keepsWordsBeside(available = 252, wordsWidth = 117, endWidth = 57, gap = 14))
+    }
+
     @Test
     fun shortValueStaysBesideEvenWhenTitleWraps() {
         assertTrue(LayoutFit.fitsBeside(300, 600, 80, 14))

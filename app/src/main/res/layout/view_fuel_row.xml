@@ -23,7 +23,8 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         app:besideShare="0.5"
-        app:droppedAtEnd="true">
+        app:droppedAtEnd="true"
+        app:keepWords="true">
 
         <LinearLayout
             android:layout_width="wrap_content"
@@ -31,7 +32,7 @@
             android:importantForAccessibility="noHideDescendants"
             android:orientation="vertical">
 
-            <TextView
+            <com.tanquecerto.app.ui.common.FittingTextView
                 android:id="@+id/rowName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -39,7 +40,7 @@
                 android:textColor="?attr/colorOnSurface"
                 tools:text="Gasolina comum" />
 
-            <TextView
+            <com.tanquecerto.app.ui.common.FittingTextView
                 android:id="@+id/rowDetails"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -56,7 +57,7 @@
             android:importantForAccessibility="noHideDescendants"
             android:orientation="vertical">
 
-            <TextView
+            <com.tanquecerto.app.ui.common.FittingTextView
                 android:id="@+id/rowValue"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -65,7 +66,7 @@
                 android:textColor="?attr/colorOnSurface"
                 tools:text="R$ 0,47/km" />
 
-            <TextView
+            <com.tanquecerto.app.ui.common.FittingTextView
                 android:id="@+id/rowNote"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

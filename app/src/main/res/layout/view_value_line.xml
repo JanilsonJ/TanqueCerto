@@ -7,6 +7,7 @@
     android:layout_marginBottom="@dimen/home_row_padding"
     android:screenReaderFocusable="true"
     app:droppedAtEnd="true"
+    app:keepWords="true"
     tools:targetApi="28">
 
     <TextView
@@ -17,7 +18,7 @@
         android:textColor="?attr/colorOnSurfaceVariant"
         tools:text="Combustível" />
 
-    <TextView
+    <com.tanquecerto.app.ui.common.FittingTextView
         android:id="@+id/lineValue"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

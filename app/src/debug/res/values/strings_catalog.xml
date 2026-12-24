@@ -91,6 +91,9 @@
     <string name="catalog_row_disabled">Desabilitada</string>
     <string name="catalog_row_disabled_switch">Desabilitada com chave</string>
     <string name="catalog_row_subtitle">Texto de apoio da linha</string>
+    <string name="catalog_row_long_word">Autoabastecimentos guardados</string>
+    <string name="catalog_row_long_word_subtitle">Veículos, autoabastecimentos, ajustes e apps</string>
+    <string name="catalog_row_long_word_value">R$\u00A01.234.567,89</string>
 
     <string name="catalog_section_trailing">Texto com valor ao lado</string>
 

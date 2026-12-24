@@ -693,6 +693,32 @@
                 app:rowTitle="@string/catalog_row_none"
                 app:rowTrailing="none" />
 
+            <!-- Com fonte grande, a letra encolhe até a palavra caber ao lado do ícone e da seta, valor ou chave. -->
+            <com.tanquecerto.app.ui.common.ListRowView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:rowIcon="@drawable/ic_export"
+                app:rowSubtitle="@string/catalog_row_long_word_subtitle"
+                app:rowTitle="@string/catalog_row_long_word"
+                app:rowTrailing="arrow" />
+
+            <com.tanquecerto.app.ui.common.ListRowView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:rowIcon="@drawable/ic_export"
+                app:rowSubtitle="@string/catalog_row_long_word_subtitle"
+                app:rowTitle="@string/catalog_row_long_word"
+                app:rowTrailing="value"
+                app:rowValue="@string/catalog_row_long_word_value" />
+
+            <com.tanquecerto.app.ui.common.ListRowView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:rowIcon="@drawable/ic_export"
+                app:rowSubtitle="@string/catalog_row_long_word_subtitle"
+                app:rowTitle="@string/catalog_row_long_word"
+                app:rowTrailing="toggle" />
+
             <com.tanquecerto.app.ui.common.ListRowView
                 android:id="@+id/catalogRowApp"
                 android:layout_width="match_parent"

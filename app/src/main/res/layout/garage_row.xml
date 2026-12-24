@@ -40,7 +40,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <TextView
+            <com.tanquecerto.app.ui.common.FittingTextView
                 android:id="@+id/name"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -48,7 +48,7 @@
                 android:textColor="?attr/colorOnSurface"
                 tools:text="HB20X 1.6" />
 
-            <TextView
+            <com.tanquecerto.app.ui.common.FittingTextView
                 android:id="@+id/support"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
