@@ -52,6 +52,8 @@ The `domain/` package and the pure classes in `data/` must stay free of Android 
 
 Accessibility is the only special permission. `OnboardingActivity` holds the disclosure and consent that Google Play requires before opening system settings; keep it, and the About screen, in sync with what the service actually does and what is stored. `WidgetStatus.STALLED` covers the state where the toggle is on but the service is not bound.
 
+**The service is currently blocked on purpose:** its `<service>` block is commented out in the manifest, because Play Protect refuses to sideload an APK that merely declares an accessibility service. The code, resources and tests stay and must keep working; `AccessibilityAccess` detects the missing declaration and reports `WidgetStatus.BLOCKED`, which the screens show and explain (`WidgetBlockedSheet`). Do not declare the service again, nor delete its code as unused, unless asked. See `docs/overlay-maintenance.md`.
+
 ### Persistence
 
 The activities and the service share settings through `SharedPreferences`, in three files:

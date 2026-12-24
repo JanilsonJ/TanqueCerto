@@ -79,6 +79,7 @@
                         app:rowTitle="@string/about_privacy_title" />
 
                     <com.tanquecerto.app.ui.common.ListRowView
+                        android:id="@+id/readsRow"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         app:rowIcon="@drawable/ic_tap"

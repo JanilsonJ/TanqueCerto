@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -14,8 +15,11 @@ import android.util.Log
 import android.view.accessibility.AccessibilityManager
 import com.tanquecerto.app.data.Subscription
 
-/** O widget de fato: ligado, desligado, ou com a chave ligada e o serviço encerrado pelo Android. */
-enum class WidgetStatus { ON, OFF, STALLED }
+/**
+ * O widget de fato: ligado, desligado, com a chave ligada e o serviço encerrado pelo Android, ou
+ * bloqueado, quando esta versão foi montada sem declarar o serviço no manifesto.
+ */
+enum class WidgetStatus { ON, OFF, STALLED, BLOCKED }
 
 /** Estado e atalhos da única permissão especial do app: o serviço de acessibilidade. */
 object AccessibilityAccess {
@@ -23,13 +27,16 @@ object AccessibilityAccess {
 
     private val observers = mutableSetOf<Runnable>()
 
-    fun status(context: Context): WidgetStatus = widgetStatus(isEnabled(context), isSwitchedOn(context))
+    fun status(context: Context): WidgetStatus =
+        widgetStatus(isDeclared(context), isEnabled(context), isSwitchedOn(context))
 
     /**
      * A decisão, sem Android: chave ligada sem o serviço rodando é o estado "parado". Acontece, por
-     * exemplo, após uma reinstalação; desligar e ligar resolve.
+     * exemplo, após uma reinstalação; desligar e ligar resolve. Sem a declaração, nada mais importa: a
+     * chave pode ter ficado ligada de uma versão que tinha o serviço.
      */
-    internal fun widgetStatus(running: Boolean, switchedOn: Boolean): WidgetStatus = when {
+    internal fun widgetStatus(declared: Boolean, running: Boolean, switchedOn: Boolean): WidgetStatus = when {
+        !declared -> WidgetStatus.BLOCKED
         running -> WidgetStatus.ON
         switchedOn -> WidgetStatus.STALLED
         else -> WidgetStatus.OFF
@@ -55,6 +62,14 @@ object AccessibilityAccess {
 
     /** Chamado pelo serviço, na thread principal, ao conectar e ao desconectar. */
     fun notifyServiceChanged() = observers.toList().forEach(Runnable::run)
+
+    /** O manifesto é a única chave do bloqueio: declarar o serviço de novo devolve a função inteira. */
+    private fun isDeclared(context: Context): Boolean = try {
+        context.packageManager.getServiceInfo(component(context), 0)
+        true
+    } catch (_: PackageManager.NameNotFoundException) {
+        false
+    }
 
     fun isEnabled(context: Context): Boolean {
         val manager = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager

@@ -28,6 +28,9 @@ sealed interface WidgetCard {
 
     data object Off : WidgetCard
 
+    /** Esta versão não tem o serviço: em vez de ligar, a linha explica. */
+    data object Blocked : WidgetCard
+
     /** Com o serviço parado, o aviso do alto faz o papel. */
     data object Hidden : WidgetCard
 }
@@ -63,5 +66,6 @@ fun homeState(input: HomeInput) = HomeState(
         WidgetStatus.ON -> WidgetCard.On(input.widgetAppNames)
         WidgetStatus.OFF -> WidgetCard.Off
         WidgetStatus.STALLED -> WidgetCard.Hidden
+        WidgetStatus.BLOCKED -> WidgetCard.Blocked
     }
 )

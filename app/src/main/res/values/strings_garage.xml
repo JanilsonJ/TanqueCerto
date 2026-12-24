@@ -24,7 +24,7 @@
     <string name="garage_empty_add">Cadastrar carro ou moto</string>
     <string name="garage_empty_manual">Informar o consumo à mão</string>
 
-    <string name="garage_option_use">Usar no widget</string>
+    <string name="garage_option_use">Usar este veículo</string>
     <string name="garage_option_consumption">Editar consumo e tanque</string>
     <string name="garage_option_appearance">Mudar nome e aparência</string>
     <string name="garage_option_delete">Excluir carro</string>

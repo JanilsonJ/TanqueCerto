@@ -134,6 +134,11 @@
                 android:resource="@xml/shared_files" />
         </provider>
 
+        <!--
+            Leitura automática da tela: BLOQUEADA de propósito. O Play Protect impede instalar por arquivo um
+            app que declara um serviço de acessibilidade, mesmo desligado. O código continua no projeto e o
+            app avisa do bloqueio (WidgetStatus.BLOCKED). Para reativar, basta tirar este bloco do comentário.
+
         <service
             android:name=".FuelCalculatorAccessibilityService"
             android:exported="true"
@@ -146,6 +151,7 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/accessibility_service_config" />
         </service>
+        -->
 
         <!-- O ML Kit só é carregado ao ler um print (ScreenshotReader), e não em todo início do serviço. -->
         <provider

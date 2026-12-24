@@ -7,6 +7,8 @@
     <string name="about_privacy_text">Veículos, fotos, preços e abastecimentos só saem deste celular se você exportar ou compartilhar. O app não tem permissão de internet.</string>
     <string name="about_reads_title">O que o app lê</string>
     <string name="about_reads_text">O texto da tela aberta no app do posto, só quando você toca no botão ou em “Ler de novo”, e o print que você escolher ou compartilhar. Tudo é lido no próprio celular. Só os preços são guardados: o texto e a imagem, não. Os preços lidos, digitados ou de um print ficam em um histórico de até 180 dias, com a data e a origem. Ele pode ser apagado em Histórico de preços, no Início. A última comparação fica, mesmo depois de apagar o histórico.</string>
+    <!-- No lugar do anterior quando a versão não tem o serviço de acessibilidade. -->
+    <string name="about_reads_text_blocked">Só o print que você escolher ou compartilhar, no próprio celular. A leitura da tela do app do posto está bloqueada nesta versão: o app não pede acesso de acessibilidade. Só os preços são guardados: o texto e a imagem, não. Os preços ficam em um histórico de até 180 dias, com a data e a origem, que pode ser apagado em Histórico de preços, no Início. A última comparação fica, mesmo depois de apagar o histórico.</string>
 
     <string name="about_catalog_title">Tabela do Inmetro (PBEV)</string>
     <string name="about_catalog_loading">Lendo a tabela…</string>

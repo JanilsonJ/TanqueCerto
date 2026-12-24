@@ -135,7 +135,7 @@ O botão redondo à direita do cabeçalho das três abas abre `HeaderMenu`: um c
 - Trocar o tema mantém o menu aberto; os outros itens o fecham antes de abrir o destino (`HeaderMenuHost`).
 - O foco entra nele ao abrir e volta ao botão ao fechar.
 
-A chave do widget, no menu e em Configurações, mostra o estado **real** do serviço (`AccessibilityAccess`): ligado, desligado ou parado. Ligar abre a tela de ativação, porque só o Android liga. Desligar pede confirmação e vale na hora.
+A chave do widget, no menu e em Configurações, mostra o estado **real** do serviço (`AccessibilityAccess`): ligado, desligado, parado ou bloqueado. Bloqueado é o estado atual: a versão não declara o serviço, tocar só explica o motivo (`WidgetBlockedSheet`) e "Onde o widget aparece" some ([overlay-maintenance.md](overlay-maintenance.md#bloqueio-atual)). Nos outros, ligar abre a tela de ativação, porque só o Android liga. Desligar pede confirmação e vale na hora.
 
 ## Telas
 

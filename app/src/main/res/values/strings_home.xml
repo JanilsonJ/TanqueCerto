@@ -46,6 +46,9 @@
     <string name="widget_row_off">Widget desligado</string>
     <string name="widget_row_off_hint">Ligue para comparar no app do posto</string>
     <string name="widget_row_stalled_hint">Parou. Toque para religar.</string>
+    <string name="widget_row_blocked">Widget bloqueado nesta versão</string>
+    <string name="widget_row_blocked_hint">Bloqueado nesta versão</string>
+    <string name="home_widget_blocked_hint">Toque para saber por quê</string>
     <string name="widget_turn_on">Ligar o widget</string>
     <string name="home_widget_off_hint">Compare no app do posto</string>
     <string name="home_widget_turn_on">Ligar</string>
@@ -57,6 +60,9 @@
     </plurals>
     <string name="home_stalled_text">A chave está ligada, mas o Android encerrou o serviço. Desligue e ligue de novo.</string>
     <string name="home_stalled_action">Religar o widget</string>
+    <string name="widget_blocked_title">Widget bloqueado nesta versão</string>
+    <string name="widget_blocked_text">O widget é o botão que lê os preços na tela do app do posto. Para isso, ele precisa do acesso de acessibilidade, e o Android pode impedir a instalação, por arquivo, de apps que pedem esse acesso. Por isso, a função foi bloqueada.\n\nPara comparar, digite os preços ou envie um print da tela.</string>
+    <string name="widget_blocked_understood">Entendi</string>
     <string name="widget_off_title">Desligar o widget?</string>
     <string name="widget_off_text">Para religar, o Android exige passar de novo pela tela de Acessibilidade.</string>
     <string name="widget_off_confirm">Desligar o widget</string>

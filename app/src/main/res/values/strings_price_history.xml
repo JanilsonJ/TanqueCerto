@@ -25,7 +25,7 @@
     <string name="price_history_error_text">Nada foi apagado do celular. Tente de novo; se não funcionar, libere espaço e reabra o app.</string>
     <string name="price_history_empty_title">Nenhum preço guardado</string>
     <!-- O lint corrige em inglês e lê "eles" como erro de "eels". -->
-    <string name="price_history_empty_text" tools:ignore="Typos">Compare preços ou leia a tela do app do posto, e eles aparecem aqui.</string>
+    <string name="price_history_empty_text" tools:ignore="Typos">Compare preços, e eles aparecem aqui.</string>
     <string name="price_history_type">Digitar preços</string>
     <plurals name="price_history_footer">
         <item quantity="one">Os preços ficam só neste celular, por até %1$d dia.</item>

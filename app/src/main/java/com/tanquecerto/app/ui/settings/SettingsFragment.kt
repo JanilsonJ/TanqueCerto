@@ -7,9 +7,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.ViewCompat
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import com.tanquecerto.app.AccessibilityAccess
 import com.tanquecerto.app.R
+import com.tanquecerto.app.WidgetStatus
 import com.tanquecerto.app.data.SettingsStore
 import com.tanquecerto.app.data.Subscription
 import com.tanquecerto.app.data.backup.BackupExporter
@@ -131,11 +133,15 @@ class SettingsFragment : Fragment() {
 
     private fun render() {
         val views = binding ?: return
+        val status = AccessibilityAccess.status(views.root.context)
         views.widgetRow.renderWidgetSwitch(
-            AccessibilityAccess.status(views.root.context),
+            status,
             onHint = getString(R.string.settings_widget_on),
             offHint = getString(R.string.settings_widget_off)
         )
+        // Bloqueado, os ajustes dele não teriam efeito nenhum.
+        listOf(views.appsRow, views.autoCloseRow, views.bankRow, views.comparisonSection, views.comparisonCard)
+            .forEach { it.isVisible = status != WidgetStatus.BLOCKED }
         views.appsRow.subtitle = appNames?.let(::appsSubtitle)
         views.autoCloseRow.isChecked = store.autoCollapse
         views.premiumRow.subtitle = if (store.premiumWarningEnabled) {

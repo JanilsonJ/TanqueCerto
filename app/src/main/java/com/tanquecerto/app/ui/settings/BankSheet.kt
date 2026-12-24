@@ -51,7 +51,10 @@ class BankSheet : AppSheetFragment() {
     private fun render() {
         val views = binding ?: return
         // Parado ainda conta como ligado: a chave do Android está marcada, e o banco a enxerga.
-        val off = AccessibilityAccess.status(views.root.context) == WidgetStatus.OFF
+        val off = when (AccessibilityAccess.status(views.root.context)) {
+            WidgetStatus.OFF, WidgetStatus.BLOCKED -> true
+            WidgetStatus.ON, WidgetStatus.STALLED -> false
+        }
         views.bankTurnOff.isVisible = !off
         views.bankAlreadyOff.isVisible = off
     }

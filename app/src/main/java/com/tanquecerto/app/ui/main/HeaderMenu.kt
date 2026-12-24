@@ -13,11 +13,13 @@ import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.doOnPreDraw
+import androidx.core.view.isVisible
 import androidx.core.view.updatePaddingRelative
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import com.tanquecerto.app.AccessibilityAccess
 import com.tanquecerto.app.R
+import com.tanquecerto.app.WidgetStatus
 import com.tanquecerto.app.data.SettingsStore
 import com.tanquecerto.app.data.Subscription
 import com.tanquecerto.app.data.backup.BackupExporter
@@ -119,6 +121,7 @@ class HeaderMenu : DialogFragment() {
             onHint = getString(R.string.menu_widget_on_hint),
             offHint = getString(R.string.widget_row_off_hint)
         )
+        views.menuApps.isVisible = state.widget != WidgetStatus.BLOCKED
         views.menuTheme.selectedIndex = state.theme.ordinal
         views.menuExport.isEnabled = !state.exporting
         views.menuExport.label =

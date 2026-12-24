@@ -6,7 +6,9 @@ import androidx.appcompat.app.AppCompatActivity
 import com.tanquecerto.app.ui.apps.AppsActivity
 import com.tanquecerto.app.ui.backup.BackupExport
 import com.tanquecerto.app.ui.settings.SettingsActivity
+import com.tanquecerto.app.ui.settings.WidgetBlockedSheet
 import com.tanquecerto.app.ui.settings.WidgetOffSheet
+import com.tanquecerto.app.ui.settings.isWidgetBlocked
 import com.tanquecerto.app.ui.settings.openOnboarding
 
 /**
@@ -25,7 +27,11 @@ class HeaderMenuHost(private val activity: AppCompatActivity, tabBar: () -> View
 
     private fun open(action: HeaderMenuAction) {
         when (action) {
-            HeaderMenuAction.TURN_WIDGET_ON -> activity.openOnboarding()
+            HeaderMenuAction.TURN_WIDGET_ON -> if (isWidgetBlocked(activity)) {
+                WidgetBlockedSheet.show(activity.supportFragmentManager)
+            } else {
+                activity.openOnboarding()
+            }
             HeaderMenuAction.TURN_WIDGET_OFF -> WidgetOffSheet.show(activity.supportFragmentManager)
             HeaderMenuAction.CHOOSE_APPS -> activity.startActivity(Intent(activity, AppsActivity::class.java))
             HeaderMenuAction.EXPORT_BACKUP -> export.start()

@@ -45,6 +45,7 @@ import com.tanquecerto.app.ui.main.applyTabInsets
 import com.tanquecerto.app.ui.result.ResultActivity
 import com.tanquecerto.app.ui.screenshot.ScreenshotActivity
 import com.tanquecerto.app.ui.settings.MonitoredApps
+import com.tanquecerto.app.ui.settings.WidgetBlockedSheet
 import com.tanquecerto.app.ui.settings.openOnboarding
 import com.tanquecerto.app.ui.trip.TripActivity
 import com.tanquecerto.app.ui.vehicle.FormStep
@@ -416,6 +417,13 @@ class HomeFragment : Fragment(), TabScreen {
                 row.setIcon(AppCompatResources.getDrawable(requireContext(), R.drawable.home_widget_off), tinted = false)
                 row.setOnClickListener(null)
                 row.trailing = ListRowView.Trailing.NONE
+            }
+            WidgetCard.Blocked -> {
+                row.title = getString(R.string.widget_row_blocked)
+                row.subtitle = getString(R.string.home_widget_blocked_hint)
+                row.setIcon(AppCompatResources.getDrawable(requireContext(), R.drawable.home_widget_off), tinted = false)
+                row.setOnClickListener { WidgetBlockedSheet.show(childFragmentManager) }
+                row.trailing = ListRowView.Trailing.ARROW
             }
             WidgetCard.Hidden -> Unit
         }

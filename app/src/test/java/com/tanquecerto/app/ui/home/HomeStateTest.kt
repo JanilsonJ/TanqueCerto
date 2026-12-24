@@ -91,6 +91,8 @@ class HomeStateTest {
         assertEquals(WidgetCard.On(listOf("Rede Avenida")), state().widget)
         assertEquals(WidgetCard.On(null), state(apps = null).widget)
         assertEquals(WidgetCard.Off, state(widget = WidgetStatus.OFF).widget)
+        assertEquals(WidgetCard.Blocked, state(widget = WidgetStatus.BLOCKED).widget)
+        assertFalse(state(widget = WidgetStatus.BLOCKED).stalled)
         val stalled = state(widget = WidgetStatus.STALLED)
         assertEquals(WidgetCard.Hidden, stalled.widget)
         assertTrue(stalled.stalled)

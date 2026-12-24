@@ -14,6 +14,7 @@ import com.tanquecerto.app.data.catalog.CatalogRepository
 import com.tanquecerto.app.databinding.ActivityAboutBinding
 import com.tanquecerto.app.ui.common.ListRowView
 import com.tanquecerto.app.ui.common.applySystemInsets
+import com.tanquecerto.app.ui.settings.isWidgetBlocked
 import java.util.concurrent.Executors
 
 /** Sobre, privacidade e dados. */
@@ -35,6 +36,7 @@ class AboutActivity : AppCompatActivity() {
         ViewCompat.setAccessibilityHeading(binding.aboutName, true)
         val version = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
         binding.aboutVersion.text = getString(R.string.about_version, version)
+        if (isWidgetBlocked(this)) binding.readsRow.subtitle = getString(R.string.about_reads_text_blocked)
         binding.fontRow.setOnClickListener { LicenseSheet.show(supportFragmentManager) }
 
         diagnostics = Diagnostics(savedInstanceState?.getInt(KEY_TAPS) ?: 0, settings.detailedLogging)

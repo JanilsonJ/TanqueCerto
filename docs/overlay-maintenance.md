@@ -2,6 +2,17 @@
 
 `FuelCalculatorAccessibilityService` só liga o Android às peças de `overlay/`: recebe os eventos, decide se o botão aparece e lê a tela depois de um toque. O cálculo e a leitura de preços ficam em `domain/`.
 
+## Bloqueio atual
+
+O serviço está **fora do manifesto**, em um bloco comentado. O Play Protect impede instalar por navegador, mensageiro ou gerenciador de arquivos um app que só *declara* um serviço de acessibilidade, mesmo desligado ([orientação do Google](https://developers.google.com/android/play-protect/warning-dev-guidance)). O `adb install` não passa por essa checagem.
+
+- O código, os textos, os recursos e os testes continuam no projeto. Sem a declaração, o Android nunca inicia o serviço.
+- `AccessibilityAccess.status` pergunta ao Android se o serviço está declarado. Se não está, devolve `WidgetStatus.BLOCKED`, seja qual for a chave salva no aparelho.
+- Bloqueado, o Início, o menu e as Configurações dizem isso, e tocar abre `WidgetBlockedSheet`. Os ajustes que só valem para o widget somem, e o Sobre descreve só a leitura de prints.
+- **Reativar** é tirar o bloco do comentário em `AndroidManifest.xml`. Nada mais muda: as telas seguem o estado real.
+
+O restante deste documento descreve a função ativa.
+
 ## Peças
 
 | Classe | Responsabilidade |
