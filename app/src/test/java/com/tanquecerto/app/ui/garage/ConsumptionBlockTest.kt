@@ -13,7 +13,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Um teste por linha da tabela da coluna "medido" (docs/nova-navegacao/telas.md, "Garagem"). */
+/** Um teste por linha da tabela da coluna "medido" (docs/dominio-e-leitor.md, "Consumo medido"). */
 class ConsumptionBlockTest {
     private val car = Vehicle("carro", "Onix", EngineType.FLEX, Consumption.of(ethanol = 7.0, gasoline = 10.0))
 

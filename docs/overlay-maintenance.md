@@ -16,6 +16,49 @@
 | `OverlayWindow` | Parâmetros de janela, área útil e tema |
 | `AppLaunch`, `AccessibilityFocus` | Abrir o cadastro sobre o Início, abrir o registro de abastecimento em tarefa própria (salvar devolve ao app do posto) e mover o foco do leitor de tela |
 
+## Estados do cartão
+
+`widgetState` decide, sem Android, e `FuelWidgetView` só desenha. `WidgetStateTest` confere esta tabela linha a linha.
+
+O que a pessoa abriu vem antes de tudo: `Correcting` (corrigir preços) e `ChoosingCar` ("Qual veículo?"). Depois vale o **primeiro** que se aplica:
+
+| # | Estado | Quando | Mostra |
+| --- | --- | --- | --- |
+| 1 | `NoPrices` | Nenhum preço, ou a leitura falhou (título próprio) | "Abra a página do posto que mostra os preços.", "Ler de novo" e "Digitar" |
+| 2 | `SeveralPrices` | Preços diferentes do mesmo combustível do motor | "Qual preço você vai pagar?" e "Comparar" |
+| 3 | `MissingPrice` | Falta o preço de um tipo que o motor usa | O campo que falta e o preço já conhecido. Com preços só de outros combustíveis, deixa trocar o veículo |
+| 4 | `NoCar` | Sem veículo | A estimativa e "Cadastrar veículo e ver por km" |
+| 5 | `MissingConsumption` | Veículo sem consumo de um tipo com preço | "Informar o consumo", que abre a edição |
+| 6 | `SingleFuel` | Motor de um tipo só | O custo por km. Nenhum bloco fica preenchido: não há vencedor |
+| 7 | `Tie` | Diferença menor que 1% | "Muda só R$ X por tanque" |
+| 8 | `Winner` | Os demais casos | "Etanol compensa", "R$ X a menos por tanque" e o bloco do vencedor preenchido |
+
+- **De 6 a 8** aparecem o veículo (tocar troca), um bloco por combustível (tocar corrige o preço), "Abasteci" e, no alto, "Ler de novo".
+- **"Esse preço está bom?"** só em `Winner` e `SingleFuel`, com preço lido da tela e leituras que bastem.
+- **Uma linha extra por vez,** nesta ordem: preço promocional em uso, com a troca pelo normal; "comparado com a aditivada", quando o posto não mostrou a comum; aviso da aditivada. `NoCar` só tem a primeira, e `SingleFuel` não tem a segunda.
+- Entre o normal e o promocional, vale o menor até a pessoa trocar.
+
+### Corrigir e trocar
+
+- Na correção, campo vazio quer dizer que o posto não tem o combustível. Só o preço alterado passa a ser digitado.
+- Todo preço aceito vira a última leitura na hora. "Ler de novo" cria outra sessão e descarta a correção.
+- O X volta, na correção e na lista de veículos; nos outros estados, fecha. O voltar do Android só chega ao cartão quando há campo.
+- Trocar de veículo vale também no app. Com um só na garagem, a lista oferece cadastrar outro.
+
+### Fechar
+
+Pelo X, ao sair do app do posto, ao apagar a tela ou depois de 15 segundos sem toque (`AutoClose`). O tempo não corre com campo aberto, dedo no cartão, leitor de tela ligado nem com "Fechar sozinho" desligado.
+
+## Botão flutuante
+
+- 56 dp. Ao soltar, encosta na lateral mais próxima e guarda o lado e a altura em proporção da área útil, para valer depois de girar.
+- Ponto amarelo só sem nenhum veículo cadastrado.
+- Arrastar mostra embaixo o alvo de ocultar. Solto nele, com vibração, o botão some **até a pessoa sair do app do posto**. O leitor de tela tem a mesma ação.
+- Some com o cartão aberto e com a tela apagada.
+- Ele pode cobrir um preço do app do posto. É uma escolha: dá para arrastar, e outra posição inicial cobriria outra coisa.
+
+`frontApp` decide pela lista de janelas de aplicativo: cortina, teclado e vídeo flutuante não contam como sair do app, e em tela dividida basta o app monitorado estar visível. Sem dado para decidir, vale o que se sabia.
+
 ## Privacidade
 
 - A árvore de acessibilidade só é percorrida depois de um toque no botão ou em "Ler de novo".
@@ -32,6 +75,7 @@ O serviço não é uma Activity. Infle sempre com o contexto de `themedForOverla
 - A escolha entre colunas e linhas é por medição (`FuelBlocksLayout`, `FuelBlockView`), nunca por largura ou fonte fixas.
 - Em tela baixa (`widget_compact`, falso em `values-h480dp`), "Comparar" vai para o topo do cartão na correção e o texto de apoio sai, para caber acima do teclado.
 - Os campos usam `IME_FLAG_NO_EXTRACT_UI`: deitado, o teclado em tela cheia esconderia o cartão.
+- O cartão fica sempre no alto, porque os apps de posto mostram os preços embaixo. Ocupa no máximo 480 dp de largura e 60% da altura; o resto rola.
 
 ## Animações
 
@@ -61,3 +105,20 @@ Para copiar e devolver os dados do app num aparelho (build de depuração, com `
 - Faça o backup antes de mexer e compare o hash de cada arquivo depois de restaurar.
 - No Windows, `adb exec-in` pode terminar sem erro e sem gravar o conteúdo. Use `adb shell -T "run-as com.tanquecerto.app sh -c 'cat > <arquivo>'"`; para binários, envie em base64 e decodifique no aparelho.
 - O app guarda as preferências em memória. Depois de restaurar, reinicie o processo com `adb install -r`.
+
+## Widget da tela inicial
+
+É outro widget, em `launcherwidget/`, sem relação com o serviço: não lê nada e responde com o veículo em uso e a última leitura.
+
+| Estado (`LauncherWidgetState`) | Mostra | O toque abre |
+| --- | --- | --- |
+| `NoVehicle` | "Nenhum carro cadastrado" | O cadastro |
+| `MissingConsumption` | O consumo que falta | A edição do consumo |
+| `MissingPrice` | O preço que falta: o da gasolina no flex, o do combustível nos demais | Os campos de preço |
+| `EthanolLimit` (flex) | "Etanol vale até R$ X", com o preço da gasolina usado | Os campos de preço |
+| `RunningCost` (um tipo só) | O custo por km | Os campos de preço |
+
+- Usa o preço da bomba, sem o cashback, que é do posto da última leitura.
+- A data é sempre absoluta: ninguém redesenha o widget à meia-noite, e "hoje" viraria mentira.
+- `LauncherWidgetUpdater` redesenha quando o veículo ou a última leitura mudam; não há atualização periódica.
+- O toque passa por `LauncherWidgetTapActivity`, sem tela, que só na hora sabe o que está aberto: com algo pela metade no app, os campos abrem por cima, sem fechar nada (`OutsideLaunch.kt`).

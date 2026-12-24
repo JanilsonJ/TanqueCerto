@@ -97,7 +97,7 @@ val WidgetState.hasTextField: Boolean
 
 /**
  * Decide o estado do cartão. O que a pessoa abriu (correção, lista de carros) vem antes; depois vale
- * a tabela de `docs/redesign/widget.md`, na ordem: sem preços, vários preços, preço faltando, sem
+ * a tabela de `docs/overlay-maintenance.md`, na ordem: sem preços, vários preços, preço faltando, sem
  * carro, carro sem consumo, motor de um tipo só, empate e vencedor.
  *
  * @param premiumWarningTolerance `null` quando o aviso da aditivada está desligado.

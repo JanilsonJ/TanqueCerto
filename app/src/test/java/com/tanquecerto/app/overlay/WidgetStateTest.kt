@@ -10,7 +10,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** A tabela de estados de `docs/redesign/widget.md`, linha a linha, e a ordem entre elas. */
+/** A tabela de estados de `docs/overlay-maintenance.md`, linha a linha, e a ordem entre elas. */
 class WidgetStateTest {
 
     private val severalEthanol = CardSession(

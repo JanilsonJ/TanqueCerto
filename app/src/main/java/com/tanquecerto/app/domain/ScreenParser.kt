@@ -15,7 +15,7 @@ import com.tanquecerto.app.domain.reading.Tokenizer
 /**
  * Lê os preços dos textos da tela, que chegam na ordem da árvore e, quando há, com a posição. Na
  * dúvida o preço é descartado, porque ler errado é pior que não ler. As regras estão em
- * `docs/redesign/dominio-e-dados.md`; os passos, em `domain/reading`.
+ * `docs/dominio-e-leitor.md`; os passos, em `domain/reading`.
  */
 object ScreenParser {
     private val nothing = ScreenReading(emptyMap())
