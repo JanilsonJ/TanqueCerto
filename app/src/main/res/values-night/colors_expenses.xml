@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="chart_bar">#4F7F8B</color>
+    <!-- Aditivada, diesel e S10 têm menos de 3:1 de contraste com o cartão escuro. -->
+    <color name="expenses_split_outline">@color/outline_strong</color>
+</resources>

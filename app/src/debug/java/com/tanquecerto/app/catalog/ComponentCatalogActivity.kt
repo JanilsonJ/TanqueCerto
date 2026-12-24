@@ -130,7 +130,7 @@ class ComponentCatalogActivity : AppCompatActivity() {
             R.color.on_warning, R.color.error, R.color.error_soft, R.color.on_error,
             R.color.success, R.color.success_soft, R.color.snackbar_action, R.color.fuel_ethanol,
             R.color.fuel_regular, R.color.fuel_premium, R.color.fuel_diesel, R.color.fuel_diesel_s10,
-            R.color.on_fuel, R.color.scrim,
+            R.color.on_fuel, R.color.scrim, R.color.chart_bar,
             R.color.car_paint_white, R.color.car_paint_silver, R.color.car_paint_gray,
             R.color.car_paint_black, R.color.car_paint_red, R.color.car_paint_blue,
             R.color.car_paint_green, R.color.car_paint_brown, R.color.car_glass,
@@ -152,7 +152,7 @@ class ComponentCatalogActivity : AppCompatActivity() {
         val icons = listOf(
             R.drawable.ic_apps, R.drawable.ic_arrow_back, R.drawable.ic_bank,
             R.drawable.ic_calendar, R.drawable.ic_chart, R.drawable.ic_check,
-            R.drawable.ic_chevron_down, R.drawable.ic_chevron_left, R.drawable.ic_chevron_right,
+            R.drawable.ic_chevron_down, R.drawable.ic_chevron_right,
             R.drawable.ic_close, R.drawable.ic_database, R.drawable.ic_detour,
             R.drawable.ic_drop, R.drawable.ic_edit, R.drawable.ic_garage,
             R.drawable.ic_gauge, R.drawable.ic_help,

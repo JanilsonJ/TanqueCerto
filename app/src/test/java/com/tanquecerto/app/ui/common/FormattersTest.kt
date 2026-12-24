@@ -24,6 +24,13 @@ class FormattersTest {
     }
 
     @Test
+    fun wholeReaisHaveNoCents() {
+        assertEquals("R$\u00A0483", Formatters.wholeReais(48_269))
+        assertEquals("R$\u00A0482", Formatters.wholeReais(48_249))
+        assertEquals("R$\u00A01.250", Formatters.wholeReais(124_950))
+    }
+
+    @Test
     fun costsPerKmUseTwoDecimalsWhenAllDiffer() {
         assertEquals(
             listOf("R$\u00A00,44", "R$\u00A00,47", "R$\u00A00,48"),

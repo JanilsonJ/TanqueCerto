@@ -5,10 +5,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageButton
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
-import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import com.tanquecerto.app.R
@@ -18,7 +16,6 @@ import com.tanquecerto.app.data.history.HistoryRepository
 import com.tanquecerto.app.data.history.HistoryResult
 import com.tanquecerto.app.databinding.ExpensesRowBinding
 import com.tanquecerto.app.databinding.FragmentExpensesBinding
-import com.tanquecerto.app.databinding.ViewValueLineBinding
 import com.tanquecerto.app.domain.history.Refuel
 import com.tanquecerto.app.ui.common.AppSnackbar
 import com.tanquecerto.app.ui.common.Formatters
@@ -40,6 +37,8 @@ class ExpensesFragment : Fragment(), TabScreen {
     private var binding: FragmentExpensesBinding? = null
     private var skeleton: SkeletonController? = null
     private var scrollMemory: ScrollMemory? = null
+    private var monthCard: MonthCardViews? = null
+    private var fuelCard: FuelCardViews? = null
     private lateinit var undo: UndoNotice<Refuel>
     private val subscriptions = mutableListOf<Subscription>()
     private var loading: Subscription? = null
@@ -63,10 +62,6 @@ class ExpensesFragment : Fragment(), TabScreen {
         undo = UndoNotice(savedInstanceState, KEY_UNDO, Refuel::class.java)
         carId = savedInstanceState?.getString(KEY_CAR)
         month = savedInstanceState?.getString(KEY_MONTH)?.let(YearMonth::parse)
-        childFragmentManager.setFragmentResultListener(SHEET_CAR, this) { _, result ->
-            carId = CarChoiceSheet.chosenId(result)
-            refresh()
-        }
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
@@ -80,8 +75,11 @@ class ExpensesFragment : Fragment(), TabScreen {
             views.expensesSkeleton, views.expensesContent, views.expensesError, getString(R.string.expenses_loading)
         )
         ViewCompat.setAccessibilityHeading(views.listTitle, true)
-        ViewCompat.setAccessibilityHeading(views.summary.month, true)
-        ViewCompat.setScreenReaderFocusable(views.summary.total, true)
+        monthCard = MonthCardViews(views.summary) {
+            month = it
+            refresh()
+        }
+        fuelCard = FuelCardViews(views.fuels)
         setUpActions(views)
     }
 
@@ -129,6 +127,8 @@ class ExpensesFragment : Fragment(), TabScreen {
         skeleton = null
         binding = null
         scrollMemory = null
+        monthCard = null
+        fuelCard = null
         refuels = null
         renderedState = null
         super.onDestroyView()
@@ -142,7 +142,10 @@ class ExpensesFragment : Fragment(), TabScreen {
         views.header.setOnActionClickListener { HeaderMenu.show(childFragmentManager) }
         views.expensesError.setOnActionClickListener(::load)
         views.addRefuel.setOnClickListener { openForm(RefuelActivity.newIntent(requireContext())) }
-        views.carFilter.setOnClickListener { chooseCar() }
+        views.carFilter.onChoose = {
+            carId = it
+            refresh()
+        }
     }
 
     private fun openForm(intent: Intent) {
@@ -183,18 +186,6 @@ class ExpensesFragment : Fragment(), TabScreen {
     }
 
     private fun tabBar(): View = requireActivity().findViewById(R.id.tabBar)
-
-    private fun chooseCar() {
-        val filter = (renderedState as? ExpensesState.Month)?.filter ?: return
-        CarChoiceSheet.show(
-            childFragmentManager,
-            SHEET_CAR,
-            title = getString(R.string.expenses_filter_title),
-            options = listOf(CarOption(null, getString(R.string.expenses_all_cars))) +
-                filter.cars.map { CarOption(it.id, nameOf(it)) },
-            selectedId = filter.selectedId
-        )
-    }
 
     private fun nameOf(car: FilterCar): String = car.name ?: getString(R.string.expenses_gone_car)
 
@@ -241,12 +232,12 @@ class ExpensesFragment : Fragment(), TabScreen {
     private fun render(views: FragmentExpensesBinding, state: ExpensesState) {
         views.emptyExpenses.isVisible = state is ExpensesState.Empty
         views.monthArea.isVisible = state is ExpensesState.Month
+        renderFilter(views, (state as? ExpensesState.Month)?.filter)
         when (state) {
             is ExpensesState.Empty -> renderEmpty(views, state.hasCar)
             is ExpensesState.Month -> {
-                renderFilter(views, state.filter)
-                renderNavigation(views, state)
-                renderSummary(views, state)
+                monthCard?.show(state)
+                fuelCard?.show(state.fuels)
                 renderRefuels(views, state)
             }
         }
@@ -266,41 +257,10 @@ class ExpensesFragment : Fragment(), TabScreen {
     }
 
     private fun renderFilter(views: FragmentExpensesBinding, filter: CarFilter?) {
-        views.carFilterCard.isVisible = filter != null
+        views.carFilter.isVisible = filter != null
         if (filter == null) return
-        views.carFilter.value = filter.cars.firstOrNull { it.id == filter.selectedId }?.let(::nameOf)
-            ?: getString(R.string.expenses_all_cars)
-    }
-
-    private fun renderNavigation(views: FragmentExpensesBinding, state: ExpensesState.Month) {
-        views.summary.month.text = Formatters.month(state.summary.month).replaceFirstChar(Char::uppercase)
-        setUpMonthButton(views.summary.olderMonth, state.older)
-        setUpMonthButton(views.summary.newerMonth, state.newer)
-    }
-
-    /** Sem mês para onde ir, o botão some, mas o lugar fica: o título não muda de posição. */
-    private fun setUpMonthButton(button: ImageButton, target: YearMonth?) {
-        button.isInvisible = target == null
-        if (target == null) return
-        button.contentDescription = getString(R.string.expenses_see_month, Formatters.month(target))
-        button.setOnClickListener {
-            month = target
-            refresh()
-        }
-    }
-
-    private fun renderSummary(views: FragmentExpensesBinding, state: ExpensesState.Month) {
-        views.summary.netTotal.text = Formatters.cents(state.summary.netCents)
-        views.summary.change.text = requireContext().changeText(state.summary, state.isCurrent)
-        views.summary.summaryLines.removeAllViews()
-        requireContext().summaryLines(state).forEach { (label, value) ->
-            val line = ViewValueLineBinding.inflate(layoutInflater, views.summary.summaryLines, true)
-            line.lineLabel.text = label
-            line.lineValue.text = value
-        }
-        val note = requireContext().savingsNote(state.savings)
-        views.summary.savingsNote.isVisible = note != null
-        views.summary.savingsNote.text = note
+        val all = FilterOption(null, getString(R.string.expenses_all), spoken = getString(R.string.expenses_all_cars))
+        views.carFilter.show(listOf(all) + filter.cars.map { FilterOption(it.id, nameOf(it)) }, filter.selectedId)
     }
 
     private fun renderRefuels(views: FragmentExpensesBinding, state: ExpensesState.Month) {
@@ -339,6 +299,5 @@ class ExpensesFragment : Fragment(), TabScreen {
         const val KEY_CAR = "car"
         const val KEY_MONTH = "month"
         const val KEY_UNDO = "undoRefuel"
-        const val SHEET_CAR = "expenses_car"
     }
 }

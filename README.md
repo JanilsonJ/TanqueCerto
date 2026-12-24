@@ -2,7 +2,7 @@
 
 Aplicativo Android nativo que compara preços de combustíveis a partir do texto da tela aberta em apps escolhidos. O usuário cadastra o carro ou a moto (pela tabela PBEV incluída no app ou à mão); ao tocar no botão flutuante, o TanqueCerto lê a tela sob demanda, permite corrigir os preços e mostra qual combustível custa menos por km nesse veículo. No Início, também calcula quantos litros e km um valor em reais rende com os últimos preços.
 
-Na aba Gastos, registra abastecimentos e resume o mês. Na Garagem, mostra o consumo real do veículo em uso, medido entre dois tanques cheios, ao lado do cadastrado. Pelos atalhos do Início, estima o custo de uma viagem (pedágio, estacionamento, divisão entre as pessoas e comparação entre os veículos da garagem) e o gasto por mês a partir dos km rodados.
+Na aba Gastos, registra abastecimentos e mostra o total de cada mês em um gráfico, com a média, o preço por litro, a economia estimada e a divisão por combustível, de todos os veículos ou de um só. Na Garagem, mostra o consumo real do veículo em uso, medido entre dois tanques cheios, ao lado do cadastrado. Pelos atalhos do Início, estima o custo de uma viagem (pedágio, estacionamento, divisão entre as pessoas e comparação entre os veículos da garagem) e o gasto por mês a partir dos km rodados.
 
 Os preços também podem vir de um print, compartilhado de outro app ou escolhido na galeria, sempre conferidos antes de comparar. Na tela inicial do celular, um widget mostra até quanto pagar no etanol com o último preço da gasolina.
 

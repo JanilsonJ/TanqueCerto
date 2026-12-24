@@ -64,6 +64,9 @@ object Formatters {
     /** Valor guardado em centavos. */
     fun cents(cents: Long): String = CURRENCY + number(BigDecimal.valueOf(cents, MONEY_DECIMALS), MONEY_DECIMALS)
 
+    /** Valor em centavos mostrado sem eles: "R$ 483". */
+    fun wholeReais(cents: Long): String = CURRENCY + number(BigDecimal.valueOf(cents, MONEY_DECIMALS), 0)
+
     /** O valor sem "R$" nem separador de milhar, para campos de edição: "1250,00". */
     fun centsValue(cents: Long): String = plain(BigDecimal.valueOf(cents, MONEY_DECIMALS))
 

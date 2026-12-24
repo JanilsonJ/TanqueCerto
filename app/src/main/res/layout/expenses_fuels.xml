@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O gasto do mês dividido por combustível. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_ds_card"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/card_padding"
+    android:paddingTop="@dimen/card_padding"
+    android:paddingBottom="@dimen/expenses_fuels_bottom">
+
+    <TextView
+        android:id="@+id/title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/expenses_by_fuel"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+        android:textColor="?attr/colorOnSurface" />
+
+    <com.tanquecerto.app.ui.expenses.FuelSplitView
+        android:id="@+id/split"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/expenses_split_height"
+        android:layout_marginTop="@dimen/block_spacing" />
+
+    <com.tanquecerto.app.ui.expenses.FuelSharesLayout
+        android:id="@+id/shares"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+</LinearLayout>

@@ -9,29 +9,25 @@
     <string name="expenses_empty_text">Registre cada abastecimento para ver o gasto do mês. O consumo real aparece na Garagem.</string>
     <string name="expenses_empty_no_car">Cadastre um veículo para registrar os abastecimentos dele e ver o gasto do mês.</string>
     <string name="expenses_add">Registrar abastecimento</string>
-    <string name="expenses_filter">Mostrando</string>
-    <string name="expenses_filter_title">Mostrar gastos de</string>
+    <string name="expenses_all">Todos</string>
     <string name="expenses_all_cars">Todos os veículos</string>
     <string name="expenses_gone_car">Veículo não encontrado</string>
-    <string name="expenses_see_month">Ver %1$s</string>
 
-    <string name="expenses_net">Gasto no mês</string>
-    <string name="expenses_change_none">Sem abastecimento em %1$s para comparar.</string>
-    <string name="expenses_change_percent">%1$s (%2$s)</string>
-    <string name="expenses_more">%1$s a mais que em %2$s.</string>
-    <string name="expenses_less">%1$s a menos que em %2$s.</string>
-    <string name="expenses_same">O mesmo valor de %1$s.</string>
-    <string name="expenses_more_so_far">Até agora, %1$s a mais que em %2$s inteiro.</string>
-    <string name="expenses_less_so_far">Até agora, %1$s a menos que em %2$s inteiro.</string>
-    <string name="expenses_same_so_far">Até agora, o mesmo valor de %1$s inteiro.</string>
-    <string name="expenses_line_paid">Pago na bomba</string>
-    <string name="expenses_line_cashback">Cashback</string>
-    <string name="expenses_line_liters">Litros</string>
-    <string name="expenses_line_km">Distância registrada</string>
-    <string name="expenses_line_savings">Economia estimada</string>
-    <string name="expenses_line_overspent">Gasto a mais estimado</string>
+    <string name="expenses_month_so_far">%1$s, até agora</string>
+    <string name="expenses_previous_total">%1$s fechou em %2$s</string>
+    <string name="expenses_more">%1$s a mais que em %2$s</string>
+    <string name="expenses_less">%1$s a menos que em %2$s</string>
+    <string name="expenses_same">O mesmo valor de %1$s</string>
+    <string name="expenses_average">média %1$s</string>
+    <string name="expenses_average_spoken">Média dos meses fechados: %1$s</string>
+    <string name="expenses_month_total" translatable="false">%1$s, %2$s</string>
+    <string name="expenses_month_empty">%1$s, sem abastecimento</string>
+    <string name="expenses_stat_liters">abastecidos</string>
+    <string name="expenses_stat_price">preço médio</string>
+    <string name="expenses_stat_savings">economia</string>
+    <string name="expenses_stat_overspent">a mais estimado</string>
+    <string name="expenses_cashback_note">%1$s de cashback já descontados.</string>
     <string name="expenses_savings_unknown">Para estimar a economia, informe o preço da outra opção ao registrar.</string>
-    <string name="expenses_savings_all">Estimativa pela escolha do combustível, com o consumo do cadastro.</string>
     <plurals name="expenses_savings_some">
         <item quantity="one">Estimativa pela escolha do combustível. Entrou na conta %1$d de %2$d abastecimento.</item>
         <item quantity="other">Estimativa pela escolha do combustível. Só %1$d de %2$d abastecimentos têm o preço da outra opção.</item>
@@ -41,10 +37,11 @@
         <item quantity="one">%1$d abastecimento</item>
         <item quantity="other">%1$d abastecimentos</item>
     </plurals>
+    <string name="expenses_by_fuel">Por combustível</string>
+    <string name="expenses_add_short">Registrar</string>
+
     <string name="expenses_separator" translatable="false">" · "</string>
-    <string name="expenses_row_moment" translatable="false">%1$s, %2$s</string>
     <string name="expenses_row_liters">%1$s a %2$s</string>
-    <string name="expenses_row_full">tanque cheio</string>
     <string name="expenses_row_cashback">com cashback</string>
     <string name="expenses_edit_action">editar</string>
     <string name="expenses_saved">Abastecimento registrado</string>

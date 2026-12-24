@@ -1,5 +1,6 @@
 package com.tanquecerto.app.ui.common
 
+import androidx.annotation.ColorRes
 import androidx.annotation.StringRes
 import com.tanquecerto.app.R
 import com.tanquecerto.app.domain.Fuel
@@ -23,6 +24,17 @@ val Fuel.shortName: Int
         Fuel.REGULAR -> R.string.fuel_regular_short
         Fuel.PREMIUM -> R.string.fuel_premium_short
         Fuel.ETHANOL, Fuel.DIESEL, Fuel.DIESEL_S10 -> fullName
+    }
+
+/** Fixa nos dois temas. Vem sempre junto da letra ou do nome. */
+@get:ColorRes
+val Fuel.fuelColor: Int
+    get() = when (this) {
+        Fuel.ETHANOL -> R.color.fuel_ethanol
+        Fuel.REGULAR -> R.color.fuel_regular
+        Fuel.PREMIUM -> R.color.fuel_premium
+        Fuel.DIESEL -> R.color.fuel_diesel
+        Fuel.DIESEL_S10 -> R.color.fuel_diesel_s10
     }
 
 /** "Etanol", "Gasolina" ou "Diesel": o tipo, sem distinguir a comum da aditivada. */

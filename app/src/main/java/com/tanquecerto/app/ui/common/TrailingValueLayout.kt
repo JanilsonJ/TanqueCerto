@@ -2,7 +2,6 @@ package com.tanquecerto.app.ui.common
 
 import android.content.Context
 import android.util.AttributeSet
-import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
@@ -50,7 +49,7 @@ class TrailingValueLayout @JvmOverloads constructor(
         val unspecified = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val bounded = MeasureSpec.makeMeasureSpec(width, MeasureSpec.AT_MOST)
-        if (keepWords && main is TextView) fitWords(main, width)
+        if (keepWords && main is TextView) main.fitWords(mainTextSize, width)
         val height: Int
         if (end.isGone) {
             beside = true
@@ -88,14 +87,6 @@ class TrailingValueLayout @JvmOverloads constructor(
         } else {
             place(end, if (rtl != droppedAtEnd) width - end.measuredWidth else 0, main.measuredHeight)
         }
-    }
-
-    /** Parte sempre da letra do desenho: a largura ou o texto podem ter mudado desde a última conta. */
-    private fun fitWords(text: TextView, width: Int) {
-        val widestWord = text.widestWord() * mainTextSize / text.textSize
-        val available = width - text.compoundPaddingLeft - text.compoundPaddingRight
-        val size = sizeThatKeepsWords(mainTextSize, widestWord, available)
-        if (size != text.textSize) text.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
     }
 
     private fun place(child: View, left: Int, top: Int) {

@@ -517,6 +517,60 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/block_spacing"
+            android:text="@string/catalog_section_chips"
+            android:accessibilityHeading="true"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
+            android:textColor="?attr/colorOnSurface"
+            tools:targetApi="28" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:chipSpacingHorizontal="@dimen/ds_chip_gap"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                style="@style/Widget.TanqueCerto.Chip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="@string/catalog_chip_selected" />
+
+            <com.google.android.material.chip.Chip
+                style="@style/Widget.TanqueCerto.Chip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/catalog_chip_other" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <com.google.android.material.chip.ChipGroup
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:chipSpacingHorizontal="@dimen/ds_chip_gap"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                style="@style/Widget.TanqueCerto.Chip.Soft"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="@string/catalog_chip_soft_selected" />
+
+            <com.google.android.material.chip.Chip
+                style="@style/Widget.TanqueCerto.Chip.Soft"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/catalog_chip_other" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
             android:text="@string/catalog_section_switches"
             android:accessibilityHeading="true"
             android:textAppearance="@style/TextAppearance.TanqueCerto.Heading"
@@ -966,6 +1020,15 @@
             app:emptyAction="@string/catalog_retry"
             app:emptyText="@string/catalog_failure_text"
             app:emptyTitle="@string/catalog_failure_title" />
+
+        <!-- Com fonte em 200%, a palavra comprida diminui em vez de quebrar. -->
+        <com.tanquecerto.app.ui.common.EmptyStateView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/block_spacing"
+            app:emptyAction="@string/expenses_add"
+            app:emptyText="@string/expenses_empty_text"
+            app:emptyTitle="@string/expenses_empty_title" />
 
         <TextView
             android:layout_width="match_parent"

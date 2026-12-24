@@ -1,93 +1,98 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Mês, total, comparação com o anterior e as linhas do resumo. -->
+<!-- O mês escolhido: total, comparação com o anterior, gráfico de meses e números. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_ds_card"
     android:orientation="vertical"
-    android:padding="@dimen/expenses_card_padding">
+    android:padding="@dimen/card_padding">
 
+    <TextView
+        android:id="@+id/month"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="Dezembro, até agora" />
+
+    <!-- O total e a comparação são lidos de uma vez. -->
     <LinearLayout
+        android:id="@+id/total"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="vertical">
 
-        <ImageButton
-            android:id="@+id/olderMonth"
-            style="@style/Widget.TanqueCerto.IconButton"
-            android:src="@drawable/ic_chevron_left"
-            tools:ignore="ContentDescription" />
-
-        <TextView
-            android:id="@+id/month"
-            android:layout_width="0dp"
+        <com.tanquecerto.app.ui.expenses.FittingTextView
+            android:id="@+id/netTotal"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:accessibilityLiveRegion="polite"
-            android:gravity="center"
-            android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.ExpensesTotal"
             android:textColor="?attr/colorOnSurface"
-            tools:text="Dezembro de 2026" />
-
-        <ImageButton
-            android:id="@+id/newerMonth"
-            style="@style/Widget.TanqueCerto.IconButton"
-            android:src="@drawable/ic_chevron_right"
-            tools:ignore="ContentDescription" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="@dimen/expenses_card_padding">
-
-        <LinearLayout
-            android:id="@+id/total"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/expenses_net"
-                android:textAppearance="@style/TextAppearance.TanqueCerto.Caption.Label"
-                android:textColor="?attr/colorOnSurfaceVariant" />
-
-            <TextView
-                android:id="@+id/netTotal"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFeatureSettings="tnum"
-                android:textAppearance="@style/TextAppearance.TanqueCerto.Display"
-                android:textColor="?attr/colorOnSurface"
-                tools:text="R$ 482,40" />
-
-            <TextView
-                android:id="@+id/change"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textAppearance="@style/TextAppearance.TanqueCerto.Support"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                tools:text="@string/expenses_less" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/summaryLines"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/block_spacing"
-            android:orientation="vertical" />
+            tools:text="R$ 491,08" />
 
         <TextView
-            android:id="@+id/savingsNote"
+            android:id="@+id/change"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
             android:textColor="?attr/colorOnSurfaceVariant"
-            tools:text="@string/expenses_savings_all" />
+            tools:text="Novembro fechou em R$ 466,98" />
     </LinearLayout>
+
+    <com.tanquecerto.app.ui.expenses.MonthChartView
+        android:id="@+id/chart"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/card_padding" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/ds_divider"
+        android:layout_marginVertical="@dimen/card_padding"
+        android:background="?attr/colorOutlineVariant" />
+
+    <com.tanquecerto.app.ui.common.EqualColumnsLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:columnGap="@dimen/block_spacing"
+        app:columnsByContent="true">
+
+        <com.tanquecerto.app.ui.common.StatView
+            android:id="@+id/liters"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:statCaption="@string/expenses_stat_liters" />
+
+        <com.tanquecerto.app.ui.common.StatView
+            android:id="@+id/averagePrice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:statCaption="@string/expenses_stat_price" />
+
+        <com.tanquecerto.app.ui.common.StatView
+            android:id="@+id/savings"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+    </com.tanquecerto.app.ui.common.EqualColumnsLayout>
+
+    <TextView
+        android:id="@+id/cashback"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/block_spacing"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="@string/expenses_cashback_note" />
+
+    <TextView
+        android:id="@+id/savingsNote"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/block_spacing"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="@string/expenses_savings_unknown" />
 </LinearLayout>

@@ -64,6 +64,11 @@
         <item>Aditivada</item>
     </string-array>
 
+    <string name="catalog_section_chips">Botões de filtro</string>
+    <string name="catalog_chip_selected">Escolhido</string>
+    <string name="catalog_chip_soft_selected">Suave, escolhido</string>
+    <string name="catalog_chip_other">Outro</string>
+
     <string name="catalog_section_switches">Chaves</string>
     <string name="catalog_switch_on">Ligada</string>
     <string name="catalog_switch_off">Desligada</string>

@@ -26,6 +26,12 @@ class HeaderTitleFitTest {
         assertEquals(60f, sizeThatKeepsWords(64f, widestWord = 268f, available = 252), 0f)
     }
 
+    /** "abastecimento", no título do estado vazio, em 320 dp com fonte 200%. */
+    @Test
+    fun aLongWordShrinksInsteadOfBreaking() {
+        assertEquals(37f, sizeThatKeepsWords(42f, widestWord = 290f, available = 256), 0f)
+    }
+
     @Test
     fun withoutAWidthThereIsNothingToFit() {
         assertEquals(56f, sizeThatKeepsWords(56f, widestWord = 400f, available = 0), 0f)

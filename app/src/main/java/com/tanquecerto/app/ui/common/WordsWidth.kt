@@ -1,5 +1,6 @@
 package com.tanquecerto.app.ui.common
 
+import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
@@ -24,4 +25,14 @@ internal fun View.wordsWidth(): Int = when (this) {
         inset = paddingLeft + paddingRight
     )
     else -> measuredWidth
+}
+
+/**
+ * Diminui a letra até a palavra mais larga caber em [width], preenchimento incluído. Parte sempre de
+ * [designSize], a letra do desenho: a largura ou o texto podem ter mudado desde a última conta.
+ */
+internal fun TextView.fitWords(designSize: Float, width: Int) {
+    val widestWord = widestWord() * designSize / textSize
+    val size = sizeThatKeepsWords(designSize, widestWord, width - compoundPaddingLeft - compoundPaddingRight)
+    if (size != textSize) setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
 }

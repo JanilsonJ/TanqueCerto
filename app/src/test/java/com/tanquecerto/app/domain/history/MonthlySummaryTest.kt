@@ -54,56 +54,18 @@ class MonthlySummaryTest {
             refuel("2026-12-10", liters = 50.0, price = 5_000)
         )
 
-        assertEquals(MonthlyChange(differenceCents = 5_000, ratio = 0.25), result.first().change)
-        assertNull(result.last().change)
+        assertEquals(5_000L, result.first().changeCents)
+        assertNull(result.last().changeCents)
     }
 
     @Test
     fun monthWithoutRecordsInBetweenHasNothingToCompare() {
-        assertNull(months(refuel("2026-10-10"), refuel("2026-12-10")).first().change)
+        assertNull(months(refuel("2026-10-10"), refuel("2026-12-10")).first().changeCents)
     }
 
     @Test
     fun januaryComparesWithDecember() {
-        assertEquals(
-            MonthlyChange(0, 0.0),
-            months(refuel("2026-12-10"), refuel("2027-01-10")).first().change
-        )
-    }
-
-    @Test
-    fun kmStartsAtTheLastOdometerOfThePreviousMonth() {
-        val result = months(
-            refuel("2026-11-05", km = 10_000),
-            refuel("2026-11-25", km = 10_400),
-            refuel("2026-11-28", km = null),
-            refuel("2026-12-10", km = 10_900),
-            refuel("2026-12-20", km = 11_300)
-        )
-
-        assertEquals(listOf(900, 400), result.map { it.km })
-    }
-
-    @Test
-    fun kmIsUnknownWithoutTwoOdometersOrWhenTheyDecrease() {
-        assertNull(months(refuel("2026-12-10", km = 10_900)).single().km)
-        assertNull(months(refuel("2026-12-10"), refuel("2026-12-20")).single().km)
-        assertNull(months(refuel("2026-12-10", km = 10_900), refuel("2026-12-20", km = 1_100)).single().km)
-        // Outubro não é o mês anterior: a distância cobriria novembro também.
-        assertNull(months(refuel("2026-10-10", km = 1_000), refuel("2026-12-20", km = 5_000)).first().km)
-    }
-
-    @Test
-    fun kmOfSeveralVehiclesIsAddedOnlyWhenAllAreKnown() {
-        val car = arrayOf(refuel("2026-12-01", km = 10_000), refuel("2026-12-10", km = 10_400))
-        val bike = arrayOf(
-            refuel("2026-12-02", km = 500, vehicle = "moto"),
-            refuel("2026-12-12", km = 700, vehicle = "moto")
-        )
-
-        assertEquals(600, months(*car, *bike).single().km)
-        assertNull(months(*car, bike.first()).single().km)
-        assertEquals(400, months(*car, bike.first(), vehicle = "carro").single().km)
+        assertEquals(0L, months(refuel("2026-12-10"), refuel("2027-01-10")).first().changeCents)
     }
 
     @Test
@@ -111,6 +73,6 @@ class MonthlySummaryTest {
         val result = months(refuel("2026-11-10"), refuel("2026-12-10", vehicle = "moto"), vehicle = "moto")
 
         assertEquals(listOf("moto"), result.single().refuels.map { it.vehicleId })
-        assertNull(result.single().change)
+        assertNull(result.single().changeCents)
     }
 }

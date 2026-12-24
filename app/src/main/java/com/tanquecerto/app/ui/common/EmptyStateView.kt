@@ -6,9 +6,11 @@ import android.util.AttributeSet
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.withStyledAttributes
 import androidx.core.view.ViewCompat
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import com.google.android.material.button.MaterialButton
 import com.tanquecerto.app.R
@@ -16,7 +18,8 @@ import com.tanquecerto.app.databinding.ViewEmptyStateBinding
 
 /**
  * Estado vazio, sem resultado ou de falha: ilustração, título, uma frase, um botão principal e,
- * quando houver, uma saída discreta. A ilustração é decorativa.
+ * quando houver, uma saída discreta. A ilustração é decorativa. Com fonte grande, a letra diminui até
+ * nenhuma palavra ser partida.
  *
  * Atributos: `app:emptyIllustration`, `app:emptyTitle`, `app:emptyText`, `app:emptyAction`,
  * `app:emptyActionIcon`, `app:emptyActionSoft` e `app:emptySecondaryAction`.
@@ -28,6 +31,9 @@ class EmptyStateView @JvmOverloads constructor(
 
     private val binding: ViewEmptyStateBinding
     private val action: MaterialButton
+
+    /** Os textos, com a letra de cada um no desenho; a da tela pode ser menor. */
+    private val textSizes: Map<TextView, Float>
 
     init {
         orientation = VERTICAL
@@ -54,6 +60,13 @@ class EmptyStateView @JvmOverloads constructor(
             action.icon = drawable(getResourceId(R.styleable.EmptyStateView_emptyActionIcon, 0))
             setSecondaryLabel(getText(R.styleable.EmptyStateView_emptySecondaryAction))
         }
+        textSizes = children.filterIsInstance<TextView>().associateWith { it.textSize }
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val inner = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
+        textSizes.forEach { (text, size) -> text.fitWords(size, inner) }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
     fun setContent(title: CharSequence, text: CharSequence) {

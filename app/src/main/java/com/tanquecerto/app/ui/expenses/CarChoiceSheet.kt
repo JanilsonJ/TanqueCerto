@@ -15,8 +15,8 @@ import com.tanquecerto.app.databinding.SheetHomeSwitchCarBinding
 import com.tanquecerto.app.ui.common.AppSheetFragment
 import java.io.Serializable
 
-/** Uma escolha da gaveta; [id] nulo é "todos os carros". */
-data class CarOption(val id: String?, val name: String) : Serializable
+/** Uma escolha da gaveta. */
+data class CarOption(val id: String, val name: String) : Serializable
 
 /** Escolhe um carro sem trocar o que está em uso. A resposta chega na chave dada em [show]. */
 class CarChoiceSheet : AppSheetFragment() {

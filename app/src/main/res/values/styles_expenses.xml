@@ -1,5 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- O gasto do mês. -->
+    <style name="TextAppearance.TanqueCerto.ExpensesTotal" parent="TextAppearance.TanqueCerto.Display">
+        <item name="android:textSize">38sp</item>
+        <item name="lineHeight">46sp</item>
+        <item name="android:lineHeight" tools:targetApi="28">46sp</item>
+    </style>
+
+    <!-- O nome do mês no gráfico. A aparência traz a cor junto, porque o escolhido muda as duas coisas. -->
+    <style name="TextAppearance.TanqueCerto.ExpensesMonth" parent="TextAppearance.TanqueCerto.Caption">
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+    <style name="TextAppearance.TanqueCerto.ExpensesMonth.Selected">
+        <item name="android:textFontWeight" tools:targetApi="28">800</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
     <!-- Erro do que não é FieldView: some até ter o que dizer e é lido quando aparece. -->
     <style name="Widget.TanqueCerto.RefuelError" parent="Widget.TanqueCerto.VehicleHint">
         <item name="android:accessibilityLiveRegion">polite</item>

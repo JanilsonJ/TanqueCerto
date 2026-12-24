@@ -21,6 +21,4 @@
     <dimen name="vehicle_bone_short">76dp</dimen>
     <dimen name="vehicle_bone_medium">100dp</dimen>
     <dimen name="vehicle_bone_long">136dp</dimen>
-    <dimen name="vehicle_chip_corner">12dp</dimen>
-    <dimen name="vehicle_chip_height">44dp</dimen>
 </resources>

@@ -26,19 +26,4 @@
         <item name="android:textAppearance">@style/TextAppearance.TanqueCerto.Caption</item>
         <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
-
-    <style name="Widget.TanqueCerto.VehicleChip" parent="Widget.Material3.Chip.Filter">
-        <item name="android:textAppearance">@style/TextAppearance.TanqueCerto.Body.Item</item>
-        <item name="android:textColor">@color/vehicle_chip_text</item>
-        <item name="chipBackgroundColor">@color/vehicle_chip_background</item>
-        <item name="chipMinHeight">@dimen/vehicle_chip_height</item>
-        <item name="chipStrokeWidth">0dp</item>
-        <item name="checkedIconVisible">false</item>
-        <item name="shapeAppearance">@style/ShapeAppearance.TanqueCerto.VehicleChip</item>
-    </style>
-
-    <style name="ShapeAppearance.TanqueCerto.VehicleChip" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">@dimen/vehicle_chip_corner</item>
-    </style>
 </resources>

@@ -62,12 +62,12 @@ class FuelLetterView @JvmOverloads constructor(
     }
 
     private fun render() {
-        val (letter, color) = when (fuel) {
-            Fuel.ETHANOL -> R.string.ds_fuel_letter_ethanol to R.color.fuel_ethanol
-            Fuel.REGULAR -> R.string.ds_fuel_letter_regular to R.color.fuel_regular
-            Fuel.PREMIUM -> R.string.ds_fuel_letter_premium to R.color.fuel_premium
-            Fuel.DIESEL -> R.string.ds_fuel_letter_diesel to R.color.fuel_diesel
-            Fuel.DIESEL_S10 -> R.string.ds_fuel_letter_diesel_s10 to R.color.fuel_diesel_s10
+        val letter = when (fuel) {
+            Fuel.ETHANOL -> R.string.ds_fuel_letter_ethanol
+            Fuel.REGULAR -> R.string.ds_fuel_letter_regular
+            Fuel.PREMIUM -> R.string.ds_fuel_letter_premium
+            Fuel.DIESEL -> R.string.ds_fuel_letter_diesel
+            Fuel.DIESEL_S10 -> R.string.ds_fuel_letter_diesel_s10
         }
         val mark = context.getString(letter)
         text = if (mark.length == 1) mark else SpannableString(mark).apply {
@@ -76,7 +76,7 @@ class FuelLetterView @JvmOverloads constructor(
         }
         contentDescription = context.getString(fuel.fullName)
         // Cor fixa nos dois temas, por isso vem do recurso e não de um atributo.
-        shape.setColor(ContextCompat.getColor(context, color))
+        shape.setColor(ContextCompat.getColor(context, fuel.fuelColor))
     }
 
     private companion object {

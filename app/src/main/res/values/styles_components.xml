@@ -106,6 +106,35 @@
         <item name="android:background">@drawable/bg_ds_tag_neutral</item>
     </style>
 
+    <!-- Botões de filtro (Chip dentro de ChipGroup, com uma escolha só). -->
+    <style name="Widget.TanqueCerto.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="android:textAppearance">@style/TextAppearance.TanqueCerto.Body.Item</item>
+        <item name="android:textColor">@color/ds_chip_text</item>
+        <item name="chipBackgroundColor">@color/ds_chip_background</item>
+        <item name="chipMinHeight">@dimen/ds_chip_height</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.TanqueCerto.Chip</item>
+    </style>
+
+    <!-- Em uma tela que já tem um botão principal: pontas redondas e cores suaves. -->
+    <style name="Widget.TanqueCerto.Chip.Soft">
+        <item name="android:textColor">@color/ds_chip_soft_text</item>
+        <item name="chipBackgroundColor">@color/ds_chip_soft_background</item>
+        <item name="chipStartPadding">@dimen/ds_chip_soft_padding</item>
+        <item name="chipEndPadding">@dimen/ds_chip_soft_padding</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.TanqueCerto.Chip.Soft</item>
+    </style>
+
+    <style name="ShapeAppearance.TanqueCerto.Chip" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/ds_chip_radius</item>
+    </style>
+
+    <style name="ShapeAppearance.TanqueCerto.Chip.Soft">
+        <item name="cornerSize">50%</item>
+    </style>
+
     <!-- Ossos do skeleton (SkeletonView). -->
     <style name="Widget.TanqueCerto.Skeleton" parent="">
         <item name="android:layout_width">@dimen/ds_bone_title_width</item>

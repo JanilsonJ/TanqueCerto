@@ -1,9 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="expenses_card_padding">8dp</dimen>
     <!-- Com a margem da própria linha de combustível, dá a mesma dos outros cartões. -->
     <dimen name="expenses_row_inset">10dp</dimen>
+
+    <!-- Da base das barras ao topo da escala. -->
+    <dimen name="expenses_chart_plot_height">104dp</dimen>
+    <dimen name="expenses_bar_width">30dp</dimen>
+    <!-- Um mês com registro nunca parece vazio. -->
+    <dimen name="expenses_bar_min_height">3dp</dimen>
+    <dimen name="expenses_bar_radius_top">8dp</dimen>
+    <dimen name="expenses_bar_radius_bottom">3dp</dimen>
+    <dimen name="expenses_month_gap">10dp</dimen>
+    <dimen name="expenses_month_side_gap">8dp</dimen>
+    <dimen name="expenses_average_gap">4dp</dimen>
+    <dimen name="expenses_chart_fade">24dp</dimen>
+
+    <dimen name="expenses_split_height">12dp</dimen>
+    <dimen name="expenses_split_gap">2dp</dimen>
+    <dimen name="expenses_split_min_width">8dp</dimen>
+    <dimen name="expenses_split_inner_radius">2dp</dimen>
+    <dimen name="expenses_split_outline">1dp</dimen>
+    <!-- Até onde o vão da porcentagem cede: assim "Gasolina aditivada" e R$ 999,99 cabem em uma linha em 360 dp. -->
+    <dimen name="expenses_share_gap_min">6dp</dimen>
+    <!-- Com a margem da última linha, dá a margem do cartão. -->
+    <dimen name="expenses_fuels_bottom">8dp</dimen>
+
     <dimen name="expenses_bone_short">72dp</dimen>
     <dimen name="expenses_bone_medium">96dp</dimen>
     <dimen name="expenses_bone_long">128dp</dimen>
+    <dimen name="expenses_bone_gap">8dp</dimen>
+    <dimen name="expenses_bone_total_width">180dp</dimen>
+    <dimen name="expenses_bone_total_height">38dp</dimen>
+    <!-- As barras e o nome dos meses. -->
+    <dimen name="expenses_bone_chart_height">134dp</dimen>
 </resources>

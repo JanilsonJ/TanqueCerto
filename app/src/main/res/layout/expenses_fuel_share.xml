@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Letra, nome, porcentagem e valor de um combustível, lidos de uma vez pela descrição da linha. -->
+<com.tanquecerto.app.ui.expenses.FuelShareRowLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginVertical="@dimen/ds_row_padding_vertical">
+
+    <LinearLayout
+        android:id="@+id/shareMain"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:importantForAccessibility="noHideDescendants"
+        android:orientation="horizontal">
+
+        <com.tanquecerto.app.ui.common.FuelLetterView
+            android:id="@+id/shareLetter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/ds_field_gap" />
+
+        <TextView
+            android:id="@+id/shareName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.TanqueCerto.Body"
+            android:textColor="?attr/colorOnSurface"
+            tools:text="Gasolina comum" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/sharePercent"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFeatureSettings="tnum"
+        android:importantForAccessibility="no"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Caption"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="37%" />
+
+    <com.tanquecerto.app.ui.expenses.FittingTextView
+        android:id="@+id/shareValue"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFeatureSettings="tnum"
+        android:gravity="end"
+        android:importantForAccessibility="no"
+        android:textAppearance="@style/TextAppearance.TanqueCerto.Body.Item"
+        android:textColor="?attr/colorOnSurface"
+        tools:text="R$ 183,92" />
+</com.tanquecerto.app.ui.expenses.FuelShareRowLayout>

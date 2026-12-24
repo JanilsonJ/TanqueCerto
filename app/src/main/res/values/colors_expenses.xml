@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Os meses não escolhidos do gráfico. -->
+    <color name="chart_bar">#5F909A</color>
+    <!-- No claro, toda cor de combustível já se destaca do cartão. -->
+    <color name="expenses_split_outline">@android:color/transparent</color>
+</resources>
