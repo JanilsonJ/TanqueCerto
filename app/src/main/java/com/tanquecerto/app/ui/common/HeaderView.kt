@@ -4,11 +4,9 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.withStyledAttributes
 import androidx.core.view.ViewCompat
@@ -17,7 +15,6 @@ import androidx.core.widget.TextViewCompat
 import com.google.android.material.color.MaterialColors
 import com.tanquecerto.app.R
 import com.tanquecerto.app.databinding.ViewHeaderBinding
-import kotlin.math.floor
 
 /**
  * Cabeçalho de aba (título grande), do Início (a marca e o nome do app) ou interno (voltar, título e
@@ -104,10 +101,9 @@ class HeaderView @JvmOverloads constructor(
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         val title = binding.headerTitle
         // O título ocupa a sobra da linha: a largura dele não depende do tamanho da letra.
-        val widestWord = title.widestWord() * titleSize / title.textSize
-        val size = sizeThatKeepsWords(titleSize, widestWord, title.measuredWidth)
-        if (size == title.textSize) return
-        title.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
+        val previousSize = title.textSize
+        title.fitWords(titleSize, title.measuredWidth)
+        if (title.textSize == previousSize) return
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
@@ -136,10 +132,3 @@ class HeaderView @JvmOverloads constructor(
             ColorStateList.valueOf(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface))
     }
 }
-
-/** A palavra mais larga do texto, em px, com a letra de agora. */
-internal fun TextView.widestWord(): Float = text.split(' ', '\n').maxOf(paint::measureText)
-
-/** [size], ou o maior tamanho inteiro com que [widestWord], medida em [size], ainda cabe em [available]. */
-internal fun sizeThatKeepsWords(size: Float, widestWord: Float, available: Int): Float =
-    if (available <= 0 || widestWord <= available) size else floor(size * available / widestWord)

@@ -74,13 +74,15 @@ Tudo de [dados.md](dados.md), ainda sem tela.
 
 ## Etapa 5: Gastos
 
-- [ ] A 320 dp com fonte em 200%, o título do estado vazio de Gastos parte "abastecimento" no meio (visto na validação da etapa 3).
-- [ ] Filtro em botões, cartão do mês, gráfico, divisão por combustível e lista.
-- [ ] `ExpensesState` com a série de meses, a média e a divisão, com testes. `older` e `newer` saem.
-- [ ] `changeText` com a frase nova do mês em curso.
-- [ ] Skeleton refeito no formato novo.
+- [x] A 320 dp com fonte em 200%, o título do estado vazio de Gastos parte "abastecimento" no meio (visto na validação da etapa 3).
+- [x] Filtro em botões, cartão do mês, gráfico, divisão por combustível e lista.
+- [x] `ExpensesState` com a série de meses, a média e a divisão, com testes. `older` e `newer` saem.
+- [x] `changeText` com a frase nova do mês em curso.
+- [x] Skeleton refeito no formato novo.
 
 **Pronto quando:** com 14 meses de registro, dá para chegar ao mais antigo; mês sem registro no meio não quebra a média nem o toque; as porcentagens somam 100; filtrar um veículo refaz total, gráfico, média e divisão; excluir com Desfazer e editar levam ao mês certo, como hoje.
+
+**Validado no SM-N975F (Android 12) em 23/12/2026.** Conferido com 29 abastecimentos de exemplo em 14 meses: rolagem até o mês mais antigo, mês sem registro, três combustíveis somando 100%, filtro, excluir com Desfazer, abrir a edição, rotação, 360 e 320 dp com fonte em 200%, tema claro e vazio. **Não conferido:** TalkBack, skeleton, erro, árabe ou hebraico e Android 13 ou mais novo. O total do mês a 320 dp foi visto antes do último ajuste da conta de letra; rever na validação final.
 
 ## Etapa 6: fechamento
 
