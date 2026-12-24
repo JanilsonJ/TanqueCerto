@@ -1,13 +1,14 @@
 # Evolução do TanqueCerto
 
-O que falta depois da versão 3.0. Item feito sai da lista.
+O que falta depois da versão 0.4. Item feito sai da lista.
+
+O app nunca foi publicado. O que os documentos chamam de 2.0 e 3.0 são versões internas anteriores; a numeração passou a 0.4 (`versionCode` 4) em 23/12/2026.
 
 - [ ] **Conferir a mistura da gasolina até 28/01/2027.** Os 32% de etanol são temporários; sem prorrogação, voltam a 30%. Se mudar, ajustar `FuelRules.PUMP_ETHANOL_SHARE`, os testes e o [documento](dominio-e-leitor.md#mistura-da-gasolina).
 - [ ] **Guardar a chave de assinatura e a senha fora do computador.** Sem elas, só dá para atualizar o app desinstalando, o que apaga os dados. Ver [assinatura.md](assinatura.md).
 
 ## Depende do usuário
 
-- [ ] **Número da versão.** A nova navegação saiu ainda como 3.0 (`versionCode` 3). Falta decidir se o número muda.
 - [ ] **Confirmar três escolhas** feitas por recomendação, todas fáceis de reverter:
   - o ícone, uma gota com sinal de certo;
   - a aditivada só gera um aviso, e a melhor opção é sempre a de menor custo por km;
