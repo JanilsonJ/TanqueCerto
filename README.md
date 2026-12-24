@@ -11,7 +11,7 @@
 
 <a href="docs/imagens/demonstracao.mp4"><img src="docs/imagens/demonstracao.gif" width="760" alt="Um toque lê os preços no app do posto, o abastecimento é registrado e o total do mês é atualizado"></a>
 
-**[▶ Ver o vídeo completo (41 s)](docs/imagens/demonstracao.mp4)**
+**[⬇ Baixar o APK](https://github.com/JanilsonJ/TanqueCerto/releases)** · **[▶ Ver o vídeo completo (41 s)](docs/imagens/demonstracao.mp4)**
 
 </div>
 
@@ -75,6 +75,14 @@ A codificação foi 100% assistida por IA, com o [Claude Code](https://claude.co
 O método está no repositório: [CLAUDE.md](CLAUDE.md) e [AGENTS.md](AGENTS.md) trazem as instruções e os limites dados à IA, e [docs/](docs/) registra as regras que o código precisa seguir.
 
 **Como a ideia mudou.** O projeto começou como FuelFloat, um botão flutuante que só comparava etanol e gasolina em outros apps. Com a garagem, o registro de abastecimentos, o consumo medido e os cálculos de viagem e desvio, virou um controle de combustível completo, e a comparação passou a ser um dos recursos.
+
+## Instalar
+
+1. No celular, com Android 8.0 ou mais novo, abra a página de [Releases](https://github.com/JanilsonJ/TanqueCerto/releases) e baixe o arquivo `.apk`.
+2. Abra o arquivo e, se o Android pedir, permita que o navegador instale apps.
+3. Se o Play Protect oferecer a verificação do app, aceite e continue.
+
+O app não tem permissão de internet: os dados ficam só no celular.
 
 ## Compilar
 
